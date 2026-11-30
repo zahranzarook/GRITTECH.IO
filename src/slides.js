@@ -1,8 +1,9 @@
 import './magnet.js';
+import './smooth.js';
 // Cover slideshows: cross-fades the images inside every [data-slides] frame.
 // Every slideshow advances on its own and has arrows and dots.
 // Respects reduced-motion (no auto-advance), pauses off screen and while a mouse hovers; swipe on touch.
-const INTERVAL = 4500;
+const INTERVAL = 2600;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -51,7 +52,7 @@ function setup(frame, index) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     // Stagger tiles so they don't all change at the same moment.
-    if (visible) setTimeout(start, (index % 5) * 700); else stop();
+    if (visible) setTimeout(start, (index % 5) * 420); else stop();
   }, { threshold: 0.3 }).observe(frame);
 }
 

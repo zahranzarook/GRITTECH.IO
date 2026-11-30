@@ -65,6 +65,16 @@
         "source": "/store/ui-elements/grit-ui-library/**",
         "destination": "/store/ui-elements/",
         "type": 301
+      },
+      {
+        "source": "/store/project-files",
+        "destination": "/store/ai-workflows/",
+        "type": 301
+      },
+      {
+        "source": "/store/project-files/**",
+        "destination": "/store/ai-workflows/",
+        "type": 301
       }
     ]
   },
