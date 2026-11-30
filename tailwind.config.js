@@ -14,8 +14,8 @@ export default {
         industrialSage: '#788078',
       },
       fontFamily: {
-        sans: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-        display: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        display: ['Manrope', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
     },

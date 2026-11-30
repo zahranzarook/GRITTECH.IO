@@ -20,6 +20,7 @@ npm run build    # production build in dist/
 - Cover images/videos: put the file in `public/media/` and set `media: '/media/<file>'` in `src/data.js`.
 - Recent work items live in the `work` list in the homepage script.
 
+
 ## Member area (`/account`)
 - Firebase Authentication (email + password, Google) and Firestore (lite client).
 - Data: `users/{uid}` profile; `purchases`, `projects`, `enrollments` sub-collections are written only by GRIT (admin / Cloud Functions).

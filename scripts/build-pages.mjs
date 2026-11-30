@@ -53,15 +53,14 @@ function tiles(items, base, label) {
   // A card, not one big link: the slideshow arrows/dots are real buttons, and the title link
   // stretches over the rest of the card so clicking anywhere else still opens the page.
   return items.map((it, i) => `
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             ${media(it.media, it.icon, label, '', { name: it.name, controls: true })}
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">${String(i + 1).padStart(2, '0')}</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="${base}/${it.slug}/" class="mt-tile__link">${esc(it.name)}</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="${base}/${it.slug}/" class="mt-tile__link">${esc(it.name)}</a></h3>
-              <p class="text-sm text-softWhite/70">${esc(it.card)}</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">${esc(it.card)}</p>
             </div>
           </article>`).join('');
 }

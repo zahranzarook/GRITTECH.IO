@@ -149,11 +149,11 @@ export const STORE = [
     perks: ['SVG and PNG, Figma-ready', 'Consistent style', 'Commercial licence', 'Free updates'],
   },
   {
-    slug: 'project-files', cat: 'files', icon: 'i-file', name: 'Project Files', media: slides('project-files'),
-    title: 'Project files to build on.',
-    tagline: 'Starter code and complete projects, so you never start from zero.',
-    card: 'Starter kits, dashboards and workflows.',
-    perks: ['Clean, commented code', 'Setup guide included', 'Commercial licence', 'Free updates'],
+    slug: 'ai-workflows', cat: 'files', icon: 'i-auto', name: 'AI Workflows', media: slides('project-files'),
+    title: 'AI automations & workflows.',
+    tagline: 'Ready-to-run automations, agentic AI workflows and dashboards. The GRIT Assistant lands here first.',
+    card: 'Automations, AI agents and dashboards.',
+    perks: ['Ready-to-run automations', 'Agentic AI workflows', 'Dashboards included', 'Setup guide + free updates'],
   },
   {
     slug: 'prompt-packs', cat: 'prompts', icon: 'i-prompt', name: 'Prompt Packs', media: slides('prompt-packs'),

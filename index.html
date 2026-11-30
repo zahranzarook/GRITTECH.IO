@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -88,7 +88,7 @@
       </div>
     </nav>
 
-    <div id="mobile-menu" class="hidden xl:hidden pointer-events-auto mt-3 max-w-xl mx-auto mt-plate p-4 space-y-1">
+    <div id="mobile-menu" class="hidden xl:hidden pointer-events-auto mt-3 max-w-xl mx-auto mt-plate p-4 space-y-1" data-lenis-prevent>
       <a href="#services" onclick="toggleMobileMenu()" class="mobile-link">Services</a>
       <a href="#store" onclick="toggleMobileMenu()" class="mobile-link">Store</a>
       <a href="#tools" onclick="toggleMobileMenu()" class="mobile-link">Tools</a>
@@ -106,128 +106,115 @@
   <main>
 
     <!-- =========================================================
-         HERO — headline + "What are you looking for?" console
+         HERO — studio wall drifting slowly behind a sheer gradient curtain
     ========================================================== -->
-    <section id="home" class="relative border-b border-softWhite/10 pt-10 pb-20 sm:pt-16 sm:pb-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-          <div class="lg:col-span-7 space-y-8">
-            <span class="mt-pill">GRIT Technologies · Dubai, UAE</span>
-
-            <h1 class="mt-h1 text-5xl sm:text-6xl lg:text-7xl text-softWhite">
-              BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
-            </h1>
-
-            <p class="text-lg sm:text-xl text-softWhite/80 leading-relaxed max-w-xl">
-              Websites and apps for growing businesses. Tools, themes and lessons for people who build.
-            </p>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
-              <a href="#store" class="mt-btn">Browse the Store</a>
-            </div>
-
-            <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Reply within 24 hours</li>
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>UAE-registered company</li>
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Free downloads</li>
-            </ul>
-          </div>
-
-          <div class="lg:col-span-5">
-            <div class="mt-plate p-6 sm:p-8 space-y-6">
-              <span class="mt-label block">What are you looking for?</span>
-              <div class="mt-seg w-full" role="tablist" id="need-tabs">
-                <button type="button" role="tab" aria-selected="true" data-need="build" onclick="selectNeed('build')">Website / App</button>
-                <button type="button" role="tab" aria-selected="false" data-need="tools" onclick="selectNeed('tools')">Tools</button>
-                <button type="button" role="tab" aria-selected="false" data-need="store" onclick="selectNeed('store')">Themes &amp; UI</button>
-                <button type="button" role="tab" aria-selected="false" data-need="learn" onclick="selectNeed('learn')">Learn</button>
-              </div>
-              <div id="need-well" class="mt-well p-6 space-y-4" aria-live="polite"></div>
-            </div>
-          </div>
-
+    <section id="home" class="mt-hero">
+      <div class="mt-hero__screen">
+        <div class="mt-hero__bg" aria-hidden="true">
+          <img src="/media/hero/hero-wall.webp" srcset="/media/hero/hero-wall-1200.webp 1200w, /media/hero/hero-wall.webp 2400w" sizes="(max-width: 768px) 200vw, 120vw" alt="" fetchpriority="high" decoding="async" />
         </div>
+        <div class="mt-hero__curtain" aria-hidden="true"></div>
+
+        <div class="mt-hero__body">
+          <span class="mt-pill">GRIT Technologies · Dubai, UAE</span>
+          <h1 class="mt-h1 mt-hero__title text-softWhite">
+            BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
+          </h1>
+          <p class="mt-hero__lede">Websites, apps and AI for growing businesses. Themes and tools for people who build.</p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+            <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
+            <a href="#store" class="mt-btn">Browse the Store</a>
+          </div>
+        </div>
+
+        <nav class="mt-hero__paths" aria-label="I'm looking for">
+          <span class="mt-label mt-hero__paths-label">I'm looking for</span>
+          <button type="button" onclick="openProjectModal('web')"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Website / App</button>
+          <a href="#tools"><svg viewBox="0 0 24 24"><use href="#i-tools"/></svg>Tools</a>
+          <a href="#store"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>Themes &amp; UI</a>
+          <a href="/account/?mode=signup&amp;tab=academy"><svg viewBox="0 0 24 24"><use href="#i-learn"/></svg>Learn free</a>
+        </nav>
       </div>
     </section>
+
+    <!-- Moving strip: what we do, in a glance -->
+    <div class="mt-marquee" aria-label="Websites, mobile apps, AI agents, ads and video, themes, UI kits. Reply within 24 hours. UAE-registered.">
+      <div class="mt-marquee__track" aria-hidden="true">
+        <span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>Ads &amp; Video</span><span>Website Themes</span><span>UI Kits</span><span>Reply in 24h</span><span>UAE-Registered</span>
+        <span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>Ads &amp; Video</span><span>Website Themes</span><span>UI Kits</span><span>Reply in 24h</span><span>UAE-Registered</span>
+      </div>
+    </div>
 
     <!-- =========================================================
          SERVICES — for small businesses
     ========================================================== -->
-    <section id="services" data-nav="services" class="py-20 sm:py-28 bg-deepMatte border-b border-softWhite/10">
+    <section id="services" data-nav="services" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">01 // For businesses</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Grow your business<br class="hidden sm:block"/> with the right build.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Pick what you need to see how we build it, step by step.</p>
           </div>
           <a href="#contact" class="mt-btn mt-btn--sm self-start lg:self-auto">Not sure? Ask Us</a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <!-- @tiles:services -->
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-3">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/websites-1.webp" srcset="/media/websites-1-800.webp 800w, /media/websites-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-2.webp" srcset="/media/websites-2-800.webp 800w, /media/websites-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-3.webp" srcset="/media/websites-3-800.webp 800w, /media/websites-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-4.webp" srcset="/media/websites-4-800.webp 800w, /media/websites-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">01</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/websites/" class="mt-tile__link">Websites</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/services/websites/" class="mt-tile__link">Websites</a></h3>
-              <p class="text-sm text-softWhite/70">Business sites, landing pages and online stores.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Business sites, landing pages and online stores.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-3">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/mobile-apps-1.webp" srcset="/media/mobile-apps-1-800.webp 800w, /media/mobile-apps-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-2.webp" srcset="/media/mobile-apps-2-800.webp 800w, /media/mobile-apps-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-3.webp" srcset="/media/mobile-apps-3-800.webp 800w, /media/mobile-apps-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-4.webp" srcset="/media/mobile-apps-4-800.webp 800w, /media/mobile-apps-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">02</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/mobile-apps/" class="mt-tile__link">Mobile Apps</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/services/mobile-apps/" class="mt-tile__link">Mobile Apps</a></h3>
-              <p class="text-sm text-softWhite/70">iOS and Android apps, from idea to app store.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">iOS and Android apps, from idea to app store.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ai-automation-1.webp" srcset="/media/ai-automation-1-800.webp 800w, /media/ai-automation-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-2.webp" srcset="/media/ai-automation-2-800.webp 800w, /media/ai-automation-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-3.webp" srcset="/media/ai-automation-3-800.webp 800w, /media/ai-automation-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-4.webp" srcset="/media/ai-automation-4-800.webp 800w, /media/ai-automation-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">03</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/ai-automation/" class="mt-tile__link">AI &amp; Automation</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/services/ai-automation/" class="mt-tile__link">AI &amp; Automation</a></h3>
-              <p class="text-sm text-softWhite/70">AI agents, chatbots and automated workflows.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">AI agents, chatbots and automated workflows.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ads-video-1.webp" srcset="/media/ads-video-1-800.webp 800w, /media/ads-video-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Ads &amp; Video Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-2.webp" srcset="/media/ads-video-2-800.webp 800w, /media/ads-video-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Ads &amp; Video Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-3.webp" srcset="/media/ads-video-3-800.webp 800w, /media/ads-video-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Ads &amp; Video Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-4.webp" srcset="/media/ads-video-4-800.webp 800w, /media/ads-video-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Ads &amp; Video How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">04</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/ads-video/" class="mt-tile__link">Ads &amp; Video</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/services/ads-video/" class="mt-tile__link">Ads &amp; Video</a></h3>
-              <p class="text-sm text-softWhite/70">Product ads, promo videos and presenters.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Product ads, promo videos and presenters.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/social-media-1.webp" srcset="/media/social-media-1-800.webp 800w, /media/social-media-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Social Media Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/social-media-2.webp" srcset="/media/social-media-2-800.webp 800w, /media/social-media-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Social Media Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/social-media-3.webp" srcset="/media/social-media-3-800.webp 800w, /media/social-media-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Social Media Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/social-media-4.webp" srcset="/media/social-media-4-800.webp 800w, /media/social-media-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Social Media How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">05</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/social-media/" class="mt-tile__link">Social Media</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/services/social-media/" class="mt-tile__link">Social Media</a></h3>
-              <p class="text-sm text-softWhite/70">Management, content and paid ads.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Management, content and paid ads.</p>
             </div>
           </article>
           <!-- /@tiles:services -->
         </div>
 
         <!-- How it works -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-6">
           <div class="mt-row">
             <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">01</span>
             <div><h3 class="font-display font-bold text-base text-softWhite">Tell us your idea</h3><p class="text-sm text-softWhite/70">A short form. Two minutes.</p></div>
@@ -247,72 +234,67 @@
     <!-- =========================================================
          STORE — for developers & designers
     ========================================================== -->
-    <section id="store" data-nav="store" class="py-20 sm:py-28 border-b border-softWhite/10">
+    <section id="store" data-nav="store" class="py-12 sm:py-16 border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">02 // For developers &amp; designers</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Ready-made files<br class="hidden sm:block"/> to build faster.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Themes, UI elements, assets, project files and prompts. Download right after checkout.</p>
+            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Buy once. Download instantly.</p>
           </div>
           <a href="/store/prompt-packs/" class="mt-btn mt-btn--sm self-start lg:self-auto">Start Free →</a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <!-- @tiles:store -->
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-3">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/website-themes-1.webp" srcset="/media/website-themes-1-800.webp 800w, /media/website-themes-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Website Themes Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/website-themes-2.webp" srcset="/media/website-themes-2-800.webp 800w, /media/website-themes-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Website Themes Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/website-themes-3.webp" srcset="/media/website-themes-3-800.webp 800w, /media/website-themes-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Website Themes Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/website-themes-4.webp" srcset="/media/website-themes-4-800.webp 800w, /media/website-themes-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Website Themes How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">01</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/store/website-themes/" class="mt-tile__link">Website Themes</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/store/website-themes/" class="mt-tile__link">Website Themes</a></h3>
-              <p class="text-sm text-softWhite/70">Complete sites for businesses, SaaS and portfolios.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Complete sites for businesses, SaaS and portfolios.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-3">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ui-elements-1.webp" srcset="/media/ui-elements-1-800.webp 800w, /media/ui-elements-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="UI Elements Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ui-elements-2.webp" srcset="/media/ui-elements-2-800.webp 800w, /media/ui-elements-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="UI Elements Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ui-elements-3.webp" srcset="/media/ui-elements-3-800.webp 800w, /media/ui-elements-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="UI Elements Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ui-elements-4.webp" srcset="/media/ui-elements-4-800.webp 800w, /media/ui-elements-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="UI Elements How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">02</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/store/ui-elements/" class="mt-tile__link">UI Elements</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/store/ui-elements/" class="mt-tile__link">UI Elements</a></h3>
-              <p class="text-sm text-softWhite/70">Components, kits and full page sections.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Components, kits and full page sections.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/icons-assets-1.webp" srcset="/media/icons-assets-1-800.webp 800w, /media/icons-assets-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Icons &amp; Assets Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/icons-assets-2.webp" srcset="/media/icons-assets-2-800.webp 800w, /media/icons-assets-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Icons &amp; Assets Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/icons-assets-3.webp" srcset="/media/icons-assets-3-800.webp 800w, /media/icons-assets-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Icons &amp; Assets Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/icons-assets-4.webp" srcset="/media/icons-assets-4-800.webp 800w, /media/icons-assets-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Icons &amp; Assets How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">03</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/store/icons-assets/" class="mt-tile__link">Icons &amp; Assets</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/store/icons-assets/" class="mt-tile__link">Icons &amp; Assets</a></h3>
-              <p class="text-sm text-softWhite/70">Icon sets, graphics and visual assets.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Icon sets, graphics and visual assets.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
-            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/project-files-1.webp" srcset="/media/project-files-1-800.webp 800w, /media/project-files-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Project Files Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-2.webp" srcset="/media/project-files-2-800.webp 800w, /media/project-files-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Project Files Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-3.webp" srcset="/media/project-files-3-800.webp 800w, /media/project-files-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Project Files Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-4.webp" srcset="/media/project-files-4-800.webp 800w, /media/project-files-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Project Files How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">04</span>
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/project-files-1.webp" srcset="/media/project-files-1-800.webp 800w, /media/project-files-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Workflows Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-2.webp" srcset="/media/project-files-2-800.webp 800w, /media/project-files-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Workflows Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-3.webp" srcset="/media/project-files-3-800.webp 800w, /media/project-files-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Workflows Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/project-files-4.webp" srcset="/media/project-files-4-800.webp 800w, /media/project-files-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Workflows How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/store/ai-workflows/" class="mt-tile__link">AI Workflows</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/store/project-files/" class="mt-tile__link">Project Files</a></h3>
-              <p class="text-sm text-softWhite/70">Starter kits, dashboards and workflows.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Automations, AI agents and dashboards.</p>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-4 lg:col-span-2">
+          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/prompt-packs-1.webp" srcset="/media/prompt-packs-1-800.webp 800w, /media/prompt-packs-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Prompt Packs Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/prompt-packs-2.webp" srcset="/media/prompt-packs-2-800.webp 800w, /media/prompt-packs-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Prompt Packs Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/prompt-packs-3.webp" srcset="/media/prompt-packs-3-800.webp 800w, /media/prompt-packs-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Prompt Packs Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/prompt-packs-4.webp" srcset="/media/prompt-packs-4-800.webp 800w, /media/prompt-packs-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Prompt Packs How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-2 pb-2 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mt-label text-industrialLime">05</span>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/store/prompt-packs/" class="mt-tile__link">Prompt Packs</a></h3>
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <h3 class="font-display font-bold text-xl text-softWhite"><a href="/store/prompt-packs/" class="mt-tile__link">Prompt Packs</a></h3>
-              <p class="text-sm text-softWhite/70">Image, video and copy prompts. Start free.</p>
+              <p class="text-xs leading-relaxed text-softWhite/65">Image, video and copy prompts. Start free.</p>
             </div>
           </article>
           <!-- /@tiles:store -->
@@ -323,13 +305,13 @@
     <!-- =========================================================
          TOOLS — SaaS subscriptions
     ========================================================== -->
-    <section id="tools" data-nav="tools" class="py-20 sm:py-28 bg-deepMatte border-b border-softWhite/10">
+    <section id="tools" data-nav="tools" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">03 // GRIT Tools</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Software you can<br class="hidden sm:block"/> subscribe to.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Apps we build and run ourselves. Join early to get first access.</p>
+            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Join early. Get first access.</p>
           </div>
           <div class="mt-plate !p-4 flex items-center gap-4 self-start md:self-auto">
             <div class="mt-ripple" role="img" aria-label="In development">
@@ -338,12 +320,12 @@
             </div>
             <div>
               <span class="mt-label text-industrialLime block">In the lab</span>
-              <span class="font-display font-bold text-sm text-softWhite">4 tools on the way</span>
+              <span class="font-display font-bold text-sm text-softWhite">2 tools on the way</span>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           <div class="mt-xcard">
             <button type="button" class="mt-xcard__front" aria-expanded="false">
               <span class="mt-key mt-key--lg shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-voice"/></svg></span>
@@ -361,39 +343,7 @@
             </div></div>
           </div>
 
-          <div class="mt-xcard">
-            <button type="button" class="mt-xcard__front" aria-expanded="false">
-              <span class="mt-key mt-key--lg shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-              <span><span class="mt-label text-industrialLime block">Private AI search</span><span class="font-display font-bold text-xl text-softWhite">VaultMind</span></span>
-              <span class="mt-xcard__plus" aria-hidden="true">+</span>
-            </button>
-            <div class="mt-xcard__tray"><div>
-              <div class="mt-xcard__stats">
-                <div><div class="mt-label">Does</div><b class="text-sm text-softWhite">Ask questions of your files</b></div>
-                <div><div class="mt-label">Privacy</div><b class="text-sm text-softWhite">Runs on your machine</b></div>
-              </div>
-              <button type="button" onclick="openNotifyModal('VaultMind', 'Get early access to VaultMind')" class="mt-xcard__status w-full">
-                <span>Beta · Join the waitlist</span><span>→</span>
-              </button>
-            </div></div>
-          </div>
 
-          <div class="mt-xcard">
-            <button type="button" class="mt-xcard__front" aria-expanded="false">
-              <span class="mt-key mt-key--lg shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-film"/></svg></span>
-              <span><span class="mt-label text-industrialLime block">Ad &amp; video maker</span><span class="font-display font-bold text-xl text-softWhite">FrameForge</span></span>
-              <span class="mt-xcard__plus" aria-hidden="true">+</span>
-            </button>
-            <div class="mt-xcard__tray"><div>
-              <div class="mt-xcard__stats">
-                <div><div class="mt-label">Does</div><b class="text-sm text-softWhite">Script in, ads out</b></div>
-                <div><div class="mt-label">Formats</div><b class="text-sm text-softWhite">16:9 and 9:16</b></div>
-              </div>
-              <button type="button" onclick="openNotifyModal('FrameForge', 'Get early access to FrameForge')" class="mt-xcard__status w-full">
-                <span>Prototype · Join the waitlist</span><span>→</span>
-              </button>
-            </div></div>
-          </div>
 
           <div class="mt-xcard">
             <button type="button" class="mt-xcard__front" aria-expanded="false">
@@ -429,12 +379,11 @@
     <!-- =========================================================
          ACADEMY — creators, freemium
     ========================================================== -->
-    <section id="academy" data-nav="academy" class="py-20 sm:py-28 border-b border-softWhite/10">
+    <section id="academy" data-nav="academy" class="py-12 sm:py-16 border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="space-y-3 mb-12 max-w-2xl">
+        <div class="space-y-3 mb-8 max-w-2xl">
           <span class="mt-label text-industrialLime block">04 // GRIT Academy</span>
           <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Learn to build.<br/>Start free.</h2>
-          <p class="text-base sm:text-lg text-softWhite/75">Prompt packs, tutorials and starter files for creators. Upgrade when you're ready.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -465,7 +414,7 @@
                 <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Short tutorials</li>
                 <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Starter templates &amp; checklists</li>
               </ul>
-              <a href="/account/?mode=signup&tab=academy" class="w-full mt-btn mt-btn--primary">Get Free Downloads →</a>
+              <a href="/account/?mode=signup&tab=academy" class="w-full mt-btn mt-btn--primary">Get Started →</a>
             </div>
 
             <div id="plan-pro" class="hidden mt-well p-6 space-y-5">
@@ -478,7 +427,7 @@
                 <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Full step-by-step courses</li>
                 <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Project files for every lesson</li>
               </ul>
-              <button type="button" onclick="openNotifyModal('Academy Pro', 'Join the Pro waitlist')" class="w-full mt-btn mt-btn--primary">Join the Pro Waitlist →</button>
+              <button type="button" onclick="openNotifyModal('Academy Pro', 'Join the Pro waitlist')" class="w-full mt-btn mt-btn--primary">Get Started →</button>
             </div>
           </div>
 
@@ -521,13 +470,12 @@
     <!-- =========================================================
          WORK — media slots ready for screenshots / video
     ========================================================== -->
-    <section id="work" data-nav="work" class="py-20 sm:py-28 bg-deepMatte border-b border-softWhite/10">
+    <section id="work" data-nav="work" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">05 // Recent work</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Built at GRIT.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Websites, apps and tools we've designed and shipped.</p>
           </div>
           <div class="mt-seg" id="work-filters" role="tablist" aria-label="Filter work">
             <button type="button" role="tab" aria-selected="true" data-work="all" onclick="filterWork('all')">All</button>
@@ -544,9 +492,9 @@
     <!-- =========================================================
          ABOUT — six areas on the rotary dial
     ========================================================== -->
-    <section id="about" data-nav="about" class="py-20 sm:py-28 border-b border-softWhite/10">
+    <section id="about" data-nav="about" class="py-12 sm:py-16 border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-5">
           <div class="space-y-3 max-w-2xl">
             <span class="mt-label text-industrialLime block">06 // About GRIT</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">One team.<br/>Six ways to build.</h2>
@@ -610,7 +558,7 @@
     <!-- =========================================================
          CONTACT
     ========================================================== -->
-    <section id="contact" data-nav="contact" class="py-20 sm:py-28 bg-deepMatte">
+    <section id="contact" data-nav="contact" class="py-12 sm:py-16 bg-deepMatte">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
 
@@ -738,7 +686,7 @@
             <li><a href="/store/website-themes/" class="hover:text-industrialLime">Website themes</a></li>
             <li><a href="/store/ui-elements/" class="hover:text-industrialLime">UI elements</a></li>
             <li><a href="/store/icons-assets/" class="hover:text-industrialLime">Icons &amp; assets</a></li>
-            <li><a href="/store/project-files/" class="hover:text-industrialLime">Project files</a></li>
+            <li><a href="/store/ai-workflows/" class="hover:text-industrialLime">AI workflows</a></li>
             <li><a href="#tools" class="hover:text-industrialLime">Tools</a></li>
             <li><a href="/licence/" class="hover:text-industrialLime">Licence</a></li>
           </ul>
@@ -774,7 +722,7 @@
 
   <!-- Start a Project -->
   <div id="project-modal" class="mt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="project-title">
-    <div class="mt-plate max-w-xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+    <div class="mt-plate max-w-xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto" data-lenis-prevent>
       <div class="flex items-center justify-between pb-4 mb-6 border-b border-softWhite/10">
         <div>
           <span class="mt-label text-industrialLime block">Free quote</span>
@@ -828,7 +776,7 @@
   <!-- Cart -->
   <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-obsidian/85 flex justify-end" onclick="if (event.target === this) toggleCartDrawer()">
     <div class="mt-plate !rounded-none !rounded-l-3xl max-w-md w-full h-full p-6 sm:p-8 flex flex-col justify-between">
-      <div class="space-y-6 overflow-y-auto pr-1">
+      <div class="space-y-6 overflow-y-auto pr-1" data-lenis-prevent>
         <div class="flex items-center justify-between pb-4 border-b border-softWhite/10">
           <h3 class="font-display font-bold text-xl text-softWhite">Your Cart</h3>
           <button type="button" onclick="toggleCartDrawer()" class="mt-key mt-key--round !w-10" aria-label="Close cart"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
@@ -856,14 +804,6 @@
     // =========================================================
     const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
 
-    // Hero console — "What are you looking for?"
-    const needs = {
-      build: { icon: 'i-web',   title: 'A website or app for your business', text: 'From a one-page site to a full mobile app. Designed, built and launched for you.', cta: 'Start a Project →', action: "openProjectModal('web')" },
-      tools: { icon: 'i-tools', title: 'Tools that save you hours',         text: 'Subscribe to apps we build, like NYRA, the AI receptionist that never misses a call.', cta: 'See the Tools →', action: "scrollToSection('tools')" },
-      store: { icon: 'i-grid',  title: 'Themes, UI kits & project files',    text: 'Ready to use and fully editable. Buy once, download instantly.', cta: 'Browse the Store →', action: "scrollToSection('store')" },
-      learn: { icon: 'i-learn', title: 'Learn to build, for free',           text: 'Prompt packs, tutorials and starter files. Go Pro for full courses.', cta: 'Get Free Downloads →', action: "location.href='/account/?mode=signup&tab=academy'" }
-    };
-
     // Recent work (add real projects here; set media to a screenshot or video in /public/media/)
     const work = [
       { type: 'Website', title: 'GRIT Technologies Website', media: '/media/work/grittech-site.webp', text: 'This site: services, store and member area in one matte design.', icon: 'i-web', bar: 'grittech.io', tag: 'Website · Store · Accounts', link: '/', linkText: 'You\'re on it →' },
@@ -871,21 +811,6 @@
       { type: 'Tool', title: 'NYRA AI Receptionist', media: '/media/work/nyra-receptionist.webp', text: 'Answers calls and WhatsApp, books appointments, day and night.', icon: 'i-voice', bar: 'NYRA', tag: 'Voice AI', start: 'nyra', linkText: 'Get NYRA →' },
       { type: 'Creative', title: 'AI Product Ad Campaign', media: '/media/work/ad-campaign.webp', text: 'Launch ads in every format, from one script.', icon: 'i-play', bar: 'Ad campaign', tag: 'Ads & video', start: 'creative', linkText: 'Make mine →' },
     ];
-
-    // =========================================================
-    // HERO CONSOLE
-    // =========================================================
-    function selectNeed(key) {
-      const n = needs[key];
-      if (!n) return;
-      document.querySelectorAll('#need-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.need === key ? 'true' : 'false'));
-      document.getElementById('need-well').innerHTML = `
-        <span class="mt-key text-industrialLime">${icon(n.icon)}</span>
-        <h2 class="font-display font-bold text-xl text-softWhite">${n.title}</h2>
-        <p class="text-sm text-softWhite/75 leading-relaxed">${n.text}</p>
-        <button type="button" onclick="${n.action}" class="w-full mt-btn mt-btn--primary mt-btn--sm">${n.cta}</button>
-      `;
-    }
 
     // =========================================================
     // RECENT WORK
@@ -1002,7 +927,8 @@
     // =========================================================
     function scrollToSection(id) {
       const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      if (!el) return;
+      if (window.__lenis) window.__lenis.scrollTo(el, { offset: -84 }); else el.scrollIntoView({ behavior: 'smooth' });
     }
 
     function toggleMobileMenu() {
@@ -1076,7 +1002,6 @@
     // INIT
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
-      selectNeed('build');
       filterWork('all');
       updateCartUI();
       window.addEventListener('storage', updateCartUI);
@@ -1110,6 +1035,31 @@
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       document.querySelectorAll('[data-nav]').forEach(s => spy.observe(s));
+
+      // Scroll reveal: section headings, then their cards rise in one after another.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const items = [];
+        document.querySelectorAll('main section[data-nav]').forEach(sec => {
+          const head = sec.querySelector('.max-w-7xl > div:first-child');
+          if (head) items.push([head, 0]);
+          sec.querySelectorAll('.grid').forEach(g => {
+            if (g === head || head?.contains(g)) return;
+            [...g.children].forEach((c, i) => items.push([c, Math.min(i, 6) * 80]));
+          });
+        });
+        const seen = new IntersectionObserver(entries => entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const el = en.target;
+          el.classList.add('is-in');
+          seen.unobserve(el);
+          // hand transitions back to the component (hover lifts etc.) once the reveal is done
+          setTimeout(() => { el.classList.remove('mt-reveal', 'is-in'); el.style.removeProperty('--rd'); }, 1100 + (parseInt(el.style.getPropertyValue('--rd')) || 0));
+        }), { rootMargin: '0px 0px -8% 0px' });
+        items.forEach(([el, d]) => {
+          if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
+          el.classList.add('mt-reveal'); el.style.setProperty('--rd', d + 'ms'); seen.observe(el);
+        });
+      }
     });
   </script>
   <script type="module" src="/src/slides.js"></script>
