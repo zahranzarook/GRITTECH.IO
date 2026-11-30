@@ -20,6 +20,11 @@ npm run build    # production build in dist/
 - Cover images/videos: put the file in `public/media/` and set `media: '/media/<file>'` in `src/data.js`.
 - Recent work items live in the `work` list in the homepage script.
 
+## Hero (reel under a matte cloth)
+- `src/hero-cloth.js` renders the hero: a WebGL matte cloth with the reel `public/media/hero/hero-reel.mp4` playing underneath it. The pointer lifts the cloth.
+- To change the scenes, edit the list in `tools/make-hero-reel.py`, run it, re-export the poster (`hero-poster.webp`) and update `data-labels` on the hero in `index.html` to match.
+- Fallbacks: reduced motion shows one still frame (no video download); Save-Data skips the video; no WebGL shows the blurred poster.
+
 ## Member area (`/account`)
 - Firebase Authentication (email + password, Google) and Firestore (lite client).
 - Data: `users/{uid}` profile; `purchases`, `projects`, `enrollments` sub-collections are written only by GRIT (admin / Cloud Functions).

@@ -106,51 +106,51 @@
   <main>
 
     <!-- =========================================================
-         HERO — headline + "What are you looking for?" console
+         HERO — a reel of our work playing under a matte cloth (src/hero-cloth.js)
     ========================================================== -->
-    <section id="home" class="relative border-b border-softWhite/10 pt-10 pb-20 sm:pt-16 sm:pb-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <section id="home" class="mt-hero">
+      <div class="mt-hero__screen" data-cloth
+           data-video="/media/hero/hero-reel.mp4" data-poster="/media/hero/hero-poster.webp" data-scene="3.6"
+           data-labels="grittech.io|Websites|Mobile apps|Ads &amp; video|UI elements|AI &amp; automation|Website themes|Mobile apps">
+        <img class="mt-hero__poster" src="/media/hero/hero-poster.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async" />
+        <canvas class="mt-hero__cloth" aria-hidden="true"></canvas>
+        <div class="mt-hero__shade" aria-hidden="true"></div>
 
-          <div class="lg:col-span-7 space-y-8">
-            <span class="mt-pill">GRIT Technologies · Dubai, UAE</span>
-
-            <h1 class="mt-h1 text-5xl sm:text-6xl lg:text-7xl text-softWhite">
-              BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
-            </h1>
-
-            <p class="text-lg sm:text-xl text-softWhite/80 leading-relaxed max-w-xl">
-              Websites and apps for growing businesses. Tools, themes and lessons for people who build.
-            </p>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
-              <a href="#store" class="mt-btn">Browse the Store</a>
-            </div>
-
-            <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Reply within 24 hours</li>
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>UAE-registered company</li>
-              <li class="flex items-center gap-2"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Free downloads</li>
-            </ul>
-          </div>
-
-          <div class="lg:col-span-5">
-            <div class="mt-plate p-6 sm:p-8 space-y-6">
-              <span class="mt-label block">What are you looking for?</span>
-              <div class="mt-seg w-full" role="tablist" id="need-tabs">
-                <button type="button" role="tab" aria-selected="true" data-need="build" onclick="selectNeed('build')">Website / App</button>
-                <button type="button" role="tab" aria-selected="false" data-need="tools" onclick="selectNeed('tools')">Tools</button>
-                <button type="button" role="tab" aria-selected="false" data-need="store" onclick="selectNeed('store')">Themes &amp; UI</button>
-                <button type="button" role="tab" aria-selected="false" data-need="learn" onclick="selectNeed('learn')">Learn</button>
-              </div>
-              <div id="need-well" class="mt-well p-6 space-y-4" aria-live="polite"></div>
-            </div>
-          </div>
-
+        <div class="mt-hero__meta" aria-hidden="true">
+          <span class="mt-hero__now"><i></i><span class="mt-hero__under">Under the cloth ·</span> <b data-cloth-label>grittech.io</b></span>
+          <span class="mt-hero__ticks"><i data-cloth-tick class="is-on"></i><i data-cloth-tick></i><i data-cloth-tick></i><i data-cloth-tick></i><i data-cloth-tick></i><i data-cloth-tick></i><i data-cloth-tick></i><i data-cloth-tick></i></span>
+          <span class="mt-hero__hint"><span class="on-mouse">Move</span><span class="on-touch">Touch</span> to lift the cloth</span>
         </div>
+
+        <div class="mt-hero__body">
+          <span class="mt-pill">GRIT Technologies · Dubai, UAE</span>
+          <h1 class="mt-h1 mt-hero__title text-softWhite">
+            BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
+          </h1>
+          <p class="mt-hero__lede">Websites, apps and AI for growing businesses. Themes and tools for people who build.</p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+            <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
+            <a href="#store" class="mt-btn">Browse the Store</a>
+          </div>
+        </div>
+
+        <nav class="mt-hero__paths" aria-label="I'm looking for">
+          <span class="mt-label mt-hero__paths-label">I'm looking for</span>
+          <button type="button" onclick="openProjectModal('web')"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Website / App</button>
+          <a href="#tools"><svg viewBox="0 0 24 24"><use href="#i-tools"/></svg>Tools</a>
+          <a href="#store"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>Themes &amp; UI</a>
+          <a href="/account/?mode=signup&amp;tab=academy"><svg viewBox="0 0 24 24"><use href="#i-learn"/></svg>Learn free</a>
+        </nav>
       </div>
     </section>
+
+    <!-- Moving strip: what we do, in a glance -->
+    <div class="mt-marquee" aria-label="Websites, mobile apps, AI agents, ads and video, themes, UI kits. Reply within 24 hours. UAE-registered.">
+      <div class="mt-marquee__track" aria-hidden="true">
+        <span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>Ads &amp; Video</span><span>Website Themes</span><span>UI Kits</span><span>Reply in 24h</span><span>UAE-Registered</span>
+        <span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>Ads &amp; Video</span><span>Website Themes</span><span>UI Kits</span><span>Reply in 24h</span><span>UAE-Registered</span>
+      </div>
+    </div>
 
     <!-- =========================================================
          SERVICES — for small businesses
@@ -161,7 +161,6 @@
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">01 // For businesses</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Grow your business<br class="hidden sm:block"/> with the right build.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Pick what you need to see how we build it, step by step.</p>
           </div>
           <a href="#contact" class="mt-btn mt-btn--sm self-start lg:self-auto">Not sure? Ask Us</a>
         </div>
@@ -253,7 +252,7 @@
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">02 // For developers &amp; designers</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Ready-made files<br class="hidden sm:block"/> to build faster.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Themes, UI elements, assets, project files and prompts. Download right after checkout.</p>
+            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Buy once. Download instantly.</p>
           </div>
           <a href="/store/prompt-packs/" class="mt-btn mt-btn--sm self-start lg:self-auto">Start Free →</a>
         </div>
@@ -329,7 +328,7 @@
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">03 // GRIT Tools</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Software you can<br class="hidden sm:block"/> subscribe to.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Apps we build and run ourselves. Join early to get first access.</p>
+            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Join early. Get first access.</p>
           </div>
           <div class="mt-plate !p-4 flex items-center gap-4 self-start md:self-auto">
             <div class="mt-ripple" role="img" aria-label="In development">
@@ -434,7 +433,6 @@
         <div class="space-y-3 mb-12 max-w-2xl">
           <span class="mt-label text-industrialLime block">04 // GRIT Academy</span>
           <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Learn to build.<br/>Start free.</h2>
-          <p class="text-base sm:text-lg text-softWhite/75">Prompt packs, tutorials and starter files for creators. Upgrade when you're ready.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -527,7 +525,6 @@
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">05 // Recent work</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Built at GRIT.</h2>
-            <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Websites, apps and tools we've designed and shipped.</p>
           </div>
           <div class="mt-seg" id="work-filters" role="tablist" aria-label="Filter work">
             <button type="button" role="tab" aria-selected="true" data-work="all" onclick="filterWork('all')">All</button>
@@ -856,14 +853,6 @@
     // =========================================================
     const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
 
-    // Hero console — "What are you looking for?"
-    const needs = {
-      build: { icon: 'i-web',   title: 'A website or app for your business', text: 'From a one-page site to a full mobile app. Designed, built and launched for you.', cta: 'Start a Project →', action: "openProjectModal('web')" },
-      tools: { icon: 'i-tools', title: 'Tools that save you hours',         text: 'Subscribe to apps we build, like NYRA, the AI receptionist that never misses a call.', cta: 'See the Tools →', action: "scrollToSection('tools')" },
-      store: { icon: 'i-grid',  title: 'Themes, UI kits & project files',    text: 'Ready to use and fully editable. Buy once, download instantly.', cta: 'Browse the Store →', action: "scrollToSection('store')" },
-      learn: { icon: 'i-learn', title: 'Learn to build, for free',           text: 'Prompt packs, tutorials and starter files. Go Pro for full courses.', cta: 'Get Free Downloads →', action: "location.href='/account/?mode=signup&tab=academy'" }
-    };
-
     // Recent work (add real projects here; set media to a screenshot or video in /public/media/)
     const work = [
       { type: 'Website', title: 'GRIT Technologies Website', media: '/media/work/grittech-site.webp', text: 'This site: services, store and member area in one matte design.', icon: 'i-web', bar: 'grittech.io', tag: 'Website · Store · Accounts', link: '/', linkText: 'You\'re on it →' },
@@ -871,21 +860,6 @@
       { type: 'Tool', title: 'NYRA AI Receptionist', media: '/media/work/nyra-receptionist.webp', text: 'Answers calls and WhatsApp, books appointments, day and night.', icon: 'i-voice', bar: 'NYRA', tag: 'Voice AI', start: 'nyra', linkText: 'Get NYRA →' },
       { type: 'Creative', title: 'AI Product Ad Campaign', media: '/media/work/ad-campaign.webp', text: 'Launch ads in every format, from one script.', icon: 'i-play', bar: 'Ad campaign', tag: 'Ads & video', start: 'creative', linkText: 'Make mine →' },
     ];
-
-    // =========================================================
-    // HERO CONSOLE
-    // =========================================================
-    function selectNeed(key) {
-      const n = needs[key];
-      if (!n) return;
-      document.querySelectorAll('#need-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.need === key ? 'true' : 'false'));
-      document.getElementById('need-well').innerHTML = `
-        <span class="mt-key text-industrialLime">${icon(n.icon)}</span>
-        <h2 class="font-display font-bold text-xl text-softWhite">${n.title}</h2>
-        <p class="text-sm text-softWhite/75 leading-relaxed">${n.text}</p>
-        <button type="button" onclick="${n.action}" class="w-full mt-btn mt-btn--primary mt-btn--sm">${n.cta}</button>
-      `;
-    }
 
     // =========================================================
     // RECENT WORK
@@ -1076,7 +1050,6 @@
     // INIT
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
-      selectNeed('build');
       filterWork('all');
       updateCartUI();
       window.addEventListener('storage', updateCartUI);
@@ -1110,8 +1083,34 @@
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       document.querySelectorAll('[data-nav]').forEach(s => spy.observe(s));
+
+      // Scroll reveal: section headings, then their cards rise in one after another.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const items = [];
+        document.querySelectorAll('main section[data-nav]').forEach(sec => {
+          const head = sec.querySelector('.max-w-7xl > div:first-child');
+          if (head) items.push([head, 0]);
+          sec.querySelectorAll('.grid').forEach(g => {
+            if (g === head || head?.contains(g)) return;
+            [...g.children].forEach((c, i) => items.push([c, Math.min(i, 6) * 80]));
+          });
+        });
+        const seen = new IntersectionObserver(entries => entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const el = en.target;
+          el.classList.add('is-in');
+          seen.unobserve(el);
+          // hand transitions back to the component (hover lifts etc.) once the reveal is done
+          setTimeout(() => { el.classList.remove('mt-reveal', 'is-in'); el.style.removeProperty('--rd'); }, 1100 + (parseInt(el.style.getPropertyValue('--rd')) || 0));
+        }), { rootMargin: '0px 0px -8% 0px' });
+        items.forEach(([el, d]) => {
+          if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
+          el.classList.add('mt-reveal'); el.style.setProperty('--rd', d + 'ms'); seen.observe(el);
+        });
+      }
     });
   </script>
   <script type="module" src="/src/slides.js"></script>
+  <script type="module" src="/src/hero-cloth.js"></script>
 </body>
 </html>
