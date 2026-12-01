@@ -27,6 +27,12 @@ npm run build    # production build in dist/
 - Rules live in `firestore.rules` and publish automatically when they change on `main`.
 - Local preview with sample data: `npm run dev`, then open `/account/?demo`.
 
+## Insights dashboard (`/admin`)
+- Opens only for a verified **@grittech.io** account (checked in the page and again in `firestore.rules`). `/admin/?demo` shows sample data.
+- `src/track.js` counts visits without cookies or personal data: `stats/{YYYY-MM-DD}` (Dubai time) holds views, visitors, pages, time zones (shown as countries), sources and devices. Only counts on grittech.io / grittech-io.web.app, never on previews or localhost.
+- Homepage forms (Start a Project, waitlists/notify, contact) save to `leads`. The dashboard merges members + leads into one email list with CSV export.
+- After changing `firestore.rules`, publish them in the Firebase console (Firestore → Rules) before merging.
+
 ## Structure
 - `index.html` — homepage markup and page script
 - `account/index.html` + `src/account.js` — member sign-in and dashboard
