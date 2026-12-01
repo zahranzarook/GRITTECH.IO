@@ -3,6 +3,7 @@
 // Stage 2 (payments) fills users/{uid}/purchases; services fill users/{uid}/projects;
 // Stage 3 (courses) fills users/{uid}/enrollments. The dashboard already reads all three.
 import { auth, db, isConfigured } from './firebase.js';
+import './track.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,

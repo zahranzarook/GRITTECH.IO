@@ -17,7 +17,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/main.css" />
   <!-- Instant navigation: supporting browsers quietly pre-load a page when the visitor hovers or presses on its link. -->
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/account/*"}},{"not":{"selector_matches":"[target=_blank], [download]"}}]},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/account/*"}},{"not":{"href_matches":"/admin/*"}},{"not":{"selector_matches":"[target=_blank], [download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="selection:bg-industrialLime selection:text-obsidian">
 
@@ -961,32 +961,42 @@
     }
 
     // Forms are simulated until the backend is connected.
+    // Forms save to the email list (leads) via src/track.js. Email delivery comes later.
+    const formData = form => Object.fromEntries(new FormData(form));
+    const save = data => (window.saveLead ? window.saveLead(data) : Promise.reject(new Error('not ready')));
+    const failed = () => showToast('Could not send. Please try again, or call +971 54 560 5512.');
+
     function handleModalProjectSubmit(e) {
       e.preventDefault();
-      closeModal('project-modal');
-      e.target.reset();
-      showToast('Got it! We will reply within 24 hours.');
+      const f = e.target, d = formData(f);
+      const type = f.querySelector('[name=type]');
+      save({ kind: 'enquiry', email: d.email, name: d.name, message: d.message, need: type.options[type.selectedIndex].text, topic: 'Start a project' })
+        .then(() => { closeModal('project-modal'); f.reset(); showToast('Got it! We will reply within 24 hours.'); })
+        .catch(failed);
     }
 
     function handleNotifySubmit(e) {
       e.preventDefault();
-      closeModal('notify-modal');
-      e.target.reset();
-      showToast("You're on the list. Check your inbox.");
+      const f = e.target, d = formData(f);
+      save({ kind: /free/i.test(d.topic) ? 'newsletter' : 'waitlist', email: d.email, topic: d.topic })
+        .then(() => { closeModal('notify-modal'); f.reset(); showToast("You're on the list. Check your inbox."); })
+        .catch(failed);
     }
 
     function handleContactSubmit(e) {
       e.preventDefault();
       const form = document.getElementById('contact-form');
       const loader = document.getElementById('contact-loader');
+      const d = formData(form);
       form.classList.add('hidden');
       loader.classList.remove('hidden');
-      setTimeout(() => {
+      const done = ok => {
         loader.classList.add('hidden');
         form.classList.remove('hidden');
-        form.reset();
-        showToast('Message sent. We will reply within 24 hours.');
-      }, 1400);
+        if (ok) { form.reset(); showToast('Message sent. We will reply within 24 hours.'); } else failed();
+      };
+      save({ kind: 'contact', email: d.email, name: d.name, message: d.message, need: d.need, timeline: d.timeline, topic: d.pathway + (d.nda ? ' · NDA requested' : '') })
+        .then(() => done(true)).catch(() => done(false));
     }
 
     let toastTimeout;
