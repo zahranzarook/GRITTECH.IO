@@ -113,7 +113,7 @@ export const STORE = [
     perks: ['Fully responsive', 'Easy to rebrand', 'Setup guide included', 'Free updates'],
   },
   {
-    slug: 'app-themes', cat: 'apps', icon: 'i-app', name: 'App Themes', media: ['/media/store/bite-app-1.webp', '/media/store/bite-app.mp4'],
+    slug: 'app-themes', cat: 'apps', icon: 'i-app', name: 'App Themes', media: slides('app-themes'),
     title: 'App themes you can tap through.',
     tagline: 'Complete mobile app designs with working screens. Try the demo on your phone, then make it yours.',
     card: 'Mobile app UIs for ordering, booking and more.',
