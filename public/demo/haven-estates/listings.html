@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listings | Haven Estates</title>
+<meta name="description" content="Browse homes to buy, rent or reserve off-plan. Filter by price and type, switch between grid, list and map.">
+<meta name="theme-color" content="#0E0F10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Listings | Haven Estates">
+<meta property="og:description" content="Browse homes to buy, rent or reserve off-plan. Filter by price and type, switch between grid, list and map.">
+<meta property="og:image" content="assets/img/hero.webp">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('has-motion')</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="logo" href="index.html" aria-label="Haven Estates, home"><svg class="icon " aria-hidden="true"><use href="#i-logo-mark"/></svg><span>Haven Estates</span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="listings.html?mode=buy">Buy</a>
+      <a href="listings.html?mode=rent">Rent</a>
+      <a href="listings.html?mode=offplan">Off-plan</a>
+      <a href="index.html#areas">Areas</a>
+      <a href="index.html#agents">Agents</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav__cta">
+      <a class="btn btn--primary btn--sm" href="index.html#valuation">List your property</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu"><svg class="icon " aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only">Open menu</span></button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <nav aria-label="Mobile">
+    <a href="listings.html?mode=buy">Buy</a>
+    <a href="listings.html?mode=rent">Rent</a>
+    <a href="listings.html?mode=offplan">Off-plan</a>
+    <a href="index.html#areas">Areas</a>
+    <a href="index.html#agents">Agents</a>
+    <a href="contact.html">Contact</a>
+    <a href="index.html#valuation">List your property</a>
+  </nav>
+  <div class="menu__foot"><span>hello@haven.example</span><span>+1 555 010 2300</span></div>
+</div>
+<main id="main">
+<section class="page-head"><div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Listings</span></nav>
+  <h1 class="reveal-lines">Find your home</h1>
+  <p>Filter by price and type. Cards glide to their new place as you refine.</p>
+</div></section>
+<section class="section theme-light" style="padding-block-start:clamp(2rem,4vw,3.5rem)" data-listings>
+  <div class="container">
+    <div class="toolbar">
+      <div class="toolbar__row">
+        <div class="segmented" role="radiogroup" aria-label="Listing type" data-seg>
+          <span class="segmented__thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-mode="buy">Buy</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="rent" tabindex="-1">Rent</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="offplan" tabindex="-1">Off-plan</button>
+        </div>
+        <div class="range-box">
+          <div class="range-box__head"><span id="price-l">Price</span><b data-price-label>$0 to $5M+</b></div>
+          <div class="dual" role="group" aria-labelledby="price-l">
+            <input type="range" data-lo min="0" max="5000000" step="50000" value="0" aria-label="Minimum price">
+            <input type="range" data-hi min="0" max="5000000" step="50000" value="5000000" aria-label="Maximum price">
+          </div>
+        </div>
+        <div class="view-toggle" role="group" aria-label="Layout">
+          <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon " aria-hidden="true"><use href="#i-grid"/></svg></button>
+          <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon " aria-hidden="true"><use href="#i-list"/></svg></button>
+          <button type="button" data-view="map" aria-pressed="false" aria-label="Show map"><svg class="icon " aria-hidden="true"><use href="#i-map"/></svg></button>
+        </div>
+      </div>
+      <div class="toolbar__row"><div class="chips" data-types role="group" aria-label="Property type"></div></div>
+    </div>
+    <div class="results-bar"><p data-results aria-live="polite"></p>
+      <div><label class="sr-only" for="sort">Sort by</label><select class="select" id="sort" data-sort><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="new">Newest</option></select></div></div>
+    <div class="listings-layout" data-layout>
+      <div><div class="card-grid" data-grid></div><nav class="pagination" data-pag aria-label="Pagination"></nav></div>
+      <aside class="listings-map" aria-label="Map of results"><div data-map="listings"></div></aside>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="news">
+        <a class="logo" href="index.html" aria-label="Haven Estates, home"><svg class="icon " aria-hidden="true"><use href="#i-logo-mark"/></svg><span>Haven Estates</span></a>
+        <p>One short email a month with new listings and market notes.</p>
+        <form class="newsletter" data-validate novalidate aria-label="Newsletter">
+          <div class="field"><label class="sr-only" for="nl-email">Email address</label><input class="input" id="nl-email" name="email" type="email" placeholder="Your email" autocomplete="email" required></div>
+          <button class="btn btn--primary" type="submit">Subscribe</button>
+          <div class="form-success" tabindex="-1" role="status"><p>You are on the list. Watch for the next issue.</p></div>
+        </form>
+      </div>
+      <div><h4>Explore</h4><ul><li><a href="listings.html?mode=buy">Buy</a></li><li><a href="listings.html?mode=rent">Rent</a></li><li><a href="listings.html?mode=offplan">Off-plan</a></li><li><a href="index.html#areas">Areas</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="index.html#agents">Agents</a></li><li><a href="index.html#valuation">Free valuation</a></li><li><a href="contact.html">Contact</a></li><li><a href="contact.html#faq">FAQ</a></li></ul></div>
+      <div><h4>Visit</h4><ul><li>12 Meridian Row</li><li>Mon to Sat, 9:00 to 18:00</li><li><a href="tel:+15550102300">+1 555 010 2300</a></li><li><a href="mailto:hello@haven.example">hello@haven.example</a></li></ul></div>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; <span data-year>2026</span> Haven Estates. All rights reserved.</span>
+      <ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Cookies</a></li></ul>
+      <div class="socials"><a href="#" aria-label="Instagram"><svg class="icon " aria-hidden="true"><use href="#i-instagram"/></svg></a><a href="#" aria-label="LinkedIn"><svg class="icon " aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="#" aria-label="Facebook"><svg class="icon " aria-hidden="true"><use href="#i-facebook"/></svg></a><a href="#" aria-label="X"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></a></div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/card.js" defer></script>
+<script src="assets/js/floorpicker.js" defer></script>
+<script src="assets/js/map.js" defer></script>
+<script src="assets/js/compare.js" defer></script>
+<script src="assets/js/mortgage.js" defer></script>
+<script src="assets/js/listings.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

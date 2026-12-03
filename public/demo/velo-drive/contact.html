@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Velo Drive</title>
+<meta name="description" content="Contact Velo Drive: branches, opening hours, a contact form and answers to common questions.">
+<meta name="theme-color" content="#0D0E10">
+<meta property="og:title" content="Contact | Velo Drive">
+<meta property="og:description" content="Contact Velo Drive: branches, opening hours, a contact form and answers to common questions.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@200;300;400;600&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<main id="main">
+<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav><h1>Talk to a real person.</h1><p>Bookings, chauffeur quotes, corporate accounts or a lost glove. We reply within the hour.</p></div></section>
+<section class="section is-light" style="padding-block-start:clamp(2.5rem,5vw,4rem)">
+<div class="container contact-grid">
+  <div class="card-box"><form id="cform" novalidate>
+    <div class="form-grid">
+      <div class="fld"><label for="c-name">Full name</label><input class="inp" id="c-name" name="name" autocomplete="name" required><span class="err">Please enter your name.</span></div>
+      <div class="fld"><label for="c-email">Email</label><input class="inp" id="c-email" name="email" type="email" autocomplete="email" required><span class="err">Enter a valid email address.</span></div>
+      <div class="fld"><label for="c-phone">Phone (optional)</label><input class="inp" id="c-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="fld"><label for="c-topic">Topic</label><select class="inp" id="c-topic" name="topic"><option>New booking</option><option>Change a booking</option><option>Chauffeur service</option><option>Long-term rental</option><option>Corporate account</option><option>Something else</option></select></div>
+      <div class="fld full"><label for="c-msg">Message</label><textarea class="inp" id="c-msg" name="msg" required></textarea><span class="err">Tell us a little more (10 characters or more).</span></div>
+    </div>
+    <div style="margin-block-start:1.6rem"><button class="btn" type="submit">Send message</button></div>
+    <p class="form-ok" id="cok" role="status">Thanks. Your message is with our team and we will reply within the hour.</p>
+  </form></div>
+  <div style="display:grid;gap:1.5rem">
+    <div class="card-box"><h2 style="font-size:1.4rem;margin-block-end:1.4rem">Branches</h2><div id="branches"></div></div>
+    <div class="card-box"><h2 style="font-size:1.4rem">Opening hours</h2><dl class="hours"><div><dt>Monday to Friday</dt><dd>07:00 - 22:00</dd></div><div><dt>Saturday</dt><dd>08:00 - 20:00</dd></div><div><dt>Sunday</dt><dd>09:00 - 18:00</dd></div><div><dt>Airport and phone support</dt><dd>24 hours</dd></div></dl>
+      <p style="margin-block-start:1.2rem"><a class="link" href="tel:+10000000000">+1 (000) 000-0000</a></p></div>
+  </div>
+</div></section>
+<section class="section" id="faq"><div class="container faq-wrap"><div class="section-head"><h2>Before you write.</h2><p>The questions we get most.</p></div><div class="faq" id="faqList"></div></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/fleet-data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/contact.js" defer></script>
+</body>
+</html>

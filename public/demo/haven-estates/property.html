@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property | Haven Estates</title>
+<meta name="description" content="A Haven Estates listing.">
+<meta name="theme-color" content="#0E0F10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Property | Haven Estates">
+<meta property="og:description" content="A Haven Estates listing.">
+<meta property="og:image" content="assets/img/hero.webp">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('has-motion')</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="logo" href="index.html" aria-label="Haven Estates, home"><svg class="icon " aria-hidden="true"><use href="#i-logo-mark"/></svg><span>Haven Estates</span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="listings.html?mode=buy">Buy</a>
+      <a href="listings.html?mode=rent">Rent</a>
+      <a href="listings.html?mode=offplan">Off-plan</a>
+      <a href="index.html#areas">Areas</a>
+      <a href="index.html#agents">Agents</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav__cta">
+      <a class="btn btn--primary btn--sm" href="index.html#valuation">List your property</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu"><svg class="icon " aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only">Open menu</span></button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <nav aria-label="Mobile">
+    <a href="listings.html?mode=buy">Buy</a>
+    <a href="listings.html?mode=rent">Rent</a>
+    <a href="listings.html?mode=offplan">Off-plan</a>
+    <a href="index.html#areas">Areas</a>
+    <a href="index.html#agents">Agents</a>
+    <a href="contact.html">Contact</a>
+    <a href="index.html#valuation">List your property</a>
+  </nav>
+  <div class="menu__foot"><span>hello@haven.example</span><span>+1 555 010 2300</span></div>
+</div>
+<main id="main" data-property>
+<section class="page-head" style="padding-block-end:2rem"><div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="listings.html">Listings</a><span aria-hidden="true">/</span><span data-p="crumb">Property</span></nav>
+  <div class="prop-head">
+    <div><p class="chip" style="color:rgba(237,235,230,.7);border-color:rgba(237,235,230,.2);margin-block-end:1.2rem" data-p="mode">For sale</p><h1 data-p="title" style="font-size:clamp(2.4rem,6vw,5rem);max-inline-size:18ch">Property</h1><p data-p="address"></p></div>
+    <p class="price" data-p="price"></p>
+  </div>
+</div></section>
+<section class="section section--tight" style="padding-block-start:1rem">
+  <div class="container stack" style="--space-4:2rem">
+    <div class="gallery" data-p="gallery"></div>
+    <dl class="facts" data-p="facts"></dl>
+  </div>
+</section>
+<section class="section theme-light" data-s="main">
+  <div class="container prop-layout">
+    <div class="prop-main">
+      <section><h2>About this home</h2><div class="prose" data-p="desc"></div></section>
+      <section><h2>Amenities</h2><ul class="amenities" data-p="amenities"></ul></section>
+      <section data-s="plan"><h2>Floor plan</h2><svg class="plan plan-static" viewBox="0 0 560 360" role="img" aria-label="Typical floor plan showing living room, kitchen, two bedrooms, bathroom and terrace">
+  <rect class="wall" x="20" y="20" width="520" height="300"/>
+  <path class="room" d="M290 20V210H20M290 130H540M390 130V320M290 210H390M180 210V320"/>
+  <path class="room" d="M20 210H180"/>
+  <rect class="room" x="540" y="40" width="0" height="0"/>
+  <text class="label" x="155" y="108">Living and dining</text><text class="label label-sm" x="155" y="126">7.2 x 5.4 m</text>
+  <text class="label" x="415" y="68">Kitchen</text><text class="label label-sm" x="415" y="86">4.1 x 3.2 m</text>
+  <text class="label" x="465" y="232">Bedroom 2</text><text class="label label-sm" x="465" y="250">3.6 x 3.4 m</text>
+  <text class="label" x="100" y="268">Main bedroom</text><text class="label label-sm" x="100" y="286">4.2 x 3.8 m</text>
+  <text class="label" x="285" y="270">Bath</text><text class="label label-sm" x="285" y="288">2.6 x 2.2 m</text>
+  <text class="label" x="340" y="168">Hall</text>
+  <rect class="room" x="20" y="320" width="270" height="22" rx="3"/><text class="label label-sm" x="155" y="335">Terrace</text>
+</svg><p class="small muted" style="margin-block-start:.8rem">Typical layout. Dimensions are approximate.</p></section>
+    </div>
+    <aside aria-label="Contact the agent">
+      <form class="agent-card" data-validate novalidate>
+        <div class="agent-card__who"><img data-p="agentImg" src="assets/img/agent-01.webp" alt="" width="896" height="1120"><div><b data-p="agentName"></b><span data-p="agentRole"></span></div></div>
+        <a class="btn btn--block" data-p="agentPhone" href="#"><svg class="icon " aria-hidden="true"><use href="#i-phone"/></svg> Call</a>
+        <div class="field"><label for="a-name">Full name</label><input class="input" id="a-name" name="name" required autocomplete="name"></div>
+        <div class="field"><label for="a-email">Email</label><input class="input" id="a-email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="a-msg">Message</label><textarea class="textarea" id="a-msg" name="message" required></textarea></div>
+        <button class="btn btn--primary btn--block" type="submit">Request a viewing</button>
+        <div class="form-success" tabindex="-1" role="status"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg><h3>Request sent</h3><p class="muted">Your agent will reply within a few hours.</p></div>
+      </form>
+    </aside>
+  </div>
+</section>
+<section class="section" data-s="floors" hidden aria-labelledby="fp-title"><div class="container">
+  <div class="section__head"><h2 id="fp-title" class="reveal-lines">View floor</h2><p>Pick a level to see which units are available and what they cost.</p></div>
+  <div data-floorpicker data-floors="16" data-image="tower"></div></div></section>
+<section class="section" data-s="compare" hidden aria-labelledby="cmp-title"><div class="container">
+  <div class="section__head"><h2 id="cmp-title" class="reveal-lines">Day and night</h2><p>Drag the handle to see the house change with the light.</p></div>
+  <div class="compare" role="group" aria-label="Day and night comparison">
+    <img src="assets/img/compare-day.webp" alt="Villa in daylight" width="1365" height="768" loading="lazy">
+    <div class="compare__top"><img src="assets/img/compare-night.webp" alt="The same villa at night" width="1365" height="768" loading="lazy"></div>
+    <span class="compare__tag compare__tag--a">Day</span><span class="compare__tag compare__tag--b">Night</span>
+    <div class="compare__handle" role="slider" tabindex="0" aria-label="Move from day to night" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="compare__knob"><svg class="icon " aria-hidden="true"><use href="#i-compare"/></svg></span></div>
+  </div></div></section>
+<section class="section" data-s="mortgage" hidden aria-labelledby="mort-title"><div class="container">
+  <div class="section__head"><h2 id="mort-title" class="reveal-lines">Mortgage calculator</h2><p>Move the sliders to see an estimated monthly payment.</p></div>
+  <div class="mortgage" data-mortgage>
+    <div class="mortgage__controls">
+      <div class="slider-row"><div class="slider-row__head"><label for="m-price">Property price</label><output data-out="price" for="m-price"></output></div><input class="range" id="m-price" name="price" type="range" min="50000" max="5000000" step="5000" value="695000"></div>
+      <div class="slider-row"><div class="slider-row__head"><label for="m-dep">Deposit</label><output data-out="deposit" for="m-dep"></output></div><input class="range" id="m-dep" name="deposit" type="range" min="5" max="60" step="1" value="20"></div>
+      <div class="slider-row"><div class="slider-row__head"><label for="m-term">Term</label><output data-out="term" for="m-term"></output></div><input class="range" id="m-term" name="term" type="range" min="5" max="35" step="1" value="25"></div>
+      <div class="slider-row"><div class="slider-row__head"><label for="m-rate">Interest rate</label><output data-out="rate" for="m-rate"></output></div><input class="range" id="m-rate" name="rate" type="range" min="1" max="12" step="0.1" value="5.5"></div>
+    </div>
+    <div class="mortgage__result">
+      <div><p class="muted small">Estimated monthly payment</p><p class="mortgage__pay" data-pay>$0<small> / month</small></p></div>
+      <div class="bar" aria-hidden="true"><span class="b1"></span><span class="b2"></span></div>
+      <dl><div><dt><i style="background:var(--text)"></i>Loan amount</dt><dd data-loan></dd></div><div><dt><i style="background:var(--muted)"></i>Total interest</dt><dd data-interest></dd></div><div><dt>Total repaid</dt><dd data-total></dd></div></dl>
+      <p class="small muted">Illustrative estimate only. It is not an offer of credit.</p>
+      <span class="sr-only" role="status" data-live></span>
+    </div>
+  </div></div></section>
+<section class="section" data-s="similar" aria-labelledby="sim-title"><div class="container">
+  <div class="section__head"><h2 id="sim-title" class="reveal-lines">Similar homes</h2><p>More places that suit the same brief.</p></div>
+  <div class="card-grid" data-p="similar" data-stagger></div></div></section>
+<dialog class="lightbox" aria-label="Photo gallery">
+  <div class="lightbox__bar"><span data-lb-count></span><button class="btn-round" type="button" data-lb-close aria-label="Close gallery"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="lightbox__stage"><img data-lb-img src="" alt=""></div>
+  <div class="lightbox__nav"><button class="btn-round" type="button" data-lb-prev aria-label="Previous photo"><svg class="icon icon-flip" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><button class="btn-round" type="button" data-lb-next aria-label="Next photo"><svg class="icon icon-flip" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
+</dialog>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="news">
+        <a class="logo" href="index.html" aria-label="Haven Estates, home"><svg class="icon " aria-hidden="true"><use href="#i-logo-mark"/></svg><span>Haven Estates</span></a>
+        <p>One short email a month with new listings and market notes.</p>
+        <form class="newsletter" data-validate novalidate aria-label="Newsletter">
+          <div class="field"><label class="sr-only" for="nl-email">Email address</label><input class="input" id="nl-email" name="email" type="email" placeholder="Your email" autocomplete="email" required></div>
+          <button class="btn btn--primary" type="submit">Subscribe</button>
+          <div class="form-success" tabindex="-1" role="status"><p>You are on the list. Watch for the next issue.</p></div>
+        </form>
+      </div>
+      <div><h4>Explore</h4><ul><li><a href="listings.html?mode=buy">Buy</a></li><li><a href="listings.html?mode=rent">Rent</a></li><li><a href="listings.html?mode=offplan">Off-plan</a></li><li><a href="index.html#areas">Areas</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="index.html#agents">Agents</a></li><li><a href="index.html#valuation">Free valuation</a></li><li><a href="contact.html">Contact</a></li><li><a href="contact.html#faq">FAQ</a></li></ul></div>
+      <div><h4>Visit</h4><ul><li>12 Meridian Row</li><li>Mon to Sat, 9:00 to 18:00</li><li><a href="tel:+15550102300">+1 555 010 2300</a></li><li><a href="mailto:hello@haven.example">hello@haven.example</a></li></ul></div>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; <span data-year>2026</span> Haven Estates. All rights reserved.</span>
+      <ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Cookies</a></li></ul>
+      <div class="socials"><a href="#" aria-label="Instagram"><svg class="icon " aria-hidden="true"><use href="#i-instagram"/></svg></a><a href="#" aria-label="LinkedIn"><svg class="icon " aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="#" aria-label="Facebook"><svg class="icon " aria-hidden="true"><use href="#i-facebook"/></svg></a><a href="#" aria-label="X"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></a></div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/card.js" defer></script>
+<script src="assets/js/floorpicker.js" defer></script>
+<script src="assets/js/map.js" defer></script>
+<script src="assets/js/compare.js" defer></script>
+<script src="assets/js/mortgage.js" defer></script>
+<script src="assets/js/property.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
