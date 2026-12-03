@@ -56,11 +56,6 @@
     ],
     "redirects": [
       {
-        "source": "/demo/:name",
-        "destination": "/demo/:name/",
-        "type": 301
-      },
-      {
         "source": "/market/ui-elements/library",
         "destination": "/market/ui-elements/",
         "type": 301
