@@ -14,3 +14,5 @@ dist/
 /licence/
 /faq/
 downloads/
+# Protected demos, generated from demo-src/ by scripts/protect-demos.mjs
+/public/demo/

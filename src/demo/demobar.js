@@ -1,4 +1,5 @@
 // GRIT live-demo bar shown on top of every theme / app demo. Not part of the product itself.
+import './guard.js'; // demo works only on GRIT's own hosts (see guard.js)
 const CSS = `
 .gritbar{position:relative;z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#101211;color:#e9ece7;font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;border-bottom:1px solid rgba(233,236,231,.08)}
 .gritbar__tag{flex:none;padding:4px 9px;border-radius:99px;background:#83a94b;color:#101211;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
