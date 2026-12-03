@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velo Drive | Premium car rental, economy to luxury</title>
+<meta name="description" content="Rent economy, SUV, luxury, sports and electric cars, with or without a chauffeur. Free delivery, insurance included, no hidden fees.">
+<meta name="theme-color" content="#0D0E10">
+<meta property="og:title" content="Velo Drive | Premium car rental, economy to luxury">
+<meta property="og:description" content="Rent economy, SUV, luxury, sports and electric cars, with or without a chauffeur. Free delivery, insurance included, no hidden fees.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@200;300;400;600&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preload" as="image" href="assets/img/cars/exec-side-graphite.webp" type="image/webp">
+</head>
+<body data-page="home">
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-ghost" aria-hidden="true">VELO</div>
+  <div class="container hero-copy">
+    <h1 id="hero-title">Drive the one you actually want.</h1>
+    <div class="hero-meta">
+      <p>Economy to luxury, with or without a chauffeur. Delivered, insured and ready when you are.</p>
+      <a class="btn" href="fleet.html">Explore the fleet <svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div class="hero-stage" id="heroStage"></div>
+  <span class="label hero-scroll" aria-hidden="true">Scroll</span>
+
+  <div class="bw" id="bw">
+    <div class="container">
+      <form class="bw-in" aria-label="Find a car" novalidate>
+        <div class="field"><label for="w-pickup">Pick-up location</label><select id="w-pickup" name="pickup"></select></div>
+        <div class="field"><label for="w-dropoff">Drop-off location</label><select id="w-dropoff" name="dropoff"></select></div>
+        <div class="field"><label for="w-pdate">Pick-up date and time</label><div class="dt"><input id="w-pdate" name="pDate" type="text" placeholder="Select date"><select name="pTime" aria-label="Pick-up time"></select></div></div>
+        <div class="field"><label for="w-rdate">Return date and time</label><div class="dt"><input id="w-rdate" name="rDate" type="text" placeholder="Select date"><select name="rTime" aria-label="Return time"></select></div></div>
+        <button class="btn" type="submit">Find a car</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<section class="brands" aria-label="Makes in our fleet">
+  <div class="brands-track" id="brands">
+    <span>Aurelia</span><span>Nordwerk</span><span>Kestrel</span><span>Monarch</span><span>Sol&egrave;ne</span><span>Vanta</span><span>Halden</span><span>Orsa</span>
+  </div>
+</section>
+
+<!-- FLEET BY CATEGORY -->
+<section class="section is-light" id="categories" aria-labelledby="cat-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="cat-title" data-reveal>A car for every kind of trip.</h2>
+      <p data-reveal>Five categories, one standard of preparation. Every car is detailed, inspected and fuelled before it reaches you.</p>
+    </div>
+    <div role="tablist" aria-label="Fleet categories" class="cat-tabs" id="catTabs" data-reveal><span class="cat-pill" aria-hidden="true"></span></div>
+    <div class="cat-stage">
+      <div class="stage" id="catStage" role="group" aria-roledescription="car preview" aria-live="polite">
+        <span class="label stage-count" id="catCount" style="color:#8A8F98"></span>
+        <div class="stage-nav"><button class="icon-btn" id="catPrev" aria-label="Previous car"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 6l-6 6 6 6"/></svg></button><button class="icon-btn" id="catNext" aria-label="Next car"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="cat-info">
+        <span class="label" id="catTag"></span>
+        <h3 id="catName" style="margin-top:.6rem"></h3>
+        <p class="tagline" id="catDesc"></p>
+        <div class="spec-list" id="catSpecs"></div>
+        <div class="price-row">
+          <div class="price"><span id="catPrice">0</span><small>/ day</small></div>
+          <a class="btn" id="catReserve" href="booking.html">Reserve</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAROUSEL -->
+<section class="section" id="carousel-sec" aria-labelledby="car-title" style="overflow:clip">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="car-title" data-reveal>The whole line-up. Drag to browse.</h2>
+      <p data-reveal>Twelve cars, no filler. Swipe, drag or use the arrow keys.</p>
+    </div>
+  </div>
+  <div class="carousel" id="carousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Fleet carousel. Use the left and right arrow keys to move.">
+    <div class="car-track" id="carTrack"></div>
+  </div>
+  <div class="container carousel-bar">
+    <div class="progress" aria-hidden="true"><i id="carBar"></i></div>
+    <button class="icon-btn" id="carPrev" aria-label="Scroll fleet back"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 6l-6 6 6 6"/></svg></button>
+    <button class="icon-btn" id="carNext" aria-label="Scroll fleet forward"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how is-light" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="how-title" data-reveal>From screen to steering wheel in four steps.</h2>
+      <p data-reveal>Scroll and the car follows. Most bookings take under a minute.</p>
+    </div>
+    <div class="road" id="road" aria-hidden="true">
+      <svg class="road-svg" viewBox="0 0 1000 150" fill="none" preserveAspectRatio="xMidYMid meet">
+        <path id="roadPath" class="road-base" d="M0 96 C 110 36, 230 36, 330 92 S 560 150, 660 96 S 880 30, 1000 82"/>
+        <path id="roadDone" class="road-done" d="M0 96 C 110 36, 230 36, 330 92 S 560 150, 660 96 S 880 30, 1000 82"/>
+        <g id="roadDots"></g>
+      </svg>
+      <div class="road-car" id="roadCar"><img src="assets/img/cars/sedan-side.webp" alt="" width="400" height="140" loading="lazy"></div>
+    </div>
+    <ol class="steps" id="steps">
+      <li class="step"><div class="num">01</div><h3>Choose dates and place</h3><p>Pick where and when. We deliver to your door or you collect from any branch.</p></li>
+      <li class="step"><div class="num">02</div><h3>Pick your car</h3><p>Filter by category, seats or fuel. Prices are per day, taxes included.</p></li>
+      <li class="step"><div class="num">03</div><h3>Add what you need</h3><p>Child seat, extra driver, zero-excess cover. Tick it, we fit it.</p></li>
+      <li class="step"><div class="num">04</div><h3>Drive away</h3><p>Show your licence, take the keys. Return it anywhere in our network.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="section" id="plans" aria-labelledby="plans-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="plans-title" data-reveal>Rent by the day, or by the season.</h2>
+      <div class="toggle" data-reveal>
+        <span id="tg-a" class="on">Pay as you go</span>
+        <button type="button" role="switch" aria-checked="false" aria-labelledby="tg-a tg-b" id="billing"></button>
+        <span id="tg-b">Prepay and save 12%</span>
+      </div>
+    </div>
+    <div class="grid plans" id="planGrid">
+      <article class="plan" data-reveal data-base="49"><h3>Daily</h3><div><div class="price"><span data-p>$49</span><small>/ day</small></div><p class="save"></p></div>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Economy to luxury</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>200 km included per day</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free cancellation, 24 h</li></ul>
+        <a class="btn btn--ghost" href="booking.html">Choose daily</a></article>
+      <article class="plan" data-reveal data-base="42"><h3>Weekly</h3><div><div class="price"><span data-p>$42</span><small>/ day</small></div><p class="save"></p></div>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>8% off from 7 days</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Unlimited kilometres</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>One free swap</li></ul>
+        <a class="btn btn--ghost" href="booking.html">Choose weekly</a></article>
+      <article class="plan is-featured" data-reveal data-base="35"><span class="badge">Best value</span><h3>Monthly</h3><div><div class="price"><span data-p>$35</span><small>/ day</small></div><p class="save"></p></div>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>18% off from 28 days</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Servicing and tyres covered</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Monthly swap, any category</li></ul>
+        <a class="btn" href="booking.html">Choose monthly</a></article>
+      <article class="plan" data-reveal data-base="290"><h3>Chauffeur</h3><div><div class="price"><span data-p>$290</span><small>/ day</small></div><p class="save"></p></div>
+        <ul><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Licensed, vetted driver</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Executive sedan or van</li><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Airport meet and greet</li></ul>
+        <a class="btn btn--ghost" href="booking.html">Book a chauffeur</a></article>
+    </div>
+    <p class="muted" style="margin-top:1.5rem;font-size:.85rem">Prices are placeholders for the demo. Edit them in the markup or fleet data.</p>
+  </div>
+</section>
+
+<!-- CHAUFFEUR -->
+<section class="section is-light" id="chauffeur" aria-labelledby="ch-title">
+  <div class="container split">
+    <figure class="editorial" data-parallax><img src="assets/img/editorial/chauffeur.webp" alt="A chauffeur in a dark suit holds open the rear door of a black sedan at dusk" width="1376" height="768" loading="lazy"></figure>
+    <div>
+      <h2 id="ch-title" data-reveal>Arrive rested. Someone else drives.</h2>
+      <p class="lead" data-reveal>Licensed chauffeurs, cars that are always spotless and a driver who already knows the quiet route.</p>
+      <ul class="ticks" data-reveal>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Flight tracking and free waiting time</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fixed price, agreed before you travel</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Water, chargers and Wi-Fi in every car</li>
+      </ul>
+      <a class="btn" href="booking.html" data-reveal>Request a chauffeur</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="why-title" data-reveal>Nothing hidden. Nothing to chase.</h2>
+      <p data-reveal>The price you see is the price you pay. Here is what is already in it.</p>
+    </div>
+    <div class="grid why">
+      <div class="why-item" data-reveal><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Insurance included</h3><p>Comprehensive cover on every rental. Add zero-excess for peace of mind.</p></div>
+      <div class="why-item" data-reveal><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><h3>Free delivery</h3><p>We bring the car to your door, hotel or terminal within our service area.</p></div>
+      <div class="why-item" data-reveal><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><path d="M4 13h3v5H4z M17 13h3v5h-3z"/><path d="M20 18v1a3 3 0 01-3 3h-3"/></svg><h3>24/7 support</h3><p>A real person, any hour. Breakdown cover and a replacement car if needed.</p></div>
+      <div class="why-item" data-reveal><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6 M9 12h6"/></svg><h3>No hidden fees</h3><p>Taxes, airport fees and an additional driver quote are shown before you pay.</p></div>
+    </div>
+    <figure class="editorial" data-parallax><img src="assets/img/editorial/interior.webp" alt="Dark leather seats and a digital dashboard inside a luxury car" width="1376" height="768" loading="lazy"><figcaption>Cabins that feel like a quiet room.</figcaption></figure>
+  </div>
+</section>
+
+<!-- LOCATIONS -->
+<section class="section is-light" id="locations" aria-labelledby="loc-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="loc-title" data-reveal>Pick up in one place. Drop off in another.</h2>
+      <p data-reveal>Five staffed points across the city, plus delivery anywhere in between.</p>
+    </div>
+    <div class="loc">
+      <div class="map" id="map" data-reveal>
+        <svg viewBox="0 0 720 440" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <path class="m-water" d="M520 0 C 560 70, 700 80, 720 150 L720 0z"/><path class="m-water" d="M0 440 C 120 400, 160 360, 300 400 C 380 420, 420 440, 440 440z"/>
+          <g class="m-block"><rect x="40" y="130" width="90" height="60" rx="4"/><rect x="150" y="120" width="70" height="90" rx="4"/><rect x="380" y="90" width="110" height="70" rx="4"/><rect x="500" y="190" width="90" height="80" rx="4"/><rect x="90" y="250" width="120" height="70" rx="4"/><rect x="560" y="290" width="110" height="70" rx="4"/><rect x="330" y="300" width="80" height="60" rx="4"/><rect x="250" y="40" width="90" height="50" rx="4"/></g>
+          <g class="m-road"><path d="M0 70H720M0 210H720M0 300H720M0 380H720M100 0V440M240 0V440M420 0V440M560 0V440M680 0V440"/></g>
+          <g class="m-main"><path d="M0 330 C 150 300, 250 220, 380 220 S 600 130, 720 110"/><path d="M118 0 C 140 120, 300 200, 330 440"/><path d="M90 92 L 330 190 L 470 250 L 610 120"/></g>
+        </svg>
+        <div class="map-card" id="mapCard" aria-live="polite"></div>
+      </div>
+      <div class="loc-list" id="locList" role="list" data-reveal></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="reviews" aria-labelledby="rev-title" style="overflow:clip">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="rev-title" data-reveal>People who rent twice.</h2>
+      <div class="tests-nav" data-reveal><button class="icon-btn" id="tPrev" aria-label="Previous review"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5 M11 6l-6 6 6 6"/></svg></button><button class="icon-btn" id="tNext" aria-label="Next review"><svg class="icon i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="tests" id="tests" tabindex="0" role="region" aria-label="Customer reviews"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section is-light" id="faq" aria-labelledby="faq-title">
+  <div class="container faq-wrap">
+    <div class="section-head"><h2 id="faq-title" data-reveal>Questions, answered.</h2><p data-reveal>Cannot find yours? Our team replies within the hour, day or night.</p><a class="link" style="margin-top:1.5rem" href="contact.html">Contact us</a></div>
+    <div class="faq" id="faqList" data-reveal></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta" aria-labelledby="cta-title">
+  <div class="cta-bg" aria-hidden="true"><img src="assets/img/editorial/road.webp" alt="" width="1376" height="768" loading="lazy"></div>
+  <div class="container cta-in">
+    <div>
+      <h2 id="cta-title" data-reveal>Book in 60 seconds.</h2>
+      <p data-reveal>Search, choose and confirm from your phone. Digital key and contactless pick-up at selected branches.</p>
+      <div class="cta-btns" data-reveal><a class="btn" href="booking.html">Book now</a><a class="btn btn--ghost" href="contact.html">Get the app</a></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="phone-scr"><div class="ph-t">Your trip</div>
+      <div class="ph-row"><span>Pick-up</span><b>Fri 10:00</b></div><div class="ph-row"><span>Return</span><b>Mon 10:00</b></div>
+      <div class="ph-car"><img src="assets/img/cars/exec-34-graphite.webp" alt="" width="400" height="160" loading="lazy"></div>
+      <div class="ph-row"><span>Velo Executive</span><b>$189 / day</b></div><div class="ph-btn">Confirm</div></div></div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/fleet-data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/home.js" defer></script>
+</body>
+</html>

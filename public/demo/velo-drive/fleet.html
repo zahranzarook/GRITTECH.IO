@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet | Velo Drive</title>
+<meta name="description" content="Browse the Velo Drive fleet: economy, SUV, luxury, sports and electric cars. Filter by price, seats, fuel and transmission.">
+<meta name="theme-color" content="#0D0E10">
+<meta property="og:title" content="Fleet | Velo Drive">
+<meta property="og:description" content="Browse the Velo Drive fleet: economy, SUV, luxury, sports and electric cars. Filter by price, seats, fuel and transmission.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@200;300;400;600&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="fleet">
+<main id="main">
+<section class="page-hero"><div class="container"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Fleet</span></nav>
+<h1>Every car, ready to go.</h1><p>Filter by what matters. Prices are per day, taxes and insurance included.</p></div></section>
+<section class="section is-light" style="padding-block-start:clamp(2.5rem,5vw,4rem)">
+<div class="container fleet-layout">
+  <aside class="filters" id="filters" aria-label="Filters">
+    <div class="fgroup"><h3>Category</h3><div id="fCat"></div></div>
+    <div class="fgroup"><h3>Max price per day</h3><input class="range" id="fPrice" type="range" min="30" max="260" step="5" value="260" aria-label="Maximum price per day"><div class="range-val"><span>$30</span><b id="fPriceVal">$260</b></div></div>
+    <div class="fgroup"><h3>Transmission</h3><div id="fTrans"></div></div>
+    <div class="fgroup"><h3>Seats</h3><div id="fSeats"></div></div>
+    <div class="fgroup"><h3>Fuel</h3><div id="fFuel"></div></div>
+    <button class="btn btn--ghost btn--sm" id="fReset" type="button">Reset filters</button>
+  </aside>
+  <div>
+    <div class="results-bar">
+      <p id="count" role="status" aria-live="polite" class="muted"></p>
+      <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+        <button class="btn btn--ghost btn--sm filter-btn" id="fOpen" type="button" aria-controls="filters">Filters</button>
+        <label class="sort"><span class="label">Sort</span><select class="sel" id="sort"><option value="rec">Recommended</option><option value="pa">Price, low to high</option><option value="pd">Price, high to low</option><option value="rate">Top rated</option><option value="seats">Most seats</option></select></label>
+        <div class="view-toggle" role="group" aria-label="Layout"><button type="button" id="vGrid" aria-pressed="true" aria-label="Grid view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button><button type="button" id="vList" aria-pressed="false" aria-label="List view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01"/></svg></button></div>
+      </div>
+    </div>
+    <div class="cars" id="cars"></div>
+    <div class="empty" id="empty"><p>No cars match those filters.</p><button class="link" id="emptyReset" type="button" style="margin-top:1rem">Reset filters</button></div>
+  </div>
+</div></section>
+<section class="section"><div class="container" style="display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:center"><h2 style="font-size:clamp(1.8rem,3.6vw,2.8rem);max-inline-size:18ch">Not sure which one? Tell us the trip.</h2><a class="btn" href="contact.html">Ask our team</a></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/fleet-data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/fleet.js" defer></script>
+</body>
+</html>

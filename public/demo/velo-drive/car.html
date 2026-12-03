@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car details | Velo Drive</title>
+<meta name="description" content="Colours, specs, features and an instant price calculator for every car in the Velo Drive fleet.">
+<meta name="theme-color" content="#0D0E10">
+<meta property="og:title" content="Car details | Velo Drive">
+<meta property="og:description" content="Colours, specs, features and an instant price calculator for every car in the Velo Drive fleet.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@200;300;400;600&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="car">
+<main id="main">
+<section class="section" style="padding-block-start:calc(var(--header-h) + 2rem);padding-block-end:var(--section-y)">
+<div class="container">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="fleet.html">Fleet</a><span aria-hidden="true">/</span><span id="crumb"></span></nav>
+  <div class="car-layout">
+    <div class="car-main">
+      <div class="car-stage" id="stage" tabindex="0" role="group" aria-roledescription="car viewer" aria-label="Car viewer. Use the left and right arrow keys, or drag, to rotate.">
+        <span class="label stage-hint" aria-hidden="true">Drag to rotate</span>
+      </div>
+      <div class="stage-ctrl">
+        <div class="angles" id="angles" role="group" aria-label="View angle"></div>
+        <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
+      </div>
+      <div class="car-title"><div><span class="label" id="cTag"></span><h2 id="cName" style="margin-top:.5rem"></h2></div><div class="rating" id="cRating"></div></div>
+      <p class="lead" id="cDesc"></p>
+      <div class="specs-grid" id="cSpecs"></div>
+      <div class="block"><h3>Features</h3><ul class="feat" id="cFeat"></ul></div>
+      <div class="block"><h3>Rental terms</h3><div class="terms">
+        <div><b>200 km</b><small>Included per day. Unlimited on weekly and monthly plans.</small></div>
+        <div><b>$500</b><small>Refundable card hold at pick-up, released within five working days.</small></div>
+        <div><b>21+</b><small>Minimum driver age. Licence held for at least one year.</small></div>
+        <div><b>24 h</b><small>Free cancellation up to 24 hours before pick-up.</small></div>
+        <div><b>Full</b><small>Fuel policy: return with a full tank, or we refuel at cost.</small></div>
+        <div><b>Included</b><small>Comprehensive insurance, roadside assistance and VAT.</small></div></div></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="Reserve this car">
+      <div><span class="label">From</span><div class="price" style="margin-top:.4rem"><span id="pRate"></span><small>/ day</small></div></div>
+      <div><span class="label" id="dl">Rental length</span>
+        <div class="stepper" style="margin-top:.7rem"><button type="button" id="dMinus" aria-label="One day less"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="dOut" aria-live="polite" aria-labelledby="dl"></output><button type="button" id="dPlus" aria-label="One day more"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button></div></div>
+      <div><span class="label">Extras</span><div class="extras" id="extras" style="margin-top:.6rem"></div></div>
+      <div class="totals" id="totals" aria-live="polite"></div>
+      <a class="btn btn--block" id="reserve" href="booking.html">Reserve</a>
+      <small class="note">No payment today. Free cancellation up to 24 h before pick-up.</small>
+    </aside>
+  </div>
+  <div class="block" style="margin-block-start:clamp(4rem,8vw,7rem)"><div class="section-head" style="margin-block-end:2rem"><h2 style="font-size:clamp(1.8rem,3.4vw,2.6rem)">Similar cars</h2><a class="link" href="fleet.html">View all</a></div><div class="cars" id="similar"></div></div>
+</div></section>
+</main>
+<div class="mini-reserve" id="mini"><div class="price"><span id="mPrice"></span><small>total</small></div><a class="btn btn--sm" id="mReserve" href="#panel">Reserve</a></div>
+<div id="site-footer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/fleet-data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/car.js" defer></script>
+</body>
+</html>
