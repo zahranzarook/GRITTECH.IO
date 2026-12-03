@@ -3,7 +3,8 @@ rules_version = '2';
 // GRIT member data.
 // - A member can read only their own records.
 // - A member can create their profile once, always on the free plan.
-// - A member can change only their name.
+// - A member can change only their name and email preferences (prefs).
+// - A member can save / unsave products and open support requests.
 // - Purchases, projects, enrolments and plan upgrades are written only by GRIT
 //   (Cloud Functions / admin), never from the browser.
 service cloud.firestore {
@@ -23,14 +24,39 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
 
       allow update: if isOwner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'prefs'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && (!('prefs' in request.resource.data) || request.resource.data.prefs is map);
 
       allow delete: if false;
 
       match /purchases/{id}   { allow read: if isOwner(uid); allow write: if false; }
       match /projects/{id}    { allow read: if isOwner(uid); allow write: if false; }
       match /enrollments/{id} { allow read: if isOwner(uid); allow write: if false; }
+      match /downloads/{id}     { allow read: if isOwner(uid); allow write: if false; }
+      match /tools/{id}         { allow read: if isOwner(uid); allow write: if false; }
+      match /subscriptions/{id} { allow read: if isOwner(uid); allow write: if false; }
+      match /invoices/{id}      { allow read: if isOwner(uid); allow write: if false; }
+
+      // Saved products: the member adds and removes them.
+      match /saved/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['title', 'price', 'href', 'addedAt'])
+          && request.resource.data.title is string && request.resource.data.title.size() <= 120
+          && request.resource.data.addedAt == request.time;
+      }
+
+      // Support requests: the member opens them; GRIT replies and updates the status.
+      match /tickets/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['subject', 'message', 'status', 'createdAt'])
+          && request.resource.data.status == 'Open'
+          && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+          && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+          && request.resource.data.createdAt == request.time;
+      }
     }
 
     // Everything else is closed.

@@ -1,4 +1,5 @@
 // GRIT member area: sign in / create account, then a personal dashboard.
+// Sections: Overview, My Purchases, My Downloads, My Academy, My Tools, My Projects, Billing, Saved, Support, Settings.
 // Stage 1: accounts, profile, free Academy area.
 // Stage 2 (payments) fills users/{uid}/purchases; services fill users/{uid}/projects;
 // Stage 3 (courses) fills users/{uid}/enrollments. The dashboard already reads all three.
@@ -16,25 +17,43 @@ import {
 // Content that is not per-user (moves to Firestore when the catalogue is live)
 // ---------------------------------------------------------------
 const FREE_DOWNLOADS = [
-  { id: 'starter-prompts', title: 'Starter Prompt Pack', type: 'Prompt pack', icon: 'i-prompt' },
-  { id: 'html-starter', title: 'HTML + Tailwind Starter', type: 'Starter file', icon: 'i-file' },
-  { id: 'launch-checklist', title: 'Website Launch Checklist', type: 'Checklist', icon: 'i-check' },
+  { id: 'starter-prompts', title: 'Starter Prompt Pack', type: 'Prompt pack', icon: 'i-prompt', size: '1.2 MB' },
+  { id: 'html-starter', title: 'HTML + Tailwind Starter', type: 'Starter file', icon: 'i-file', size: '340 KB' },
+  { id: 'launch-checklist', title: 'Website Launch Checklist', type: 'Checklist', icon: 'i-check', size: '180 KB' },
 ];
 
+// Academy catalogue. Noob to Nerd is the flagship program (Pro).
 const COURSES = [
-  { id: 'ai-agents', title: 'Build Your First AI Agent', lessons: 8 },
-  { id: 'tactile-ui', title: 'Tactile UI & Design Systems', lessons: 10 },
-  { id: 'saas-mvp', title: 'Ship Your First SaaS MVP', lessons: 12 },
+  { id: 'noob-to-nerd', title: 'Noob to Nerd', flagship: true, lessons: 24,
+    blurb: 'From zero to your first website and app, shipped with AI workflows.',
+    modules: ['Set up your AI workspace', 'Plan it like a product', 'Build your first website', 'Make it yours: design & content', 'Build your first app', 'Ship it: domain, hosting, stores'] },
+  { id: 'ai-agents', title: 'Build Your First AI Agent', lessons: 8, blurb: 'Agents that research, write and file work for you.' },
+  { id: 'tactile-ui', title: 'Tactile UI & Design Systems', lessons: 10, blurb: 'Design interfaces people want to touch.' },
+  { id: 'saas-mvp', title: 'Ship Your First SaaS MVP', lessons: 12, blurb: 'From idea to paying users.' },
 ];
 
 const PROJECT_STAGES = ['Brief', 'Quote', 'Build', 'Review', 'Live'];
 
 // ---------------------------------------------------------------
 // State
+// Firestore layout (all under users/{uid}; written by GRIT / Cloud Functions unless noted):
+//   (doc)          name, email, plan ('free' | 'pro'), createdAt, prefs (member-editable)
+//   purchases      title, category, price, licence, licenceKey, version, latestVersion, files[[name, size]], purchasedAt, invoiceId
+//   downloads      title, file, size, version, downloadedAt                (log of every download)
+//   enrollments    progress (lessons done), lastLesson, certificate, updatedAt
+//   tools          name, icon, kind ('download' | 'subscription' | 'waitlist'), status, plan, version, devices [used, max],
+//                  licenceKey, price, renewsAt, usage {used, limit, unit}
+//   subscriptions  name, plan, price, period, renewsAt, status
+//   invoices       title, amount, status, paidAt, method                    (doc id = invoice number)
+//   projects       title, type, stage, note, updatedAt
+//   saved          title, price, href, addedAt                              (member can add / remove)
+//   tickets        subject, message, status, createdAt, updatedAt           (member can open)
 // ---------------------------------------------------------------
 const params = new URLSearchParams(location.search);
-const DEMO = import.meta.env.DEV && params.has('demo');
-let state = { user: null, profile: null, purchases: [], projects: [], enrollments: {} };
+// ?demo shows the whole dashboard with sample data, without signing in (nothing is read or written).
+const DEMO = params.has('demo');
+const EMPTY = () => ({ user: null, profile: null, purchases: [], downloads: [], projects: [], enrollments: {}, tools: [], subscriptions: [], invoices: [], saved: [], tickets: [], notices: [] });
+let state = EMPTY();
 let authMode = params.get('mode') === 'signup' ? 'signup' : 'signin';
 let currentTab = params.get('tab') || 'overview';
 
@@ -45,6 +64,7 @@ const fmtDate = ts => {
   const d = ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
   return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 };
+const money = n => `$${Number(n).toFixed(2).replace(/\.00$/, '')}`;
 const firstName = () => (state.profile?.name || state.user?.displayName || state.user?.email || '').split(/[ @]/)[0];
 const initials = () => (state.profile?.name || state.user?.email || '?').split(/[ @.]/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const isPro = () => state.profile?.plan === 'pro';
@@ -159,225 +179,524 @@ async function loadMemberData(user) {
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch { return []; }
   };
-  const [purchases, projects, enrollments] = await Promise.all([
-    sub('purchases', 'purchasedAt'), sub('projects', 'updatedAt'), sub('enrollments'),
+  const [purchases, downloads, projects, enrollments, tools, subscriptions, invoices, saved, tickets] = await Promise.all([
+    sub('purchases', 'purchasedAt'), sub('downloads', 'downloadedAt'), sub('projects', 'updatedAt'), sub('enrollments'),
+    sub('tools'), sub('subscriptions'), sub('invoices', 'paidAt'), sub('saved', 'addedAt'), sub('tickets', 'createdAt'),
   ]);
-  state.purchases = purchases;
-  state.projects = projects;
-  state.enrollments = Object.fromEntries(enrollments.map(e => [e.id, e]));
+  Object.assign(state, { purchases, downloads, projects, tools, subscriptions, invoices, saved, tickets,
+    enrollments: Object.fromEntries(enrollments.map(e => [e.id, e])) });
 }
 
+// Sample member for the preview (?demo): an Academy Pro member with purchases, tools, courses and a project.
 function loadDemoData() {
-  state.user = { uid: 'demo', email: 'zahran@example.com', displayName: 'Zahran', emailVerified: false };
-  state.profile = { name: 'Zahran', email: 'zahran@example.com', plan: 'free', createdAt: new Date() };
+  const d = s => new Date(s);
+  state.user = { uid: 'demo', email: 'alex@example.com', displayName: 'Alex Morgan', emailVerified: true };
+  state.profile = { name: 'Alex Morgan', email: 'alex@example.com', plan: 'pro', createdAt: d('2026-09-14'),
+    prefs: { productUpdates: true, newReleases: true, academyNews: true, offers: false } };
   state.purchases = [
-    { id: 'o1', title: 'Obsidian Core UI Kit', category: 'UI Elements', price: 79, licence: 'Commercial', purchasedAt: new Date('2026-11-20') },
-    { id: 'o2', title: 'Nexus SaaS Theme', category: 'Theme', price: 59, licence: 'Personal', purchasedAt: new Date('2026-11-02') },
+    { id: 'grit-ui-bundle', title: 'GRIT UI Bundle', category: 'UI Elements', price: 19, licence: 'Commercial', licenceKey: 'GRIT-UIB-7Q4M-2KXD', version: '1.0', latestVersion: '1.1', purchasedAt: d('2026-11-28'), invoiceId: 'GT-1042',
+      files: [['grit-ui-bundle-html.zip', '18.4 MB'], ['grit-ui-bundle-react-vue.zip', '9.7 MB'], ['grit-ui-bundle-figma-ready.zip', '42.1 MB']] },
+    { id: 'bite-food-app', title: 'bite. Food Ordering App Theme', category: 'App Themes', price: 9.99, licence: 'Commercial', licenceKey: 'GRIT-BTE-9JH2-6CVA', version: '1.0', latestVersion: '1.0', purchasedAt: d('2026-12-03'), invoiceId: 'GT-1051',
+      files: [['bite-app-theme.zip', '4.9 MB']] },
+    { id: 'atlas-travel', title: 'Atlas Travel & Visa Theme', category: 'Website Themes', price: 9.99, licence: 'Commercial', licenceKey: 'GRIT-ATL-3PZ8-W1RN', version: '1.0', latestVersion: '1.0', purchasedAt: d('2026-11-26'), invoiceId: 'GT-1037',
+      files: [['atlas-travel-theme.zip', '6.2 MB'], ['atlas-figma-ready.zip', '14.8 MB']] },
   ];
-  state.projects = [{ id: 'p1', title: 'Clinic booking website', type: 'Website', stage: 2, updatedAt: new Date('2026-11-24'), note: 'Homepage design ready for your review.' }];
-  state.enrollments = { 'ai-agents': { progress: 3 } };
+  state.downloads = [
+    { id: 'd1', title: 'GRIT UI Bundle', file: 'grit-ui-bundle-html.zip', size: '18.4 MB', version: '1.0', downloadedAt: d('2026-11-28') },
+    { id: 'd2', title: 'Atlas Travel & Visa Theme', file: 'atlas-travel-theme.zip', size: '6.2 MB', version: '1.0', downloadedAt: d('2026-11-26') },
+    { id: 'd3', title: 'Starter Prompt Pack', file: 'starter-prompts.pdf', size: '1.2 MB', version: '1.0', downloadedAt: d('2026-09-14') },
+  ];
+  state.enrollments = { 'noob-to-nerd': { progress: 9, lastLesson: 'Build your first website · Lesson 3: Your homepage', updatedAt: d('2026-12-02') }, 'ai-agents': { progress: 8, certificate: true, updatedAt: d('2026-11-10') } };
+  state.tools = [
+    { id: 'grit-ai-office', name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Early access', plan: 'Desktop licence', version: '0.9 beta', devices: [1, 2], licenceKey: 'GRIT-OFC-4D7T-QM8Z' },
+    { id: 'nyra', name: 'NYRA', icon: 'i-voice', kind: 'subscription', status: 'Active', plan: 'Starter · monthly', price: 49, renewsAt: d('2026-12-28'), usage: { used: 312, limit: 500, unit: 'call minutes' } },
+    { id: 'grit-studio', name: 'GRIT Studio', icon: 'i-studio', kind: 'waitlist', status: 'On the waitlist', plan: 'We email you at launch' },
+  ];
+  state.subscriptions = [
+    { name: 'GRIT Academy Pro', plan: 'Yearly', price: 99, period: 'year', renewsAt: d('2027-10-01'), status: 'Active' },
+    { name: 'NYRA', plan: 'Starter · monthly', price: 49, period: 'month', renewsAt: d('2026-12-28'), status: 'Active' },
+  ];
+  state.invoices = [
+    { id: 'GT-1051', title: 'bite. Food Ordering App Theme', amount: 9.99, status: 'Paid', paidAt: d('2026-12-03'), method: 'Visa •••• 4242' },
+    { id: 'GT-1048', title: 'NYRA Starter · Nov 28 – Dec 28', amount: 49, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
+    { id: 'GT-1042', title: 'GRIT UI Bundle', amount: 19, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
+    { id: 'GT-1037', title: 'Atlas Travel & Visa Theme', amount: 9.99, status: 'Paid', paidAt: d('2026-11-26'), method: 'Apple Pay' },
+    { id: 'GT-1021', title: 'GRIT Academy Pro · yearly', amount: 99, status: 'Paid', paidAt: d('2026-10-01'), method: 'Visa •••• 4242' },
+  ];
+  state.saved = [
+    { id: 'ember-restaurant', title: 'Ember & Salt Restaurant Theme', price: 9.99, href: '/market/website-themes/ember-restaurant/' },
+    { id: 'angular-icons', title: 'GRIT Angular Icons', price: 29, href: '/market/icons-assets/angular-icons/' },
+  ];
+  state.projects = [{ id: 'p1', title: 'Clinic booking website', type: 'Website', stage: 2, updatedAt: d('2026-11-24'), note: 'Homepage design is ready for your review.' }];
+  state.tickets = [{ id: 'T-208', subject: 'Using the UI Bundle in Webflow', status: 'Answered', updatedAt: d('2026-11-29') }];
+  state.notices = [
+    ['i-down', 'GRIT UI Bundle 1.1 is out: 4 new elements.', 'purchases'],
+    ['i-learn', 'New in Noob to Nerd: Module 4, Make it yours.', 'academy'],
+    ['i-card', 'NYRA renews on 28 Dec for $49.', 'billing'],
+  ];
 }
 
 // ---------------------------------------------------------------
-// Dashboard
+// Dashboard: sidebar sections
 // ---------------------------------------------------------------
-const TABS = ['overview', 'purchases', 'projects', 'academy', 'settings'];
+const SECTIONS = [
+  ['overview', 'Overview', 'i-home'],
+  ['purchases', 'My Purchases', 'i-bag'],
+  ['downloads', 'My Downloads', 'i-down'],
+  ['academy', 'My Academy', 'i-learn'],
+  ['tools', 'My Tools', 'i-office'],
+  ['projects', 'My Projects', 'i-web'],
+  ['billing', 'Billing', 'i-card'],
+  ['saved', 'Saved', 'i-heart'],
+  ['support', 'Support', 'i-help'],
+  ['settings', 'Settings', 'i-gear'],
+];
+const TABS = SECTIONS.map(s => s[0]);
+const countFor = tab => ({ purchases: state.purchases.length, tools: state.tools.length, saved: state.saved.length,
+  projects: state.projects.filter(p => (p.stage ?? 0) < PROJECT_STAGES.length - 1).length }[tab] || 0);
 
 function renderDashboard() {
   $('dash-name').textContent = firstName() || 'there';
   $('dash-avatar').textContent = initials();
-  $('dash-plan').textContent = isPro() ? 'Pro member' : 'Free member';
+  $('dash-plan').textContent = isPro() ? 'Academy Pro' : 'Free member';
   $('verify-banner').classList.toggle('hidden', !!state.user?.emailVerified);
+  $('demo-banner').classList.toggle('hidden', !DEMO);
+  $('dash-nav').innerHTML = SECTIONS.map(([id, label, ic]) => {
+    const n = countFor(id);
+    return `<button type="button" data-tab="${id}" aria-current="false">${icon(ic)}<span>${label}</span>${n ? `<em>${n}</em>` : ''}</button>`;
+  }).join('');
   selectTab(TABS.includes(currentTab) ? currentTab : 'overview');
 }
 
+const RENDER = {
+  overview: () => renderOverview(), purchases: () => renderPurchases(), downloads: () => renderDownloads(), academy: () => renderAcademy(),
+  tools: () => renderTools(), projects: () => renderProjects(), billing: () => renderBilling(), saved: () => renderSaved(),
+  support: () => renderSupport(), settings: () => renderSettings(),
+};
+
 function selectTab(tab) {
   currentTab = tab;
-  document.querySelectorAll('#dash-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
-  const render = { overview: renderOverview, purchases: renderPurchases, projects: renderProjects, academy: renderAcademy, settings: renderSettings }[tab];
-  $('dash-panel').innerHTML = render();
+  document.querySelectorAll('#dash-nav [data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+  $('dash-panel').innerHTML = RENDER[tab]();
   if (tab === 'settings') bindSettings();
-  history.replaceState(null, '', tab === 'overview' ? location.pathname + (DEMO ? '?demo' : '') : `?tab=${tab}${DEMO ? '&demo' : ''}`);
+  if (tab === 'support') bindSupport();
+  const q = new URLSearchParams();
+  if (tab !== 'overview') q.set('tab', tab);
+  if (DEMO) q.set('demo', '');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString().replace(/=$|=(?=&)/g, '') : ''));
+  document.querySelector(`#dash-nav [data-tab="${tab}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
+// ---- Building blocks -------------------------------------------------------
 const emptyState = (ic, title, text, cta, href) => `
   <div class="mt-well p-10 text-center space-y-4">
     <span class="mt-key mx-auto text-industrialLime">${icon(ic)}</span>
     <h3 class="font-display font-bold text-lg text-softWhite">${title}</h3>
     <p class="text-sm text-softWhite/70 max-w-sm mx-auto">${text}</p>
-    <a href="${href}" class="mt-btn mt-btn--primary mt-btn--sm">${cta}</a>
+    ${cta ? `<a href="${href}" class="mt-btn mt-btn--primary mt-btn--sm">${cta}</a>` : ''}
   </div>`;
-
-const sectionHead = (title, sub) => `
-  <div class="mb-6"><h2 class="font-display font-bold text-2xl text-softWhite">${title}</h2>${sub ? `<p class="text-sm text-softWhite/70 mt-1">${sub}</p>` : ''}</div>`;
-
+const sectionHead = (title, sub, action = '') => `
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+    <div><h2 class="font-display font-bold text-2xl text-softWhite">${title}</h2>${sub ? `<p class="text-sm text-softWhite/70 mt-1">${sub}</p>` : ''}</div>${action}
+  </div>`;
+const label = t => `<span class="mt-label block mb-3">${t}</span>`;
+const pill = (t, accent = false) => `<span class="mt-pill ${accent ? 'mt-pill--accent' : ''} !py-1 !px-2.5 !text-[10px]">${esc(t)}</span>`;
+const meter = pct => `<div class="mt-meter" style="--v:${pct}%"><span></span></div>`;
+const key = ic => `<span class="mt-key !w-10 shrink-0 text-industrialLime">${icon(ic)}</span>`;
 function courseProgress(c) {
   const done = state.enrollments[c.id]?.progress || 0;
   return { done, pct: Math.round((done / c.lessons) * 100) };
 }
 
+// ---- Overview ---------------------------------------------------------------
 function renderOverview() {
-  const active = state.projects.filter(p => (p.stage ?? 0) < PROJECT_STAGES.length - 1).length;
-  const started = COURSES.filter(c => courseProgress(c).done > 0);
-  const tile = (label, value, sub, tab) => `
-    <button type="button" data-goto="${tab}" class="mt-well mt-lift p-6 text-left space-y-2 w-full">
-      <span class="mt-label block">${label}</span>
-      <span class="font-display font-bold text-4xl text-softWhite block">${value}</span>
-      <span class="text-sm text-softWhite/60">${sub}</span>
+  const started = COURSES.filter(c => courseProgress(c).done > 0 && courseProgress(c).pct < 100);
+  const subs = state.subscriptions || state.tools.filter(t => t.kind === 'subscription');
+  const nextBill = subs.filter(x => x.renewsAt).sort((a, b) => new Date(a.renewsAt) - new Date(b.renewsAt))[0];
+  const stat = (lab, value, sub, tab) => `
+    <button type="button" data-goto="${tab}" class="mt-well mt-lift p-5 text-left space-y-1.5 w-full">
+      <span class="mt-label block">${lab}</span>
+      <span class="font-display font-bold text-3xl text-softWhite block">${value}</span>
+      <span class="text-xs text-softWhite/60">${sub}</span>
     </button>`;
   const next = started[0];
   return `
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      ${tile('Purchases', state.purchases.length, state.purchases.length ? 'Ready to download' : 'Nothing yet', 'purchases')}
-      ${tile('Active projects', active, active ? 'In progress with GRIT' : 'No active projects', 'projects')}
-      ${tile('Academy', started.length, started.length ? 'Courses in progress' : 'Start with a free download', 'academy')}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      ${stat('Purchases', state.purchases.length, state.purchases.length ? 'Ready to download' : 'Nothing yet', 'purchases')}
+      ${stat('Courses', started.length, started.length ? 'In progress' : 'Start learning', 'academy')}
+      ${stat('Tools', state.tools.filter(t => t.kind !== 'waitlist').length, 'Active or downloaded', 'tools')}
+      ${stat('Next bill', nextBill ? money(nextBill.price) : '—', nextBill ? `${esc(nextBill.name)} · ${fmtDate(nextBill.renewsAt)}` : 'No subscriptions', 'billing')}
     </div>
 
     ${next ? `
-      <div class="mt-row mt-6 flex-col sm:flex-row items-start sm:items-center justify-between">
-        <div class="flex items-center gap-4 w-full">
-          <span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-learn')}</span>
-          <div class="flex-1 space-y-2">
-            <div class="flex justify-between gap-4"><span class="font-display font-bold text-softWhite">Continue: ${esc(next.title)}</span><span class="font-mono text-xs text-industrialSage">${courseProgress(next).done}/${next.lessons} lessons</span></div>
-            <div class="mt-meter" style="--v:${courseProgress(next).pct}%"><span></span></div>
-          </div>
-        </div>
-      </div>` : ''}
+    <div class="mt-plate p-5 mt-5 flex flex-col sm:flex-row sm:items-center gap-4">
+      ${key('i-play')}
+      <div class="flex-1 space-y-2 min-w-0">
+        <div class="flex flex-wrap items-center gap-2"><span class="mt-label">Continue learning</span>${next.flagship ? pill('Flagship', true) : ''}</div>
+        <div class="flex justify-between gap-4"><span class="font-display font-bold text-softWhite">${esc(next.title)}</span><span class="font-mono text-xs text-industrialSage shrink-0">${courseProgress(next).done}/${next.lessons}</span></div>
+        ${meter(courseProgress(next).pct)}
+        ${state.enrollments[next.id]?.lastLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: ${esc(state.enrollments[next.id].lastLesson)}</p>` : ''}
+      </div>
+      <button type="button" data-lesson="${next.id}" class="mt-btn mt-btn--primary mt-btn--sm shrink-0">Resume →</button>
+    </div>` : ''}
 
-    <div class="mt-8">
-      <span class="mt-label block mb-4">Quick actions</span>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <a href="/#store" class="mt-row mt-lift"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-bag')}</span><span class="font-display font-bold text-softWhite">Browse the Store</span></a>
-        <a href="/#services" class="mt-row mt-lift"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-web')}</span><span class="font-display font-bold text-softWhite">Start a Project</span></a>
-        <button type="button" data-goto="academy" class="mt-row mt-lift text-left"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-down')}</span><span class="font-display font-bold text-softWhite">Free Downloads</span></button>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+      <div class="mt-plate p-5">
+        ${label('Updates for you')}
+        <div class="space-y-2">
+          ${(state.notices || []).length ? state.notices.map(([ic, text, tab]) => `
+            <button type="button" data-goto="${tab}" class="acc-line w-full">${icon(ic, 'ico text-industrialLime')}<span class="flex-1 text-left">${esc(text)}</span><span class="mt-tile__arrow">→</span></button>`).join('')
+            : '<p class="text-sm text-softWhite/60">You\'re all caught up.</p>'}
+        </div>
+      </div>
+      <div class="mt-plate p-5">
+        ${label('Recent purchases')}
+        <div class="space-y-2">
+          ${state.purchases.slice(0, 3).map(p => `
+            <button type="button" data-goto="purchases" class="acc-line w-full">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1 text-left truncate">${esc(p.title)}</span><span class="font-mono text-[11px] text-industrialSage">${fmtDate(p.purchasedAt)}</span></button>`).join('')
+            || '<p class="text-sm text-softWhite/60">Nothing yet. <a href="/#market" class="text-industrialLime">Browse the Market →</a></p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      ${label('Quick actions')}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a href="/#market" class="mt-row mt-lift">${key('i-bag')}<span class="font-display font-bold text-sm text-softWhite">Browse the Market</span></a>
+        <a href="/?start=web" class="mt-row mt-lift">${key('i-web')}<span class="font-display font-bold text-sm text-softWhite">Start a Project</span></a>
+        <button type="button" data-goto="downloads" class="mt-row mt-lift text-left">${key('i-down')}<span class="font-display font-bold text-sm text-softWhite">Free Downloads</span></button>
       </div>
     </div>`;
 }
 
+// ---- My Purchases -------------------------------------------------------------
 function renderPurchases() {
   if (!state.purchases.length) {
-    return sectionHead('Purchases', 'Themes, UI kits and files you buy appear here, ready to download any time.') +
-      emptyState('i-bag', 'No purchases yet', 'When you buy from the GRIT Store, your files and licences live here.', 'Browse the Store →', '/#store');
+    return sectionHead('My Purchases', 'Themes, UI kits and files you buy live here, with their licence and every update.') +
+      emptyState('i-bag', 'No purchases yet', 'When you buy from the GRIT Market, your files and licences live here.', 'Browse the Market →', '/#market');
   }
-  return sectionHead('Purchases', 'Download your files any time. Links are created fresh each time.') + `
-    <div class="space-y-3">
-      ${state.purchases.map(p => `
-        <div class="mt-row flex-col sm:flex-row items-start sm:items-center justify-between">
-          <div class="flex items-center gap-4">
-            <span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-file')}</span>
-            <div>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime block">${esc(p.category || 'Product')}</span>
-              <h3 class="font-display font-bold text-base text-softWhite">${esc(p.title)}</h3>
-              <p class="text-xs text-industrialSage">${fmtDate(p.purchasedAt)}${p.licence ? ` · ${esc(p.licence)} licence` : ''}</p>
+  return sectionHead('My Purchases', 'Every product you own, its licence and its files. Updates are free.') + `
+    <div class="space-y-4">
+      ${state.purchases.map(p => {
+        const update = p.latestVersion && p.latestVersion !== p.version;
+        return `
+        <article class="mt-plate p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${key('i-file')}
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime block">${esc(p.category || 'Product')}</span>
+                <h3 class="font-display font-bold text-base text-softWhite">${esc(p.title)}</h3>
+                <p class="text-xs text-industrialSage">Bought ${fmtDate(p.purchasedAt)} · ${money(p.price)} · v${esc(p.version || '1.0')}</p>
+              </div>
             </div>
+            <div class="flex flex-wrap gap-1.5">${pill(`${p.licence || 'Commercial'} licence`)}${update ? pill(`Update v${p.latestVersion}`, true) : ''}</div>
           </div>
-          <button type="button" data-download="${esc(p.id)}" class="mt-btn mt-btn--primary mt-btn--sm shrink-0">${icon('i-down', 'ico')} Download</button>
-        </div>`).join('')}
+          <div class="mt-well p-3 space-y-1.5">
+            ${(p.files || []).map(([f, size]) => `
+              <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="flex items-center gap-2 min-w-0">${icon('i-file', 'ico text-industrialSage')}<span class="truncate text-softWhite/85">${esc(f)}</span></span>
+                <span class="flex items-center gap-3 shrink-0"><span class="font-mono text-[11px] text-industrialSage">${esc(size)}</span><button type="button" data-download="${esc(p.id)}" data-file="${esc(f)}" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download</button></span>
+              </div>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-wider">
+            ${p.licenceKey ? `<button type="button" data-copy-text="${esc(p.licenceKey)}" class="text-industrialSage hover:text-softWhite">Licence key: <span class="text-softWhite">${esc(p.licenceKey)}</span> ⧉</button>` : ''}
+            ${p.invoiceId ? `<button type="button" data-invoice="${esc(p.invoiceId)}" class="text-industrialSage hover:text-softWhite">Invoice ${esc(p.invoiceId)}</button>` : ''}
+            <a href="/licence/" class="text-industrialSage hover:text-softWhite">Licence terms</a>
+          </div>
+        </article>`;
+      }).join('')}
     </div>`;
 }
 
+// ---- My Downloads -------------------------------------------------------------
+function renderDownloads() {
+  return sectionHead('My Downloads', 'Free files from your account, plus a history of everything you\'ve downloaded.') + `
+    ${label('Free with your account')}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
+      ${FREE_DOWNLOADS.map(d => `
+        <div class="mt-well p-4 flex items-center gap-3">
+          ${key(d.icon)}
+          <div class="flex-1 min-w-0"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage block">${d.type} · ${d.size}</span><h3 class="font-display font-bold text-sm text-softWhite truncate">${d.title}</h3></div>
+          <button type="button" data-free="${d.id}" class="mt-btn mt-btn--sm shrink-0" aria-label="Download ${d.title}">${icon('i-down', 'ico !w-3 !h-3')}</button>
+        </div>`).join('')}
+    </div>
+    ${label('Download history')}
+    ${state.downloads.length ? `
+    <div class="mt-plate overflow-hidden">
+      <table class="acc-table">
+        <thead><tr><th>File</th><th class="hidden sm:table-cell">Product</th><th class="hidden md:table-cell">Version</th><th>Date</th><th></th></tr></thead>
+        <tbody>${state.downloads.map(d => `
+          <tr><td><span class="text-softWhite">${esc(d.file)}</span><span class="block text-[11px] text-industrialSage">${esc(d.size)}</span></td>
+              <td class="hidden sm:table-cell">${esc(d.title)}</td><td class="hidden md:table-cell font-mono text-xs">v${esc(d.version)}</td>
+              <td class="font-mono text-xs whitespace-nowrap">${fmtDate(d.downloadedAt)}</td>
+              <td class="text-right"><button type="button" data-download="${esc(d.id)}" class="mt-btn mt-btn--sm">Again</button></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : '<p class="text-sm text-softWhite/60">Nothing downloaded yet.</p>'}
+    <p class="text-xs text-industrialSage mt-4">Download links are created fresh each time and expire after 15 minutes, so your files stay private.</p>`;
+}
+
+// ---- My Academy ---------------------------------------------------------------
+function renderAcademy() {
+  const pro = isPro();
+  const flagship = COURSES.find(c => c.flagship);
+  const fp = courseProgress(flagship);
+  const perModule = flagship.lessons / flagship.modules.length;
+  const certs = COURSES.filter(c => state.enrollments[c.id]?.certificate);
+  return sectionHead('My Academy', pro ? 'Academy Pro: every course, every project file, themes & assets included.' : 'Free lessons and downloads. Courses and Noob to Nerd come with Pro.',
+    pro ? pill('Academy Pro', true) : '<a href="/#academy" class="mt-btn mt-btn--primary mt-btn--sm self-start">Go Pro →</a>') + `
+    <article class="mt-plate p-5 sm:p-6 space-y-5 ${pro ? '' : 'opacity-80'}">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">${pill('Flagship learning program', true)}</div>
+          <h3 class="font-display font-bold text-2xl text-softWhite">${flagship.title}</h3>
+          <p class="text-sm text-softWhite/70">${flagship.blurb}</p>
+        </div>
+        <div class="text-right"><span class="font-display font-bold text-3xl text-softWhite">${fp.pct}%</span><span class="block font-mono text-[11px] text-industrialSage">${fp.done}/${flagship.lessons} lessons</span></div>
+      </div>
+      ${meter(fp.pct)}
+      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${flagship.modules.map((m, i) => {
+          const doneL = Math.max(0, Math.min(perModule, fp.done - i * perModule));
+          const st = doneL >= perModule ? 'done' : doneL > 0 ? 'now' : 'next';
+          return `<li class="acc-line ${st === 'next' ? 'opacity-60' : ''}">
+            <span class="font-mono text-[11px] ${st === 'done' ? 'text-industrialLime' : 'text-industrialSage'} w-6">${st === 'done' ? '✓' : String(i + 1).padStart(2, '0')}</span>
+            <span class="flex-1 text-left">${esc(m)}</span>${st === 'now' ? pill('In progress', true) : ''}</li>`;
+        }).join('')}
+      </ol>
+      <div class="flex flex-wrap gap-2">
+        ${pro ? `<button type="button" data-lesson="${flagship.id}" class="mt-btn mt-btn--primary mt-btn--sm">Resume lesson →</button>` : '<a href="/#academy" class="mt-btn mt-btn--primary mt-btn--sm">Unlock with Pro →</a>'}
+        <button type="button" data-lesson-files class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Project files</button>
+      </div>
+    </article>
+
+    <div class="mt-6">${label('Courses')}
+      <div class="space-y-2.5">
+        ${COURSES.filter(c => !c.flagship).map(c => {
+          const { done, pct } = courseProgress(c);
+          const open = pro || done;
+          return `
+          <div class="mt-row ${open ? '' : 'opacity-60'}">
+            ${key(pct === 100 ? 'i-check' : open ? 'i-play' : 'i-lock')}
+            <div class="flex-1 space-y-1.5 min-w-0">
+              <div class="flex justify-between gap-4"><span class="font-display font-bold text-sm text-softWhite">${c.title}</span><span class="font-mono text-[11px] text-industrialSage shrink-0">${pct === 100 ? 'Completed' : `${done}/${c.lessons}`}</span></div>
+              ${meter(pct)}
+            </div>
+            ${open ? `<button type="button" data-lesson="${c.id}" class="mt-btn mt-btn--sm shrink-0">${pct === 100 ? 'Review' : done ? 'Resume' : 'Start'}</button>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+      <div class="mt-plate p-5">${label('Certificates')}
+        ${certs.length ? certs.map(c => `<div class="acc-line">${icon('i-shape', 'ico text-industrialLime')}<span class="flex-1">${esc(c.title)}</span><button type="button" data-cert="${c.id}" class="mt-btn mt-btn--sm">PDF</button></div>`).join('')
+          : '<p class="text-sm text-softWhite/60">Finish a course to earn your first certificate.</p>'}
+      </div>
+      <div class="mt-plate p-5">${label('Included with Pro')}
+        <div class="acc-line">${icon('i-theme', 'ico text-industrialLime')}<span class="flex-1">Website themes & assets for your projects</span>${pro ? '<a href="/#market" class="mt-btn mt-btn--sm">Browse</a>' : ''}</div>
+        <div class="acc-line">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1">Project files for every lesson</span></div>
+      </div>
+    </div>`;
+}
+
+// ---- My Tools -----------------------------------------------------------------
+function renderTools() {
+  if (!state.tools.length) {
+    return sectionHead('My Tools', 'GRIT software you\'ve downloaded or subscribed to.') +
+      emptyState('i-office', 'No tools yet', 'GRIT AI Office, NYRA and GRIT Studio show up here once you download or subscribe.', 'See GRIT Tools →', '/#tools');
+  }
+  return sectionHead('My Tools', 'Downloads, licences and subscriptions for GRIT software.') + `
+    <div class="space-y-4">
+      ${state.tools.map(t => `
+      <article class="mt-plate p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-center gap-3">${key(t.icon || 'i-tools')}
+            <div><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime block">${t.kind === 'download' ? 'Download' : t.kind === 'subscription' ? 'Subscription' : 'Waitlist'}</span>
+            <h3 class="font-display font-bold text-base text-softWhite">${esc(t.name)}</h3><p class="text-xs text-industrialSage">${esc(t.plan || '')}</p></div>
+          </div>
+          ${pill(t.status, t.status === 'Active' || t.status === 'Early access')}
+        </div>
+        ${t.kind === 'download' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="mt-well p-3"><span class="mt-label block">Version</span><span class="text-sm text-softWhite">${esc(t.version)}</span></div>
+          <div class="mt-well p-3"><span class="mt-label block">Devices</span><span class="text-sm text-softWhite">${t.devices?.[0] ?? 0} of ${t.devices?.[1] ?? 1} activated</span></div>
+          <button type="button" data-copy-text="${esc(t.licenceKey)}" class="mt-well p-3 text-left"><span class="mt-label block">Licence key ⧉</span><span class="font-mono text-xs text-softWhite">${esc(t.licenceKey)}</span></button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-download="${t.id}-mac" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac</button>
+          <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>
+          <button type="button" data-devices class="mt-btn mt-btn--sm">Manage devices</button>
+          <a href="/products/${t.id}/" class="mt-btn mt-btn--sm">Setup guide</a>
+        </div>` : t.kind === 'subscription' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="mt-well p-3"><span class="mt-label block">Renews</span><span class="text-sm text-softWhite">${fmtDate(t.renewsAt)} · ${money(t.price)}</span></div>
+          <div class="mt-well p-3 sm:col-span-2 space-y-2"><div class="flex justify-between"><span class="mt-label">Usage this month</span><span class="font-mono text-[11px] text-industrialSage">${t.usage.used} / ${t.usage.limit} ${esc(t.usage.unit)}</span></div>${meter(Math.round(t.usage.used / t.usage.limit * 100))}</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-open-tool="${t.id}" class="mt-btn mt-btn--primary mt-btn--sm">Open ${esc(t.name)} ↗</button>
+          <button type="button" data-goto="billing" class="mt-btn mt-btn--sm">Change plan</button>
+          <button type="button" data-goto="billing" class="mt-btn mt-btn--sm">Cancel</button>
+        </div>` : `
+        <p class="text-sm text-softWhite/70">You'll get an email the day it launches, with early-access pricing.</p>
+        <a href="/products/${t.id}/" class="mt-btn mt-btn--sm">About ${esc(t.name)}</a>`}
+      </article>`).join('')}
+    </div>`;
+}
+
+// ---- My Projects --------------------------------------------------------------
 function renderProjects() {
   if (!state.projects.length) {
-    return sectionHead('Projects', 'Websites, apps and AI work we build for you, with live progress.') +
-      emptyState('i-web', 'No projects yet', 'Start a project and follow every step here: brief, quote, build, review, launch.', 'Start a Project →', '/#services');
+    return sectionHead('My Projects', 'Websites, apps and AI work we build for you, with live progress.') +
+      emptyState('i-web', 'No projects yet', 'Start a project and follow every step here: brief, quote, build, review, launch.', 'Start a Project →', '/?start=web');
   }
-  return sectionHead('Projects', 'Follow every stage of your build.') + `
+  return sectionHead('My Projects', 'Follow every stage of your build.', '<a href="/?start=web" class="mt-btn mt-btn--sm self-start">New project</a>') + `
     <div class="space-y-4">
       ${state.projects.map(p => {
         const stage = Math.min(p.stage ?? 0, PROJECT_STAGES.length - 1);
         return `
-        <div class="mt-plate p-6 space-y-5">
+        <div class="mt-plate p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime block">${esc(p.type || 'Project')}</span>
-              <h3 class="font-display font-bold text-xl text-softWhite">${esc(p.title)}</h3>
-            </div>
-            <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">${PROJECT_STAGES[stage]}</span>
+            <div><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime block">${esc(p.type || 'Project')}</span>
+              <h3 class="font-display font-bold text-lg text-softWhite">${esc(p.title)}</h3></div>
+            ${pill(PROJECT_STAGES[stage], true)}
           </div>
-          <div class="mt-meter" style="--v:${((stage + 1) / PROJECT_STAGES.length) * 100}%"><span></span></div>
+          ${meter(((stage + 1) / PROJECT_STAGES.length) * 100)}
           <div class="grid grid-cols-5 gap-1 font-mono text-[10px] uppercase tracking-wider">
             ${PROJECT_STAGES.map((s, i) => `<span class="${i <= stage ? 'text-softWhite' : 'text-industrialSage/60'}">${s}</span>`).join('')}
           </div>
-          ${p.note ? `<p class="mt-well p-4 text-sm text-softWhite/80">${esc(p.note)}</p>` : ''}
-          <p class="text-xs text-industrialSage">Updated ${fmtDate(p.updatedAt)}</p>
+          ${p.note ? `<p class="mt-well p-3 text-sm text-softWhite/80">${esc(p.note)}</p>` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs text-industrialSage">Updated ${fmtDate(p.updatedAt)}</p>
+            <div class="flex gap-2"><button type="button" data-review class="mt-btn mt-btn--primary mt-btn--sm">Review design</button><button type="button" data-goto="support" class="mt-btn mt-btn--sm">Message us</button></div></div>
         </div>`;
       }).join('')}
     </div>`;
 }
 
-function renderAcademy() {
-  const pro = isPro();
-  return sectionHead('Academy', pro ? 'Your Pro membership: every course and file.' : 'Your free downloads are below. Full courses come with Pro.') + `
-    <span class="mt-label block mb-4">Free downloads</span>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-      ${FREE_DOWNLOADS.map(d => `
-        <div class="mt-well p-5 space-y-4">
-          <span class="mt-key !w-11 text-industrialLime">${icon(d.icon)}</span>
-          <div>
-            <span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage block">${d.type}</span>
-            <h3 class="font-display font-bold text-base text-softWhite">${d.title}</h3>
-          </div>
-          <button type="button" data-free="${d.id}" class="w-full mt-btn mt-btn--sm">${icon('i-down', 'ico')} Download</button>
-        </div>`).join('')}
+// ---- Billing ------------------------------------------------------------------
+function renderBilling() {
+  const subs = state.subscriptions || [];
+  return sectionHead('Billing', 'Plans, payment method and every invoice. Payments are processed securely by our payment provider.') + `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="mt-plate p-5 lg:col-span-2">${label('Active plans')}
+        ${subs.length ? subs.map(x => `
+          <div class="acc-line">${icon('i-auto', 'ico text-industrialLime')}<span class="flex-1"><b class="font-semibold text-softWhite">${esc(x.name)}</b> <span class="text-softWhite/60">· ${esc(x.plan)}</span><span class="block text-xs text-industrialSage">${money(x.price)} / ${x.period} · renews ${fmtDate(x.renewsAt)}</span></span>
+          <span class="flex gap-2"><button type="button" data-plan="${esc(x.name)}" class="mt-btn mt-btn--sm">Change</button><button type="button" data-cancel="${esc(x.name)}" class="mt-btn mt-btn--sm">Cancel</button></span></div>`).join('')
+          : '<p class="text-sm text-softWhite/60">No active plans. Everything you buy in the Market is a one-time payment.</p>'}
+      </div>
+      <div class="mt-plate p-5 space-y-3">${label('Payment method')}
+        ${DEMO ? `<div class="mt-well p-4 flex items-center gap-3">${icon('i-card', 'ico text-industrialLime')}<span class="flex-1 text-sm text-softWhite">Visa •••• 4242<span class="block text-xs text-industrialSage">Expires 08 / 28</span></span></div>`
+          : '<p class="text-sm text-softWhite/60">Saved at checkout. We never store your card details.</p>'}
+        <button type="button" data-paymethod class="mt-btn mt-btn--sm w-full">Update payment method</button>
+      </div>
     </div>
 
-    <div class="flex items-center justify-between mb-4">
-      <span class="mt-label">Courses</span>
-      ${pro ? '' : '<span class="mt-pill !py-1 !px-3 !text-[10px]">Pro · Coming soon</span>'}
+    <div class="mt-6">${label('Invoices')}
+      ${state.invoices.length ? `
+      <div class="mt-plate overflow-hidden">
+        <table class="acc-table">
+          <thead><tr><th>Invoice</th><th>Item</th><th class="hidden md:table-cell">Method</th><th class="hidden sm:table-cell">Date</th><th class="text-right">Amount</th><th></th></tr></thead>
+          <tbody>${state.invoices.map(i => `
+            <tr><td class="font-mono text-xs text-softWhite">${esc(i.id)}</td><td>${esc(i.title)}</td><td class="hidden md:table-cell text-xs">${esc(i.method)}</td>
+                <td class="hidden sm:table-cell font-mono text-xs whitespace-nowrap">${fmtDate(i.paidAt)}</td>
+                <td class="text-right font-mono text-sm text-softWhite whitespace-nowrap">${money(i.amount)}</td>
+                <td class="text-right"><button type="button" data-invoice="${esc(i.id)}" class="mt-btn mt-btn--sm">PDF</button></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '<p class="text-sm text-softWhite/60">No invoices yet.</p>'}
     </div>
-    <div class="space-y-3">
-      ${COURSES.map(c => {
-        const { done, pct } = courseProgress(c);
-        return `
-        <div class="mt-row ${pro || done ? '' : 'opacity-60'}">
-          <span class="mt-key !w-11 shrink-0 text-industrialLime">${icon(pro || done ? 'i-play' : 'i-lock')}</span>
-          <div class="flex-1 space-y-2">
-            <div class="flex justify-between gap-4">
-              <span class="font-display font-bold text-softWhite">${c.title}</span>
-              <span class="font-mono text-xs text-industrialSage shrink-0">${done}/${c.lessons} lessons</span>
-            </div>
-            <div class="mt-meter" style="--v:${pct}%"><span></span></div>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
-    ${pro ? '' : `
-      <div class="mt-row mt-6 flex-col sm:flex-row items-start sm:items-center justify-between">
-        <div><h3 class="font-display font-bold text-base text-softWhite">Want the full courses?</h3><p class="text-sm text-softWhite/70">Join the Pro waitlist and we'll tell you first.</p></div>
-        <button type="button" id="pro-waitlist" class="mt-btn mt-btn--primary mt-btn--sm shrink-0">Join the Pro Waitlist →</button>
-      </div>`}`;
+
+    <div class="mt-plate p-5 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div><span class="mt-label block">Billing details</span><p class="text-sm text-softWhite/80">${DEMO ? 'Alex Morgan · Morgan Studio Ltd · VAT/TRN optional' : 'Add a company name and tax number to your invoices.'}</p></div>
+      <button type="button" data-billing-details class="mt-btn mt-btn--sm shrink-0">Edit details</button>
+    </div>`;
 }
 
+// ---- Saved --------------------------------------------------------------------
+function renderSaved() {
+  if (!state.saved.length) {
+    return sectionHead('Saved', 'Products you\'ve saved for later.') +
+      emptyState('i-heart', 'Nothing saved yet', 'Tap the heart on any Market product to keep it here.', 'Browse the Market →', '/#market');
+  }
+  return sectionHead('Saved', 'Products you\'ve saved for later.') + `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      ${state.saved.map(x => `
+        <div class="mt-row">${key('i-heart')}<a href="${x.href || '/#market'}" class="flex-1 font-display font-bold text-sm text-softWhite hover:text-industrialLime">${esc(x.title)}</a>
+          <span class="font-mono text-sm text-softWhite">${money(x.price)}</span>
+          <a href="${x.href || '/#market'}" class="mt-btn mt-btn--primary mt-btn--sm">Get this</a>
+          <button type="button" data-unsave="${esc(x.id)}" class="mt-btn mt-btn--sm" aria-label="Remove">${icon('i-close', 'ico !w-3 !h-3')}</button></div>`).join('')}
+    </div>`;
+}
+
+// ---- Support ------------------------------------------------------------------
+function renderSupport() {
+  return sectionHead('Support', 'Questions about a purchase, a tool or a project. A real person replies within 24 hours.') + `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <form id="ticket-form" class="mt-plate p-5 space-y-4">
+        ${label('New request')}
+        <div><label for="t-topic" class="mt-label block mb-2">About</label>
+          <select id="t-topic" class="mt-input"><option>A Market purchase</option><option>GRIT AI Office / NYRA / GRIT Studio</option><option>Academy & courses</option><option>My project</option><option>Billing</option><option>Something else</option></select></div>
+        <div><label for="t-msg" class="mt-label block mb-2">Message</label><textarea id="t-msg" rows="4" required class="mt-input" placeholder="What do you need help with?"></textarea></div>
+        <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Send request →</button>
+      </form>
+      <div class="space-y-5">
+        <div class="mt-plate p-5">${label('Your requests')}
+          ${state.tickets.length ? state.tickets.map(t => `<div class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">${esc(t.subject)}<span class="block text-xs text-industrialSage">${esc(t.id)} · ${fmtDate(t.updatedAt || t.createdAt)}</span></span>${pill(t.status, t.status === 'Answered')}</div>`).join('')
+            : '<p class="text-sm text-softWhite/60">No requests yet.</p>'}
+        </div>
+        <div class="mt-plate p-5 space-y-2">${label('Self-help')}
+          <a href="/faq/" class="acc-line">${icon('i-learn', 'ico text-industrialLime')}<span class="flex-1">Guides & FAQ</span><span class="mt-tile__arrow">→</span></a>
+          <a href="/licence/" class="acc-line">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1">Licence terms</span><span class="mt-tile__arrow">→</span></a>
+          <a href="mailto:orders@grittech.io" class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">orders@grittech.io</span><span class="mt-tile__arrow">→</span></a>
+        </div>
+      </div>
+    </div>`;
+}
+function bindSupport() {
+  $('ticket-form').addEventListener('submit', e => {
+    e.preventDefault();
+    state.tickets.unshift({ id: `T-${210 + state.tickets.length}`, subject: $('t-topic').value, status: 'Open', createdAt: new Date() });
+    toast('Request sent. We reply within 24 hours.');
+    selectTab('support');
+  });
+}
+
+// ---- Settings -----------------------------------------------------------------
 function renderSettings() {
   const verified = state.user?.emailVerified;
+  const prefs = state.profile?.prefs || { productUpdates: true, newReleases: true, academyNews: true, offers: false };
+  const toggle = (k, t, sub) => `
+    <div class="acc-line"><span class="flex-1">${t}<span class="block text-xs text-industrialSage">${sub}</span></span>
+      <label class="mt-toggle"><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''} aria-label="${t}"><span class="mt-toggle__track"></span><span class="mt-toggle__knob"></span></label></div>`;
   return sectionHead('Settings') + `
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <form id="profile-form" class="mt-plate p-6 space-y-5">
-        <span class="mt-label block">Profile</span>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <form id="profile-form" class="mt-plate p-5 space-y-4">
+        ${label('Profile')}
         <div><label for="s-name" class="mt-label block mb-2">Name</label><input id="s-name" name="name" type="text" required maxlength="80" value="${esc(state.profile?.name)}" class="mt-input" /></div>
         <div>
           <label for="s-email" class="mt-label block mb-2">Email</label>
           <input id="s-email" type="email" value="${esc(state.user?.email)}" disabled class="mt-input opacity-70" />
           <p class="text-xs mt-2 ${verified ? 'text-industrialLime' : 'text-industrialSage'}">${verified ? 'Verified' : 'Not verified yet'}</p>
         </div>
-        <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Save Changes</button>
+        <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Save changes</button>
       </form>
 
-      <div class="mt-plate p-6 space-y-4">
-        <span class="mt-label block">Account</span>
-        <div class="mt-row justify-between">
-          <div><h3 class="font-display font-bold text-sm text-softWhite">Plan</h3><p class="text-xs text-industrialSage">${isPro() ? 'Pro' : 'Free'}</p></div>
-          ${isPro() ? '' : '<span class="mt-pill !py-1 !px-3 !text-[10px]">Pro coming soon</span>'}
-        </div>
-        <div class="mt-row justify-between">
-          <div><h3 class="font-display font-bold text-sm text-softWhite">Password</h3><p class="text-xs text-industrialSage">We'll email you a reset link.</p></div>
-          <button type="button" id="s-reset" class="mt-btn mt-btn--sm">Send Link</button>
-        </div>
-        <div class="mt-row justify-between">
-          <div><h3 class="font-display font-bold text-sm text-softWhite">Sign out</h3><p class="text-xs text-industrialSage">On this device.</p></div>
-          <button type="button" id="s-signout" class="mt-btn mt-btn--sm">Sign Out</button>
-        </div>
-        <p class="text-xs text-industrialSage">Member since ${fmtDate(state.profile?.createdAt)}. To delete your account, email hello@grittech.io.</p>
+      <div class="mt-plate p-5">
+        ${label('Email preferences')}
+        ${toggle('productUpdates', 'Updates to things I own', 'New versions of my themes, kits and tools')}
+        ${toggle('newReleases', 'New in the Market', 'New themes, UI elements and AI skills')}
+        ${toggle('academyNews', 'Academy news', 'New lessons and Noob to Nerd modules')}
+        ${toggle('offers', 'Offers', 'Occasional discounts and bundles')}
+      </div>
+
+      <div class="mt-plate p-5 space-y-1 lg:col-span-2">
+        ${label('Security & account')}
+        <div class="acc-line"><span class="flex-1">Password<span class="block text-xs text-industrialSage">We'll email you a reset link.</span></span><button type="button" id="s-reset" class="mt-btn mt-btn--sm">Send link</button></div>
+        <div class="acc-line"><span class="flex-1">Sign in with Google<span class="block text-xs text-industrialSage">${DEMO ? 'Connected' : 'Use Google on the sign-in page to connect it.'}</span></span></div>
+        <div class="acc-line"><span class="flex-1">Sign out<span class="block text-xs text-industrialSage">On this device.</span></span><button type="button" id="s-signout" class="mt-btn mt-btn--sm">Sign out</button></div>
+        <div class="acc-line"><span class="flex-1">Export my data<span class="block text-xs text-industrialSage">A copy of your profile, purchases and invoices.</span></span><button type="button" data-export class="mt-btn mt-btn--sm">Request</button></div>
+        <div class="acc-line"><span class="flex-1">Delete account<span class="block text-xs text-industrialSage">Member since ${fmtDate(state.profile?.createdAt)}. Email hello@grittech.io and we'll remove everything.</span></span></div>
       </div>
     </div>`;
 }
@@ -398,6 +717,12 @@ function bindSettings() {
       toast('Saved.');
     } catch { toast('Could not save. Please try again.'); }
   });
+  document.querySelectorAll('[data-pref]').forEach(c => c.addEventListener('change', async () => {
+    const prefs = { ...(state.profile.prefs || {}), [c.dataset.pref]: c.checked };
+    state.profile.prefs = prefs;
+    try { if (!DEMO) await updateDoc(doc(db, 'users', state.user.uid), { prefs }); toast('Preferences saved.'); }
+    catch { toast('Could not save. Please try again.'); }
+  }));
   $('s-reset').addEventListener('click', async () => {
     try { if (!DEMO) await sendPasswordResetEmail(auth, state.user.email); toast('Reset link sent to your email.'); }
     catch { toast('Could not send the link. Please try again.'); }
@@ -410,14 +735,28 @@ async function doSignOut() {
   await signOut(auth);
 }
 
-// Delegated clicks inside the dashboard
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-goto],[data-download],[data-free],#pro-waitlist');
+// Delegated clicks inside the dashboard (downloads and payments are simulated until the Market goes live)
+const SIM = 'Preview only: this switches on when payments and downloads go live.';
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab],[data-goto],[data-download],[data-free],[data-copy-text],[data-invoice],[data-lesson],[data-lesson-files],[data-cert],[data-devices],[data-open-tool],[data-plan],[data-cancel],[data-paymethod],[data-billing-details],[data-unsave],[data-review],[data-export]');
   if (!t) return;
-  if (t.dataset.goto) selectTab(t.dataset.goto);
-  else if (t.dataset.download) toast('Downloads switch on when the store goes live.');
-  else if (t.dataset.free) toast('This download is being finished. We\'ll email you when it\'s ready.');
-  else if (t.id === 'pro-waitlist') toast('You\'re on the Pro waitlist.');
+  const ds = t.dataset;
+  if (ds.tab && t.closest('#dash-nav')) selectTab(ds.tab);
+  else if (ds.goto) selectTab(ds.goto);
+  else if ('copyText' in ds) { try { await navigator.clipboard.writeText(ds.copyText); toast('Licence key copied.'); } catch { toast(ds.copyText); } }
+  else if ('unsave' in ds) { state.saved = state.saved.filter(x => x.id !== ds.unsave); if (!DEMO) { /* deleteDoc users/{uid}/saved/{id} */ } renderDashboard(); selectTab('saved'); toast('Removed from Saved.'); }
+  else if ('download' in ds) toast(DEMO ? `Downloading ${ds.file || 'your file'}… (${SIM})` : 'Downloads switch on when the Market goes live.');
+  else if ('free' in ds) toast(DEMO ? `Downloading… (${SIM})` : 'This download is being finished. We\'ll email you when it\'s ready.');
+  else if ('invoice' in ds) toast(`Invoice ${ds.invoice} (PDF). ${SIM}`);
+  else if ('lesson' in ds) toast('Opening your next lesson… Lessons play here once courses launch.');
+  else if ('lessonFiles' in ds) toast('Project files for this module. ' + SIM);
+  else if ('cert' in ds) toast('Certificate PDF. ' + SIM);
+  else if ('devices' in ds) toast('Device list: MacBook Pro (this device). You can deactivate a device to move your licence.');
+  else if ('openTool' in ds) toast('Opens the NYRA dashboard in a new tab. ' + SIM);
+  else if ('plan' in ds || 'cancel' in ds || 'paymethod' in ds) toast('Opens the secure billing portal. ' + SIM);
+  else if ('billingDetails' in ds) toast('Edit company name, address and tax number for invoices. ' + SIM);
+  else if ('review' in ds) toast('Opens the design preview with comments. ' + SIM);
+  else if ('export' in ds) toast('We\'ll email you a copy of your data within 48 hours.');
 });
 
 // ---------------------------------------------------------------
@@ -425,7 +764,6 @@ document.addEventListener('click', e => {
 // ---------------------------------------------------------------
 function init() {
   document.querySelectorAll('#auth-tabs button').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.mode)));
-  document.querySelectorAll('#dash-tabs button').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
   $('auth-form').addEventListener('submit', handleAuthSubmit);
   $('google-btn').addEventListener('click', handleGoogle);
   $('forgot-link').addEventListener('click', handleForgot);
@@ -440,7 +778,7 @@ function init() {
   if (!isConfigured) { show('view-setup'); return; }
 
   onAuthStateChanged(auth, async user => {
-    if (!user) { state = { user: null, profile: null, purchases: [], projects: [], enrollments: {} }; show('view-auth'); return; }
+    if (!user) { state = EMPTY(); show('view-auth'); return; }
     show('view-loading');
     state.user = user;
     try {

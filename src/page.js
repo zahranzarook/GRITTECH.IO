@@ -1,10 +1,9 @@
-// Shared behaviour for the service and store pages: nav, cart, product grid and details.
+// Shared behaviour for the service, market and tool pages: nav, cart, product grid and details.
 import { PRODUCTS, STORE } from './data.js';
 import './slides.js';
 
 const $ = id => document.getElementById(id);
 const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
-const SIGNUP = '/account/?mode=signup&tab=academy';
 const catOf = key => STORE.find(c => c.cat === key);
 
 // ---- Nav -----------------------------------------------------------------
@@ -57,24 +56,32 @@ window.checkoutCart = () => {
   toast('Thanks! Your download links are on their way.');
 };
 
-function addToCart(id) {
+function addToCart(id, quiet = false) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
   const cart = readCart();
-  if (cart.some(x => x.id === id)) { toast(`${p.title} is already in your cart.`); return; }
+  if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
   cart.push({ id: p.id, title: p.title, price: p.price, categoryLabel: catOf(p.cat)?.name || '' });
   writeCart(cart);
   updateCartUI();
-  toast(`Added ${p.title} to your cart.`);
+  if (!quiet) toast(`Added ${p.title} to your cart.`);
 }
+window.addToCart = addToCart;
 
-// ---- Store grid -----------------------------------------------------------
+// Early-access forms on the GRIT Tools pages (simulated until the backend is connected).
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-waitlist]');
+  if (!f) return;
+  e.preventDefault();
+  const way = f.querySelector('[data-way-pick][aria-selected="true"]')?.dataset.wayPick;
+  f.reset();
+  toast(`You're on the ${f.dataset.waitlist} list${way ? ` (${way.toLowerCase()})` : ''}. We'll email you first.`);
+});
+
+// ---- Market grid ----------------------------------------------------------
 const grid = $('product-grid');
 const priceLabel = p => (p.price === 0 ? 'Free' : `$${p.price}`);
-const productUrl = p => `/store/${catOf(p.cat)?.slug}/${p.id}/`;
-const buyButton = (p, big = false) => p.price === 0
-  ? `<a href="${SIGNUP}" class="${big ? '' : 'flex-1 '}mt-btn mt-btn--primary${big ? '' : ' mt-btn--sm'}">${big ? 'Download Free →' : 'Download'}</a>`
-  : `<button type="button" data-add="${p.id}" class="${big ? '' : 'flex-1 '}mt-btn mt-btn--primary${big ? '' : ' mt-btn--sm'}">${big ? 'Add to Cart →' : 'Add to Cart'}</button>`;
+const productUrl = p => `/market/${catOf(p.cat)?.slug}/${p.id}/`;
 const badgeOf = p => p.badge || (p.price === 0 ? 'Free' : '');
 
 // Filters live in the URL (?tag=WebGL&format=HTML&price=free) so tag links on product pages land pre-filtered.
@@ -110,29 +117,28 @@ function syncUrl() {
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 
+// Thin, clickable tile: the whole card opens the product page (description, preview, pay button).
 function card(p) {
   const cat = catOf(p.cat);
   const img = p.media?.[0];
   const badge = badgeOf(p);
   return `
-    <article class="mt-tile mt-plate mt-lift p-4 flex flex-col gap-3">
+    <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2.5">
       <div class="mt-media" ${img ? '' : 'data-media=""'}>
         ${p.video ? `<video data-live src="${p.video}" poster="${img}" muted loop playsinline preload="none" aria-label="${p.title} preview"></video>` : img ? `<img src="${img}" alt="${p.title} preview" loading="lazy" decoding="async" />` : `${icon(cat.icon, 'ico')}<span class="mt-media__label">Preview soon</span>`}
         ${badge ? `<span class="mt-badge">${badge}</span>` : ''}
       </div>
-      <div class="space-y-2 flex-1">
+      <div class="px-2 space-y-1.5 flex-1">
         <div class="flex items-start justify-between gap-4">
-          <h3 class="font-display font-bold text-lg text-softWhite"><a href="${productUrl(p)}" class="mt-tile__link">${p.title}</a></h3>
-          <span class="font-display font-bold text-lg ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceLabel(p)}</span>
+          <h3 class="font-display font-bold text-base leading-snug text-softWhite"><a href="${productUrl(p)}" class="mt-tile__link">${p.title}</a></h3>
+          <span class="mt-tile__price ${p.price === 0 ? '!text-industrialLime' : ''}">${priceLabel(p)}</span>
         </div>
-        <p class="text-sm text-softWhite/70">${p.summary}</p>
-        <p class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${(p.formats || []).join(' · ')} <span class="mx-1">/</span> By GRIT</p>
-        ${p.cat === 'themes' ? `<a href="/?start=web&theme=${p.id}" class="relative z-[3] inline-flex items-center gap-1.5 text-xs text-industrialLime hover:text-softWhite">✦ Free when we build your site →</a>` : ''}
+        <p class="text-[13px] text-softWhite/70">${p.summary}</p>
+        <p class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${(p.formats || []).join(' · ')}</p>
       </div>
-      <div class="flex flex-wrap gap-1.5">${(p.tags || []).slice(0, 4).map(t => `<span class="mt-tag">${t}</span>`).join('')}</div>
-      <div class="flex items-center gap-3">
-        ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="flex-1 mt-btn mt-btn--sm">Live Demo ↗</a>` : `<a href="${productUrl(p)}" class="flex-1 mt-btn mt-btn--sm">Details</a>`}
-        ${buyButton(p)}
+      <div class="px-2 pb-2 flex items-center justify-between gap-3">
+        ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="relative z-[3] font-mono text-[10.5px] uppercase tracking-wider text-industrialSage hover:text-softWhite">Live demo ↗</a>` : '<span></span>'}
+        <a href="${productUrl(p)}" class="mt-btn mt-btn--primary mt-btn--sm">${p.price === 0 ? `${icon('i-down', 'ico !w-3 !h-3')}Download` : 'Get this →'}</a>
       </div>
     </article>`;
 }
@@ -163,8 +169,11 @@ function renderProducts() {
 
 // ---- Events --------------------------------------------------------------
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-close-modal]');
+  const t = e.target.closest('[data-add],[data-buy],[data-remove],[data-close-modal],[data-way-pick],[data-way]');
   if (t?.dataset.add) addToCart(t.dataset.add);
+  else if (t?.dataset.buy) { addToCart(t.dataset.buy, true); document.querySelectorAll('.mt-modal').forEach(m => m.classList.add('hidden')); $('cart-drawer').classList.remove('hidden'); }
+  else if (t?.dataset.wayPick) t.parentElement.querySelectorAll('[data-way-pick]').forEach(b => b.setAttribute('aria-selected', b === t ? 'true' : 'false'));
+  else if (t?.dataset.way) document.querySelector(`[data-way-pick="${t.dataset.way}"]`)?.click();
   else if (t?.dataset.remove) window.removeFromCart(t.dataset.remove);
   else if (t?.hasAttribute('data-close-modal')) t.closest('.mt-modal')?.classList.add('hidden');
   else if (e.target.classList?.contains('mt-modal')) e.target.classList.add('hidden');

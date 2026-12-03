@@ -1,4 +1,4 @@
-// UI Library gallery: live previews in sandboxed frames, industry filters, search, copy/view code.
+// UI Library gallery: live previews in sandboxed frames, industry filters, search, and a detail view per element.
 import { ELEMENTS as B1 } from './elements/batch1.js';
 import { ELEMENTS2 } from './elements/batch2.js';
 import { ELEMENTS3 } from './elements/batch3.js';
@@ -41,30 +41,61 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
   f.srcdoc = doc(ELEMENTS.find(e => e.id === f.dataset.el));
 }), { rootMargin: '300px' });
 
+// Thin card: live preview (playable) + name + one button. Clicking the card or the button opens the detail.
 function render() {
   const list = ELEMENTS.filter(e => (industry === 'All' || (industry === FREE ? e.free : e.industry === industry)) && [e.name, e.desc, e.industry, ...e.tags].join(' ').toLowerCase().includes(q));
   grid.innerHTML = list.length ? list.map(e => `
-    <article class="mt-plate p-3 flex flex-col gap-4 ui-card" id="${e.id}">
+    <article class="mt-plate mt-lift p-1.5 flex flex-col gap-2 ui-card" id="${e.id}">
       <div class="ui-stage" style="background:${e.stage}">
         <iframe data-el="${e.id}" title="${e.name} live preview" sandbox="allow-scripts" loading="lazy"></iframe>
-        <span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ Bundle'}</span>
+        <span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In full bundle'}</span>
       </div>
-      <div class="px-1.5 space-y-2 flex-1">
-        <h3 class="font-display font-bold text-base leading-snug text-softWhite">${e.name}</h3>
-        <div class="flex flex-wrap items-center gap-1.5"><span class="mt-tag">${e.industry}</span><span class="ui-kind">${e.libs ? 'GSAP + Lenis' : e.js ? 'Interactive' : 'CSS only'}</span></div>
-        <p class="text-[13px] leading-relaxed text-softWhite/70 ui-desc">${e.desc}</p>
-        <div class="flex flex-wrap gap-1.5 pt-1">${e.tags.map(t => `<span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">#${t.replace(/\s+/g, '')}</span>`).join(' ')}</div>
+      <div class="px-1.5 pb-1 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="font-display font-bold text-[14px] leading-snug text-softWhite"><button type="button" class="mt-tile__link" data-open="${e.id}">${e.name}</button></h3>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${e.industry}</span>
+        </div>
+        <button type="button" class="mt-btn mt-btn--primary mt-btn--sm shrink-0" data-open="${e.id}">${e.free ? 'Download' : 'Get full pack'}</button>
       </div>
-      <div class="flex gap-2 px-1.5 pb-1.5">${e.free ? `
-        <button type="button" class="mt-btn mt-btn--sm flex-1" data-view="${e.id}">View code</button>
-        <button type="button" class="mt-btn mt-btn--primary mt-btn--sm flex-1" data-copy="${e.id}">Copy code</button>` : `
-        <button type="button" class="mt-btn mt-btn--primary mt-btn--sm flex-1" data-add="grit-ui-bundle">Unlock in bundle · $${BUNDLE.price}</button>`}
-      </div>${e.free ? `
-      <pre class="ui-code hidden" data-code="${e.id}"><code>${esc(snippet(e))}</code></pre>` : ''}
     </article>`).join('')
     : `<div class="col-span-full mt-well p-10 text-center font-mono text-sm text-industrialSage">Nothing matches that yet.</div>`;
   grid.querySelectorAll('iframe').forEach(f => io.observe(f));
 }
+
+// ---- Detail: big live preview, description, and the way to get it ----
+const modal = $('ui-modal');
+function openDetail(id) {
+  const e = ELEMENTS.find(x => x.id === id);
+  if (!e || !modal) return;
+  $('ui-d-stage').style.background = e.stage;
+  $('ui-d-stage').innerHTML = `<iframe title="${e.name} live preview" sandbox="allow-scripts"></iframe><span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In the full bundle'}</span>`;
+  $('ui-d-stage').querySelector('iframe').srcdoc = doc(e);
+  $('ui-d-meta').innerHTML = `<span class="mt-tag">${e.industry}</span><span class="ui-kind">${e.libs ? 'GSAP + Lenis' : e.js ? 'Interactive' : 'CSS only'}</span>`;
+  $('ui-d-name').textContent = e.name;
+  $('ui-d-desc').textContent = e.desc;
+  $('ui-d-tags').innerHTML = e.tags.map(t => `<span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">#${t.replace(/\s+/g, '')}</span>`).join(' ');
+  $('ui-d-buy').innerHTML = e.free ? `
+    <div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-industrialLime">Free</span><span class="mt-label">HTML · CSS · JS</span></div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <button type="button" class="mt-btn mt-btn--primary flex-1" data-download="${e.id}">Download .html</button>
+      <button type="button" class="mt-btn flex-1" data-copy="${e.id}">Copy code</button>
+    </div>
+    <details class="mt-faq"><summary class="mt-label">View the code</summary><pre class="ui-code !mx-0 mt-3"><code>${esc(snippet(e))}</code></pre></details>` : `
+    <div class="space-y-1">
+      <span class="mt-label block">Part of the GRIT UI Bundle</span>
+      <p class="font-display font-bold text-xl text-softWhite">All ${ELEMENTS.length} elements for $${BUNDLE.price}</p>
+      <p class="text-xs text-softWhite/65">This element comes with the full pack: every element on this page, every new release, every platform and a commercial licence. One payment.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <button type="button" class="mt-btn mt-btn--primary flex-1" data-buy="grit-ui-bundle">Unlock full bundle · $${BUNDLE.price}</button>
+      <a href="/market/ui-elements/grit-ui-bundle/" class="mt-btn flex-1">What's in the pack</a>
+    </div>`;
+  modal.classList.remove('hidden');
+  history.replaceState(null, '', `#${e.id}`);
+}
+function closeDetail() { $('ui-d-stage').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+// page.js hides the modal (backdrop, close button, Escape); clear the preview whenever that happens.
+if (modal) new MutationObserver(() => { if (modal.classList.contains('hidden')) closeDetail(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
 function toast(msg) {
   const box = $('toast-box'); if (!box) return;
@@ -86,14 +117,23 @@ document.addEventListener('click', async e => {
     history.replaceState(null, '', industry === 'All' ? location.pathname : `?industry=${encodeURIComponent(industry)}`);
     render(); return;
   }
+  const o = e.target.closest('[data-open]');
+  if (o) { openDetail(o.dataset.open); return; }
+  const d = e.target.closest('[data-download]');
+  if (d) {
+    const el = ELEMENTS.find(x => x.id === d.dataset.download);
+    const url = URL.createObjectURL(new Blob([`<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${el.name}</title></head>\n<body>\n${snippet(el)}\n</body>\n</html>\n`], { type: 'text/html' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${el.id}.html` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`${el.name} downloaded.`); return;
+  }
   const c = e.target.closest('[data-copy]');
   if (c) {
     const el = ELEMENTS.find(x => x.id === c.dataset.copy);
     if (await copy(snippet(el))) { c.textContent = 'Copied ✓'; toast(`${el.name} copied. Paste it into any HTML page.`); setTimeout(() => (c.textContent = 'Copy code'), 1800); }
-    return;
   }
-  const v = e.target.closest('[data-view]');
-  if (v) { const pre = grid.querySelector(`[data-code="${v.dataset.view}"]`); const open = pre.classList.toggle('hidden'); v.textContent = open ? 'View code' : 'Hide code'; }
 });
 $('ui-search').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
 render();
+// Deep link: /market/ui-elements/#element-id opens that element.
+if (location.hash && ELEMENTS.some(x => x.id === location.hash.slice(1))) openDetail(location.hash.slice(1));

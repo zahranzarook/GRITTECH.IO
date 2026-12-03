@@ -79,10 +79,10 @@ export const SERVICES = [
     idealFor: 'Clinics, agencies, hotels, real estate and busy service teams.',
   },
   {
-    slug: 'ads-video', key: 'creative', icon: 'i-play', name: 'Ads & Video', media: slides('ads-video'),
-    title: 'Ads and videos, made fast.',
-    tagline: 'Product ads, promo videos and digital presenters, made with AI and art-directed by our team.',
-    card: 'Product ads, promo videos and presenters.',
+    slug: 'ads-video', key: 'creative', icon: 'i-play', name: 'AI Ads & Content', media: slides('ads-video'),
+    title: 'AI ads and content, made fast.',
+    tagline: 'Product ads, promo videos, presenters and social content, made with AI and art-directed by our team.',
+    card: 'AI product ads, promo videos and content.',
     build: [
       ['i-play', 'Product ads', 'Scroll-stopping ads for launches and offers.'],
       ['i-film', 'Promo & explainer videos', 'Show what you do in under a minute.'],
@@ -101,31 +101,9 @@ export const SERVICES = [
     included: ['Script & storyboard', 'Voice-over', 'Music & sound', 'Captions', 'All social formats'],
     idealFor: 'Product brands, startups, e-commerce stores and marketing teams.',
   },
-  {
-    slug: 'social-media', key: 'social', icon: 'i-social', name: 'Social Media', media: slides('social-media'),
-    title: 'Social media that grows your business.',
-    tagline: 'We plan, create, post and run your ads, so you can focus on running your business.',
-    card: 'Management, content and paid ads.',
-    build: [
-      ['i-social', 'Social media management', 'Your pages run for you, every week.'],
-      ['i-bag', 'Paid ads', 'Meta, TikTok and Google ads that bring customers.'],
-      ['i-play', 'Content creation', 'Posts, reels and stories in your brand style.'],
-      ['i-file', 'Content calendar', 'A clear monthly plan you approve in advance.'],
-      ['i-mail', 'Community management', 'Replies to comments and messages.'],
-      ['i-grid', 'Monthly reports', 'What worked, what didn\'t, what\'s next.'],
-    ],
-    steps: [
-      ['Audit', 'We review your pages, competitors and current results.'],
-      ['Strategy', 'Goals, audience, platforms and a content plan.'],
-      ['Create', 'We make the month\'s content for your approval.'],
-      ['Publish & run ads', 'We post on schedule and manage your ad budget.'],
-      ['Report & improve', 'A monthly report and a better plan for next month.'],
-    ],
-    included: ['Monthly content plan', 'Posts, reels & stories', 'Ad setup & management', 'Comment & message replies', 'Monthly report'],
-    idealFor: 'Restaurants, retail, clinics, real estate and local service businesses.',
-  },
 ];
 
+// The Market (formerly the Store): ready-made files for developers, designers and creators. Pages live at /market/<slug>/.
 export const STORE = [
   {
     slug: 'website-themes', cat: 'themes', icon: 'i-theme', name: 'Website Themes', media: slides('website-themes'),
@@ -133,6 +111,13 @@ export const STORE = [
     tagline: 'Complete website themes. Pick one, add your content, go live.',
     card: 'Complete sites for businesses, SaaS and portfolios.',
     perks: ['Fully responsive', 'Easy to rebrand', 'Setup guide included', 'Free updates'],
+  },
+  {
+    slug: 'app-themes', cat: 'apps', icon: 'i-app', name: 'App Themes', media: slides('app-themes'),
+    title: 'App themes you can tap through.',
+    tagline: 'Complete mobile app designs with working screens. Try the demo on your phone, then make it yours.',
+    card: 'Mobile app UIs for ordering, booking and more.',
+    perks: ['Working, clickable screens', 'iOS & Android look', 'Easy to rebrand', 'Free updates'],
   },
   {
     slug: 'ui-elements', cat: 'ui', icon: 'i-grid', name: 'UI Elements', media: slides('ui-elements'),
@@ -156,11 +141,11 @@ export const STORE = [
     perks: ['Ready-to-run automations', 'Agentic AI workflows', 'Dashboards included', 'Setup guide + free updates'],
   },
   {
-    slug: 'prompt-packs', cat: 'prompts', icon: 'i-prompt', name: 'Prompt Packs', media: slides('prompt-packs'),
-    title: 'Prompt packs that just work.',
-    tagline: 'Ready-made prompts for images, video and copy. Start with a free pack.',
-    card: 'Image, video and copy prompts. Start free.',
-    perks: ['Copy-paste prompts', 'Examples included', 'Works with any AI tool', 'Free starter pack'],
+    slug: 'ai-skills', cat: 'prompts', icon: 'i-prompt', name: 'AI Skills', media: slides('prompt-packs'),
+    title: 'AI skills that level up your agents.',
+    tagline: 'Skill files for Claude, Codex and other AI agents, plus prompt packs for AI video and audio. Start with a free pack.',
+    card: 'Claude & Codex skills, plus video and audio prompts.',
+    perks: ['Ready-to-install skill files', 'Claude, Codex & more', 'Video & audio prompt packs', 'Free starter pack'],
   },
 ];
 
@@ -186,6 +171,14 @@ export const PRODUCTS = [
     tags: ['Travel', 'Visa', 'Arabic / RTL', 'Agency', '3D', 'Globe', 'Lead generation'], formats: ['HTML', 'CSS', 'Vanilla JS', 'Figma-ready'], compatibility: 'Any web host (HTML, CSS, Vanilla JS, Canvas), Figma-ready',
     features: ['English + Arabic (right-to-left) with one switch', 'Figma-ready desktop and mobile designs (SVG + PNG)', 'Interactive 3D globe with animated flight paths', 'Visa checker by passport and destination', '3D tilt destination cards', 'Visa types, document checklist with progress ring', 'Scroll-linked "how it works" steps', 'Setup guide and free updates'],
     notes: ['No WebGL or libraries needed: runs on any modern browser', 'Destinations and visa details in one editable file', 'Respects reduced-motion settings'] },
+  { id: 'bite-food-app', video: '/media/store/bite-app.mp4', title: 'bite. Food Ordering App Theme', cat: 'apps', price: 9.99, badge: 'New', pop: 90, added: '2026-12-03', version: '1.0',
+    seo: 'bite.: Food Delivery & Ordering Mobile App Theme with Rider Tracking (HTML, CSS, JS)',
+    summary: 'Food delivery app: browse, customise, check out and track the rider.',
+    about: 'A complete food delivery app for restaurants and cloud kitchens, built as working screens you can tap through. Customers browse restaurants, search, open a menu, customise dishes with extras, build a basket and check out, then watch the rider arrive on a live tracker. Orders and profile tabs are included. It looks and feels like a native iOS and Android app, so you can use it as the front end of your own app, a clickable prototype for investors, or the starting point for a real build.',
+    demo: '/demo/app-food/', media: ['/media/store/bite-app-1.webp'],
+    tags: ['Food', 'Delivery', 'Restaurant', 'Ordering', 'Mobile app', 'Animated'], formats: ['HTML', 'CSS', 'Vanilla JS'], compatibility: 'Any web host (HTML, CSS, Vanilla JS); ready to wrap for iOS and Android',
+    features: ['Home, search, orders and profile tabs', 'Restaurant pages with menus', 'Dish customiser with extras and quantity', 'Live basket and checkout', 'Animated rider tracking', 'Restaurants and dishes in one editable file', 'Setup guide and free updates'],
+    notes: ['Works in any modern mobile browser', 'Respects reduced-motion settings', 'Want it as a real app? We can build it for you'] },
   { id: 'nexus-saas-theme', title: 'Nexus SaaS Theme', media: ['/media/store/nexus-saas-theme-1.webp'], cat: 'themes', price: 59, placeholder: true, pop: 60, added: '2026-09-10',
     seo: 'Nexus: Dark SaaS & AI Startup Website Theme',
     summary: 'Dark site theme for SaaS and AI startups.', compatibility: 'HTML, Next.js',
@@ -223,4 +216,50 @@ export const PRODUCTS = [
     summary: 'Free prompts for images, video and copy.', compatibility: 'Any AI image or text tool',
     tags: ['Image', 'Video', 'Copywriting', 'Beginner'], formats: ['PDF', 'Text'],
     features: ['Copy-paste prompts', 'Image, video and copy', 'Examples included', 'Free with a GRIT account'] },
+];
+
+// GRIT Tools: our own software (GRIT Ventures). Each gets a page at /products/{slug}/.
+// ways = how people get it: 'Download' (runs on your computer) and/or 'Subscribe' (we host it).
+export const TOOLS = [
+  { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Early access',
+    line: 'Your own AI agents, running locally.',
+    title: 'Your own AI office. Running on your computer.',
+    tagline: 'Hire AI agents by describing the job in plain English. They plan, write, research and file your work, on your own machine.',
+    ways: ['Download', 'Subscribe'],
+    waysNote: 'Download it to run privately on your own computer, or subscribe to the cloud version if your computer isn\'t powerful enough.',
+    features: [
+      ['i-user', 'New hire, no code', 'Describe any job in plain words and an agent is created for it.'],
+      ['i-auto', 'A team that works together', 'Agents share tasks, check each other and hold meetings.'],
+      ['i-file', 'Real files, in your folders', 'Briefs, scripts, Word and Excel files, saved where you want them.'],
+      ['i-tools', 'Runs on a schedule', 'Set the office hours. Your team works while you\'re away.'],
+      ['i-lock', 'Private and local', 'Runs on open-source models on your computer. Your files stay with you.'],
+      ['i-prompt', 'Chat with your office', 'Ask your assistant what the team did and give it new jobs.'],
+    ],
+    idealFor: 'Creators, founders and small teams who want content, research and admin done every day without paying per message.' },
+  { slug: 'nyra', icon: 'i-voice', name: 'NYRA', label: 'AI receptionist', status: 'Pilot',
+    line: 'Answers calls and books appointments, 24/7.',
+    title: 'NYRA answers when you can\'t.',
+    tagline: 'An AI receptionist that answers calls and WhatsApp messages, books appointments and passes on the important ones, day and night.',
+    ways: ['Subscribe'],
+    waysNote: 'A monthly subscription. We set it up with your services, hours and booking calendar.',
+    features: [
+      ['i-phone', 'Answers every call', 'No missed calls, even after hours.'],
+      ['i-social', 'WhatsApp too', 'Replies to messages with the same knowledge.'],
+      ['i-file', 'Books appointments', 'Checks your calendar and confirms the slot.'],
+      ['i-mail', 'Hands over the rest', 'Sends you a summary of anything that needs a person.'],
+    ],
+    idealFor: 'Clinics, salons, agencies, hotels and busy service businesses.' },
+  { slug: 'grit-studio', icon: 'i-studio', name: 'GRIT Studio', label: 'Creator toolkit', status: 'Coming soon',
+    line: 'Transcribe, caption, subtitle and clean up media.',
+    title: 'GRIT Studio: the creator toolkit.',
+    tagline: 'The small jobs every creator does daily, in one place: transcripts, captions, subtitles, background removal and audio conversion.',
+    ways: ['Download', 'Subscribe'],
+    waysNote: 'Download the desktop app, or subscribe to use it in your browser.',
+    features: [
+      ['i-voice', 'Transcribe', 'Turn speech into accurate text.'],
+      ['i-film', 'Captions & subtitles', 'Styled captions and subtitle files, ready to post.'],
+      ['i-shape', 'Background remover', 'Clean cut-outs from photos.'],
+      ['i-play', 'Audio converter', 'Convert and tidy audio in a click.'],
+    ],
+    idealFor: 'YouTubers, reel makers, podcasters and social media teams.' },
 ];
