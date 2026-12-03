@@ -30,6 +30,10 @@ const OBFUSCATE = {
   unicodeEscapeSequence: false,
 };
 
+// Firebase cleanUrls turns /demo/x/index.html into /demo/x (no trailing slash), which breaks every
+// relative link and asset on the page. Point "index.html" links at the folder ("./") instead.
+const fixIndexLinks = code => code.replace(/(["'])index\.html(?=[#?"'])/g, '$1./');
+
 const walk = (dir, out = []) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -51,14 +55,14 @@ for (const name of readdirSync(SRC)) {
   for (const file of walk(to)) {
     if (/\.md$/i.test(file)) { rmSync(file); continue; }
     if (file.endsWith('.js')) {
-      const code = `${GUARD}\n;${readFileSync(file, 'utf8')}`;
+      const code = `${GUARD}\n;${fixIndexLinks(readFileSync(file, 'utf8'))}`;
       writeFileSync(file, JavaScriptObfuscator.obfuscate(code, OBFUSCATE).getObfuscatedCode());
       stats.js++;
     } else if (file.endsWith('.css')) {
       writeFileSync(file, transformSync(readFileSync(file, 'utf8'), { loader: 'css', minify: true }).code);
       stats.css++;
     } else if (file.endsWith('.html')) {
-      let html = readFileSync(file, 'utf8').replace(/<!--(?!\[if)[\s\S]*?-->/g, '');
+      let html = fixIndexLinks(readFileSync(file, 'utf8')).replace(/<!--(?!\[if)[\s\S]*?-->/g, '');
       if (!/name="robots"/.test(html)) html = html.replace(/<head>/i, '<head>\n<meta name="robots" content="noindex, nofollow">');
       writeFileSync(file, html);
       stats.html++;
