@@ -1239,25 +1239,15 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 [data-skin="light"] .mt-modal { background: rgb(var(--c-obsidian) / 0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 [data-skin="light"] .ui-bundle { background: rgba(246, 246, 243, 0.92); }
 
-/* Light skin: the hero keeps the black veil over the moving grid, with light type on top.
-   Everything inside the hero uses the matte colours, whatever the skin. */
-[data-skin="light"] .mt-hero__screen {
-  --c-obsidian: 16 18 17; --c-deep: 23 28 24; --c-graphite: 37 42 38; --c-soft: 233 236 231;
-  --c-lime: 131 169 75; --c-neon: 166 255 77; --c-sage: 120 128 120; --c-hl: 233 236 231; --c-shade: 0 0 0;
-  --mt-ink-soft: #C5CBC3; --mt-on-accent: #101211; --mt-accent-hover: #92bc54;
-  --mt-shadow-dark: rgba(0, 0, 0, 0.78); --mt-shadow-dark-2: rgba(0, 0, 0, 0.85);
-  --mt-shadow-light: rgba(233, 236, 231, 0.055); --mt-rim: rgba(233, 236, 231, 0.075);
-  --mt-bg: rgb(var(--c-deep)); --mt-bg-hi: rgb(var(--c-graphite)); --mt-bg-lo: rgb(var(--c-obsidian));
-  --mt-ink: rgb(var(--c-soft)); --mt-sub: rgb(var(--c-sage)); --mt-accent: rgb(var(--c-lime)); --mt-accent-hi: rgb(var(--c-neon));
-  --mt-raised-sm: 5px 5px 12px var(--mt-shadow-dark-2), -4px -4px 10px var(--mt-shadow-light), inset 1px 1px 1px rgb(var(--c-hl) / 0.06);
-  --mt-raised-hover: 9px 9px 20px var(--mt-shadow-dark-2), -6px -6px 14px var(--mt-shadow-light), inset 1px 1px 1px rgb(var(--c-hl) / 0.09);
-  --mt-pressed: inset 5px 5px 12px var(--mt-shadow-dark), inset -4px -4px 10px var(--mt-shadow-light);
-  --mt-well-sm: inset 3px 3px 8px var(--mt-shadow-dark), inset -3px -3px 7px var(--mt-shadow-light);
-  --mt-letterpress: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(233, 236, 231, 0.06);
-  color: var(--mt-ink);
-}
-[data-skin="light"] .mt-hero__screen .mt-btn { background: var(--mt-bg); color: var(--mt-ink-soft); box-shadow: var(--mt-well-sm); }
-[data-skin="light"] .mt-hero__screen .mt-btn--primary { background: var(--mt-accent); color: var(--mt-on-accent); }
+/* Light skin: only the veil over the moving grid stays black (with light headline text on it);
+   buttons, the pill and the "I'm looking for" bar keep the light styling. */
+[data-skin="light"] .mt-hero__screen { background: #101211; }
+[data-skin="light"] .mt-hero__curtain { --c-obsidian: 16 18 17; }
+[data-skin="light"] .mt-hero__title.text-softWhite { color: #E9ECE7; text-shadow: none; }
+[data-skin="light"] .mt-hero__title .text-industrialLime { color: #83A94B; }
+[data-skin="light"] .mt-hero__lede { color: rgba(233, 236, 231, 0.82); }
+[data-skin="light"] .mt-hero__body .mt-btn, [data-skin="light"] .mt-hero__paths { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+[data-skin="light"] .mt-hero__body .mt-pill { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
 
 /* Light skin: a thin dark hairline on tiles, wells, fields and buttons (white on white needs an edge) */
 [data-skin="light"] :is(.mt-well, .mt-input, .mt-media, .mt-tag, .mt-seg, .mt-pill, .mt-check input, .ui-stage) { border-color: rgba(20, 22, 21, 0.1); }
