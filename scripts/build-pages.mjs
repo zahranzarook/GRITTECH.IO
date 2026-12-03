@@ -211,7 +211,7 @@ ${s.demos ? `
         <p class="text-lg text-softWhite/85 flex-1">${esc(s.idealFor)}</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <a href="/?start=${s.key}" class="mt-btn mt-btn--primary">Get a Free Quote →</a>
-          <a href="tel:+971545605512" class="mt-btn">Call +971 54 560 5512</a>
+          <a href="/#contact" class="mt-btn">Ask a Question</a>
         </div>
       </div>
     </section>
@@ -640,7 +640,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
         <p class="text-softWhite/80">Ask us directly. We usually reply the same day.</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <a href="/#contact" class="mt-btn mt-btn--primary">Ask a Question →</a>
-          <a href="tel:+971545605512" class="mt-btn">+971 54 560 5512</a>
+          <a href="mailto:hello@grittech.io" class="mt-btn">hello@grittech.io</a>
         </div>
       </div>
       <div class="mt-plate p-8 space-y-4">

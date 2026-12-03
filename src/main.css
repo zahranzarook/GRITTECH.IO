@@ -1342,4 +1342,30 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 .ui-detail .ui-stage { height: 100%; min-height: 380px; }
 @media (max-width: 860px) { .ui-detail { grid-template-columns: 1fr; } .ui-detail .ui-stage { min-height: 280px; height: 280px; } }
 
+/* ===== MEMBER DASHBOARD (/account) ===== */
+.acc-layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .acc-layout { grid-template-columns: 224px 1fr; gap: 28px; } }
+.acc-nav { display: flex; gap: 6px; overflow-x: auto; padding: 6px; border-radius: var(--mt-r-lg); background: var(--mt-bg-lo); border: 1px solid var(--mt-rim); box-shadow: var(--mt-well-sm); scrollbar-width: none; }
+.acc-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) { .acc-nav { flex-direction: column; position: sticky; top: 100px; overflow: visible; } }
+.acc-nav button { display: flex; align-items: center; gap: 10px; flex: none; padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; background: transparent; cursor: pointer; white-space: nowrap;
+  font: 500 13px var(--mt-font); color: var(--mt-ink-soft); text-align: left; transition: background var(--mt-med), color var(--mt-med), box-shadow var(--mt-med); }
+.acc-nav button svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; color: var(--mt-sub); }
+.acc-nav button span { flex: 1; }
+.acc-nav button em { font: 600 10px var(--mt-mono); font-style: normal; padding: 2px 6px; border-radius: 6px; background: var(--mt-bg); color: var(--mt-sub); }
+.acc-nav button:hover { color: var(--mt-ink); }
+.acc-nav button[aria-current="page"] { background: var(--mt-bg); color: var(--mt-ink); border-color: var(--mt-rim); box-shadow: var(--mt-raised-sm); }
+.acc-nav button[aria-current="page"] svg { color: var(--mt-accent); }
+.acc-line { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid rgb(var(--c-soft) / 0.07); font-size: 14px; color: rgb(var(--c-soft) / 0.85); }
+.acc-line:last-child { border-bottom: 0; }
+button.acc-line, a.acc-line { cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; }
+button.acc-line:hover, a.acc-line:hover { color: var(--mt-ink); }
+.acc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.acc-table th { text-align: left; padding: 12px 16px; font: 600 10px var(--mt-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mt-sub); border-bottom: 1px solid rgb(var(--c-soft) / 0.08); }
+.acc-table td { padding: 12px 16px; border-bottom: 1px solid rgb(var(--c-soft) / 0.06); color: rgb(var(--c-soft) / 0.8); vertical-align: middle; }
+.acc-table tr:last-child td { border-bottom: 0; }
+[data-skin="light"] .acc-nav button[aria-current="page"] { background: #FFFFFF; color: var(--ink); border-color: rgba(0, 0, 0, 0.08); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.06); }
+[data-skin="light"] .acc-nav button[aria-current="page"] svg { color: var(--ink); }
+[data-skin="light"] .acc-nav button em { background: #E8E8ED; color: #3A3A3C; }
+
 @tailwind utilities;
