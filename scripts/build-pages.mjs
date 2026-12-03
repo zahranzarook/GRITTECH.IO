@@ -359,7 +359,7 @@ for (const p of PRODUCTS) {
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
-    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.cat === 'ui' ? 'Unlock' : 'Buy now'} · ${priceText(p)}</button>
+    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.badge === 'Bundle' ? 'Unlock full bundle' : 'Buy now'} · ${priceText(p)}</button>
        <button type="button" data-add="${p.id}" class="mt-btn">Add to cart</button>`;
   const meta = [
     ['Category', `<a href="/market/${c.slug}/" class="hover:text-industrialLime">${esc(c.name)}</a>`],
@@ -566,7 +566,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
       <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one · every platform · Figma-ready · commercial licence</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock all</button></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
     </div>
 
 

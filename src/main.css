@@ -72,28 +72,29 @@
 }
 [data-skin="light"] {
   color-scheme: light;
-  --c-obsidian: 230 230 226;  /* dull white page */
-  --c-deep: 238 238 234;      /* surfaces */
-  --c-graphite: 246 246 243;  /* raised highlight */
-  --c-soft: 28 30 29;         /* text */
-  --c-lime: 56 80 24;         /* deep green: readable on white */
-  --c-neon: 46 68 18;
+  /* Apple-style neutrals: soft grey page, white cards, ink-black controls, GRIT green only as a small text accent */
+  --c-obsidian: 245 245 247;  /* page #F5F5F7 */
+  --c-deep: 255 255 255;      /* cards and alternate sections */
+  --c-graphite: 255 255 255;
+  --c-soft: 29 29 31;         /* ink #1D1D1F */
+  --c-lime: 52 78 20;         /* deep GRIT green, text accents only */
+  --c-neon: 52 78 20;
   --c-olive: 107 143 61;
-  --c-sage: 104 108 102;
+  --c-sage: 110 110 115;      /* secondary text #6E6E73 */
   --c-hl: 255 255 255;
-  --c-shade: 150 155 146;
+  --c-shade: 120 120 128;
   --c-gloss: 255 255 255;
-  --mt-black: #F4F4F1;
-  --mt-bar: #E4E4E0;
-  --mt-engrave: #dcdcd7;
-  --mt-ink-soft: #3B3F3C;
+  --mt-black: #FFFFFF;
+  --mt-bar: #F2F2F4;
+  --mt-engrave: #D2D2D7;
+  --mt-ink-soft: #3A3A3C;
   --mt-on-accent: #FFFFFF;
-  --mt-accent-hover: #44611D;
-  --mt-bg-grad: linear-gradient(150deg, #F0F0EC 0%, #E7E7E3 52%, #E1E1DC 100%);
-  --mt-shadow-dark: rgba(150, 155, 146, 0.55);
-  --mt-shadow-dark-2: rgba(150, 155, 146, 0.6);
-  --mt-shadow-light: rgba(255, 255, 255, 0.95);
-  --mt-rim: rgba(20, 22, 21, 0.13); /* thin dark hairline on every tile and button */
+  --mt-accent-hover: #2C2C2E;
+  --mt-bg-grad: linear-gradient(180deg, #F7F7F9 0%, #F5F5F7 50%, #F1F1F3 100%);
+  --mt-shadow-dark: rgba(0, 0, 0, 0.07);
+  --mt-shadow-dark-2: rgba(0, 0, 0, 0.09);
+  --mt-shadow-light: rgba(255, 255, 255, 0);
+  --mt-rim: rgba(0, 0, 0, 0.08);
 }
 
 :root {
@@ -1227,50 +1228,93 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 .mt-skins [data-skin-set="maroon"] { background: linear-gradient(135deg, #2A171B 50%, #8E2F3B 50%); }
 .mt-skins [data-skin-set="light"] { background: linear-gradient(135deg, #F3F3F0 50%, #C9CBC6 50%); }
 
-/* ===== LIGHT SKIN: dull white with soft, Apple-like raised buttons ===== */
-[data-skin="light"] { --mt-letterpress: 0 1px 0 rgba(255, 255, 255, 0.7); }
-[data-skin="light"] body::after { opacity: 0.02; }
-[data-skin="light"] .mt-btn { background: rgb(var(--c-graphite)); box-shadow: var(--mt-raised-sm); color: var(--mt-ink); }
-[data-skin="light"] .mt-btn:hover { box-shadow: var(--mt-raised-hover); }
-[data-skin="light"] .mt-btn:active { box-shadow: var(--mt-pressed); }
-[data-skin="light"] .mt-btn--primary { background: var(--mt-accent); color: var(--mt-on-accent); box-shadow: 4px 4px 10px var(--mt-shadow-dark), -4px -4px 10px var(--mt-shadow-light), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-[data-skin="light"] .mt-btn--primary:hover { background: var(--mt-accent-hover); }
-[data-skin="light"] .mt-slides__dots, [data-skin="light"] .mt-slides__arrow { background: rgba(255, 255, 255, 0.7); }
-[data-skin="light"] .mt-modal { background: rgb(var(--c-obsidian) / 0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-[data-skin="light"] .ui-bundle { background: rgba(246, 246, 243, 0.92); }
-
-/* Light skin: only the veil over the moving grid stays black (with light headline text on it);
-   buttons, the pill and the "I'm looking for" bar keep the light styling. */
-[data-skin="light"] .mt-hero__screen { background: #101211; }
-[data-skin="light"] .mt-hero__curtain { --c-obsidian: 16 18 17; }
-[data-skin="light"] .mt-hero__title.text-softWhite { color: #E9ECE7; text-shadow: none; }
-[data-skin="light"] .mt-hero__title .text-industrialLime { color: #83A94B; }
-[data-skin="light"] .mt-hero__lede { color: rgba(233, 236, 231, 0.82); }
-[data-skin="light"] .mt-hero__body .mt-btn, [data-skin="light"] .mt-hero__paths { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
-[data-skin="light"] .mt-hero__body .mt-pill { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
-
-/* Light skin: a black touch. Chips, tags, pills, icon keys, secondary buttons and active tabs
-   are solid black with white text; green on black uses the lighter matte green so it stays readable. */
-[data-skin="light"] :is(.mt-tag, .mt-pill, .mt-key, .ui-kind, .mt-btn:not(.mt-btn--primary), .mt-seg button[aria-selected="true"], .mt-nav a.nav-item.active, .mt-skins) {
-  --c-lime: 169 201 122; --c-neon: 186 222 130; --c-sage: 160 166 158;
-  background: #1A1C1B; color: #ECEEE9; border-color: #1A1C1B; text-shadow: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+/* ===== LIGHT SKIN — Apple-style: one ink colour for every control, soft elevation instead of emboss =====
+   Depth comes from layered, low-opacity drop shadows (no white top-left highlight, no letterpress).
+   Every button, chip and icon key is ink #1D1D1F with white text; GRIT green stays a small text accent. */
+[data-skin="light"] {
+  --ink: #1D1D1F; --ink-hover: #3A3A3C; --ink-press: #000000;
+  --on-ink-accent: rgb(178 214 128);      /* GRIT green readable on ink */
+  --mt-raised: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.06);
+  --mt-raised-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 3px 10px rgba(0, 0, 0, 0.05);
+  --mt-raised-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 34px rgba(0, 0, 0, 0.10);
+  --mt-pressed: inset 0 1px 3px rgba(0, 0, 0, 0.16);
+  --mt-well: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  --mt-well-sm: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --mt-black-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 22px 50px rgba(0, 0, 0, 0.09);
+  --mt-letterpress: none;
 }
-[data-skin="light"] :is(.mt-key, .mt-btn:not(.mt-btn--primary)):hover { background: #2B2E2C; color: #FFFFFF; border-color: #2B2E2C; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
-[data-skin="light"] :is(.mt-key, .mt-btn:not(.mt-btn--primary)):active { background: #101211; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5); }
-[data-skin="light"] .mt-pill--accent, [data-skin="light"] .mt-tag--accent, [data-skin="light"] .mt-nav a.nav-item.active, [data-skin="light"] .mt-seg button[aria-selected="true"] { color: rgb(169 201 122); }
-[data-skin="light"] a.mt-tag:hover, [data-skin="light"] .ui-chip[aria-pressed="true"] { color: rgb(186 222 130); border-color: #1A1C1B; }
-[data-skin="light"] .ui-chip em, [data-skin="light"] .mt-pill em { color: #A0A69E; }
-[data-skin="light"] .mt-skins button { border-color: rgba(255, 255, 255, 0.3); }
-[data-skin="light"] .mt-skins button[aria-pressed="true"] { box-shadow: 0 0 0 2px #1A1C1B, 0 0 0 3.5px rgb(169 201 122); }
-.mt-tag--accent { color: var(--mt-accent); }
-[data-skin="light"] .mt-badge--lock { background: #1A1C1B; color: rgb(186 222 130); border-color: #1A1C1B; }
+[data-skin="light"] body::after { opacity: 0.012; }
+[data-skin="light"] body::before { background: radial-gradient(60% 50% at 20% 10%, rgba(255, 255, 255, 0.9), transparent 70%), var(--mt-bg-grad); }
+[data-skin="light"] .mt-window__bar i { background: #E5E5EA; border-color: rgba(0, 0, 0, 0.06); }
+[data-skin="light"] .mt-window__bar i:nth-child(1) { background: var(--ink); }
+[data-skin="light"] .mt-lift:hover { border-color: rgba(0, 0, 0, 0.12); }
 
-/* Light skin: a thin dark hairline on tiles, wells, fields and buttons (white on white needs an edge) */
-[data-skin="light"] :is(.mt-well, .mt-input, .mt-media, .mt-tag, .mt-seg, .mt-pill, .mt-check input, .ui-stage) { border-color: rgba(20, 22, 21, 0.1); }
-[data-skin="light"] :is(.mt-tile.mt-plate, .ui-card.mt-plate, .mt-plate, .mt-row) { border-color: rgba(20, 22, 21, 0.12); }
-[data-skin="light"] .mt-btn--primary { border-color: rgba(0, 0, 0, 0.2); }
-[data-skin="light"] .ui-stage { border: 1px solid rgba(20, 22, 21, 0.1); }
+/* Hairlines: every surface gets a quiet 1px edge */
+[data-skin="light"] :is(.mt-plate, .mt-row, .mt-tile.mt-plate, .ui-card.mt-plate, .mt-nav, .mt-window) { border-color: rgba(0, 0, 0, 0.08); }
+[data-skin="light"] :is(.mt-well, .mt-input, .mt-media, .mt-seg, .ui-stage, .mt-check input) { border: 1px solid rgba(0, 0, 0, 0.07); }
+[data-skin="light"] .mt-input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08); }
+[data-skin="light"] .mt-nav { background: rgba(255, 255, 255, 0.82); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+
+/* Controls in ink: buttons (primary and secondary alike), chips, tags, pills, icon keys, active tabs */
+[data-skin="light"] :where(.mt-btn, .mt-tag, .mt-pill, .mt-key, .ui-kind, .mt-skins),
+[data-skin="light"] .mt-seg button[aria-selected="true"], [data-skin="light"] .mt-nav a.nav-item.active {
+  --c-lime: 178 214 128; --c-neon: 178 214 128; --c-sage: 152 152 157;
+  background: var(--ink); color: #FFFFFF; border-color: var(--ink); text-shadow: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+[data-skin="light"] :where(.mt-tag, .mt-pill, .ui-kind) { box-shadow: none; }
+[data-skin="light"] :is(.mt-btn, .mt-key):hover { background: var(--ink-hover); border-color: var(--ink-hover); color: #FFFFFF; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 10px 22px rgba(0, 0, 0, 0.12); }
+[data-skin="light"] :is(.mt-btn, .mt-key):active { background: var(--ink-press); transform: scale(0.98); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+[data-skin="light"] :is(.mt-pill--accent, .mt-tag--accent, .mt-nav a.nav-item.active, .mt-seg button[aria-selected="true"], .ui-chip[aria-pressed="true"], a.mt-tag:hover) { color: var(--on-ink-accent); }
+[data-skin="light"] :is(.ui-chip, .mt-pill) em { color: #98989D; }
+[data-skin="light"] .mt-skins button { border-color: rgba(255, 255, 255, 0.35); }
+[data-skin="light"] .mt-skins button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--on-ink-accent); }
+
+/* Fills that were green become ink */
+[data-skin="light"] :is(.mt-badge, .mt-count) { background: var(--ink); color: #FFFFFF; }
+[data-skin="light"] .mt-badge--lock { color: var(--on-ink-accent); border-color: var(--ink); }
+[data-skin="light"] .mt-check input:checked { background: var(--ink); border-color: var(--ink); }
+[data-skin="light"] .mt-check input:checked::after { border-color: #FFFFFF; }
+[data-skin="light"] .mt-slides__dots > [aria-current="true"] { background: var(--ink); }
+[data-skin="light"] :is(.mt-state__face--a, .mt-state__face--b) { background: var(--ink); color: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+[data-skin="light"] .mt-state__layer--b { color: var(--ink); }
+[data-skin="light"] .mt-state__knob { box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.03), 0 3px 8px rgba(0, 0, 0, 0.15); }
+[data-skin="light"] :is(.mt-state input:checked ~ .mt-state__track) { background: #EDEDF0; }
+[data-skin="light"] .mt-dial__pointer::after, [data-skin="light"] .mt-meter > span { background: var(--ink); }
+[data-skin="light"] .mt-hw__slider { background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+[data-skin="light"] .mt-hw__track { background: #E8E8ED; }
+[data-skin="light"] .mt-hw input:checked ~ .mt-hw__slider .mt-hw__led { background: var(--ink); }
+[data-skin="light"] .mt-hw__slider i { background: #D2D2D7; box-shadow: none; }
+[data-skin="light"] .mt-dial__knob { background: #FFFFFF; border-color: rgba(0, 0, 0, 0.06); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.10); }
+[data-skin="light"] .mt-dial__face { background: #F5F5F7; }
+[data-skin="light"] .mt-xcard__plus, [data-skin="light"] .mt-tile__arrow { color: #86868B; }
+[data-skin="light"] .mt-tile:hover .mt-tile__arrow, [data-skin="light"] .mt-row:hover .mt-tile__arrow { color: var(--ink); }
+[data-skin="light"] ::selection { background: var(--ink); color: #FFFFFF; }
+[data-skin="light"] .mt-marquee__track span { color: #D2D2D7; text-shadow: none; }
+[data-skin="light"] .mt-marquee__track span::after { background: var(--ink); opacity: .35; }
+[data-skin="light"] .mt-slides__dots, [data-skin="light"] .mt-slides__arrow { background: rgba(255, 255, 255, 0.78); }
+[data-skin="light"] .mt-slides__dots { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+[data-skin="light"] .mt-modal { background: rgba(245, 245, 247, 0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+[data-skin="light"] .ui-bundle { background: rgba(255, 255, 255, 0.86); border-color: rgba(0, 0, 0, 0.08); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 40px rgba(0, 0, 0, 0.10); backdrop-filter: saturate(180%) blur(18px); }
+[data-skin="light"] .ui-bundle__price { color: var(--ink); }
+[data-skin="light"] ::-webkit-scrollbar-track { background: #F5F5F7; }
+[data-skin="light"] ::-webkit-scrollbar-thumb { background: #C7C7CC; }
+
+/* Hero: the black veil stays over the moving grid; controls on it invert to white */
+[data-skin="light"] .mt-hero__screen { background: #101211; border-color: rgba(0, 0, 0, 0.1); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 60px rgba(0, 0, 0, 0.14); }
+[data-skin="light"] .mt-hero__screen::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+[data-skin="light"] .mt-hero__curtain { --c-obsidian: 16 18 17; }
+[data-skin="light"] .mt-hero__title.text-softWhite { color: #F5F5F7; text-shadow: none; }
+[data-skin="light"] .mt-hero__title .text-industrialLime { color: #83A94B; }
+[data-skin="light"] .mt-hero__lede { color: rgba(245, 245, 247, 0.8); }
+[data-skin="light"] .mt-hero__body .mt-btn--primary { background: #FFFFFF; color: var(--ink); border-color: #FFFFFF; }
+[data-skin="light"] .mt-hero__body .mt-btn--primary:hover { background: #E8E8ED; color: var(--ink); }
+[data-skin="light"] .mt-hero__body .mt-btn:not(.mt-btn--primary) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.35); color: #FFFFFF; }
+[data-skin="light"] .mt-hero__body .mt-pill { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: #F5F5F7; }
+[data-skin="light"] .mt-hero__paths { background: rgba(255, 255, 255, 0.9); border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+[data-skin="light"] .mt-hero__paths > :is(a, button) { background: #FFFFFF; border-color: rgba(0, 0, 0, 0.08); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+[data-skin="light"] .mt-hero__paths > :is(a, button):hover { color: var(--ink); border-color: rgba(0, 0, 0, 0.16); }
+[data-skin="light"] .mt-hero__paths svg { stroke: var(--ink); }
 
 /* ===== THIN TILES: a hairline frame with just enough depth for the 3D lift ===== */
 .mt-tile.mt-plate, .ui-card.mt-plate {
@@ -1286,6 +1330,7 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 .mt-tool { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
 .mt-tool--flagship { border-color: rgb(var(--c-lime) / 0.35) !important; }
 .mt-tool__ways { display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-tag--accent { color: var(--mt-accent); }
 
 /* ===== UI ELEMENT CARD + DETAIL ===== */
 .ui-card { position: relative; }
