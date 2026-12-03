@@ -1219,6 +1219,7 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 .font-display.font-bold { font-weight: 600; letter-spacing: -0.01em; }
 
 /* ===== SKIN PICKER (nav) ===== */
+.mt-skins__label { font: 500 9.5px var(--mt-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mt-sub); white-space: nowrap; margin-right: -2px; }
 .mt-skins { display: inline-flex; align-items: center; gap: 5px; padding: 4px; border-radius: var(--mt-r-pill); background: var(--mt-bg-lo); border: 1px solid var(--mt-rim); box-shadow: var(--mt-well-sm); }
 .mt-skins button { width: 16px; height: 16px; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgb(var(--c-soft) / 0.18); transition: transform var(--mt-fast) var(--mt-ease), box-shadow var(--mt-med); }
 .mt-skins button:hover { transform: scale(1.12); }

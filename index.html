@@ -69,6 +69,7 @@
   ========================================================== -->
   <div class="sticky top-0 z-50 px-4 pt-4 pb-2 pointer-events-none">
     <nav class="mt-nav pointer-events-auto" aria-label="Primary">
+      <div class="flex items-center gap-6 min-w-0">
       <a href="#home" class="flex flex-col justify-center gap-1 py-0.5 pr-2 text-softWhite hover:text-industrialLime transition-colors" aria-label="GRIT Technologies home">
         <svg class="mt-logo" viewBox="0 0 1483 399" aria-hidden="true"><use href="#grit-logo"/></svg>
         <span class="hidden sm:block whitespace-nowrap font-mono text-[8.5px] font-medium tracking-[0.16em] uppercase text-industrialSage">Building what's next</span>
@@ -83,9 +84,11 @@
         <a href="#about" data-route="about" class="nav-item">About</a>
         <a href="#contact" data-route="contact" class="nav-item">Contact</a>
       </div>
+      </div>
 
       <div class="flex items-center gap-2">
-        <div class="mt-skins" role="group" aria-label="Colour theme">
+        <span class="mt-skins__label hidden sm:block" aria-hidden="true">Switch skins</span>
+        <div class="mt-skins" role="group" aria-label="Switch skins">
           <button type="button" data-skin-set="matte" onclick="setSkin('matte')" aria-label="Matte green theme" title="Matte green"></button>
           <button type="button" data-skin-set="maroon" onclick="setSkin('maroon')" aria-label="Maroon theme" title="Maroon"></button>
           <button type="button" data-skin-set="light" onclick="setSkin('light')" aria-label="Light theme" title="Light"></button>
@@ -97,7 +100,6 @@
           <svg viewBox="0 0 24 24"><use href="#i-bag"/></svg>
           <span id="cart-count" class="mt-count hidden">0</span>
         </button>
-        <button type="button" onclick="openProjectModal()" class="hidden sm:inline-flex mt-btn mt-btn--primary mt-btn--sm">Start a Project →</button>
         <button type="button" onclick="toggleMobileMenu()" class="xl:hidden mt-key !w-9 !rounded-full" aria-label="Menu">
           <svg viewBox="0 0 24 24"><use href="#i-menu"/></svg>
         </button>
@@ -113,9 +115,6 @@
       <a href="#about" onclick="toggleMobileMenu()" class="mobile-link">About</a>
       <a href="#contact" onclick="toggleMobileMenu()" class="mobile-link">Contact</a>
       <a href="/account/" class="mobile-link">My Account</a>
-      <div class="pt-2">
-        <button type="button" onclick="openProjectModal(); toggleMobileMenu()" class="w-full mt-btn mt-btn--primary mt-btn--sm">Start a Project →</button>
-      </div>
     </div>
   </div>
 
