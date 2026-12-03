@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "pages": "node scripts/build-pages.mjs",
-    "dev": "node scripts/build-pages.mjs && vite",
-    "build": "node scripts/build-pages.mjs && vite build && node scripts/media-cdn.mjs",
+    "dev": "node scripts/protect-demos.mjs && node scripts/build-pages.mjs && vite",
+    "build": "node scripts/build-pages.mjs && node scripts/protect-demos.mjs && vite build && node scripts/media-cdn.mjs",
     "bundle:ui": "node tools/build-ui-bundle.mjs && cd tools && python3 figma_export.py elements",
     "preview": "vite preview"
   },
@@ -21,6 +21,7 @@
     "autoprefixer": "^10.4.20",
     "d3-geo": "^3.1.2",
     "dom-to-svg": "^0.12.2",
+    "javascript-obfuscator": "^5.11.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "topojson-client": "^3.1.0",
