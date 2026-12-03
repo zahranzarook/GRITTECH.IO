@@ -47,33 +47,68 @@
     ],
     "redirects": [
       {
-        "source": "/store/ui-elements/library",
-        "destination": "/store/ui-elements/",
+        "source": "/market/ui-elements/library",
+        "destination": "/market/ui-elements/",
         "type": 301
       },
       {
-        "source": "/store/ui-elements/library/**",
-        "destination": "/store/ui-elements/",
+        "source": "/market/ui-elements/library/**",
+        "destination": "/market/ui-elements/",
         "type": 301
       },
       {
-        "source": "/store/ui-elements/grit-ui-library",
-        "destination": "/store/ui-elements/",
+        "source": "/market/ui-elements/grit-ui-library",
+        "destination": "/market/ui-elements/",
         "type": 301
       },
       {
-        "source": "/store/ui-elements/grit-ui-library/**",
-        "destination": "/store/ui-elements/",
+        "source": "/market/ui-elements/grit-ui-library/**",
+        "destination": "/market/ui-elements/",
         "type": 301
       },
       {
-        "source": "/store/project-files",
-        "destination": "/store/ai-workflows/",
+        "source": "/market/project-files",
+        "destination": "/market/ai-workflows/",
         "type": 301
       },
       {
-        "source": "/store/project-files/**",
-        "destination": "/store/ai-workflows/",
+        "source": "/market/project-files/**",
+        "destination": "/market/ai-workflows/",
+        "type": 301
+      },
+      {
+        "source": "/market/prompt-packs",
+        "destination": "/market/ai-skills/",
+        "type": 301
+      },
+      {
+        "source": "/market/prompt-packs/:rest*",
+        "destination": "/market/ai-skills/:rest*",
+        "type": 301
+      },
+      {
+        "source": "/services/social-media",
+        "destination": "/services/ads-video/",
+        "type": 301
+      },
+      {
+        "source": "/services/social-media/**",
+        "destination": "/services/ads-video/",
+        "type": 301
+      },
+      {
+        "source": "/store",
+        "destination": "/market/",
+        "type": 301
+      },
+      {
+        "source": "/store/prompt-packs/:rest*",
+        "destination": "/market/ai-skills/:rest*",
+        "type": 301
+      },
+      {
+        "source": "/store/:rest*",
+        "destination": "/market/:rest*",
         "type": 301
       }
     ]

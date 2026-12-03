@@ -1,17 +1,18 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './account/**/*.html', './services/**/*.html', './store/**/*.html', './scripts/**/*.mjs', './src/**/*.{js,css}'],
+  content: ['./index.html', './account/**/*.html', './services/**/*.html', './store/**/*.html', './market/**/*.html', './products/**/*.html', './scripts/**/*.mjs', './src/**/*.{js,css}'],
   theme: {
     extend: {
+      // Colours come from the skin channels in src/main.css (matte · maroon · light).
       colors: {
-        obsidian: '#101211',
-        deepMatte: '#171C18',
-        graphite: '#252A26',
-        softWhite: '#E9ECE7',
-        industrialLime: '#83A94B',
-        mutedNeon: '#A6FF4D',
-        dullOlive: '#6B8F3D',
-        industrialSage: '#788078',
+        obsidian: 'rgb(var(--c-obsidian) / <alpha-value>)',
+        deepMatte: 'rgb(var(--c-deep) / <alpha-value>)',
+        graphite: 'rgb(var(--c-graphite) / <alpha-value>)',
+        softWhite: 'rgb(var(--c-soft) / <alpha-value>)',
+        industrialLime: 'rgb(var(--c-lime) / <alpha-value>)',
+        mutedNeon: 'rgb(var(--c-neon) / <alpha-value>)',
+        dullOlive: 'rgb(var(--c-olive) / <alpha-value>)',
+        industrialSage: 'rgb(var(--c-sage) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['Manrope', 'system-ui', 'sans-serif'],

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101211" />
   <meta name="darkreader-lock" />
   <title>My Account — GRIT Technologies</title>
@@ -15,6 +15,16 @@
 
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- Skin (matte · maroon · light): applied before the page paints, so there is no flash -->
+  <script>
+    (function () { var s; try { s = localStorage.getItem('grit-skin'); } catch (e) {} document.documentElement.dataset.skin = s || 'matte'; })();
+    function setSkin(s) {
+      document.documentElement.dataset.skin = s;
+      try { localStorage.setItem('grit-skin', s); } catch (e) {}
+      document.querySelectorAll('[data-skin-set]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.skinSet === s ? 'true' : 'false'); });
+    }
+    document.addEventListener('DOMContentLoaded', function () { setSkin(document.documentElement.dataset.skin); });
+  </script>
   <link rel="stylesheet" href="/src/main.css" />
 </head>
 <body class="selection:bg-industrialLime selection:text-obsidian">

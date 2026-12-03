@@ -1,8 +1,8 @@
-// Builds the service and store pages from src/data.js, and refreshes the homepage tiles.
+// Builds the service, market and tool pages from src/data.js, and refreshes the homepage tiles.
 // Shared chrome (head, icon sprite, nav, footer, cart, toast) is taken from index.html so every page stays in sync.
 // Runs automatically before `npm run dev` and `npm run build`.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { SERVICES, STORE, PRODUCTS } from '../src/data.js';
+import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 
 const HOME = 'index.html';
@@ -53,7 +53,7 @@ function tiles(items, base, label) {
   // A card, not one big link: the slideshow arrows/dots are real buttons, and the title link
   // stretches over the rest of the card so clicking anywhere else still opens the page.
   return items.map((it, i) => `
-          <article class="mt-tile mt-plate mt-lift p-2 flex flex-col gap-2.5">
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
             ${media(it.media, it.icon, label, '', { name: it.name, controls: true })}
             <div class="px-1.5 pb-1.5 space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -81,7 +81,24 @@ const region = (name, html) => {
   home = home.replace(re, `$1${html}$2`);
 };
 region('services', tiles(SERVICES, '/services', 'Cover soon'));
-region('store', tiles(STORE, '/store', 'Preview soon'));
+region('market', tiles(STORE, '/market', 'Preview soon'));
+// GRIT Tools: compact product cards; the whole card opens the product page.
+region('tools', TOOLS.map(t => `
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship' : ''}">
+            <div class="flex items-center gap-3">
+              <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(t.icon)}</span>
+              <div class="min-w-0">
+                <span class="mt-label text-industrialLime block">${esc(t.label)}</span>
+                <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/${t.slug}/" class="mt-tile__link">${esc(t.name)}</a></h3>
+              </div>
+              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
+            </div>
+            <p class="text-sm text-softWhite/70">${esc(t.line)}</p>
+            <div class="mt-tool__ways mt-auto">
+              ${t.ways.map(w => `<span class="mt-tag">${w === 'Download' ? 'Download' : 'Subscribe'}</span>`).join('')}
+              <span class="mt-tag !text-industrialLime">${esc(t.status)}</span>
+            </div>
+          </article>`).join(''));
 writeFileSync(HOME, home);
 
 // --- Page shell -----------------------------------------------------------
@@ -212,7 +229,7 @@ ${s.demos ? `
 const SITE = 'https://grittech.io';
 const priceText = p => (p.price === 0 ? 'Free' : `$${p.price}`);
 const catBy = key => STORE.find(c => c.cat === key);
-const productHref = p => `/store/${catBy(p.cat).slug}/${p.id}/`;
+const productHref = p => `/market/${catBy(p.cat).slug}/${p.id}/`;
 
 const HOW = [
   ['Preview it live', 'Open the live demo and click around before you buy. What you see is what you get.'],
@@ -265,7 +282,7 @@ const includes = `
 
 for (const c of STORE) {
   if (c.cat === 'ui') continue; // UI Elements is the live library page (built below)
-  const body = `${crumb('Store', '/#store', c.name)}
+  const body = `${crumb('Market', '/#market', c.name)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-softWhite/10">
       <div class="lg:col-span-6 space-y-6">
@@ -319,20 +336,20 @@ ${includes}
 ${faq}
 
     <section class="pt-10">
-      <span class="mt-label block mb-4">More in the store</span>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(STORE, '/store', c.slug)}
+      <span class="mt-label block mb-4">More in the market</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(STORE, '/market', c.slug)}
       </div>
     </section>`;
   const items = PRODUCTS.filter(p => p.cat === c.cat);
-  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} — GRIT Store`, url: `${SITE}/store/${c.slug}/`,
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} — GRIT Market`, url: `${SITE}/market/${c.slug}/`,
     hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p) })) };
-  mkdirSync(`store/${c.slug}`, { recursive: true });
-  writeFileSync(`store/${c.slug}/index.html`, page({ title: `${c.name} — GRIT Store`, desc: c.tagline, route: 'store', body,
-    head: `  <link rel="canonical" href="${SITE}/store/${c.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+  mkdirSync(`market/${c.slug}`, { recursive: true });
+  writeFileSync(`market/${c.slug}/index.html`, page({ title: `${c.name} — GRIT Market`, desc: c.tagline, route: 'market', body,
+    head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
 // --- Product pages --------------------------------------------------------
-const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/store/${catBy(p.cat).slug}/?${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
+const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/?${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
 function related(p) {
   const score = q => (q.cat === p.cat ? 2 : 0) + (q.tags || []).filter(t => (p.tags || []).includes(t)).length;
   return PRODUCTS.filter(q => q.id !== p.id).sort((a, b) => score(b) - score(a)).slice(0, 3);
@@ -342,9 +359,10 @@ for (const p of PRODUCTS) {
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
-    : `<button type="button" data-add="${p.id}" class="mt-btn mt-btn--primary">Add to Cart — ${priceText(p)}</button>`;
+    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.cat === 'ui' ? 'Unlock' : 'Buy now'} · ${priceText(p)}</button>
+       <button type="button" data-add="${p.id}" class="mt-btn">Add to cart</button>`;
   const meta = [
-    ['Category', `<a href="/store/${c.slug}/" class="hover:text-industrialLime">${esc(c.name)}</a>`],
+    ['Category', `<a href="/market/${c.slug}/" class="hover:text-industrialLime">${esc(c.name)}</a>`],
     ['Formats', esc((p.formats || []).join(', '))],
     ['Works with', esc(p.compatibility)],
     ...(p.version ? [['Version', esc(p.version)]] : []),
@@ -355,8 +373,8 @@ for (const p of PRODUCTS) {
   const body = `
     <nav class="font-mono text-[11px] uppercase tracking-wider text-industrialSage mb-8" aria-label="Breadcrumb">
       <a href="/" class="hover:text-softWhite">Home</a> <span class="mx-2">/</span>
-      <a href="/#store" class="hover:text-softWhite">Store</a> <span class="mx-2">/</span>
-      <a href="/store/${c.slug}/" class="hover:text-softWhite">${esc(c.name)}</a> <span class="mx-2">/</span>
+      <a href="/#market" class="hover:text-softWhite">Market</a> <span class="mx-2">/</span>
+      <a href="/market/${c.slug}/" class="hover:text-softWhite">${esc(c.name)}</a> <span class="mx-2">/</span>
       <span class="text-industrialLime">${esc(p.title)}</span>
     </nav>
 
@@ -429,9 +447,81 @@ ${faq}
     offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url } };
   const og = [['og:type', 'product'], ['og:title', p.seo || p.title], ['og:description', p.summary], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n');
-  mkdirSync(`store/${c.slug}/${p.id}`, { recursive: true });
-  writeFileSync(`store/${c.slug}/${p.id}/index.html`, page({ title: `${p.seo || p.title} — GRIT Store`, desc: p.about || p.summary, route: 'store', body,
+  mkdirSync(`market/${c.slug}/${p.id}`, { recursive: true });
+  writeFileSync(`market/${c.slug}/${p.id}/index.html`, page({ title: `${p.seo || p.title} — GRIT Market`, desc: p.about || p.summary, route: 'market', body,
     head: `  <link rel="canonical" href="${url}" />\n${og}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+}
+
+
+// --- GRIT Tools: our own products (/products/<slug>/) ------------------------
+for (const t of TOOLS) {
+  const others = TOOLS.filter(x => x.slug !== t.slug);
+  const body = `${crumb('Tools', '/#tools', t.name)}
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-14 border-b border-softWhite/10">
+      <div class="lg:col-span-6 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="mt-pill">${ico(t.icon, 'ico text-industrialLime')}${esc(t.label)}</span>
+          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>${esc(t.status)}</span>
+        </div>
+        <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(t.title)}</h1>
+        <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
+        <div class="flex flex-wrap gap-3">
+          ${t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
+        </div>
+        <p class="text-sm text-industrialSage max-w-xl">${esc(t.waysNote)}</p>
+      </div>
+      <div class="lg:col-span-6">
+        <div class="mt-window">
+          <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">${esc(t.name)}</span></div>
+          ${media(t.media, t.icon, 'Preview soon', '!rounded-none !shadow-none !border-0', { name: t.name })}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">What it does</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">${esc(t.line)}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${t.features.map(([ic, name, text]) => `
+        <div class="mt-well p-5 space-y-2.5">
+          <span class="mt-key !w-10 text-industrialLime">${ico(ic)}</span>
+          <h3 class="font-display font-bold text-base text-softWhite">${esc(name)}</h3>
+          <p class="text-sm text-softWhite/70">${esc(text)}</p>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section id="early-access" class="py-14 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="mt-plate p-7 space-y-4">
+        <span class="mt-label text-industrialLime block">Made for</span>
+        <p class="text-lg text-softWhite/85">${esc(t.idealFor)}</p>
+        <ul class="flex flex-wrap gap-2">${t.ways.map(w => `<li class="mt-tag">${w === 'Download' ? 'Download · runs on your computer' : 'Subscribe · we host it'}</li>`).join('')}</ul>
+      </div>
+      <form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
+        <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
+        <h2 class="font-display font-bold text-xl text-softWhite">Get ${esc(t.name)} first.</h2>
+        ${t.ways.length > 1 ? `<div class="mt-seg" role="radiogroup" aria-label="How do you want it?">${t.ways.map((w, i) => `<button type="button" role="radio" aria-selected="${i === 0}" data-way-pick="${w}">${w}</button>`).join('')}</div>` : ''}
+        <label for="w-email" class="sr-only">Email</label>
+        <input id="w-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com" class="mt-input" />
+        <button type="submit" class="w-full mt-btn mt-btn--primary">Join early access →</button>
+        <p class="text-xs text-industrialSage">No spam. We email you when it's ready.</p>
+      </form>
+    </section>
+
+    <section class="pt-4">
+      <span class="mt-label block mb-4">More GRIT tools</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${others.map(o => `
+        <a href="/products/${o.slug}/" class="mt-row mt-lift">
+          <span class="mt-key !w-11 shrink-0 text-industrialLime">${ico(o.icon)}</span>
+          <span><span class="font-display font-bold text-softWhite block">${esc(o.name)}</span><span class="text-xs text-softWhite/65">${esc(o.line)}</span></span>
+          <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
+        </a>`).join('')}
+      </div>
+    </section>`;
+  mkdirSync(`products/${t.slug}`, { recursive: true });
+  writeFileSync(`products/${t.slug}/index.html`, page({ title: `${t.name}: ${t.line} — GRIT Technologies`, desc: t.tagline, route: 'tools', body,
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />` }));
 }
 
 // --- Licence page ---------------------------------------------------------
@@ -441,10 +531,10 @@ const LICENCE = [
   ['One rule', ['Don\'t resell or share the files themselves as a template, kit or download.']],
 ];
 mkdirSync('licence', { recursive: true });
-writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc: 'Full access and commercial rights on every GRIT store product.', route: 'store', body: `${crumb('Store', '/#store', 'Licence')}
+writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
     <section class="max-w-3xl space-y-6 pb-12">
       <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">One simple licence.</h1>
-      <p class="text-lg text-softWhite/75">We build everything in the GRIT store ourselves, so once you buy, you get full access and full commercial rights. Pay once, use it forever.</p>
+      <p class="text-lg text-softWhite/75">We build everything in the GRIT Market ourselves, so once you buy, you get full access and full commercial rights. Pay once, use it forever.</p>
     </section>
     <section class="grid grid-cols-1 md:grid-cols-3 gap-5 pb-12">
       ${LICENCE.map(([h, items]) => `
@@ -460,11 +550,11 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc
   const c = STORE.find(x => x.cat === 'ui');
   const bundle = PRODUCTS.find(p => p.id === 'grit-ui-bundle');
   const ELEMENTS_COUNT = (await import('../src/elements/batch1.js')).ELEMENTS.length + (await import('../src/elements/batch2.js')).ELEMENTS2.length + (await import('../src/elements/batch3.js')).ELEMENTS3.length;
-  const body = `${crumb('Store', '/#store', c.name)}
+  const body = `${crumb('Market', '/#market', c.name)}
     <section class="max-w-3xl space-y-5 pb-10">
       <span class="mt-pill">${ico(c.icon, 'ico text-industrialLime')}${esc(c.name)}</span>
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Interactive UI, ready to paste.</h1>
-      <p class="text-lg text-softWhite/75">Buttons, cards, pickers, calculators and scroll effects for real industries. Everything below is live. Play with any of them, copy the free ones, and unlock the full set with one bundle: ready for HTML, React, Vue, WordPress, Webflow, Shopify and more, and Figma-ready designs for every element.</p>
+      <p class="text-lg text-softWhite/75">Buttons, cards, pickers, calculators and scroll effects for real industries. Everything below is live. Play with any of them, open one for the details, download the free ones, and unlock the full set with one bundle: ready for HTML, React, Vue, WordPress, Webflow, Shopify and more, and Figma-ready designs for every element.</p>
     </section>
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
       <div id="ui-filters" class="flex flex-wrap gap-2"></div>
@@ -476,7 +566,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
       <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one · every platform · Figma-ready · commercial licence</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-add="grit-ui-bundle">Get the bundle</button></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock all</button></div>
     </div>
 
 
@@ -486,16 +576,37 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc
     </section>
 
     <section class="pt-10">
-      <span class="mt-label block mb-4">More in the store</span>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(STORE, '/store', c.slug)}
+      <span class="mt-label block mb-4">More in the market</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(STORE, '/market', c.slug)}
       </div>
     </section>`;
-  mkdirSync(`store/${c.slug}`, { recursive: true });
-  writeFileSync(`store/${c.slug}/index.html`, page({
-    title: 'UI Elements: Interactive, Copy-Paste HTML, CSS & JS by Industry — GRIT Store',
+  // Element detail: opens from any card (filled in by src/ui-gallery.js)
+  const detail = `
+  <div id="ui-modal" class="mt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ui-d-name">
+    <div class="mt-plate ui-detail" data-lenis-prevent>
+      <div class="ui-stage" id="ui-d-stage"></div>
+      <div class="flex flex-col gap-4 p-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-2"><div id="ui-d-meta" class="flex flex-wrap gap-1.5"></div><h2 id="ui-d-name" class="font-display font-bold text-2xl text-softWhite"></h2></div>
+          <button type="button" data-close-modal class="mt-key mt-key--round !w-9 shrink-0" aria-label="Close">${ico('i-close')}</button>
+        </div>
+        <p id="ui-d-desc" class="text-sm text-softWhite/75 leading-relaxed"></p>
+        <div class="mt-well p-4 space-y-2">
+          <span class="mt-label block">Ready for</span>
+          <p class="text-sm text-softWhite/85">HTML, React, Next.js, Vue, WordPress, Webflow, Shopify, Wix, Framer and Squarespace. Figma-ready (SVG + PNG).</p>
+        </div>
+        <div id="ui-d-tags" class="flex flex-wrap gap-1.5"></div>
+        <div id="ui-d-buy" class="mt-auto pt-3 border-t border-softWhite/10 space-y-3"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/ui-gallery.js"></script>`;
+  mkdirSync(`market/${c.slug}`, { recursive: true });
+  writeFileSync(`market/${c.slug}/index.html`, page({
+    title: 'UI Elements: Interactive, Copy-Paste HTML, CSS & JS by Industry — GRIT Market',
     desc: 'Live, interactive UI elements for restaurants, real estate, fashion, travel, salons and fitness, plus GSAP scroll effects. Copy self-contained HTML, CSS and JavaScript with one click.',
-    route: 'store', body, extra: '  <script type="module" src="/src/ui-gallery.js"></script>',
-    head: `  <link rel="canonical" href="${SITE}/store/${c.slug}/" />` }));
+    route: 'market', body, extra: detail,
+    head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />` }));
 }
 
 // --- Guides & FAQ (SEO help centre) ---------------------------------------
@@ -535,7 +646,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc
       <div class="mt-plate p-8 space-y-4">
         <span class="mt-label text-industrialLime block">Do it yourself</span>
         <p class="text-softWhite/80">Themes, UI elements and project files with full commercial rights.</p>
-        <a href="/store/website-themes/" class="mt-btn self-start">Browse the Store →</a>
+        <a href="/market/website-themes/" class="mt-btn self-start">Browse the Market →</a>
       </div>
     </section>`;
   mkdirSync('faq', { recursive: true });
@@ -546,4 +657,4 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Store', desc
     head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ: Dubai, UAE" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }
 
-console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} store pages, ${PRODUCTS.length} product pages, licence, FAQ, homepage tiles refreshed.`);
+console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, homepage tiles refreshed.`);

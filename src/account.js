@@ -247,7 +247,7 @@ function renderOverview() {
     <div class="mt-8">
       <span class="mt-label block mb-4">Quick actions</span>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <a href="/#store" class="mt-row mt-lift"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-bag')}</span><span class="font-display font-bold text-softWhite">Browse the Store</span></a>
+        <a href="/#market" class="mt-row mt-lift"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-bag')}</span><span class="font-display font-bold text-softWhite">Browse the Market</span></a>
         <a href="/#services" class="mt-row mt-lift"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-web')}</span><span class="font-display font-bold text-softWhite">Start a Project</span></a>
         <button type="button" data-goto="academy" class="mt-row mt-lift text-left"><span class="mt-key !w-11 shrink-0 text-industrialLime">${icon('i-down')}</span><span class="font-display font-bold text-softWhite">Free Downloads</span></button>
       </div>
@@ -257,7 +257,7 @@ function renderOverview() {
 function renderPurchases() {
   if (!state.purchases.length) {
     return sectionHead('Purchases', 'Themes, UI kits and files you buy appear here, ready to download any time.') +
-      emptyState('i-bag', 'No purchases yet', 'When you buy from the GRIT Store, your files and licences live here.', 'Browse the Store →', '/#store');
+      emptyState('i-bag', 'No purchases yet', 'When you buy from the GRIT Market, your files and licences live here.', 'Browse the Market →', '/#market');
   }
   return sectionHead('Purchases', 'Download your files any time. Links are created fresh each time.') + `
     <div class="space-y-3">
@@ -415,7 +415,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-goto],[data-download],[data-free],#pro-waitlist');
   if (!t) return;
   if (t.dataset.goto) selectTab(t.dataset.goto);
-  else if (t.dataset.download) toast('Downloads switch on when the store goes live.');
+  else if (t.dataset.download) toast('Downloads switch on when the Market goes live.');
   else if (t.dataset.free) toast('This download is being finished. We\'ll email you when it\'s ready.');
   else if (t.id === 'pro-waitlist') toast('You\'re on the Pro waitlist.');
 });
