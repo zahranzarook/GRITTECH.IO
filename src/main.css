@@ -76,8 +76,8 @@
   --c-deep: 238 238 234;      /* surfaces */
   --c-graphite: 246 246 243;  /* raised highlight */
   --c-soft: 28 30 29;         /* text */
-  --c-lime: 86 116 44;        /* darker green: readable on white */
-  --c-neon: 72 100 32;
+  --c-lime: 56 80 24;         /* deep green: readable on white */
+  --c-neon: 46 68 18;
   --c-olive: 107 143 61;
   --c-sage: 104 108 102;
   --c-hl: 255 255 255;
@@ -88,12 +88,12 @@
   --mt-engrave: #dcdcd7;
   --mt-ink-soft: #3B3F3C;
   --mt-on-accent: #FFFFFF;
-  --mt-accent-hover: #64863A;
+  --mt-accent-hover: #44611D;
   --mt-bg-grad: linear-gradient(150deg, #F0F0EC 0%, #E7E7E3 52%, #E1E1DC 100%);
   --mt-shadow-dark: rgba(150, 155, 146, 0.55);
   --mt-shadow-dark-2: rgba(150, 155, 146, 0.6);
   --mt-shadow-light: rgba(255, 255, 255, 0.95);
-  --mt-rim: rgba(28, 30, 29, 0.06);
+  --mt-rim: rgba(20, 22, 21, 0.13); /* thin dark hairline on every tile and button */
 }
 
 :root {
@@ -1195,6 +1195,8 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 }
 .mt-marquee__track span::after { content: ""; width: 8px; height: 8px; transform: rotate(45deg); background: var(--mt-accent); opacity: .75; border-radius: 2px; }
 @keyframes mt-marquee { to { transform: translateX(-50%); } }
+.mt-marquee__item { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; font: inherit; }
+.mt-marquee__item small { margin-top: 6px; font: 600 10px var(--mt-mono); letter-spacing: .16em; color: var(--mt-sub); text-shadow: none; }
 
 /* ===== Scroll reveal (added by the page script; skipped with reduced motion) ===== */
 .mt-reveal { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity 900ms var(--mt-out), transform 1100ms var(--mt-out); transition-delay: var(--rd, 0ms); }
@@ -1233,17 +1235,35 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 [data-skin="light"] .mt-btn:active { box-shadow: var(--mt-pressed); }
 [data-skin="light"] .mt-btn--primary { background: var(--mt-accent); color: var(--mt-on-accent); box-shadow: 4px 4px 10px var(--mt-shadow-dark), -4px -4px 10px var(--mt-shadow-light), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
 [data-skin="light"] .mt-btn--primary:hover { background: var(--mt-accent-hover); }
-[data-skin="light"] .mt-hero__curtain {
-  background:
-    linear-gradient(90deg, rgb(var(--c-obsidian) / 0.94) 0%, rgb(var(--c-obsidian) / 0.86) 36%, rgb(var(--c-obsidian) / 0.45) 62%, rgb(var(--c-obsidian) / 0.1) 100%),
-    linear-gradient(0deg, rgb(var(--c-obsidian) / 0.9) 0%, rgb(var(--c-obsidian) / 0) 40%);
-}
-[data-skin="light"] .mt-hero__screen::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 6px 8px 20px rgba(150, 155, 146, 0.25); }
-[data-skin="light"] .mt-hero__lede { color: rgb(var(--c-soft) / 0.78); }
 [data-skin="light"] .mt-slides__dots, [data-skin="light"] .mt-slides__arrow { background: rgba(255, 255, 255, 0.7); }
 [data-skin="light"] .mt-modal { background: rgb(var(--c-obsidian) / 0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 [data-skin="light"] .ui-bundle { background: rgba(246, 246, 243, 0.92); }
-@media (max-width: 768px) { [data-skin="light"] .mt-hero__curtain { background: linear-gradient(0deg, rgb(var(--c-obsidian) / 0.96) 0%, rgb(var(--c-obsidian) / 0.75) 55%, rgb(var(--c-obsidian) / 0.3) 100%); } }
+
+/* Light skin: the hero keeps the black veil over the moving grid, with light type on top.
+   Everything inside the hero uses the matte colours, whatever the skin. */
+[data-skin="light"] .mt-hero__screen {
+  --c-obsidian: 16 18 17; --c-deep: 23 28 24; --c-graphite: 37 42 38; --c-soft: 233 236 231;
+  --c-lime: 131 169 75; --c-neon: 166 255 77; --c-sage: 120 128 120; --c-hl: 233 236 231; --c-shade: 0 0 0;
+  --mt-ink-soft: #C5CBC3; --mt-on-accent: #101211; --mt-accent-hover: #92bc54;
+  --mt-shadow-dark: rgba(0, 0, 0, 0.78); --mt-shadow-dark-2: rgba(0, 0, 0, 0.85);
+  --mt-shadow-light: rgba(233, 236, 231, 0.055); --mt-rim: rgba(233, 236, 231, 0.075);
+  --mt-bg: rgb(var(--c-deep)); --mt-bg-hi: rgb(var(--c-graphite)); --mt-bg-lo: rgb(var(--c-obsidian));
+  --mt-ink: rgb(var(--c-soft)); --mt-sub: rgb(var(--c-sage)); --mt-accent: rgb(var(--c-lime)); --mt-accent-hi: rgb(var(--c-neon));
+  --mt-raised-sm: 5px 5px 12px var(--mt-shadow-dark-2), -4px -4px 10px var(--mt-shadow-light), inset 1px 1px 1px rgb(var(--c-hl) / 0.06);
+  --mt-raised-hover: 9px 9px 20px var(--mt-shadow-dark-2), -6px -6px 14px var(--mt-shadow-light), inset 1px 1px 1px rgb(var(--c-hl) / 0.09);
+  --mt-pressed: inset 5px 5px 12px var(--mt-shadow-dark), inset -4px -4px 10px var(--mt-shadow-light);
+  --mt-well-sm: inset 3px 3px 8px var(--mt-shadow-dark), inset -3px -3px 7px var(--mt-shadow-light);
+  --mt-letterpress: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(233, 236, 231, 0.06);
+  color: var(--mt-ink);
+}
+[data-skin="light"] .mt-hero__screen .mt-btn { background: var(--mt-bg); color: var(--mt-ink-soft); box-shadow: var(--mt-well-sm); }
+[data-skin="light"] .mt-hero__screen .mt-btn--primary { background: var(--mt-accent); color: var(--mt-on-accent); }
+
+/* Light skin: a thin dark hairline on tiles, wells, fields and buttons (white on white needs an edge) */
+[data-skin="light"] :is(.mt-well, .mt-input, .mt-media, .mt-tag, .mt-seg, .mt-pill, .mt-check input, .ui-stage) { border-color: rgba(20, 22, 21, 0.1); }
+[data-skin="light"] :is(.mt-tile.mt-plate, .ui-card.mt-plate, .mt-plate, .mt-row) { border-color: rgba(20, 22, 21, 0.12); }
+[data-skin="light"] .mt-btn--primary { border-color: rgba(0, 0, 0, 0.2); }
+[data-skin="light"] .ui-stage { border: 1px solid rgba(20, 22, 21, 0.1); }
 
 /* ===== THIN TILES: a hairline frame with just enough depth for the 3D lift ===== */
 .mt-tile.mt-plate, .ui-card.mt-plate {
