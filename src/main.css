@@ -1249,6 +1249,23 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 [data-skin="light"] .mt-hero__body .mt-btn, [data-skin="light"] .mt-hero__paths { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
 [data-skin="light"] .mt-hero__body .mt-pill { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
 
+/* Light skin: a black touch. Chips, tags, pills, icon keys, secondary buttons and active tabs
+   are solid black with white text; green on black uses the lighter matte green so it stays readable. */
+[data-skin="light"] :is(.mt-tag, .mt-pill, .mt-key, .ui-kind, .mt-btn:not(.mt-btn--primary), .mt-seg button[aria-selected="true"], .mt-nav a.nav-item.active, .mt-skins) {
+  --c-lime: 169 201 122; --c-neon: 186 222 130; --c-sage: 160 166 158;
+  background: #1A1C1B; color: #ECEEE9; border-color: #1A1C1B; text-shadow: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-skin="light"] :is(.mt-key, .mt-btn:not(.mt-btn--primary)):hover { background: #2B2E2C; color: #FFFFFF; border-color: #2B2E2C; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+[data-skin="light"] :is(.mt-key, .mt-btn:not(.mt-btn--primary)):active { background: #101211; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+[data-skin="light"] .mt-pill--accent, [data-skin="light"] .mt-tag--accent, [data-skin="light"] .mt-nav a.nav-item.active, [data-skin="light"] .mt-seg button[aria-selected="true"] { color: rgb(169 201 122); }
+[data-skin="light"] a.mt-tag:hover, [data-skin="light"] .ui-chip[aria-pressed="true"] { color: rgb(186 222 130); border-color: #1A1C1B; }
+[data-skin="light"] .ui-chip em, [data-skin="light"] .mt-pill em { color: #A0A69E; }
+[data-skin="light"] .mt-skins button { border-color: rgba(255, 255, 255, 0.3); }
+[data-skin="light"] .mt-skins button[aria-pressed="true"] { box-shadow: 0 0 0 2px #1A1C1B, 0 0 0 3.5px rgb(169 201 122); }
+.mt-tag--accent { color: var(--mt-accent); }
+[data-skin="light"] .mt-badge--lock { background: #1A1C1B; color: rgb(186 222 130); border-color: #1A1C1B; }
+
 /* Light skin: a thin dark hairline on tiles, wells, fields and buttons (white on white needs an edge) */
 [data-skin="light"] :is(.mt-well, .mt-input, .mt-media, .mt-tag, .mt-seg, .mt-pill, .mt-check input, .ui-stage) { border-color: rgba(20, 22, 21, 0.1); }
 [data-skin="light"] :is(.mt-tile.mt-plate, .ui-card.mt-plate, .mt-plate, .mt-row) { border-color: rgba(20, 22, 21, 0.12); }

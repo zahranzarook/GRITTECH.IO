@@ -96,7 +96,7 @@ region('tools', TOOLS.map(t => `
             <p class="text-sm text-softWhite/70">${esc(t.line)}</p>
             <div class="mt-tool__ways mt-auto">
               ${t.ways.map(w => `<span class="mt-tag">${w === 'Download' ? 'Download' : 'Subscribe'}</span>`).join('')}
-              <span class="mt-tag !text-industrialLime">${esc(t.status)}</span>
+              <span class="mt-tag mt-tag--accent">${esc(t.status)}</span>
             </div>
           </article>`).join(''));
 writeFileSync(HOME, home);
