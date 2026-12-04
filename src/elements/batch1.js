@@ -227,7 +227,7 @@ export const ELEMENTS = [
     html: `<div class="gq">
   <div class="gq__top">
     <svg class="gq__ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="gq__bg"/><circle cx="60" cy="60" r="50" class="gq__int"/><circle cx="60" cy="60" r="50" class="gq__pri"/></svg>
-    <div class="gq__mid"><small>Monthly payment</small><b class="gq__out">AED 0</b><span class="gq__legend"><i class="p"></i>Loan <i class="i"></i>Interest</span></div>
+    <div class="gq__mid"><small>Monthly payment</small><b class="gq__out">$0</b><span class="gq__legend"><i class="p"></i>Loan <i class="i"></i>Interest</span></div>
   </div>
   <label class="gq__row"><span>Property price</span><output data-o="price"></output><input type="range" name="price" min="500000" max="10000000" step="50000" value="2500000"></label>
   <label class="gq__row"><span>Deposit</span><output data-o="dep"></output><input type="range" name="dep" min="20" max="60" value="25"></label>
@@ -268,15 +268,15 @@ export const ELEMENTS = [
     box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { sel(b); calc(); }; });
     requestAnimationFrame(function () { sel(box.querySelector('.on')); calc(); }); }
   chips('term', function (v) { term = v; }); chips('rate', function (v) { rate = v; });
-  function roll() { cancelAnimationFrame(raf); (function s() { shown += (target - shown) * .16; out.textContent = 'AED ' + f(shown); if (Math.abs(target - shown) > 1) raf = requestAnimationFrame(s); else out.textContent = 'AED ' + f(target); })(); }
+  function roll() { cancelAnimationFrame(raf); (function s() { shown += (target - shown) * .16; out.textContent = '$' + f(shown); if (Math.abs(target - shown) > 1) raf = requestAnimationFrame(s); else out.textContent = 'AED ' + f(target); })(); }
   function calc() {
     var P = +w.querySelector('[name=price]').value, d = +w.querySelector('[name=dep]').value;
     w.querySelectorAll('input[type=range]').forEach(function (r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); });
-    w.querySelector('[data-o=price]').textContent = 'AED ' + f(P); w.querySelector('[data-o=dep]').textContent = d + '% · AED ' + f(P * d / 100);
+    w.querySelector('[data-o=price]').textContent = '$' + f(P); w.querySelector('[data-o=dep]').textContent = d + '% · AED ' + f(P * d / 100);
     var L = P * (1 - d / 100), r = rate / 100 / 12, n = term * 12, M = L * r / (1 - Math.pow(1 + r, -n)), I = M * n - L, k = L / (L + I);
     target = M; roll();
     pri.style.strokeDasharray = C * k + ' ' + C; int.style.strokeDasharray = C + ' ' + C; int.style.strokeDashoffset = 0;
-    w.querySelector('[data-s=loan]').textContent = 'AED ' + f(L); w.querySelector('[data-s=int]').textContent = 'AED ' + f(I);
+    w.querySelector('[data-s=loan]').textContent = '$' + f(L); w.querySelector('[data-s=int]').textContent = 'AED ' + f(I);
     var sal = M / .5; w.querySelector('[data-s=sal]').textContent = 'AED ' + f(sal) + ' /mo';
     w.querySelector('.gq__bar i').style.width = Math.min(100, sal / 120000 * 100) + '%';
   }
@@ -287,7 +287,7 @@ export const ELEMENTS = [
     id: 'size-picker', name: 'Fit Finder Size Picker', industry: 'Fashion', tags: ['E-commerce', 'Selector', 'Fit'], stage: '#f1ede6',
     desc: 'Pick a size or let the fit finder suggest one from your height. A fit meter shows snug, true or relaxed, low stock pulses, and the bag button confirms with a tick.',
     html: `<div class="gz">
-  <div class="gz__head"><div><b>Linen Overshirt</b><small>Sand · AED 290</small></div><span class="gz__stock">Low stock</span></div>
+  <div class="gz__head"><div><b>Linen Overshirt</b><small>Sand · $290</small></div><span class="gz__stock">Low stock</span></div>
   <div class="gz__sizes"><span class="gz__ink"></span><button data-s="XS">XS</button><button data-s="S">S</button><button data-s="M">M</button><button data-s="L" disabled>L</button><button data-s="XL">XL</button></div>
   <div class="gz__find"><div class="gz__find-top"><span>Your height</span><output>176 cm</output></div><input type="range" min="150" max="198" value="176" aria-label="Your height"><p class="gz__rec">We recommend <b>M</b></p></div>
   <div class="gz__fit"><div class="gz__scale"><i class="gz__needle"></i></div><div class="gz__labels"><span>Snug</span><span>True to size</span><span>Relaxed</span></div></div>
@@ -353,7 +353,7 @@ export const ELEMENTS = [
   {
     id: 'flight-route-card', name: 'Flight Route Card', industry: 'Travel', tags: ['SVG animation', 'Card'], stage: '#0b1020',
     desc: 'A plane flies along a dashed arc between two airports. The swap button flips the route with a spin.',
-    html: `<div class="gf-card"><div class="gf-card__row"><div><b data-a>DXB</b><span data-ac>Dubai</span></div><button class="gf-card__swap" aria-label="Swap">⇄</button><div class="gf-card__r"><b data-b>LHR</b><span data-bc>London</span></div></div>
+    html: `<div class="gf-card"><div class="gf-card__row"><div><b data-a>LHR</b><span data-ac>London</span></div><button class="gf-card__swap" aria-label="Swap">⇄</button><div class="gf-card__r"><b data-b>JFK</b><span data-bc>New York</span></div></div>
 <svg class="gf-card__arc" viewBox="0 0 300 70"><path id="gfp" d="M10 60 Q150 -20 290 60" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 6"/><circle cx="10" cy="60" r="4" fill="#ffb547"/><circle cx="290" cy="60" r="4" fill="#ffb547"/><g class="gf-card__plane"><path d="M-8 0 L8 0 M0 0 L-4 -6 M0 0 L-4 6 M5 0 L3 -3 M5 0 L3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></svg>
 <div class="gf-card__row gf-card__meta"><span>7h 25m · Non-stop</span><b>AED 2,140</b></div></div>`,
     css: `.gf-card{width:340px;padding:22px;border-radius:24px;background:linear-gradient(160deg,#18234a,#0e1530);color:#fff;font:14px system-ui,sans-serif;box-shadow:0 30px 60px -30px #000}

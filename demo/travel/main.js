@@ -1,15 +1,14 @@
 import { demobar } from '../../src/demo/demobar.js';
 import { createGlobe } from './globe.js';
 import { smooth, revealHeadings, rise, gsap, ScrollTrigger, reduced } from '../../src/demo/motion.js';
-import LAND from './land.js';
-import { HOME, DEST, NATIONS, FREE, TYPES, CHECK } from './data.js';
+import { DEST, NATIONS, FREE, TYPES, CHECK } from './data.js';
 import { i18n } from '../../src/demo/i18n.js';
 import { DICT, DEST_AR, NATIONS_AR, TYPES_AR, CHECK_AR, HL_AR } from './ar.js';
 
 let L = 'en';
 const tr = (en, ar) => (L === 'ar' ? ar : en);
 const f = (d, k) => (L === 'ar' ? DEST_AR[d.id][k] : d[k]);
-const aed = n => tr(`AED ${n}`, `${n} د.إ`);
+const aed = n => tr(`$${n}`, `${n} د.إ`);
 
 demobar({ name: 'Atlas — travel & visa agency theme', buy: '/store/website-themes/atlas-travel/', start: 'web' });
 
@@ -19,7 +18,7 @@ let toastT;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
 // ---------- Globe + city pills ----------
-const globe = createGlobe($('#globe'), { dots: LAND, home: HOME, dests: DEST });
+const globe = createGlobe($('#globe'), { dests: DEST, onPick: id => pick(id, true) });
 const paintPills = () => { const on = $('#pills .is-on')?.dataset.d; $('#pills').innerHTML = DEST.slice(0, 6).map(d => `<button type="button" data-d="${d.id}" class="${d.id === on ? 'is-on' : ''}">${f(d, 'city')}</button>`).join(''); globe.labels(id => f(DEST.find(x => x.id === id), 'city')); };
 paintPills();
 $('#pills').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) pick(b.dataset.d, true); });
@@ -68,7 +67,7 @@ function postcard(d) {
     <div class="pc__bg"><img src="/demo/travel/img/${d.img}.webp" alt="${d.city}" loading="lazy" decoding="async"></div>
     <span class="pc__code">${d.code}</span>
     <div class="pc__body"><h3>${d.city}</h3><p>${d.country} · ${d.visa}</p>
-      <div class="pc__row"><span>${d.days}</span><b>from AED ${d.from}</b></div></div>
+      <div class="pc__row"><span>${d.days}</span><b>from $${d.from}</b></div></div>
     <span class="pc__glare"></span>
   </article>`;
 }
@@ -79,7 +78,7 @@ const paintCards = () => $$('.pc').forEach(c => {
   c.querySelector('h3').textContent = f(d, 'city');
   c.querySelector('.pc__body p').textContent = `${f(d, 'country')} · ${f(d, 'visa')}`;
   c.querySelector('.pc__row span').textContent = f(d, 'days');
-  c.querySelector('.pc__row b').textContent = tr(`from AED ${d.from}`, `من ${d.from} د.إ`);
+  c.querySelector('.pc__row b').textContent = tr(`from $${d.from}`, `من ${d.from} د.إ`);
 });
 rail.addEventListener('pointermove', e => {
   const c = e.target.closest('.pc'); if (!c || e.pointerType !== 'mouse') return;

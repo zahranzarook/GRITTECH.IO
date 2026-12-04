@@ -33,6 +33,6 @@ export const RESTAURANTS = [
 
 export const PROMOS = [
   ['20% off your first order', 'Code BITE20 · Ember & Salt', '#e8572a', 'ember'],
-  ['Free delivery all weekend', 'On orders over AED 50', '#3f8f5a', 'green'],
+  ['Free delivery all weekend', 'On orders over $50', '#3f8f5a', 'green'],
   ['Buy 1 get 1 pizza', 'Every Tuesday at Pizza Nonna', '#d8432f', 'nonna'],
 ];

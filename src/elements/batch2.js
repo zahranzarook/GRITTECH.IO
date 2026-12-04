@@ -112,7 +112,7 @@ cards.forEach(function (c, i) {
   {
     id: 'velocity-marquee', name: 'Velocity Marquee', industry: 'Scroll & Motion', tags: ['Lenis', 'Marquee', 'Typography'], stage: '#e8ff5a', full: true, libs: CDN,
     desc: 'An endless text marquee that speeds up, reverses and leans with your scroll speed. Uses Lenis velocity.',
-    html: `<div class="sm-mq"><div>${HINT}<div style="height:30vh"></div><div class="sm-mq__row"><div class="sm-mq__track">Websites ✦ Apps ✦ AI ✦ Video ✦ Branding ✦ </div></div><div class="sm-mq__row sm-mq__row--b"><div class="sm-mq__track">Built in Dubai ✦ Built to move ✦ </div></div><div style="height:90vh"></div></div></div>`,
+    html: `<div class="sm-mq"><div>${HINT}<div style="height:30vh"></div><div class="sm-mq__row"><div class="sm-mq__track">Websites ✦ Apps ✦ AI ✦ Video ✦ Branding ✦ </div></div><div class="sm-mq__row sm-mq__row--b"><div class="sm-mq__track">Built for the world ✦ Built to move ✦ </div></div><div style="height:90vh"></div></div></div>`,
     css: `${BASE('.sm-mq')}
 .sm-mq .sm-hint{background:rgba(0,0,0,.8)}
 .sm-mq__row{position:sticky;top:28vh;overflow:hidden;white-space:nowrap;padding:8px 0}

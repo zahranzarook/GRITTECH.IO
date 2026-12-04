@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ember &amp; Salt — Wood-fire kitchen, Dubai Marina · Restaurant theme demo by GRIT</title>
+  <title>Ember &amp; Salt — Wood-fire kitchen · Restaurant theme demo by GRIT</title>
   <meta name="description" content="Ember & Salt is a restaurant website theme with an interactive menu, dietary filters, an order basket and table booking.">
   <meta name="theme-color" content="#141110">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
   <section class="hero">
     <canvas class="hero__embers" id="embers" aria-hidden="true"></canvas>
     <div class="hero__copy">
-      <p class="eyebrow">Wood-fire kitchen · Dubai Marina</p>
+      <p class="eyebrow">Wood-fire kitchen · Harbour Walk</p>
       <h1>Cooked over fire.<br><i>Served with salt.</i></h1>
       <p class="lead">Seasonal plates from a 4-metre charcoal grill. Order to your door or take a seat by the fire.</p>
       <div class="hero__cta">
@@ -99,7 +99,7 @@
         </fieldset>
         <div class="row2">
           <label class="field"><span>Name</span><input required name="name" autocomplete="name"></label>
-          <label class="field"><span>Mobile</span><input required name="phone" type="tel" autocomplete="tel" placeholder="+971"></label>
+          <label class="field"><span>Mobile</span><input required name="phone" type="tel" autocomplete="tel" placeholder="+1"></label>
         </div>
         <button class="btn btn--fire btn--block" type="submit" id="bookBtn">Reserve</button>
       </form>
@@ -110,7 +110,7 @@
     <div class="wrap visit__grid">
       <div>
         <p class="eyebrow">Visit</p>
-        <h2>Marina Walk, <i>Dubai</i></h2>
+        <h2>Harbour Walk, <i>Old Town</i></h2>
         <p class="muted">Ground floor, Al Majara 3 · Valet parking · Two minutes from the tram stop.</p>
         <dl class="hours">
           <dt>Mon – Thu</dt><dd>12:00 – 23:30</dd>
@@ -118,7 +118,7 @@
           <dt>Brunch</dt><dd>Sat 12:30 – 16:00</dd>
         </dl>
       </div>
-      <div class="map"><img src="/demo/restaurant/img/interior.webp" alt="Ember &amp; Salt dining room overlooking Dubai Marina" loading="lazy"><span class="map__label"><span class="map__pin"></span>Marina Walk · Open now</span></div>
+      <div class="map"><img src="/demo/restaurant/img/interior.webp" alt="Ember &amp; Salt dining room overlooking the harbour" loading="lazy"><span class="map__label"><span class="map__pin"></span>Marina Walk · Open now</span></div>
     </div>
   </section>
 </main>
@@ -126,7 +126,7 @@
 <footer class="foot">
   <div class="wrap foot__grid">
     <span class="logo"><span class="logo__mark" aria-hidden="true"></span>Ember <i>&amp;</i> Salt</span>
-    <span class="muted">+971 4 000 0000 · hello@emberandsalt.ae</span>
+    <span class="muted">+1 000 000 0000 · hello@emberandsalt.com</span>
     <span class="muted">© 2026 Ember &amp; Salt</span>
   </div>
 </footer>
@@ -144,7 +144,7 @@
       <div class="addons" id="dAddons"></div>
       <div class="sheet__buy">
         <div class="stepper" id="dQty"><button type="button" data-d="-1" aria-label="Less">−</button><output>1</output><button type="button" data-d="1" aria-label="More">+</button></div>
-        <button type="button" class="btn btn--fire btn--block" id="dAdd">Add · AED 0</button>
+        <button type="button" class="btn btn--fire btn--block" id="dAdd">Add · $0</button>
       </div>
     </div>
   </div>
@@ -157,9 +157,9 @@
     <div class="seg seg--full" id="mode"><button type="button" class="is-on">Delivery</button><button type="button">Pick-up</button></div>
     <div class="drawer__items" id="basketItems"></div>
     <div class="drawer__foot">
-      <div class="sum"><span>Subtotal</span><b id="subtotal">AED 0</b></div>
-      <div class="sum muted" id="feeRow"><span>Delivery</span><span id="fee">AED 9</span></div>
-      <div class="sum sum--total"><span>Total</span><b id="total">AED 0</b></div>
+      <div class="sum"><span>Subtotal</span><b id="subtotal">$0</b></div>
+      <div class="sum muted" id="feeRow"><span>Delivery</span><span id="fee">$9</span></div>
+      <div class="sum sum--total"><span>Total</span><b id="total">$0</b></div>
       <button type="button" class="btn btn--fire btn--block" id="checkout">Place order</button>
     </div>
   </div>

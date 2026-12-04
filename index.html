@@ -1024,7 +1024,18 @@
 
       // Links from other pages: /?start=web opens the project form with that service chosen
       const start = new URLSearchParams(location.search).get('start');
-      if (start !== null) { openProjectModal(start); history.replaceState(null, '', location.pathname); }
+      if (start !== null) {
+        openProjectModal(start);
+        // "Build it for me" from a theme/app: pre-write the message with its name and link
+        const q = new URLSearchParams(location.search), name = q.get('name'), ref = q.get('ref');
+        const msg = document.getElementById('p-msg');
+        if (name && msg && !msg.value) {
+          const link = ref && ref.startsWith('/') ? location.origin + ref.replace(/^\/store\//, '/market/') : '';
+          const isApp = start === 'app';
+          msg.value = `Hi GRIT team, I came across your ${name}${link ? ' (' + link + ')' : ''} and I'd like ${isApp ? 'an app' : 'a website'} built in a similar style for my business.\n\nAbout my business: \nWhat I'd like it to do: \nTimeline / budget: `;
+        }
+        history.replaceState(null, '', location.pathname);
+      }
       selectAreaDial('all');
 
       // Expanding cards (.mt-xcard)

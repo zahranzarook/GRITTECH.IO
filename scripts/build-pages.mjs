@@ -403,8 +403,8 @@ for (const p of PRODUCTS) {
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
-            <p class="text-sm text-softWhite/70">${p.cat === 'apps' ? 'We turn this into your real iOS and Android app with your brand, menu, payments and admin dashboard, and the theme is free when we build it.' : 'We set this theme up with your content, logo, domain and an Arabic version, and the theme is free when we build your site.'}</p></div>
-          <a href="/?start=${p.cat === 'apps' ? 'app' : 'web'}&theme=${p.id}" class="mt-btn mt-btn--sm shrink-0">Build it for me →</a>
+            <p class="text-sm text-softWhite/70">${p.cat === 'apps' ? 'We turn this into your real iOS and Android app with your brand, menu, payments and admin dashboard, and the theme is free when we build it.' : 'We set this theme up with your content, logo, domain and languages, and the theme is free when we build your site.'}</p></div>
+          <a href="/?start=${p.cat === 'apps' ? 'app' : 'web'}&theme=${p.id}&name=${encodeURIComponent(p.title)}&ref=${encodeURIComponent(productHref(p))}" class="mt-btn mt-btn--sm shrink-0">Build it for me →</a>
         </div>` : ''}
         <dl class="mt-well p-5 grid grid-cols-[auto,1fr] gap-x-6 gap-y-2.5 text-sm">
           ${meta.map(([k, v]) => `<dt class="mt-label">${k}</dt><dd class="text-softWhite/85">${v}</dd>`).join('')}
@@ -617,7 +617,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
     <section class="max-w-3xl space-y-6 pb-12 border-b border-softWhite/10">
       <span class="mt-pill">${ico('i-learn', 'ico text-industrialLime')}Guides &amp; FAQ</span>
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps &amp; digital assets: your questions answered.</h1>
-      <p class="text-lg text-softWhite/75">Straight answers on AI tools like ChatGPT, Claude and Google Antigravity, building a website or app in Dubai and the UAE, using AI in your business, making video ads, and finding themes, UI elements and 3D assets.</p>
+      <p class="text-lg text-softWhite/75">Straight answers on AI tools like ChatGPT, Claude and Google Antigravity, building a website or app for your business, using AI in your business, making video ads, and finding themes, UI elements and 3D assets.</p>
       <nav class="flex flex-wrap gap-2" aria-label="Topics">
         ${FAQ_GROUPS.map(g => `<a href="#${g.id}" class="mt-tag">${esc(g.title)}</a>`).join('')}
       </nav>
@@ -651,10 +651,10 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
     </section>`;
   mkdirSync('faq', { recursive: true });
   writeFileSync('faq/index.html', page({
-    title: 'Web Design, App Development & 3D Assets FAQ: Dubai, UAE | GRIT Technologies',
-    desc: 'AI tools like ChatGPT, Claude and Google Antigravity explained, plus how to create a website or app in Dubai and the UAE, use AI in your business, make video ads, and download website themes, UI elements and 3D assets. Clear answers from GRIT Technologies.',
+    title: 'Web Design, App Development & 3D Assets FAQ | GRIT Technologies',
+    desc: 'AI tools like ChatGPT, Claude and Google Antigravity explained, plus how to create a website or app for your business, use AI in your business, make video ads, and download website themes, UI elements and 3D assets. Clear answers from GRIT Technologies.',
     route: 'faq', body,
-    head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ: Dubai, UAE" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
+    head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }
 
 console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, homepage tiles refreshed.`);

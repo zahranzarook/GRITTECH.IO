@@ -106,7 +106,7 @@ export const AUTOPLAY = String.raw`(function () {
     pressing = false; fire(r, 'pointerup');
   }
   async function type(inp, id) {
-    var s = inp.type === 'email' ? 'hello@grittech.io' : inp.type === 'number' || inp.type === 'tel' ? '0501234567' : inp.type === 'search' ? 'Dubai Marina' : (inp.placeholder && inp.placeholder.length < 26 ? inp.placeholder.replace(/^e\.?g\.?\s*/i, '') : 'Hello GRIT');
+    var s = inp.type === 'email' ? 'hello@grittech.io' : inp.type === 'number' || inp.type === 'tel' ? '0501234567' : inp.type === 'search' ? 'City centre' : (inp.placeholder && inp.placeholder.length < 26 ? inp.placeholder.replace(/^e\.?g\.?\s*/i, '') : 'Hello GRIT');
     inp.classList.add('gx-f'); inp.dispatchEvent(new FocusEvent('focus')); inp.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     var old = inp.value; inp.value = '';
     for (var i = 0; i < s.length; i++) { inp.value += s[i]; inp.dispatchEvent(new Event('input', { bubbles: true })); await wait(45 + Math.random() * 40, id); }
