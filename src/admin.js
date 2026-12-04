@@ -4,7 +4,8 @@
 // /admin/?demo shows the layout with sample data.
 import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendEmailVerification } from 'firebase/auth';
-import { collection, getDocs, query, where, documentId } from 'firebase/firestore/lite';
+import { collection, getDocs, getDoc, doc, query, where, documentId } from 'firebase/firestore/lite';
+import { initOps } from './admin-ops.js';
 import { TZ_COUNTRY } from './tz-country.js';
 import { dayKey } from './track.js';
 
@@ -35,10 +36,11 @@ async function load() {
   if (DEMO) { Object.assign(state, demoData()); render(); return; }
   try {
     const from = days(180)[0];
+    const none = { docs: [] }; // team roles that can't see members / leads still get the visit numbers
     const [s, u, l] = await Promise.all([
       getDocs(query(collection(db, 'stats'), where(documentId(), '>=', from))),
-      getDocs(collection(db, 'users')),
-      getDocs(collection(db, 'leads')),
+      getDocs(collection(db, 'users')).catch(() => none),
+      getDocs(collection(db, 'leads')).catch(() => none),
     ]);
     state.stats = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
     state.users = u.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -252,7 +254,8 @@ function exportCsv() {
 }
 
 // ---------------------------------------------------------------- events
-function setRange(n) { state.range = n; document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.range === n))); render(); }
+window.gritAdmin = { get range() { return state.range; }, toast };
+function setRange(n) { state.range = n; dispatchEvent(new Event('grit-range')); document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.range === n))); render(); }
 document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => setRange(+b.dataset.range)));
 document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => { state.kind = b.dataset.kind; document.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-selected', String(x === b))); emails(); }));
 $('q').addEventListener('input', e => { state.q = e.target.value; emails(); });
@@ -287,18 +290,22 @@ $('s-google').addEventListener('click', async () => { try { await signInWithPopu
 [$('signout'), $('signout2')].forEach(b => b.addEventListener('click', () => DEMO ? location.assign('/admin/') : signOut(auth)));
 $('resend').addEventListener('click', async () => { try { await sendEmailVerification(auth.currentUser); toast('Verification email sent. Open it, then sign in again.'); } catch { toast('Could not send. Try again in a minute.'); } });
 
-if (DEMO) { $('who').textContent = 'demo'; load(); }
+if (DEMO) { $('who').textContent = 'demo'; initOps({ user: null, role: 'owner', toast, demo: true }); load(); }
 else onAuthStateChanged(auth, async user => {
   if (!user) { show('signin'); return; }
   if (!user.emailVerified) await user.reload().catch(() => {});
   $('who').textContent = user.email;
-  if (!isAdmin(user)) {
+  // Team members added in Settings get a role; @grittech.io accounts are the owner.
+  let role = isAdmin(user) ? 'owner' : '';
+  if (!role && user.emailVerified) role = (await getDoc(doc(db, 'team', user.email.toLowerCase())).catch(() => null))?.data()?.role || '';
+  if (!role) {
     const grit = /@grittech\.io$/i.test(user.email || '');
-    $('denied-why').textContent = grit ? `${user.email} isn't verified yet. Open the verification email we sent, then sign in again.` : `Insights opens only for @grittech.io accounts. You're signed in as ${user.email}.`;
+    $('denied-why').textContent = grit ? `${user.email} isn't verified yet. Open the verification email we sent, then sign in again.` : `Admin opens only for @grittech.io accounts and people added to the team${user.emailVerified ? '' : ' (with a verified email)'}. You're signed in as ${user.email}.`;
     $('resend').classList.toggle('hidden', !grit);
     show('denied'); return;
   }
   try { localStorage.setItem('grit-notrack', localStorage.getItem('grit-notrack') ?? '1'); nt.checked = localStorage.getItem('grit-notrack') === '1'; } catch { /* */ }
+  initOps({ user, role, toast });
   load();
 });
 

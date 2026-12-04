@@ -1,0 +1,66 @@
+# Deploys the payments server (workers/pay -> https://pay.grittech.io) to Cloudflare.
+# Runs when the Worker or the product catalogue (src/data.js) changes on main, or by hand (Actions tab -> Run workflow).
+#
+# Needs these GitHub secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN      Cloudflare token: "Edit Cloudflare Workers" template + Zone DNS Edit for grittech.io
+#   ZIINA_API_KEY             Ziina API key (Ziina dashboard -> Developers)
+#   FIREBASE_SERVICE_ACCOUNT  already there (used for hosting); needs the "Cloud Datastore User" role in Google Cloud IAM
+# Skips quietly until CLOUDFLARE_API_TOKEN is added.
+name: Deploy payments server
+on:
+  push:
+    branches: [main]
+    paths: ['workers/pay/**', 'src/data.js', '.github/workflows/pay-worker.yml']
+  workflow_dispatch:
+concurrency: pay-worker
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    defaults:
+      run:
+        working-directory: workers/pay
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        id: check
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "CLOUDFLARE_API_TOKEN is not set yet: skipping."; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.go == 'yes'
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+        if: steps.check.outputs.go == 'yes'
+      - name: Private files bucket (first run only)
+        if: steps.check.outputs.go == 'yes'
+        run: npx wrangler r2 bucket create grittech-downloads || true
+      - name: Deploy
+        if: steps.check.outputs.go == 'yes'
+        run: npx wrangler deploy
+      - name: Secrets + Ziina webhook
+        if: steps.check.outputs.go == 'yes'
+        env:
+          ZIINA_API_KEY: ${{ secrets.ZIINA_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -e
+          WEBHOOK_SECRET=$(openssl rand -hex 32)
+          DOWNLOAD_SECRET=$(openssl rand -hex 32)
+          # Register (or replace) the Ziina webhook with a fresh signing secret. If the key lacks the
+          # write_webhooks permission this fails and the site still works: the success page confirms payments itself.
+          code=$(curl -s -o /tmp/wh.json -w '%{http_code}' -X POST https://api-v2.ziina.com/api/webhook \
+            -H "Authorization: Bearer $ZIINA_API_KEY" -H 'Content-Type: application/json' \
+            -d "{\"url\":\"https://pay.grittech.io/webhook\",\"secret\":\"$WEBHOOK_SECRET\"}" || echo 000)
+          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then echo "Ziina webhook registered."; else echo "::warning::Ziina webhook not registered (HTTP $code). Payments are still confirmed on the success page."; WEBHOOK_SECRET=""; fi
+          node -e '
+            const s = { ZIINA_API_KEY: process.env.ZIINA_API_KEY, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT, DOWNLOAD_SECRET: process.argv[1] };
+            if (process.argv[2]) s.ZIINA_WEBHOOK_SECRET = process.argv[2];
+            require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(s));' "$DOWNLOAD_SECRET" "$WEBHOOK_SECRET"
+          npx wrangler secret bulk /tmp/secrets.json
+          rm -f /tmp/secrets.json /tmp/wh.json
+      - name: Health check
+        if: steps.check.outputs.go == 'yes'
+        run: sleep 5; curl -s https://pay.grittech.io/health || true

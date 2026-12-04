@@ -806,8 +806,8 @@
           <span class="mt-label">Total</span>
           <span id="cart-total" class="font-display font-bold text-2xl text-softWhite">$0</span>
         </div>
-        <button type="button" onclick="checkoutCart()" class="w-full mt-btn mt-btn--primary">Checkout →</button>
-        <p class="text-center font-mono text-[10px] uppercase tracking-wider text-industrialSage">Instant download after payment</p>
+        <button type="button" onclick="checkoutCart(this)" class="w-full mt-btn mt-btn--primary">Checkout →</button>
+        <p class="text-center font-mono text-[10px] uppercase tracking-wider text-industrialSage">Secure payment by Ziina · instant download</p>
       </div>
     </div>
   </div>
@@ -857,7 +857,7 @@
     }
 
     // =========================================================
-    // CART (shared with market pages via localStorage; simulated until payments are connected)
+    // CART (shared with market pages via localStorage; checkout runs in src/pay.js)
     // =========================================================
     const CART_KEY = 'grit-cart';
     const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
@@ -895,12 +895,10 @@
       document.getElementById('cart-drawer').classList.toggle('hidden');
     }
 
-    function checkoutCart() {
+    function checkoutCart(btn) {
       if (!readCart().length) { showToast('Your cart is empty.'); return; }
-      writeCart([]);
-      updateCartUI();
-      toggleCartDrawer();
-      showToast('Thanks! Your download links are on their way.');
+      if (window.gritCheckout) window.gritCheckout(showToast, btn); // src/pay.js: secure Ziina checkout
+      else showToast('Checkout is loading. Please try again in a moment.');
     }
 
     // =========================================================
@@ -1100,5 +1098,6 @@
     });
   </script>
   <script type="module" src="/src/slides.js"></script>
+  <script type="module" src="/src/pay.js"></script>
 </body>
 </html>

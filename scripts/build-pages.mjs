@@ -393,7 +393,7 @@ for (const p of PRODUCTS) {
         <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(p.title)}</h1>
         <p class="text-lg text-softWhite/75">${esc(p.summary)}</p>
         <div class="flex items-baseline gap-3">
-          <span class="font-display font-bold text-4xl ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceText(p)}</span>
+          <span data-price-of="${p.id}" class="font-display font-bold text-4xl ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceText(p)}</span>
           <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">${p.price === 0 ? 'with a free account' : 'one-time · USD'}</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
@@ -530,6 +530,20 @@ const LICENCE = [
   ['Commercial rights', ['Use it for your business or your clients.', 'Sell the websites, apps and designs you build with it.', 'No attribution needed.']],
   ['One rule', ['Don\'t resell or share the files themselves as a template, kit or download.']],
 ];
+// Checkout result page: Ziina sends buyers back here (?order=…&s=success|cancel|failed); src/checkout-page.js confirms the order.
+mkdirSync('checkout', { recursive: true });
+writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Your GRIT order.', route: 'market', head: '  <meta name="robots" content="noindex" />', body: `
+    <section class="max-w-xl mx-auto py-10 sm:py-16">
+      <div class="mt-plate p-6 sm:p-9 space-y-6" id="co-card" aria-live="polite">
+        <span class="mt-label text-industrialLime block" id="co-label">Checkout</span>
+        <h1 class="mt-h1 text-3xl sm:text-4xl text-softWhite" id="co-title">Confirming your payment…</h1>
+        <p class="text-softWhite/75" id="co-text">This takes a few seconds. Please keep this page open.</p>
+        <div id="co-items" class="space-y-2"></div>
+        <div id="co-actions" class="flex flex-col sm:flex-row gap-3"></div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" id="co-foot">Payments are processed securely by Ziina. We never see your card.</p>
+      </div>
+    </section>`, extra: '  <script type="module" src="/src/checkout-page.js"></script>' }));
+
 mkdirSync('licence', { recursive: true });
 writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
     <section class="max-w-3xl space-y-6 pb-12">
@@ -566,7 +580,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
       <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one · every platform · Figma-ready · commercial licence</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
     </div>
 
 

@@ -1432,3 +1432,23 @@ button.acc-line:hover, a.acc-line:hover { color: var(--mt-ink); }
 #dash-nav .acc-admin:hover { background: rgba(131, 169, 75, 0.08); }
 
 @tailwind utilities;
+
+/* ===== ADMIN: sections, statuses, forms (src/admin-ops.js) ===== */
+.ad-tabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ad-tabs::-webkit-scrollbar { display: none; }
+.ad-tabs button { white-space: nowrap; }
+.ad-tabs em { margin-left: 6px; font: 600 10px var(--mt-mono); font-style: normal; color: var(--ad-a); }
+.ad-tabs em:empty { display: none; }
+.ad-st { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font: 600 10px var(--mt-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mt-sub); background: rgb(var(--c-soft) / 0.05); }
+.ad-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ad-st[data-s="paid"], .ad-st[data-s="won"], .ad-st[data-s="answered"], .ad-st[data-s="ok"] { color: var(--ad-up); }
+.ad-st[data-s="failed"], .ad-st[data-s="lost"], .ad-st[data-s="refunded"], .ad-st[data-s="bad"] { color: var(--ad-down); }
+.ad-st[data-s="pending"], .ad-st[data-s="new"], .ad-st[data-s="open"], .ad-st[data-s="quoted"], .ad-st[data-s="warn"] { color: var(--ad-b); }
+.ad-table td.wrap { white-space: normal; min-width: 180px; }
+.ad-table tr[data-open] { cursor: pointer; }
+.ad-mini { padding: 6px 8px !important; font-size: 12.5px !important; min-height: 0 !important; }
+.ad-num { width: 92px; }
+.ad-card { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: rgb(var(--c-soft) / 0.025); border: 1px solid rgb(var(--c-soft) / 0.06); }
+.ad-funnel li { grid-template-columns: minmax(150px, 34%) 1fr 120px; }
+.ad-link { color: var(--mt-accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+.ad-link:hover { color: var(--mt-ink); }

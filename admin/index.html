@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#101211" />
   <meta name="darkreader-lock" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Insights — GRIT Admin</title>
+  <title>GRIT Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
     <header class="mt-nav">
       <a href="/" class="flex items-center gap-3 text-softWhite hover:text-industrialLime" aria-label="grittech.io home">
         <svg class="mt-logo" viewBox="0 0 1483 399" aria-hidden="true"><use href="#grit-logo"/></svg>
-        <span class="mt-label !text-industrialLime">Insights</span>
+        <span class="mt-label !text-industrialLime">Admin</span>
       </a>
       <div class="flex items-center gap-2">
         <div class="mt-skins" role="group" aria-label="Switch skins">
@@ -63,7 +63,7 @@
         <div>
           <span class="mt-label text-industrialLime block mb-2">Admin</span>
           <h1 class="mt-h2 text-3xl text-softWhite">Sign in to Insights</h1>
-          <p class="text-sm text-softWhite/70 mt-2">Use your verified @grittech.io account.</p>
+          <p class="text-sm text-softWhite/70 mt-2">Use your verified @grittech.io account, or the account GRIT added to the team.</p>
         </div>
         <form id="signin-form" class="space-y-4">
           <div><label for="s-email" class="mt-label block mb-1.5">Email</label><input id="s-email" type="email" required autocomplete="email" placeholder="you@grittech.io" class="mt-input" /></div>
@@ -94,6 +94,18 @@
 
     <!-- Dashboard -->
     <section id="v-dash" class="hidden space-y-5">
+      <nav class="mt-seg ad-tabs" role="tablist" aria-label="Admin sections" id="ad-tabs">
+        <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" data-tab="orders" aria-selected="false">Orders</button>
+        <button type="button" role="tab" data-tab="enquiries" aria-selected="false">Enquiries<em data-badge="enquiries"></em></button>
+        <button type="button" role="tab" data-tab="customers" aria-selected="false">Customers</button>
+        <button type="button" role="tab" data-tab="support" aria-selected="false">Support<em data-badge="support"></em></button>
+        <button type="button" role="tab" data-tab="products" aria-selected="false">Products</button>
+        <button type="button" role="tab" data-tab="marketing" aria-selected="false">Marketing</button>
+        <button type="button" role="tab" data-tab="health" aria-selected="false">Site health</button>
+        <button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      </nav>
+      <div data-panel="overview" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span class="mt-label text-industrialLime block mb-1" id="period-label"></span>
@@ -168,6 +180,16 @@
           <div id="emails" class="ad-scroll" data-lenis-prevent></div>
         </div>
       </div>
+      </div>
+      <!-- Other sections: rendered by src/admin-ops.js -->
+      <div data-panel="orders" class="hidden space-y-5"></div>
+      <div data-panel="enquiries" class="hidden space-y-5"></div>
+      <div data-panel="customers" class="hidden space-y-5"></div>
+      <div data-panel="support" class="hidden space-y-5"></div>
+      <div data-panel="products" class="hidden space-y-5"></div>
+      <div data-panel="marketing" class="hidden space-y-5"></div>
+      <div data-panel="health" class="hidden space-y-5"></div>
+      <div data-panel="settings" class="hidden space-y-5"></div>
     </section>
   </main>
 

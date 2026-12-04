@@ -5,13 +5,14 @@
 // Stage 3 (courses) fills users/{uid}/enrollments. The dashboard already reads all three.
 import { auth, db, isConfigured } from './firebase.js';
 import { notify, saveLead } from './track.js';
+import { startCheckout, checkoutPending, payApi } from './pay.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
   updateProfile, signOut,
 } from 'firebase/auth';
 import {
-  doc, getDoc, setDoc, updateDoc, collection, getDocs, query, orderBy, serverTimestamp,
+  doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, serverTimestamp,
 } from 'firebase/firestore/lite';
 
 // ---------------------------------------------------------------
@@ -398,6 +399,7 @@ function renderPurchases() {
             <div class="flex flex-wrap gap-1.5">${pill(`${p.licence || 'Commercial'} licence`)}${update ? pill(`Update v${p.latestVersion}`, true) : ''}</div>
           </div>
           <div class="mt-well p-3 space-y-1.5">
+            ${!p.files ? `<div class="flex items-center justify-between gap-3 text-sm"><span class="text-softWhite/85">All files for ${esc(p.title)}</span><button type="button" data-download="${esc(p.id)}" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download</button></div>` : ''}
             ${(p.files || []).map(([f, size]) => `
               <div class="flex items-center justify-between gap-3 text-sm">
                 <span class="flex items-center gap-2 min-w-0">${icon('i-file', 'ico text-industrialSage')}<span class="truncate text-softWhite/85">${esc(f)}</span></span>
@@ -435,7 +437,7 @@ function renderDownloads() {
           <tr><td><span class="text-softWhite">${esc(d.file)}</span><span class="block text-[11px] text-industrialSage">${esc(d.size)}</span></td>
               <td class="hidden sm:table-cell">${esc(d.title)}</td><td class="hidden md:table-cell font-mono text-xs">v${esc(d.version)}</td>
               <td class="font-mono text-xs whitespace-nowrap">${fmtDate(d.downloadedAt)}</td>
-              <td class="text-right"><button type="button" data-download="${esc(d.id)}" class="mt-btn mt-btn--sm">Again</button></td></tr>`).join('')}
+              <td class="text-right"><button type="button" data-download="${esc(d.productId || d.id)}" class="mt-btn mt-btn--sm">Again</button></td></tr>`).join('')}
         </tbody>
       </table>
     </div>` : '<p class="text-sm text-softWhite/60">Nothing downloaded yet.</p>'}
@@ -647,7 +649,7 @@ function renderSupport() {
       </form>
       <div class="space-y-5">
         <div class="mt-plate p-5">${label('Your requests')}
-          ${state.tickets.length ? state.tickets.map(t => `<div class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">${esc(t.subject)}<span class="block text-xs text-industrialSage">${esc(t.id)} · ${fmtDate(t.updatedAt || t.createdAt)}</span></span>${pill(t.status, t.status === 'Answered')}</div>`).join('')
+          ${state.tickets.length ? state.tickets.map(t => `<div class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">${esc(t.subject)}<span class="block text-xs text-industrialSage">${esc(String(t.id).slice(0, 8))} · ${fmtDate(t.updatedAt || t.createdAt)}</span></span>${pill(t.status, t.status === 'Answered')}</div>${(t.replies || []).map(r => `<div class="mt-well ml-7 mb-2 px-3 py-2 text-sm text-softWhite/85"><span class="block font-mono text-[10px] uppercase tracking-wider text-industrialLime mb-1">GRIT · ${fmtDate(r.at)}</span>${esc(r.text)}</div>`).join('')}`).join('')
             : '<p class="text-sm text-softWhite/60">No requests yet.</p>'}
         </div>
         <div class="mt-plate p-5 space-y-2">${label('Self-help')}
@@ -662,9 +664,11 @@ function bindSupport() {
   $('ticket-form').addEventListener('submit', e => {
     e.preventDefault();
     const subject = $('t-topic').value, message = $('t-msg').value;
-    saveLead({ kind: 'support', email: state.user?.email, name: state.profile?.name, topic: 'Support: ' + subject, message })
-      .then(() => {
-        state.tickets.unshift({ id: `T-${210 + state.tickets.length}`, subject, status: 'Open', createdAt: new Date() });
+    const save = DEMO ? Promise.resolve({ id: `T-${210 + state.tickets.length}` })
+      : addDoc(collection(db, 'users', state.user.uid, 'tickets'), { subject, message, status: 'Open', createdAt: serverTimestamp() }).catch(() => ({ id: 'new' }));
+    Promise.all([save, saveLead({ kind: 'support', email: state.user?.email, name: state.profile?.name, topic: 'Support: ' + subject, message })])
+      .then(([ref]) => {
+        state.tickets.unshift({ id: ref.id, subject, message, status: 'Open', createdAt: new Date() });
         toast('Request sent. We reply within 24 hours.');
         selectTab('support');
       })
@@ -745,7 +749,34 @@ async function doSignOut() {
   await signOut(auth);
 }
 
-// Delegated clicks inside the dashboard (downloads and payments are simulated until the Market goes live)
+// Real downloads: the payments server checks the member owns the product and returns 15-minute links.
+async function download(productId, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const { files } = await payApi('/download', { method: 'POST', body: { productId } });
+    files.forEach((f, i) => setTimeout(() => { const a = Object.assign(document.createElement('a'), { href: f.url, download: f.name, rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); }, i * 600));
+    toast(files.length > 1 ? `Downloading ${files.length} files…` : `Downloading ${files[0].name}…`);
+  } catch (e) { toast(e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+// Printable receipt for an invoice (opens in a new tab; use the browser's Print / Save as PDF).
+function receipt(id) {
+  const i = state.invoices.find(x => x.id === id);
+  if (!i) { toast(`Invoice ${id}`); return; }
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups to open the receipt.'); return; }
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Receipt ${esc(id)}</title><body style="font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 24px;color:#111">
+    <h1 style="font-size:22px;margin:0 0 4px">GRIT Technologies FZE LLC</h1><p style="margin:0 0 28px;color:#555">grittech.io · hello@grittech.io · Dubai, UAE</p>
+    <h2 style="font-size:18px">Receipt ${esc(id)}</h2>
+    <p>Billed to: ${esc(state.profile?.name || '')} &lt;${esc(state.user?.email || '')}&gt;<br>Date: ${fmtDate(i.paidAt)}<br>Paid with: ${esc(i.method || 'Card')}</p>
+    <table style="width:100%;border-collapse:collapse;margin:20px 0"><tr><th style="text-align:left;border-bottom:1px solid #ccc;padding:8px 0">Item</th><th style="text-align:right;border-bottom:1px solid #ccc">Amount</th></tr>
+    <tr><td style="padding:8px 0">${esc(i.title)}</td><td style="text-align:right">${money(i.amount)} USD</td></tr>
+    <tr><td style="padding:8px 0;font-weight:600">Total</td><td style="text-align:right;font-weight:600">${money(i.amount)} USD</td></tr></table>
+    <p style="color:#555">Status: ${esc(i.status || 'Paid')}. Thank you for your purchase.</p><script>print()<\/script>`);
+  w.document.close();
+}
+
+// Delegated clicks inside the dashboard (some actions are previews until their feature launches)
 const SIM = 'Preview only: this switches on when payments and downloads go live.';
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-tab],[data-goto],[data-download],[data-free],[data-copy-text],[data-invoice],[data-lesson],[data-lesson-files],[data-cert],[data-devices],[data-open-tool],[data-plan],[data-cancel],[data-paymethod],[data-billing-details],[data-unsave],[data-review],[data-export]');
@@ -754,10 +785,10 @@ document.addEventListener('click', async e => {
   if (ds.tab && t.closest('#dash-nav')) selectTab(ds.tab);
   else if (ds.goto) selectTab(ds.goto);
   else if ('copyText' in ds) { try { await navigator.clipboard.writeText(ds.copyText); toast('Licence key copied.'); } catch { toast(ds.copyText); } }
-  else if ('unsave' in ds) { state.saved = state.saved.filter(x => x.id !== ds.unsave); if (!DEMO) { /* deleteDoc users/{uid}/saved/{id} */ } renderDashboard(); selectTab('saved'); toast('Removed from Saved.'); }
-  else if ('download' in ds) toast(DEMO ? `Downloading ${ds.file || 'your file'}… (${SIM})` : 'Downloads switch on when the Market goes live.');
-  else if ('free' in ds) toast(DEMO ? `Downloading… (${SIM})` : 'This download is being finished. We\'ll email you when it\'s ready.');
-  else if ('invoice' in ds) toast(`Invoice ${ds.invoice} (PDF). ${SIM}`);
+  else if ('unsave' in ds) { state.saved = state.saved.filter(x => x.id !== ds.unsave); if (!DEMO) deleteDoc(doc(db, 'users', state.user.uid, 'saved', ds.unsave)).catch(() => {}); renderDashboard(); selectTab('saved'); toast('Removed from Saved.'); }
+  else if ('download' in ds) DEMO ? toast(`Downloading ${ds.file || 'your file'}… (${SIM})`) : download(ds.download, t);
+  else if ('free' in ds) DEMO ? toast(`Downloading… (${SIM})`) : ds.free === 'starter-prompts' ? download(ds.free, t) : toast('This download is being finished. We\'ll email you when it\'s ready.');
+  else if ('invoice' in ds) receipt(ds.invoice);
   else if ('lesson' in ds) toast('Opening your next lesson… Lessons play here once courses launch.');
   else if ('lessonFiles' in ds) toast('Project files for this module. ' + SIM);
   else if ('cert' in ds) toast('Certificate PDF. ' + SIM);
@@ -800,6 +831,8 @@ function init() {
     }
     show('view-dashboard');
     renderDashboard();
+    // Signed in from the cart: carry on to checkout.
+    if (checkoutPending() || params.get('next') === 'checkout') { toast('Taking you to secure checkout…'); startCheckout(toast); }
   });
 }
 
