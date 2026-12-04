@@ -1,7 +1,6 @@
 import { demobar } from '../../src/demo/demobar.js';
 import { createGlobe } from './globe.js';
 import { smooth, revealHeadings, rise, gsap, ScrollTrigger, reduced } from '../../src/demo/motion.js';
-import LAND from './land.js';
 import { DEST, NATIONS, FREE, TYPES, CHECK } from './data.js';
 import { i18n } from '../../src/demo/i18n.js';
 import { DICT, DEST_AR, NATIONS_AR, TYPES_AR, CHECK_AR, HL_AR } from './ar.js';
@@ -19,7 +18,7 @@ let toastT;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
 // ---------- Globe + city pills ----------
-const globe = createGlobe($('#globe'), { dots: LAND, dests: DEST, onPick: id => pick(id, true) });
+const globe = createGlobe($('#globe'), { dests: DEST, onPick: id => pick(id, true) });
 const paintPills = () => { const on = $('#pills .is-on')?.dataset.d; $('#pills').innerHTML = DEST.slice(0, 6).map(d => `<button type="button" data-d="${d.id}" class="${d.id === on ? 'is-on' : ''}">${f(d, 'city')}</button>`).join(''); globe.labels(id => f(DEST.find(x => x.id === id), 'city')); };
 paintPills();
 $('#pills').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) pick(b.dataset.d, true); });
