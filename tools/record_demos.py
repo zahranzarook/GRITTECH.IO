@@ -43,7 +43,7 @@ async def lib(pg):
 async def main():
     which=sys.argv[1:] or ['ember','atlas','bite','lib']
     if 'ember' in which: await record('ember-restaurant','/demo/restaurant/',ember)
-    if 'atlas' in which: await record('atlas-travel','/demo/travel/',atlas)
+    if 'atlas' in which: await record('atlas-travel-v2','/demo/travel/',atlas)
     if 'bite' in which: await record('bite-app','/demo/app-food/',bite)
     if 'lib' in which: await record('grit-ui-library','/market/ui-elements/',lib,prep=libprep)
 asyncio.run(main())
