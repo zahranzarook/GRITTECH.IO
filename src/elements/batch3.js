@@ -112,10 +112,10 @@ export const ELEMENTS3 = [
 .gg-gold__tot dt,.gg-gold__tot dd{font:800 17px system-ui,sans-serif;color:#f6d77a!important}
 @keyframes gg-shine{0%{left:-40%}60%,100%{left:120%}}`,
     js: `document.querySelectorAll('.gg-gold').forEach(function (g) {
-  // Sample rates (USD per gram) for the demo. Replace base24 with your live feed.
+  // Sample rates (AED per gram) for the demo. Replace base24 with your live feed.
   var base24 = 318.5, k = 22, w = 10, MAKING = 18, shown = 0, prev = base24;
   var rateEl = g.querySelector('.gg-gold__rate'), chg = g.querySelector('.gg-gold__chg'), range = g.querySelector('input'), out = g.querySelector('output');
-  var f = function (n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var f = function (n) { return 'AED ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   function rate() { return base24 * k / 24; }
   function calc() {
     var r = rate(), gold = r * w, mk = MAKING * w, vat = mk * .05, tot = gold + mk + vat;
@@ -270,7 +270,7 @@ export const ELEMENTS3 = [
 <path class="gs-saf__d1" d="M0 96C60 70 110 78 170 92S280 70 340 84V140H0z"/><path class="gs-saf__d2" d="M0 118C70 96 140 104 200 116S300 104 340 110V140H0z"/>
 <g class="gs-saf__camp"><path d="M232 116l14-20 14 20z" fill="#5b3a26"/><circle cx="268" cy="116" r="3" fill="#ffb347"/></g></svg>
 <div class="gs-saf__opts" role="radiogroup"></div>
-<div class="gs-saf__ft"><div class="gs-saf__step"><button type="button" data-d="-1" aria-label="Fewer guests">−</button><span><b class="gs-saf__n">2</b> guests</span><button type="button" data-d="1" aria-label="More guests">+</button></div><b class="gs-saf__tot">$360</b></div></div>`,
+<div class="gs-saf__ft"><div class="gs-saf__step"><button type="button" data-d="-1" aria-label="Fewer guests">−</button><span><b class="gs-saf__n">2</b> guests</span><button type="button" data-d="1" aria-label="More guests">+</button></div><b class="gs-saf__tot">AED 360</b></div></div>`,
     css: `.gs-saf{width:360px;padding:16px;border-radius:22px;background:#fffaf2;box-shadow:0 22px 44px -26px rgba(110,70,20,.5);font-family:system-ui,sans-serif;color:#3b2615;--a:#9fd3f2;--b:#f7e6c4;--sun:#ffe38a;--d1:#e3b375;--d2:#d29a56}
 .gs-saf__scene{display:block;width:100%;border-radius:14px}
 .gs-saf__a{stop-color:var(--a);transition:stop-color 1s}.gs-saf__b{stop-color:var(--b);transition:stop-color 1s}

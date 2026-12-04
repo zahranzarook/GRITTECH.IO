@@ -163,7 +163,7 @@ export const ELEMENTS = [
   <div class="gk-card__img"><img src="https://grittech.io/demo/restaurant/img/interior.webp" alt="Marina Vista living room with marina view"></div>
   <span class="gk-card__tag" data-ar="● للبيع">● For sale</span>
   <button class="gk-card__fav" aria-label="Save">♥</button>
-  <span class="gk-card__price" data-ar="3.45 مليون د.إ">$3.45M</span>
+  <span class="gk-card__price" data-ar="3.45 مليون د.إ">AED 3.45M</span>
   <div class="gk-card__body">
     <h3 data-ar="مارينا فيستا ريزيدنس">Marina Vista Residence</h3>
     <p data-ar="دبي مارينا · إطلالة كاملة على البحر">Dubai Marina · Full sea view</p>
@@ -268,7 +268,7 @@ export const ELEMENTS = [
     box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { sel(b); calc(); }; });
     requestAnimationFrame(function () { sel(box.querySelector('.on')); calc(); }); }
   chips('term', function (v) { term = v; }); chips('rate', function (v) { rate = v; });
-  function roll() { cancelAnimationFrame(raf); (function s() { shown += (target - shown) * .16; out.textContent = '$' + f(shown); if (Math.abs(target - shown) > 1) raf = requestAnimationFrame(s); else out.textContent = '$' + f(target); })(); }
+  function roll() { cancelAnimationFrame(raf); (function s() { shown += (target - shown) * .16; out.textContent = '$' + f(shown); if (Math.abs(target - shown) > 1) raf = requestAnimationFrame(s); else out.textContent = 'AED ' + f(target); })(); }
   function calc() {
     var P = +w.querySelector('[name=price]').value, d = +w.querySelector('[name=dep]').value;
     w.querySelectorAll('input[type=range]').forEach(function (r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); });
@@ -276,8 +276,8 @@ export const ELEMENTS = [
     var L = P * (1 - d / 100), r = rate / 100 / 12, n = term * 12, M = L * r / (1 - Math.pow(1 + r, -n)), I = M * n - L, k = L / (L + I);
     target = M; roll();
     pri.style.strokeDasharray = C * k + ' ' + C; int.style.strokeDasharray = C + ' ' + C; int.style.strokeDashoffset = 0;
-    w.querySelector('[data-s=loan]').textContent = '$' + f(L); w.querySelector('[data-s=int]').textContent = '$' + f(I);
-    var sal = M / .5; w.querySelector('[data-s=sal]').textContent = '$' + f(sal) + ' /mo';
+    w.querySelector('[data-s=loan]').textContent = '$' + f(L); w.querySelector('[data-s=int]').textContent = 'AED ' + f(I);
+    var sal = M / .5; w.querySelector('[data-s=sal]').textContent = 'AED ' + f(sal) + ' /mo';
     w.querySelector('.gq__bar i').style.width = Math.min(100, sal / 120000 * 100) + '%';
   }
   w.addEventListener('input', calc);
@@ -322,7 +322,7 @@ export const ELEMENTS = [
   function pick(i) { chosen = i; var b = w.querySelectorAll('.gz__sizes button')[i];
     w.querySelectorAll('.gz__sizes button').forEach(function (x) { x.classList.toggle('on', x === b); });
     ink.style.cssText = 'left:' + b.offsetLeft + 'px;width:' + b.offsetWidth + 'px;opacity:1';
-    add.disabled = false; add.classList.remove('ok'); add.textContent = 'Add size ' + S[i] + ' to bag · $290'; needle(); }
+    add.disabled = false; add.classList.remove('ok'); add.textContent = 'Add size ' + S[i] + ' to bag · AED 290'; needle(); }
   function height() { var h = +range.value; range.style.setProperty('--p', (h - 150) / 48 * 100 + '%'); w.querySelector('.gz__find output').textContent = h + ' cm';
     rec = recFor(h); var r = rec === 3 ? 'XL' : S[rec]; if (rec === 3) rec = 4;
     w.querySelector('.gz__rec b').textContent = r; w.querySelectorAll('.gz__sizes button').forEach(function (x, i) { x.classList.toggle('rec', i === rec); }); needle(); }
@@ -355,7 +355,7 @@ export const ELEMENTS = [
     desc: 'A plane flies along a dashed arc between two airports. The swap button flips the route with a spin.',
     html: `<div class="gf-card"><div class="gf-card__row"><div><b data-a>LHR</b><span data-ac>London</span></div><button class="gf-card__swap" aria-label="Swap">⇄</button><div class="gf-card__r"><b data-b>JFK</b><span data-bc>New York</span></div></div>
 <svg class="gf-card__arc" viewBox="0 0 300 70"><path id="gfp" d="M10 60 Q150 -20 290 60" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 6"/><circle cx="10" cy="60" r="4" fill="#ffb547"/><circle cx="290" cy="60" r="4" fill="#ffb547"/><g class="gf-card__plane"><path d="M-8 0 L8 0 M0 0 L-4 -6 M0 0 L-4 6 M5 0 L3 -3 M5 0 L3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></svg>
-<div class="gf-card__row gf-card__meta"><span>7h 25m · Non-stop</span><b>$2,140</b></div></div>`,
+<div class="gf-card__row gf-card__meta"><span>7h 25m · Non-stop</span><b>AED 2,140</b></div></div>`,
     css: `.gf-card{width:340px;padding:22px;border-radius:24px;background:linear-gradient(160deg,#18234a,#0e1530);color:#fff;font:14px system-ui,sans-serif;box-shadow:0 30px 60px -30px #000}
 .gf-card__row{display:flex;align-items:center;justify-content:space-between}
 .gf-card__row b{display:block;font-size:30px;letter-spacing:-.02em}.gf-card__row span{color:#8d9bc4;font-size:13px}.gf-card__r{text-align:right}
