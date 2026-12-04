@@ -68,14 +68,18 @@ function addToCart(id, quiet = false) {
 }
 window.addToCart = addToCart;
 
-// Early-access forms on the GRIT Tools pages (simulated until the backend is connected).
+// Early-access forms on the GRIT Tools pages: saved to the email list and emailed to hello@grittech.io (src/track.js).
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-waitlist]');
   if (!f) return;
   e.preventDefault();
   const way = f.querySelector('[data-way-pick][aria-selected="true"]')?.dataset.wayPick;
-  f.reset();
-  toast(`You're on the ${f.dataset.waitlist} list${way ? ` (${way.toLowerCase()})` : ''}. We'll email you first.`);
+  const email = f.querySelector('input[type=email]')?.value;
+  const btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+  (window.saveLead ? window.saveLead({ kind: 'waitlist', email, topic: f.dataset.waitlist + (way ? ` (${way})` : '') }) : Promise.reject())
+    .then(() => { f.reset(); toast(`You're on the ${f.dataset.waitlist} list${way ? ` (${way.toLowerCase()})` : ''}. We'll email you first.`); })
+    .catch(() => toast('Could not sign you up. Please try again.'))
+    .finally(() => { if (btn) btn.disabled = false; });
 });
 
 // ---- Market grid ----------------------------------------------------------

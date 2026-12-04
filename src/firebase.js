@@ -5,14 +5,8 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore/lite';
 
-export const firebaseConfig = {
-  apiKey: 'AIzaSyBElOmxhETMvumsSqQeFpzAfdli7l5x0WQ',
-  authDomain: 'grittech-io.firebaseapp.com',
-  projectId: 'grittech-io',
-  storageBucket: 'grittech-io.firebasestorage.app',
-  messagingSenderId: '95984879745',
-  appId: '1:95984879745:web:7b030012596273e0736580',
-};
+import { firebaseConfig } from './firebase-config.js';
+export { firebaseConfig };
 
 export const isConfigured = !Object.values(firebaseConfig).some(v => String(v).startsWith('REPLACE_'));
 

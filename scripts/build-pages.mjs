@@ -240,7 +240,7 @@ const FAQ = [
   ['Is this a one-time payment?', 'Yes. You pay once and keep the files, including every update to that product.'],
   ['Can I use it commercially?', 'Yes. You get full access and full commercial rights: use it for your business, your clients and anything you sell. Just don\'t resell the files themselves.'],
   ['Do I need to know how to code?', 'Themes come with a step-by-step setup guide. If you\'d rather not touch code, we can set it up for you as a service.'],
-  ['What if something doesn\'t work?', 'Email orders@grittech.io and a real person will help you fix it.'],
+  ['What if something doesn\'t work?', 'Email hello@grittech.io and a real person will help you fix it.'],
   ['Can you customise it for my business?', 'Yes. Every theme can be tailored by our team. Start a project and tell us what you need.'],
 ];
 
@@ -261,7 +261,7 @@ const faq = `
       <div class="lg:col-span-4 space-y-3">
         <span class="mt-label text-industrialLime block">Questions</span>
         <h2 class="mt-h2 text-3xl text-softWhite">Before you buy.</h2>
-        <p class="text-sm text-softWhite/70">Read the full <a href="/licence/" class="text-industrialLime hover:text-softWhite">licence</a> or email <a href="mailto:orders@grittech.io" class="hover:text-softWhite">orders@grittech.io</a>.</p>
+        <p class="text-sm text-softWhite/70">Read the full <a href="/licence/" class="text-industrialLime hover:text-softWhite">licence</a> or email <a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a>.</p>
       </div>
       <div class="lg:col-span-8 space-y-3">
         ${FAQ.map(([q, a]) => `
@@ -276,7 +276,7 @@ const includes = `
         <div class="mt-well p-5 space-y-2"><span class="mt-key !w-11 text-industrialLime">${ico('i-down')}</span><h3 class="font-display font-bold text-softWhite">Instant download</h3><p class="text-sm text-softWhite/70">Files are in your account right after checkout.</p></div>
         <div class="mt-well p-5 space-y-2"><span class="mt-key !w-11 text-industrialLime">${ico('i-file')}</span><h3 class="font-display font-bold text-softWhite">Commercial rights</h3><p class="text-sm text-softWhite/70">Full access, use it for anything. <a href="/licence/" class="text-industrialLime hover:text-softWhite">Read it</a></p></div>
         <div class="mt-well p-5 space-y-2"><span class="mt-key !w-11 text-industrialLime">${ico('i-auto')}</span><h3 class="font-display font-bold text-softWhite">Free updates</h3><p class="text-sm text-softWhite/70">Download new versions any time.</p></div>
-        <div class="mt-well p-5 space-y-2"><span class="mt-key !w-11 text-industrialLime">${ico('i-mail')}</span><h3 class="font-display font-bold text-softWhite">Real support</h3><p class="text-sm text-softWhite/70"><a href="mailto:orders@grittech.io" class="hover:text-softWhite">orders@grittech.io</a></p></div>
+        <div class="mt-well p-5 space-y-2"><span class="mt-key !w-11 text-industrialLime">${ico('i-mail')}</span><h3 class="font-display font-bold text-softWhite">Real support</h3><p class="text-sm text-softWhite/70"><a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a></p></div>
       </div>
     </section>`;
 
@@ -543,7 +543,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
         <ul class="space-y-2.5 text-sm text-softWhite/85">${items.map(x => `<li class="flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}${esc(x)}</li>`).join('')}</ul>
       </div>`).join('')}
     </section>
-    <p class="font-mono text-xs text-industrialSage">GRIT Technologies FZE LLC · Questions: <a href="mailto:orders@grittech.io" class="hover:text-softWhite">orders@grittech.io</a></p>` }));
+    <p class="font-mono text-xs text-industrialSage">GRIT Technologies FZE LLC · Questions: <a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a></p>` }));
 
 // --- UI Elements: the live library IS the category page ---------------------
 {

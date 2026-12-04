@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#101211" />
+  <meta name="darkreader-lock" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Insights — GRIT Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/main.css" />
+</head>
+<body class="selection:bg-industrialLime selection:text-obsidian">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="grit-logo" viewBox="0 0 1483 399"><path fill="currentColor" fill-rule="evenodd" d="M1069 0 L1120 61 L1246 62 L1246 399 L1306 399 L1306 63 L1432 61 L1483 0Z M962 0 L961 399 L1022 399 L1023 0Z M481 0 L619 121 L591 61 L829 62 L525 248 L525 399 L586 354 L586 283 L665 234 L819 399 L901 399 L720 203 L891 96 L890 0Z M439 0 L382 0 L0 209 L350 399 L439 399 L438 176 L318 176 L260 208 L315 237 L378 238 L377 343 L127 208 L377 73 L379 114 L439 61Z"/></symbol>
+  </svg>
+
+  <!-- Top bar -->
+  <div class="sticky top-0 z-40 px-4 pt-4 pb-2">
+    <header class="mt-nav">
+      <a href="/" class="flex items-center gap-3 text-softWhite hover:text-industrialLime" aria-label="grittech.io home">
+        <svg class="mt-logo" viewBox="0 0 1483 399" aria-hidden="true"><use href="#grit-logo"/></svg>
+        <span class="mt-label !text-industrialLime">Insights</span>
+      </a>
+      <div id="bar-signed" class="hidden flex items-center gap-2">
+        <div class="mt-seg hidden sm:inline-flex" role="tablist" aria-label="Date range" id="range">
+          <button type="button" role="tab" data-range="7" aria-selected="false">7 days</button>
+          <button type="button" role="tab" data-range="30" aria-selected="true">30 days</button>
+          <button type="button" role="tab" data-range="90" aria-selected="false">90 days</button>
+        </div>
+        <span id="who" class="hidden lg:inline font-mono text-[11px] text-industrialSage px-2"></span>
+        <button type="button" id="signout" class="mt-btn mt-btn--sm">Sign out</button>
+      </div>
+    </header>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+
+    <!-- Sign in -->
+    <section id="v-signin" class="hidden max-w-md mx-auto mt-10">
+      <div class="mt-plate p-6 sm:p-8 space-y-5">
+        <div>
+          <span class="mt-label text-industrialLime block mb-2">Admin</span>
+          <h1 class="mt-h2 text-3xl text-softWhite">Sign in to Insights</h1>
+          <p class="text-sm text-softWhite/70 mt-2">Use your verified @grittech.io account.</p>
+        </div>
+        <form id="signin-form" class="space-y-4">
+          <div><label for="s-email" class="mt-label block mb-1.5">Email</label><input id="s-email" type="email" required autocomplete="email" placeholder="you@grittech.io" class="mt-input" /></div>
+          <div><label for="s-pass" class="mt-label block mb-1.5">Password</label><input id="s-pass" type="password" required autocomplete="current-password" class="mt-input" /></div>
+          <p id="s-error" class="hidden text-sm text-[#E58C7A]"></p>
+          <button type="submit" class="w-full mt-btn mt-btn--primary">Sign In →</button>
+          <button type="button" id="s-google" class="w-full mt-btn">Continue with Google</button>
+        </form>
+        <p class="text-xs text-industrialSage">No account yet? <a href="/account/?mode=signup" class="text-industrialLime hover:text-softWhite">Create one</a> with your @grittech.io email and verify it, then come back.</p>
+      </div>
+    </section>
+
+    <!-- Signed in, not an admin -->
+    <section id="v-denied" class="hidden max-w-md mx-auto mt-10">
+      <div class="mt-plate p-6 sm:p-8 space-y-4">
+        <span class="mt-label text-industrialLime block">No access</span>
+        <h1 class="mt-h2 text-2xl text-softWhite">This account can't open Insights.</h1>
+        <p id="denied-why" class="text-sm text-softWhite/75"></p>
+        <div class="flex gap-3">
+          <button type="button" id="resend" class="hidden mt-btn mt-btn--primary mt-btn--sm">Resend verification email</button>
+          <button type="button" id="signout2" class="mt-btn mt-btn--sm">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section id="v-loading" class="py-24 text-center font-mono text-xs uppercase tracking-wider text-industrialSage">Loading…</section>
+
+    <!-- Dashboard -->
+    <section id="v-dash" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="mt-label text-industrialLime block mb-1" id="period-label"></span>
+          <h1 class="mt-h2 text-3xl sm:text-4xl text-softWhite">Website insights</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="mt-seg sm:hidden" role="tablist" aria-label="Date range" id="range-m">
+            <button type="button" role="tab" data-range="7" aria-selected="false">7d</button>
+            <button type="button" role="tab" data-range="30" aria-selected="true">30d</button>
+            <button type="button" role="tab" data-range="90" aria-selected="false">90d</button>
+          </div>
+          <label class="ad-check"><input type="checkbox" id="notrack" /> Don't count my visits on this browser</label>
+          <button type="button" id="refresh" class="mt-btn mt-btn--sm">Refresh</button>
+        </div>
+      </div>
+      <p id="demo-note" class="hidden mt-well px-4 py-3 text-sm text-softWhite/80">Sample data — this is a preview of the dashboard. Sign in at <b>/admin</b> on the live site to see real numbers.</p>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpis"></div>
+
+      <!-- Trend -->
+      <div class="mt-plate p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 class="font-display font-bold text-softWhite">Visitors and page views per day</h2>
+          <div class="flex items-center gap-4">
+            <span class="ad-legend"><i style="--c:#83A94B"></i>Visitors</span>
+            <span class="ad-legend"><i style="--c:#6C8CE6"></i>Page views</span>
+            <button type="button" id="toggle-table" class="mt-btn mt-btn--sm" aria-expanded="false">Table</button>
+          </div>
+        </div>
+        <div id="trend" class="ad-chart" role="img" aria-label="Daily visitors and page views"></div>
+        <div id="trend-table" class="hidden mt-4 overflow-x-auto" data-lenis-prevent></div>
+      </div>
+
+      <!-- Breakdowns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="mt-plate p-4 sm:p-6"><h2 class="font-display font-bold text-softWhite mb-1">Countries</h2><p class="text-xs text-industrialSage mb-4">Visitors, from their device time zone</p><div id="countries"></div></div>
+        <div class="mt-plate p-4 sm:p-6"><h2 class="font-display font-bold text-softWhite mb-1">Top pages</h2><p class="text-xs text-industrialSage mb-4">Page views</p><div id="pages"></div></div>
+        <div class="mt-plate p-4 sm:p-6"><h2 class="font-display font-bold text-softWhite mb-1">Where visitors come from</h2><p class="text-xs text-industrialSage mb-4">Visitors, by referring site or utm_source</p><div id="sources"></div></div>
+        <div class="mt-plate p-4 sm:p-6"><h2 class="font-display font-bold text-softWhite mb-1">Devices</h2><p class="text-xs text-industrialSage mb-4">Visitors</p><div id="devices"></div></div>
+      </div>
+
+      <!-- Sign-ups + email list -->
+      <div class="grid grid-cols-1 xl:grid-cols-5 gap-3">
+        <div class="mt-plate p-4 sm:p-6 xl:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div><h2 class="font-display font-bold text-softWhite">Sign-ups</h2><p class="text-xs text-industrialSage">Member accounts, newest first</p></div>
+            <span id="signup-total" class="mt-pill"></span>
+          </div>
+          <div id="signups" class="ad-scroll" data-lenis-prevent></div>
+        </div>
+        <div class="mt-plate p-4 sm:p-6 xl:col-span-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div><h2 class="font-display font-bold text-softWhite">Email list</h2><p class="text-xs text-industrialSage">Members, newsletter, waitlists and enquiries — one row per email</p></div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="copy-emails" class="mt-btn mt-btn--sm">Copy emails</button>
+              <button type="button" id="export" class="mt-btn mt-btn--primary mt-btn--sm">Export CSV</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <input id="q" type="search" placeholder="Search email or name" class="mt-input !py-2 !text-sm max-w-[240px]" />
+            <div class="mt-seg" role="tablist" aria-label="Filter by source" id="kind">
+              <button type="button" role="tab" data-kind="all" aria-selected="true">All</button>
+              <button type="button" role="tab" data-kind="member" aria-selected="false">Members</button>
+              <button type="button" role="tab" data-kind="newsletter" aria-selected="false">Newsletter</button>
+              <button type="button" role="tab" data-kind="waitlist" aria-selected="false">Waitlist</button>
+              <button type="button" role="tab" data-kind="enquiry" aria-selected="false">Enquiries</button>
+            </div>
+          </div>
+          <div id="emails" class="ad-scroll" data-lenis-prevent></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ad-tip" class="ad-tip" role="status" hidden></div>
+  <div id="toast-box" class="hidden fixed bottom-6 right-6 z-50 mt-plate border-l-4 border-l-industrialLime px-5 py-4 max-w-sm" role="status"><p id="toast-message" class="text-sm text-softWhite"></p></div>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

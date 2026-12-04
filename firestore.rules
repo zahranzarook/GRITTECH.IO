@@ -12,9 +12,15 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // Admin = a verified @grittech.io account (the /admin insights dashboard).
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@grittech[.]io$');
+    }
+    function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
 
     match /users/{uid} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid) || isAdmin();
 
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['name', 'email', 'plan', 'createdAt'])
@@ -57,6 +63,42 @@ service cloud.firestore {
           && request.resource.data.message is string && request.resource.data.message.size() <= 4000
           && request.resource.data.createdAt == request.time;
       }
+    }
+
+    // Daily visit counters (src/track.js). Anyone may add exactly one page view per write;
+    // no personal data is stored. Only the admin can read them.
+    match /stats/{day} {
+      function counts(d) {
+        return d.keys().hasOnly(['views', 'visitors', 'pages', 'zones', 'sources', 'devices'])
+          && d.views is int
+          && (!('pages' in d)   || (d.pages is map   && d.pages.size()   <= 500))
+          && (!('zones' in d)   || (d.zones is map   && d.zones.size()   <= 500))
+          && (!('sources' in d) || (d.sources is map && d.sources.size() <= 500))
+          && (!('devices' in d) || (d.devices is map && d.devices.size() <= 3));
+      }
+      allow read: if isAdmin();
+      allow create: if day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && counts(request.resource.data)
+        && request.resource.data.views == 1
+        && request.resource.data.get('visitors', 0) in [0, 1];
+      allow update: if counts(request.resource.data)
+        && request.resource.data.views == resource.data.views + 1
+        && request.resource.data.get('visitors', 0) - resource.data.get('visitors', 0) in [0, 1];
+      allow delete: if false;
+    }
+
+    // Email list: newsletter / waitlist / enquiry / contact form sign-ups. Write-once from the site; admin reads.
+    match /leads/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page', 'createdAt'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.kind in ['newsletter', 'waitlist', 'enquiry', 'contact']
+        && request.resource.data.createdAt == request.time
+        && optStr(request.resource.data, 'name', 120) && optStr(request.resource.data, 'topic', 200)
+        && optStr(request.resource.data, 'message', 4000) && optStr(request.resource.data, 'need', 200)
+        && optStr(request.resource.data, 'timeline', 200) && optStr(request.resource.data, 'page', 200);
+      allow update: if false;
     }
 
     // Everything else is closed.
