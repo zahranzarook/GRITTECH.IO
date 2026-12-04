@@ -4,7 +4,7 @@
 // Stage 2 (payments) fills users/{uid}/purchases; services fill users/{uid}/projects;
 // Stage 3 (courses) fills users/{uid}/enrollments. The dashboard already reads all three.
 import { auth, db, isConfigured } from './firebase.js';
-import './track.js';
+import { notify, saveLead } from './track.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
@@ -169,6 +169,7 @@ async function ensureProfile(user, name) {
   if (snap.exists()) return snap.data();
   const profile = { name: name || user.displayName || '', email: user.email, plan: 'free', createdAt: serverTimestamp() };
   await setDoc(ref, profile);
+  notify(`New account — ${profile.name || user.email}`, { name: profile.name, email: user.email, signed_up_with: user.providerData?.[0]?.providerId === 'google.com' ? 'Google' : 'Email' });
   return profile;
 }
 
@@ -649,7 +650,7 @@ function renderSupport() {
         <div class="mt-plate p-5 space-y-2">${label('Self-help')}
           <a href="/faq/" class="acc-line">${icon('i-learn', 'ico text-industrialLime')}<span class="flex-1">Guides & FAQ</span><span class="mt-tile__arrow">→</span></a>
           <a href="/licence/" class="acc-line">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1">Licence terms</span><span class="mt-tile__arrow">→</span></a>
-          <a href="mailto:orders@grittech.io" class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">orders@grittech.io</span><span class="mt-tile__arrow">→</span></a>
+          <a href="mailto:hello@grittech.io" class="acc-line">${icon('i-mail', 'ico text-industrialLime')}<span class="flex-1">hello@grittech.io</span><span class="mt-tile__arrow">→</span></a>
         </div>
       </div>
     </div>`;
@@ -657,9 +658,14 @@ function renderSupport() {
 function bindSupport() {
   $('ticket-form').addEventListener('submit', e => {
     e.preventDefault();
-    state.tickets.unshift({ id: `T-${210 + state.tickets.length}`, subject: $('t-topic').value, status: 'Open', createdAt: new Date() });
-    toast('Request sent. We reply within 24 hours.');
-    selectTab('support');
+    const subject = $('t-topic').value, message = $('t-msg').value;
+    saveLead({ kind: 'support', email: state.user?.email, name: state.profile?.name, topic: 'Support: ' + subject, message })
+      .then(() => {
+        state.tickets.unshift({ id: `T-${210 + state.tickets.length}`, subject, status: 'Open', createdAt: new Date() });
+        toast('Request sent. We reply within 24 hours.');
+        selectTab('support');
+      })
+      .catch(() => toast('Could not send. Email hello@grittech.io instead.'));
   });
 }
 
