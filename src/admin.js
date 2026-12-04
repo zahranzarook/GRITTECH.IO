@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const DEMO = new URLSearchParams(location.search).has('demo');
-const LIME = '#83A94B', BLUE = '#6C8CE6';
+const LIME = 'var(--ad-a)', BLUE = 'var(--ad-b)'; // per-skin chart colours (src/main.css)
 const regionName = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return cc => d.of(cc) || cc; } catch { return cc => cc; } })();
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '🌐';
 
@@ -125,11 +125,11 @@ function trend(keys) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
     ${ticks.map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" class="ad-grid"/><text x="${P.l - 8}" y="${y(t) + 4}" text-anchor="end" class="ad-axis">${fmt(t)}</text>`).join('')}
     ${keys.map((k, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ad-axis">${shortDate(k)}</text>`).join('')}
-    <path d="${line(pv)}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${line(v)}" fill="none" stroke="${LIME}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${line(pv)}" fill="none" class="ad-line-b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${line(v)}" fill="none" class="ad-line-a" stroke-width="2" stroke-linejoin="round"/>
     <line id="xh" y1="${P.t}" y2="${H - P.b}" class="ad-xh" visibility="hidden"/>
-    <circle id="dot-pv" r="4" fill="${BLUE}" stroke="#171C18" stroke-width="2" visibility="hidden"/>
-    <circle id="dot-v" r="4" fill="${LIME}" stroke="#171C18" stroke-width="2" visibility="hidden"/>
+    <circle id="dot-pv" r="4" class="ad-dot-b" stroke-width="2" visibility="hidden"/>
+    <circle id="dot-v" r="4" class="ad-dot-a" stroke-width="2" visibility="hidden"/>
     <rect x="${P.l}" y="0" width="${W - P.l - P.r}" height="${H}" fill="transparent" id="hit"/>
   </svg>`;
   const hit = el.querySelector('#hit'), tip = $('ad-tip');

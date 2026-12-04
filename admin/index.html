@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#101211" />
+    <meta name="theme-color" content="#101211" />
   <meta name="darkreader-lock" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Insights — GRIT Admin</title>
@@ -12,6 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- Skin (matte · maroon · light): applied before the page paints, so there is no flash -->
+  <script>
+    (function () { var s; try { s = localStorage.getItem('grit-skin'); } catch (e) {} document.documentElement.dataset.skin = s || 'matte'; })();
+    function setSkin(s) {
+      document.documentElement.dataset.skin = s;
+      try { localStorage.setItem('grit-skin', s); } catch (e) {}
+      document.querySelectorAll('[data-skin-set]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.skinSet === s ? 'true' : 'false'); });
+    }
+    document.addEventListener('DOMContentLoaded', function () { setSkin(document.documentElement.dataset.skin); });
+  </script>
   <link rel="stylesheet" href="/src/main.css" />
 </head>
 <body class="selection:bg-industrialLime selection:text-obsidian">
@@ -26,6 +35,12 @@
         <svg class="mt-logo" viewBox="0 0 1483 399" aria-hidden="true"><use href="#grit-logo"/></svg>
         <span class="mt-label !text-industrialLime">Insights</span>
       </a>
+      <div class="flex items-center gap-2">
+        <div class="mt-skins" role="group" aria-label="Switch skins">
+          <button type="button" data-skin-set="matte" onclick="setSkin('matte')" aria-label="Matte green theme" title="Matte green"></button>
+          <button type="button" data-skin-set="maroon" onclick="setSkin('maroon')" aria-label="Maroon theme" title="Maroon"></button>
+          <button type="button" data-skin-set="light" onclick="setSkin('light')" aria-label="Light theme" title="Light"></button>
+        </div>
       <div id="bar-signed" class="hidden flex items-center gap-2">
         <div class="mt-seg hidden sm:inline-flex" role="tablist" aria-label="Date range" id="range">
           <button type="button" role="tab" data-range="7" aria-selected="false">7 days</button>
@@ -35,6 +50,7 @@
         <span id="who" class="hidden lg:inline font-mono text-[11px] text-industrialSage px-2"></span>
         <a href="/account/?member" class="mt-btn mt-btn--sm hidden md:inline-flex">Member area</a>
         <button type="button" id="signout" class="mt-btn mt-btn--sm">Sign out</button>
+      </div>
       </div>
     </header>
   </div>
@@ -52,7 +68,7 @@
         <form id="signin-form" class="space-y-4">
           <div><label for="s-email" class="mt-label block mb-1.5">Email</label><input id="s-email" type="email" required autocomplete="email" placeholder="you@grittech.io" class="mt-input" /></div>
           <div><label for="s-pass" class="mt-label block mb-1.5">Password</label><input id="s-pass" type="password" required autocomplete="current-password" class="mt-input" /></div>
-          <p id="s-error" class="hidden text-sm text-[#E58C7A]"></p>
+          <p id="s-error" class="hidden text-sm" style="color:var(--ad-down)"></p>
           <button type="submit" class="w-full mt-btn mt-btn--primary">Sign In →</button>
           <button type="button" id="s-google" class="w-full mt-btn">Continue with Google</button>
         </form>
@@ -103,8 +119,8 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h2 class="font-display font-bold text-softWhite">Visitors and page views per day</h2>
           <div class="flex items-center gap-4">
-            <span class="ad-legend"><i style="--c:#83A94B"></i>Visitors</span>
-            <span class="ad-legend"><i style="--c:#6C8CE6"></i>Page views</span>
+            <span class="ad-legend"><i style="--c:var(--ad-a)"></i>Visitors</span>
+            <span class="ad-legend"><i style="--c:var(--ad-b)"></i>Page views</span>
             <button type="button" id="toggle-table" class="mt-btn mt-btn--sm" aria-expanded="false">Table</button>
           </div>
         </div>
