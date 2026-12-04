@@ -11,7 +11,11 @@ html[dir=rtl] .eyebrow,html[dir=rtl] legend{letter-spacing:0;text-transform:none
 `;
 export function i18n({ key, mount, before, dict, onChange }) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+  // Site demos are English-only for a global audience: no language button is shown and any stored choice is ignored.
+  // (Set SWITCH = true to bring the EN/AR switch back.)
+  const SWITCH = false;
   let lang = 'en';
+  if (!SWITCH) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } return { lang: () => 'en', t: en => en, start: () => onChange?.('en') }; }
   try { lang = localStorage.getItem(key) || 'en'; } catch { /* storage unavailable */ }
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'lang-btn';

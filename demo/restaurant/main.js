@@ -18,7 +18,7 @@ const catName = k => tr(CATS.find(c => c[0] === k)[1], CATS_AR[k]);
 const dietName = k => tr(ICON[k][1], DIET_AR[k]);
 const IMG = id => `/demo/restaurant/img/${id}.webp`;
 const artOf = d => `<img src="${IMG(d.id)}" alt="${nm(d)}" loading="lazy" decoding="async">`;
-const aed = n => (L === 'ar' ? `${n} د.إ` : `AED ${n}`);
+const aed = n => (L === 'ar' ? `${n} د.إ` : `$${n}`);
 
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2600); }
@@ -106,7 +106,7 @@ function render() {
       <h3>${nm(d)}</h3>
       <p>${ds(d)}</p>
       <div class="card__foot">
-        <span class="price">${L === 'ar' ? `${d.price}<small> د.إ</small>` : `<small>AED</small>${d.price}`}</span>
+        <span class="price">${L === 'ar' ? `${d.price}<small> د.إ</small>` : `<small>$</small>${d.price}`}</span>
         <span class="icons">${d.tags.map(t => `<span title="${dietName(t)}">${ICON[t][0]}</span>`).join('')}</span>
         ${control(d)}
       </div>

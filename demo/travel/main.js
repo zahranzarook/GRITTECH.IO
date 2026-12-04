@@ -9,7 +9,7 @@ import { DICT, DEST_AR, NATIONS_AR, TYPES_AR, CHECK_AR, HL_AR } from './ar.js';
 let L = 'en';
 const tr = (en, ar) => (L === 'ar' ? ar : en);
 const f = (d, k) => (L === 'ar' ? DEST_AR[d.id][k] : d[k]);
-const aed = n => tr(`AED ${n}`, `${n} د.إ`);
+const aed = n => tr(`$${n}`, `${n} د.إ`);
 
 demobar({ name: 'Atlas — travel & visa agency theme', buy: '/store/website-themes/atlas-travel/', start: 'web' });
 
@@ -68,7 +68,7 @@ function postcard(d) {
     <div class="pc__bg"><img src="/demo/travel/img/${d.img}.webp" alt="${d.city}" loading="lazy" decoding="async"></div>
     <span class="pc__code">${d.code}</span>
     <div class="pc__body"><h3>${d.city}</h3><p>${d.country} · ${d.visa}</p>
-      <div class="pc__row"><span>${d.days}</span><b>from AED ${d.from}</b></div></div>
+      <div class="pc__row"><span>${d.days}</span><b>from $${d.from}</b></div></div>
     <span class="pc__glare"></span>
   </article>`;
 }
@@ -79,7 +79,7 @@ const paintCards = () => $$('.pc').forEach(c => {
   c.querySelector('h3').textContent = f(d, 'city');
   c.querySelector('.pc__body p').textContent = `${f(d, 'country')} · ${f(d, 'visa')}`;
   c.querySelector('.pc__row span').textContent = f(d, 'days');
-  c.querySelector('.pc__row b').textContent = tr(`from AED ${d.from}`, `من ${d.from} د.إ`);
+  c.querySelector('.pc__row b').textContent = tr(`from $${d.from}`, `من ${d.from} د.إ`);
 });
 rail.addEventListener('pointermove', e => {
   const c = e.target.closest('.pc'); if (!c || e.pointerType !== 'mouse') return;

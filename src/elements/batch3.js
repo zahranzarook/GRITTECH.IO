@@ -89,10 +89,10 @@ export const ELEMENTS3 = [
     desc: 'Pick the karat and weight and see the price with making charges and VAT, with a shimmering gold bar and a ticking rate.',
     html: `<div class="gg-gold">
 <div class="gg-gold__top"><div class="gg-gold__bar" aria-hidden="true"><i></i><b>999.9</b></div>
-<div><small>Rate per gram <em class="gg-gold__live">● live sample</em></small><strong class="gg-gold__rate">AED 0.00</strong><span class="gg-gold__chg">▲ 0.00</span></div></div>
+<div><small>Rate per gram <em class="gg-gold__live">● live sample</em></small><strong class="gg-gold__rate">$0.00</strong><span class="gg-gold__chg">▲ 0.00</span></div></div>
 <div class="gg-gold__k" role="radiogroup" aria-label="Karat"><button type="button" data-k="24" aria-pressed="false">24K</button><button type="button" data-k="22" aria-pressed="true">22K</button><button type="button" data-k="21" aria-pressed="false">21K</button><button type="button" data-k="18" aria-pressed="false">18K</button></div>
 <label class="gg-gold__w">Weight <output>10 g</output><input type="range" min="1" max="100" value="10"></label>
-<dl class="gg-gold__sum"><div><dt>Gold</dt><dd class="gg-g">0</dd></div><div><dt>Making (AED 18/g)</dt><dd class="gg-m">0</dd></div><div><dt>VAT 5% on making</dt><dd class="gg-v">0</dd></div><div class="gg-gold__tot"><dt>Total</dt><dd class="gg-t">0</dd></div></dl></div>`,
+<dl class="gg-gold__sum"><div><dt>Gold</dt><dd class="gg-g">0</dd></div><div><dt>Making ($18/g)</dt><dd class="gg-m">0</dd></div><div><dt>VAT 5% on making</dt><dd class="gg-v">0</dd></div><div class="gg-gold__tot"><dt>Total</dt><dd class="gg-t">0</dd></div></dl></div>`,
     css: `.gg-gold{width:330px;padding:20px;border-radius:20px;background:linear-gradient(160deg,#221c10,#151209);border:1px solid rgba(230,190,100,.18);color:#f3ead6;font-family:system-ui,sans-serif}
 .gg-gold__top{display:flex;gap:16px;align-items:center}
 .gg-gold__bar{position:relative;flex:none;width:74px;height:46px;border-radius:6px;background:linear-gradient(135deg,#8a6420,#f6d77a 40%,#c99a3b 60%,#f3d27a 80%,#9b7024);transform:perspective(200px) rotateX(28deg);overflow:hidden;display:grid;place-items:center;box-shadow:0 12px 20px -8px rgba(240,190,80,.45)}
@@ -178,7 +178,7 @@ export const ELEMENTS3 = [
     desc: 'Drag up a real glass tower to choose a floor. The window view rises from the park to the city to the sea, and the price per square foot climbs with it.',
     html: `<div class="gv-pick"><div class="gv-pick__tower"><img src="https://grittech.io/demo/realestate/img/tower.webp" alt="Residential glass tower" draggable="false"><span class="gv-pick__band"><b>24</b></span></div>
 <div class="gv-pick__main"><div class="gv-pick__view"><img src="https://grittech.io/demo/realestate/img/view-park.webp" alt="Park view"><img src="https://grittech.io/demo/realestate/img/view-city.webp" alt="City view"><img src="https://grittech.io/demo/realestate/img/view-sea.webp" alt="Sea and skyline view"><span class="gv-pick__tag">City view</span></div>
-<div class="gv-pick__info"><div><small>Floor</small><b class="gv-f">24</b></div><div><small>Unit</small><b class="gv-u">2 BR</b></div><div><small>AED / sq ft</small><b class="gv-p">2,150</b></div></div>
+<div class="gv-pick__info"><div><small>Floor</small><b class="gv-f">24</b></div><div><small>Unit</small><b class="gv-u">2 BR</b></div><div><small>$ / sq ft</small><b class="gv-p">2,150</b></div></div>
 <p class="gv-pick__hint">Drag the tower or the slider</p><input class="gv-pick__slider" type="range" min="1" max="80" value="24" aria-label="Floor"></div></div>`,
     css: `.gv-pick{display:flex;gap:16px;width:410px;padding:16px;border-radius:22px;background:#13222f;border:1px solid rgba(255,255,255,.07);color:#e7eef5;font-family:system-ui,sans-serif;box-shadow:0 30px 60px -30px #000}
 .gv-pick__tower{position:relative;flex:none;width:96px;height:300px;border-radius:14px;overflow:hidden;background:#1a2b39;touch-action:none;cursor:ns-resize}
@@ -292,10 +292,10 @@ export const ELEMENTS3 = [
   var P = [['Morning dunes', '7–11 am', 180, 60, 50], ['Sunset BBQ', '3–9 pm', 260, 270, 70], ['Overnight camp', 'Stay under stars', 520, 260, 28]];
   var p = 0, n = 2, opts = s.querySelector('.gs-saf__opts'), sun = s.querySelector('.gs-saf__sun'), stars = s.querySelector('.gs-saf__stars');
   for (var i = 0; i < 34; i++) { var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', Math.random() * 340); c.setAttribute('cy', Math.random() * 70); c.setAttribute('r', Math.random() + .3); c.style.transitionDelay = Math.random() * .8 + 's'; stars.appendChild(c); }
-  opts.innerHTML = P.map(function (o, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '">' + o[0] + '<small>' + o[1] + ' · AED ' + o[2] + '</small></button>'; }).join('');
+  opts.innerHTML = P.map(function (o, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '">' + o[0] + '<small>' + o[1] + ' · $' + o[2] + '</small></button>'; }).join('');
   function up() {
     s.dataset.p = p; sun.style.transform = 'translate(' + P[p][3] + 'px,' + P[p][4] + 'px)';
-    s.querySelector('.gs-saf__n').textContent = n; s.querySelector('.gs-saf__tot').textContent = 'AED ' + (P[p][2] * n).toLocaleString('en-US');
+    s.querySelector('.gs-saf__n').textContent = n; s.querySelector('.gs-saf__tot').textContent = '$' + (P[p][2] * n).toLocaleString('en-US');
   }
   opts.querySelectorAll('button').forEach(function (b, i) { b.addEventListener('click', function () { p = i; opts.querySelectorAll('button').forEach(function (x, j) { x.setAttribute('aria-checked', j === i); }); up(); }); });
   s.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { n = Math.min(12, Math.max(1, n + +b.dataset.d)); up(); }); });
@@ -305,7 +305,7 @@ export const ELEMENTS3 = [
   {
     id: 'ticket-tear', name: 'Tear-off Event Ticket', industry: 'Events', tags: ['Drag', 'Ticket', 'Delight'], stage: '#15121c',
     desc: 'An event ticket whose stub you drag (or tap) to tear along the perforation. The stub falls away and the ticket stamps itself checked in.',
-    html: `<div class="gt-tix"><div class="gt-tix__main"><small>Live at the Arena · Dubai</small><b>Desert Nights<br>Festival</b><div class="gt-tix__meta"><span>FRI 12 DEC</span><span>GATE 4</span><span>ROW F · 21</span></div><span class="gt-tix__stamp">Checked in</span></div>
+    html: `<div class="gt-tix"><div class="gt-tix__main"><small>Live at the Arena</small><b>Desert Nights<br>Festival</b><div class="gt-tix__meta"><span>FRI 12 DEC</span><span>GATE 4</span><span>ROW F · 21</span></div><span class="gt-tix__stamp">Checked in</span></div>
 <div class="gt-tix__stub" role="button" tabindex="0" aria-label="Tear off ticket stub"><span>ADMIT<br>ONE</span><i>drag ↓</i></div><button class="gt-tix__reset" type="button">New ticket</button></div>`,
     css: `.gt-tix{position:relative;display:flex;width:360px;height:160px;font-family:system-ui,sans-serif;filter:drop-shadow(0 22px 24px rgba(0,0,0,.45))}
 .gt-tix__main,.gt-tix__stub{position:relative;background:linear-gradient(135deg,#ff6a3d,#e0367a);color:#fff}
@@ -340,8 +340,8 @@ export const ELEMENTS3 = [
     id: 'approval-stamp', name: 'Approval Stamp Submit', industry: 'Business services', tags: ['Button', 'Form', 'Status'], stage: '#e9e6df',
     desc: 'Submit an application and a rubber stamp slams down with an ink “APPROVED” mark. Made for visa, PRO and document services.',
     html: `<div class="ga-doc"><div class="ga-doc__paper"><div class="ga-doc__hd"><b>Visa application</b><span>Ref · GT-2026-0418</span></div>
-<ul><li><i></i>Passport copy</li><li><i></i>Emirates ID</li><li><i></i>Photo, white background</li><li><i></i>Tenancy contract</li></ul>
-<div class="ga-doc__ink" aria-hidden="true">APPROVED<small>GRIT · DUBAI</small></div><div class="ga-doc__stamp" aria-hidden="true"><span></span></div></div>
+<ul><li><i></i>Passport copy</li><li><i></i>National ID</li><li><i></i>Photo, white background</li><li><i></i>Tenancy contract</li></ul>
+<div class="ga-doc__ink" aria-hidden="true">APPROVED<small>GRIT · APPROVED</small></div><div class="ga-doc__stamp" aria-hidden="true"><span></span></div></div>
 <button class="ga-doc__btn" type="button">Submit application</button></div>`,
     css: `.ga-doc{width:320px;font-family:system-ui,sans-serif}
 .ga-doc__paper{position:relative;padding:20px 20px 16px;border-radius:12px;background:#fffefb;box-shadow:0 1px 0 #e7e2d6,0 20px 40px -24px rgba(60,50,30,.45);color:#262420}

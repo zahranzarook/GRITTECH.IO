@@ -1,5 +1,5 @@
 // Atlas demo data. Visa details are SAMPLE content for the theme demo, not real advice.
-export const HOME = { name: 'Dubai', ll: [55.27, 25.2] };
+export const HOME = { name: 'London', ll: [-0.13, 51.51] };
 
 export const DEST = [
   { id: 'uk', img: 'london', city: 'London', country: 'United Kingdom', code: 'GB', ll: [-0.13, 51.5], visa: 'Standard Visitor', days: '15 working days', from: 690, docs: 7, hue: [214, 340], note: 'Up to 6 months per visit' },
@@ -18,10 +18,10 @@ export const NATIONS = ['India', 'Pakistan', 'Philippines', 'Sri Lanka', 'Egypt'
 export const FREE = { 'United Kingdom': ['schengen', 'japan', 'turkey', 'indonesia'] };
 
 export const TYPES = [
-  ['Tourist', 'Holidays, family visits and short trips.', ['Passport valid 6+ months', 'Bank statements (3–6 months)', 'Hotel and flight booking', 'UAE residence visa copy']],
+  ['Tourist', 'Holidays, family visits and short trips.', ['Passport valid 6+ months', 'Bank statements (3–6 months)', 'Hotel and flight booking', 'Residence permit copy']],
   ['Business', 'Meetings, conferences and trade fairs.', ['Invitation letter', 'Company NOC', 'Trade licence copy', 'Bank statements']],
   ['Student', 'Courses, degrees and exchange programmes.', ['Offer letter', 'Proof of funds', 'Academic certificates', 'Health insurance']],
   ['Family', 'Visiting relatives or travelling together.', ['Invitation from host', 'Proof of relationship', 'Host\'s ID or residence', 'Travel insurance']],
 ];
 
-export const CHECK = ['Passport (valid 6+ months)', 'Passport photo (white background)', 'UAE residence visa', 'Emirates ID', 'Bank statement, 6 months', 'Salary certificate / NOC', 'Flight reservation', 'Hotel booking', 'Travel insurance'];
+export const CHECK = ['Passport (valid 6+ months)', 'Passport photo (white background)', 'Residence permit', 'National ID card', 'Bank statement, 6 months', 'Salary certificate / NOC', 'Flight reservation', 'Hotel booking', 'Travel insurance'];

@@ -5,7 +5,7 @@ demobar({ name: 'bite. — food ordering app demo', start: 'app' });
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const aed = n => `AED ${n.toFixed(n % 1 ? 2 : 0)}`;
+const aed = n => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 const artOf = it => `<img src="/demo/restaurant/img/${it.id}.webp" alt="${it.name}" loading="lazy" decoding="async">`;
 const cover = r => `<img class="cover" src="/demo/app-food/img/rest-${r.id}.webp" alt="${r.name}" loading="lazy" decoding="async">`;
 const ICO = {
@@ -90,12 +90,12 @@ function restCard(r) {
     </div>
     <h3>${r.name}</h3>
     <div class="meta"><span><b>★ ${r.rating}</b> (${r.reviews})</span><span>${r.cuisine}</span></div>
-    <div class="meta"><span>🛵 ${r.time} min</span><span>${r.fee ? 'AED ' + r.fee + ' delivery' : '<b style="color:var(--ok)">Free delivery</b>'}</span></div>
+    <div class="meta"><span>🛵 ${r.time} min</span><span>${r.fee ? '$' + r.fee + ' delivery' : '<b style="color:var(--ok)">Free delivery</b>'}</span></div>
   </button>`;
 }
 function home() {
   const s = make(`
-    <div class="loc"><div><small>Deliver to</small><b>Marina Gate 2, Dubai</b></div><button class="icon-btn press" aria-label="Profile" data-go="profile">${ICO.search.replace('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')}</button></div>
+    <div class="loc"><div><small>Deliver to</small><b>Marina Gate 2</b></div><button class="icon-btn press" aria-label="Profile" data-go="profile">${ICO.search.replace('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')}</button></div>
     <div class="h1 pad" style="margin-top:14px">What are you<br>craving today?</div>
     <button class="search press" data-go="search" style="width:calc(100% - 40px)">${ICO.search}<span>Search dishes or restaurants</span></button>
     <div class="cats" id="cats">${CATS.map(([k, n, e]) => `<button class="cat press ${k === cat ? 'is-on' : ''}" data-cat="${k}"><span>${e}</span>${n}</button>`).join('')}</div>
@@ -118,7 +118,7 @@ function restaurant(r) {
     <div class="info">
       <h2>${r.name}</h2>
       <div class="meta"><span><b>★ ${r.rating}</b> (${r.reviews} ratings)</span><span>${r.cuisine}</span></div>
-      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><span class="pill">🛵 ${r.time} min</span><span class="pill">${r.fee ? 'AED ' + r.fee + ' delivery' : 'Free delivery'}</span><span class="pill" style="background:var(--acc-2);color:var(--acc)">🏷 ${r.promo}</span></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><span class="pill">🛵 ${r.time} min</span><span class="pill">${r.fee ? '$' + r.fee + ' delivery' : 'Free delivery'}</span><span class="pill" style="background:var(--acc-2);color:var(--acc)">🏷 ${r.promo}</span></div>
     </div>
     <div class="mtabs" id="mtabs">${r.menu.map(([t], i) => `<button class="${i ? '' : 'is-on'}" data-sec="${i}">${t}</button>`).join('')}</div>
     <div class="pad">${r.menu.map(([t, items], i) => `<div class="h2" id="sec${i}" data-secblock="${i}">${t}</div>${items.map(it => `
@@ -184,11 +184,11 @@ function checkout() {
       <div class="card">${basket.lines.map((l, i) => `<div class="line">${artOf(l.item)}<div><b>${l.item.name}</b><small>${l.opts.join(', ') || 'Regular'} · ${aed(l.unit)}</small></div>
         <div class="qty"><button data-l="${i}" data-d="-1" aria-label="Less">−</button><output>${l.qty}</output><button data-l="${i}" data-d="1" aria-label="More">+</button></div></div>`).join('')}</div>
       <div class="h2">Deliver to</div>
-      <div class="card addr"><span class="addr__map"></span><div><b>Marina Gate 2, Apt 1805</b><br><small class="sub">Dubai Marina · Leave at door</small></div></div>
+      <div class="card addr"><span class="addr__map"></span><div><b>Marina Gate 2, Apt 1805</b><br><small class="sub">Leave at door</small></div></div>
       <div class="h2">When</div>
       <div class="chips">${['Now · ' + r.time + ' min', 'Schedule'].map((t, i) => `<button class="chip ${i === when ? 'is-on' : ''}" data-when="${i}">${t}</button>`).join('')}</div>
       <div class="h2">Tip your rider</div>
-      <div class="chips">${[0, 3, 5, 10].map(t => `<button class="chip ${t === tip ? 'is-on' : ''}" data-tip="${t}">${t ? 'AED ' + t : 'None'}</button>`).join('')}</div>
+      <div class="chips">${[0, 3, 5, 10].map(t => `<button class="chip ${t === tip ? 'is-on' : ''}" data-tip="${t}">${t ? '$' + t : 'None'}</button>`).join('')}</div>
       <div class="h2">Pay with</div>
       <div class="pay">${['Apple Pay', 'Visa •••• 4417', 'Cash on delivery'].map((p, i) => `<button class="choice ${i === pay ? 'is-on' : ''}" data-pay="${i}"><i></i><span>${p}</span></button>`).join('')}</div>
       <div class="card" style="margin-top:18px">
@@ -272,7 +272,7 @@ function search() {
   s.dataset.kind = 'search';
   const paint = q => {
     const hits = q ? uniq.filter(({ r, it }) => (it.name + r.name + r.cuisine).toLowerCase().includes(q)) : uniq.filter(x => x.it.pop);
-    $('#res', s).innerHTML = `<div class="h2">${q ? hits.length + ' results' : 'Trending in Dubai Marina'}</div>` + hits.map(({ r, it }) => `
+    $('#res', s).innerHTML = `<div class="h2">${q ? hits.length + ' results' : 'Trending near you'}</div>` + hits.map(({ r, it }) => `
       <button class="item press" data-r="${r.id}" data-i="${it.id}"><div class="item__txt"><b>${it.name}</b><p>${r.name} · ${r.time} min</p><span class="price">${aed(it.price)}</span></div><div class="item__art">${artOf(it)}</div></button>`).join('');
   };
   paint('');
@@ -282,7 +282,7 @@ function search() {
   return s;
 }
 function ordersScreen() {
-  const past = [...orders, { no: 1874, rest: RESTAURANTS[2], items: 2, total: 'AED 101', done: true }, { no: 1650, rest: RESTAURANTS[3], items: 1, total: 'AED 48', done: true }];
+  const past = [...orders, { no: 1874, rest: RESTAURANTS[2], items: 2, total: '$101', done: true }, { no: 1650, rest: RESTAURANTS[3], items: 1, total: '$48', done: true }];
   const s = make(`<div class="pad"><div class="h1">Orders</div>${past.map((o, i) => `
     <div class="card" style="margin-top:14px"><div class="row"><div class="item__art" style="width:62px;height:62px;border-radius:16px">${artOf(o.rest.menu[0][1][0])}</div>
       <div style="flex:1"><b>${o.rest.name}</b><br><small class="sub">#${o.no} · ${o.items} item${o.items > 1 ? 's' : ''} · ${o.total}</small></div>
@@ -294,7 +294,7 @@ function ordersScreen() {
 }
 function profile() {
   const s = make(`<div class="pad"><div class="row" style="margin-top:10px;gap:14px"><img class="avatar" style="width:64px;height:64px" src="/demo/app-food/img/avatar-user.webp" alt="Sara M."><div><div class="h1" style="font-size:24px;margin:0">Sara M.</div><span class="sub">+971 50 000 0000</span></div></div>
-    <div class="card" style="margin-top:20px;background:var(--ink);color:#fff"><div class="row" style="justify-content:space-between"><div><small style="opacity:.7">bite. credits</small><div style="font-size:28px;font-weight:800">AED 42.50</div></div><span class="pill" style="background:var(--acc);color:#fff">Gold member</span></div></div>
+    <div class="card" style="margin-top:20px;background:var(--ink);color:#fff"><div class="row" style="justify-content:space-between"><div><small style="opacity:.7">bite. credits</small><div style="font-size:28px;font-weight:800">$42.50</div></div><span class="pill" style="background:var(--acc);color:#fff">Gold member</span></div></div>
     <div class="card" style="margin-top:14px">${['Saved addresses', 'Payment methods', 'Favourites', 'Offers & vouchers', 'Help centre', 'Language · English / عربي'].map(x => `<div class="line" style="justify-content:space-between"><span>${x}</span><span class="sub">›</span></div>`).join('')}</div></div>`);
   s.dataset.kind = 'profile';
   return s;
