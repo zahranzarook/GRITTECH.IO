@@ -3,6 +3,7 @@ import { ELEMENTS as B1 } from './elements/batch1.js';
 import { ELEMENTS2 } from './elements/batch2.js';
 import { ELEMENTS3 } from './elements/batch3.js';
 import { PRODUCTS } from './data.js';
+import { AUTOPLAY } from './ui-autoplay.js';
 const BUNDLE = PRODUCTS.find(p => p.id === 'grit-ui-bundle');
 
 // Newest batch first so fresh elements lead the library.
@@ -23,7 +24,7 @@ ${e.libs ? '\n' + libTags(e) + '\n' : ''}${e.js ? `\n<script>\n${e.js}\n</script
 // Preview: images load from this site (so previews work on preview links too).
 const local = str => str.replaceAll('https://grittech.io/', location.origin + '/');
 const FIT = `<script>(function(){var f=document.getElementById('fit');function k(){var w=f.offsetWidth,h=f.offsetHeight,s=Math.min(1,(innerHeight-24)/h,(innerWidth-24)/w);f.style.transform='translate(-50%,-50%) scale('+s+')';}addEventListener('resize',k);k();setTimeout(k,60);setTimeout(k,400);})();<\/script>`;
-const doc = e => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{height:100%;margin:0}body{${e.full ? '' : 'display:grid;place-items:center;'}background:${e.stage};overflow:hidden;-webkit-font-smoothing:antialiased}#fit{position:absolute;left:50%;top:50%;width:max-content;transform:translate(-50%,-50%);transform-origin:center}${e.css}</style>${libTags(e)}</head><body>${e.full ? local(e.html) : `<div id="fit">${local(e.html)}</div>`}<script>${e.js}<\/script>${e.full ? '' : FIT}</body></html>`;
+const doc = e => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{height:100%;margin:0}body{${e.full ? '' : 'display:grid;place-items:center;'}background:${e.stage};overflow:hidden;-webkit-font-smoothing:antialiased}#fit{position:absolute;left:50%;top:50%;width:max-content;transform:translate(-50%,-50%);transform-origin:center}${e.css}</style>${libTags(e)}</head><body>${e.full ? local(e.html) : `<div id="fit">${local(e.html)}</div>`}<script>${e.js}<\/script>${e.full ? '' : FIT}<script>${AUTOPLAY}<\/script></body></html>`;
 
 const industries = [...new Set(ELEMENTS.map(e => e.industry))];
 let industry = new URLSearchParams(location.search).get('industry') || 'All', q = '';
@@ -38,8 +39,17 @@ $('ui-filters').innerHTML = ['All', FREE, ...industries].map(i => {
 const io = new IntersectionObserver(entries => entries.forEach(en => {
   if (!en.isIntersecting) return;
   const f = en.target; io.unobserve(f);
+  f.addEventListener('load', () => onScreen.observe(f), { once: true });
   f.srcdoc = doc(ELEMENTS.find(e => e.id === f.dataset.el));
 }), { rootMargin: '300px' });
+// Autoplay demos: only cards that are mostly on screen play; the detail view pauses the grid.
+let order = 0;
+const post = (f, m) => f.contentWindow?.postMessage(m, '*');
+const onScreen = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting && !(modal && !modal.classList.contains('hidden'))) post(en.target, { gx: 'play', delay: (order++ % 4) * 700 + Math.random() * 400 });
+  else post(en.target, { gx: 'pause' });
+}), { threshold: 0.6 });
+const gridFrames = state => grid.querySelectorAll('iframe').forEach(f => post(f, state === 'pause' ? { gx: 'pause' } : { gx: 'play', delay: Math.random() * 1200 }));
 
 // Thin card: live preview (playable) + name + one button. Clicking the card or the button opens the detail.
 function render() {
@@ -69,7 +79,10 @@ function openDetail(id) {
   if (!e || !modal) return;
   $('ui-d-stage').style.background = e.stage;
   $('ui-d-stage').innerHTML = `<iframe title="${e.name} live preview" sandbox="allow-scripts"></iframe><span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In the full bundle'}</span>`;
-  $('ui-d-stage').querySelector('iframe').srcdoc = doc(e);
+  const big = $('ui-d-stage').querySelector('iframe');
+  big.addEventListener('load', () => post(big, { gx: 'play', delay: 600 }), { once: true });
+  big.srcdoc = doc(e);
+  gridFrames('pause');
   $('ui-d-meta').innerHTML = `<span class="mt-tag">${e.industry}</span><span class="ui-kind">${e.libs ? 'GSAP + Lenis' : e.js ? 'Interactive' : 'CSS only'}</span>`;
   $('ui-d-name').textContent = e.name;
   $('ui-d-desc').textContent = e.desc;
@@ -93,7 +106,7 @@ function openDetail(id) {
   modal.classList.remove('hidden');
   history.replaceState(null, '', `#${e.id}`);
 }
-function closeDetail() { $('ui-d-stage').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+function closeDetail() { $('ui-d-stage').innerHTML = ''; grid.querySelectorAll('iframe').forEach(f => { if (f.srcdoc) { onScreen.unobserve(f); onScreen.observe(f); } }); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
 // page.js hides the modal (backdrop, close button, Escape); clear the preview whenever that happens.
 if (modal) new MutationObserver(() => { if (modal.classList.contains('hidden')) closeDetail(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
