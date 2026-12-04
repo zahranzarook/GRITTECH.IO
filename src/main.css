@@ -1419,4 +1419,11 @@ button.acc-line:hover, a.acc-line:hover { color: var(--mt-ink); }
 .ad-check { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mt-sub); cursor: pointer; }
 .ad-check input { accent-color: #83A94B; }
 
+/* Owner-only Insights link at the top of the member sidebar */
+#dash-nav .acc-admin { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px;
+  border: 1px solid rgba(131, 169, 75, 0.4); color: var(--mt-accent-hi); font-weight: 600; font-size: 13px; white-space: nowrap; }
+#dash-nav .acc-admin svg { width: 16px; height: 16px; flex: none; }
+#dash-nav .acc-admin em { margin-left: auto; font: 600 9.5px var(--mt-mono); letter-spacing: .1em; text-transform: uppercase; font-style: normal; color: var(--mt-sub); }
+#dash-nav .acc-admin:hover { background: rgba(131, 169, 75, 0.08); }
+
 @tailwind utilities;

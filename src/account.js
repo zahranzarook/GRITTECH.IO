@@ -254,16 +254,19 @@ const SECTIONS = [
   ['settings', 'Settings', 'i-gear'],
 ];
 const TABS = SECTIONS.map(s => s[0]);
+// The owner's account (a verified @grittech.io email) also gets the Insights dashboard (/admin).
+const isAdmin = () => !!state.user?.emailVerified && /@grittech\.io$/i.test(state.user?.email || '');
 const countFor = tab => ({ purchases: state.purchases.length, tools: state.tools.length, saved: state.saved.length,
   projects: state.projects.filter(p => (p.stage ?? 0) < PROJECT_STAGES.length - 1).length }[tab] || 0);
 
 function renderDashboard() {
   $('dash-name').textContent = firstName() || 'there';
   $('dash-avatar').textContent = initials();
-  $('dash-plan').textContent = isPro() ? 'Academy Pro' : 'Free member';
+  $('dash-plan').textContent = isAdmin() ? 'Owner · Admin' : isPro() ? 'Academy Pro' : 'Free member';
   $('verify-banner').classList.toggle('hidden', !!state.user?.emailVerified);
   $('demo-banner').classList.toggle('hidden', !DEMO);
-  $('dash-nav').innerHTML = SECTIONS.map(([id, label, ic]) => {
+  $('dash-nav').innerHTML = (isAdmin() ? `<a href="/admin/" class="acc-admin">${icon('i-grid')}<span>Insights</span><em>Admin</em></a>` : '')
+    + SECTIONS.map(([id, label, ic]) => {
     const n = countFor(id);
     return `<button type="button" data-tab="${id}" aria-current="false">${icon(ic)}<span>${label}</span>${n ? `<em>${n}</em>` : ''}</button>`;
   }).join('');
@@ -788,6 +791,7 @@ function init() {
     if (!user) { state = EMPTY(); show('view-auth'); return; }
     show('view-loading');
     state.user = user;
+    if (isAdmin() && !new URLSearchParams(location.search).has('member') && !DEMO) { location.replace('/admin/'); return; }
     try {
       await loadMemberData(user);
     } catch {
