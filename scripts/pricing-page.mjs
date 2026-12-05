@@ -1,6 +1,6 @@
 // /pricing/: one page for all three price systems (Market, Academy, Tools), plus the Founder's Pass strip
 // used on Market pages. Buy buttons add the plan to the cart; src/page.js swaps them for the customer's status.
-import { PLANS, PASS_NEW_PRICE, TOOLS } from '../src/data.js';
+import { PLANS, PASS_NEW_PRICE, TOOLS, PRODUCTS } from '../src/data.js';
 
 const plan = id => PLANS.find(p => p.id === id);
 
@@ -59,6 +59,7 @@ export function pricingBody({ esc, ico }) {
           <p class="text-softWhite/85">${esc(pass.line)}</p>
           <div class="flex items-baseline gap-3"><span class="font-display font-bold text-5xl text-softWhite">$${pass.price}</span><span class="mt-label">one payment</span></div>
           ${list(pass.points)}
+          <div class="mt-well px-4 py-3 flex items-center justify-between gap-3"><span class="mt-label">You'll unlock today</span><span class="font-display font-bold text-softWhite"><span data-pass-count>${PRODUCTS.filter(p => p.price > 0).length}</span> products</span></div>
           <p class="text-xs text-industrialSage">Includes every eligible product in the Market on the day you buy. Future releases are not included automatically: they're $${PASS_NEW_PRICE} each for you.</p>
           ${planBtn(pass, `Get the Founder's Pass · $${pass.price}`)}
         </div>
