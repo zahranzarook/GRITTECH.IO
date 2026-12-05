@@ -12,6 +12,12 @@ function setup(frame, index) {
   const slides = [...frame.querySelectorAll('.mt-slide')];
   if (slides.length < 2) return;
   const dots = [...frame.querySelectorAll('[data-dot]')];
+  // First image loads right away so the tile is never blank; each image shows only once decoded (matte panel behind it).
+  slides.forEach(img => {
+    if (img.complete && img.naturalWidth) img.classList.add('is-loaded');
+    else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+  });
+  slides[0].loading = 'eager';
   let current = 0;
   let timer = null;
   let visible = false;
@@ -20,6 +26,8 @@ function setup(frame, index) {
   const show = i => {
     current = (i + slides.length) % slides.length;
     slides.forEach((s, n) => s.classList.toggle('is-active', n === current));
+    // Fetch the next image ahead of time so the cross-fade never waits on the network.
+    slides[(current + 1) % slides.length].loading = 'eager';
     dots.forEach((d, n) => d.setAttribute('aria-current', n === current ? 'true' : 'false'));
   };
   const stop = () => { clearTimeout(timer); timer = null; };
