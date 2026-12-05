@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.check.outputs.go == 'yes'
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --no-audit --no-fund
         if: steps.check.outputs.go == 'yes'
       - name: Private files bucket (first run only)
