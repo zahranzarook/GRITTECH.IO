@@ -7,6 +7,8 @@ import { PAY_API } from './pay.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTE = "Hi GRIT! Please let me know the moment GRIT AI Office launches. I'd love a desk in my own AI office.";
+// Each launch page sets its own default message and button label on its form (data-note, data-label).
+const noteOf = f => f.dataset.note || NOTE;
 
 // Reveal on scroll
 const io = new IntersectionObserver(entries => entries.forEach(e => {
@@ -53,12 +55,12 @@ const form = document.querySelector('[data-office-form]');
 const fill = () => {
   if (!form) return;
   const msg = form.querySelector('[name=message]');
-  if (msg && !msg.value.trim()) msg.value = NOTE;
+  if (msg && !msg.value.trim()) msg.value = noteOf(form);
   setTimeout(() => form.querySelector('[name=email]')?.focus({ preventScroll: true }), reduce ? 0 : 900);
 };
 document.querySelectorAll('[data-office-notify]').forEach(a => a.addEventListener('click', fill));
 if (location.hash === '#notify') fill();
-form?.addEventListener('focusin', () => { const m = form.querySelector('[name=message]'); if (m && !m.value.trim()) m.value = NOTE; }, { once: true });
+form?.addEventListener('focusin', () => { const m = form.querySelector('[name=message]'); if (m && !m.value.trim()) m.value = noteOf(form); }, { once: true });
 
 // Sign-up. Handled here (not by the generic [data-waitlist] handler) so it carries the tag, name and message.
 form?.addEventListener('submit', async e => {
@@ -70,14 +72,15 @@ form?.addEventListener('submit', async e => {
   const tag = form.dataset.tag;
   const way = form.querySelector('[data-way-pick][aria-selected="true"]')?.dataset.wayPick || '';
   const btn = form.querySelector('[type=submit]');
-  btn.disabled = true; btn.textContent = 'Saving your desk…';
-  const data = { name: v('name'), email, message: v('message') || NOTE, website: v('website') };
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const data = { name: v('name'), email, message: v('message') || noteOf(form), website: v('website') };
   const lead = data.website ? Promise.resolve() : saveLead({ kind: 'waitlist', topic: `${tag}${way ? ` (${way})` : ''}`, name: data.name, email, message: data.message });
   const brevo = fetch(`${PAY_API}/waitlist`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, tag, way }) })
     .then(r => (r.ok ? r : Promise.reject(new Error('waitlist ' + r.status))));
   const [a, b] = await Promise.allSettled([lead, brevo]);
   if (a.status === 'rejected' && b.status === 'rejected') {
-    btn.disabled = false; btn.textContent = 'Notify me when it launches →';
+    btn.disabled = false; btn.textContent = label;
     toast('Could not sign you up. Please try again.');
     return;
   }

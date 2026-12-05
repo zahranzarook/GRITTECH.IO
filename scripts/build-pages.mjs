@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
+import { STORIES, storyBody } from './story-pages.mjs';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -521,13 +522,16 @@ for (const t of TOOLS) {
       </div>
     </section>`;
   mkdirSync(`products/${t.slug}`, { recursive: true });
-  // The flagship gets its own launch story (scripts/office-page.mjs + src/office.js).
-  const launch = t.slug === 'grit-ai-office';
-  const ogImg = `${SITE}/media/products/grit-ai-office/office.webp`;
+  // Launch stories: GRIT AI Office (scripts/office-page.mjs) and the story configs in scripts/story-pages.mjs.
+  // All of them run src/office.js for the sign-up form.
+  const isOffice = t.slug === 'grit-ai-office';
+  const story = isOffice ? officeBody({ esc, ico }) : STORIES[t.slug] ? storyBody(STORIES[t.slug], { esc, ico }) : null;
+  const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
+  const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
   writeFileSync(`products/${t.slug}/index.html`, page({ title: `${t.name}: ${t.line} — GRIT Technologies`, desc: t.tagline, route: 'tools',
-    body: launch ? `${crumb('Tools', '/#tools', t.name)}\n<div class="ofc">${officeBody({ esc, ico })}\n</div>` : body,
-    extra: launch ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${launch ? `\n  <meta property="og:title" content="GRIT AI Office: your own little AI office, inside your laptop" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
+    body: story ? `${crumb('Tools', '/#tools', t.name)}\n<div class="ofc">${story}\n</div>` : body,
+    extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
 }
 
 // --- Licence page ---------------------------------------------------------
