@@ -53,3 +53,19 @@ export async function listByName(env, name) {
   const made = await brevo(env, '/contacts/lists', 'POST', { name, folderId: launches.folderId });
   return (listCache[name] = made.id);
 }
+
+// One email to one customer (Brevo transactional). The sender (hello@grittech.io) must be a verified sender in Brevo.
+export async function sendEmail(env, { to, name = '', subject, html }) {
+  if (!env.BREVO_API_KEY || !to) return false;
+  await brevo(env, '/smtp/email', 'POST', { sender: { name: 'GRIT Technologies', email: env.OWNER_EMAIL }, to: [{ email: to, ...(name ? { name } : {}) }], subject, htmlContent: html });
+  return true;
+}
+
+// Plain, on-brand email body: a heading, a few lines and one button.
+export function emailHtml({ title, lines = [], button, url }) {
+  const p = lines.map(l => `<p style="margin:0 0 14px;color:#C9CEC7;font-size:15px;line-height:1.6">${l}</p>`).join('');
+  return `<div style="background:#101211;padding:32px 16px;font-family:Helvetica,Arial,sans-serif"><div style="max-width:520px;margin:0 auto;background:#171C18;border:1px solid #252A26;border-radius:14px;padding:28px">
+<p style="margin:0 0 18px;font-weight:800;letter-spacing:3px;color:#E9ECE7">GRIT</p><h1 style="margin:0 0 16px;color:#E9ECE7;font-size:22px">${title}</h1>${p}
+${button ? `<a href="${url}" style="display:inline-block;margin-top:6px;background:#83A94B;color:#101211;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">${button}</a>` : ''}
+<p style="margin:22px 0 0;color:#788078;font-size:12px">GRIT Technologies · grittech.io · Questions? Reply to this email.</p></div></div>`;
+}

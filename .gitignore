@@ -14,6 +14,7 @@ dist/
 /licence/
 /checkout/
 /faq/
+/pricing/
 downloads/
 # Protected demos, generated from demo-src/ by scripts/protect-demos.mjs
 /public/demo/

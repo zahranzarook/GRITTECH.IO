@@ -57,6 +57,9 @@ service cloud.firestore {
       match /tools/{id}         { allow read: if isOwner(uid); allow write: if false; }
       match /subscriptions/{id} { allow read: if isOwner(uid); allow write: if false; }
       match /invoices/{id}      { allow read: if isOwner(uid) || staff(['manager', 'sales']); allow write: if false; }
+      // Noob to Nerd allowance: one doc per 30-day cycle, and the products unlocked with it. Server-written only.
+      match /allowances/{id}    { allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
+      match /unlocks/{id}       { allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
 
       // Saved products: the member adds and removes them.
       match /saved/{id} {
@@ -143,14 +146,19 @@ service cloud.firestore {
     // Orders: written only by the payments server. Staff read them.
     match /orders/{id} { allow read: if staff(['manager', 'sales', 'support']); allow write: if false; }
 
+    // Founder's Pass and monthly plans, one doc per member and plan ({uid}__{plan}). Server-written only.
+    match /memberships/{id} { allow read: if (request.auth != null && resource.data.uid == request.auth.uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
+
     // Product changes from the admin (price, sale price, hidden, files list). The site reads them to show prices.
     match /catalog/{id} {
       allow read: if true;
       allow write: if staff(['manager'])
-        && request.resource.data.keys().hasOnly(['price', 'salePrice', 'hidden', 'version', 'note', 'files', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasOnly(['price', 'salePrice', 'hidden', 'pass', 'live', 'version', 'note', 'files', 'updatedAt', 'updatedBy'])
         && (!('price' in request.resource.data) || (request.resource.data.price is number && request.resource.data.price >= 0))
         && (!('salePrice' in request.resource.data) || request.resource.data.salePrice == null || (request.resource.data.salePrice is number && request.resource.data.salePrice >= 0))
-        && (!('hidden' in request.resource.data) || request.resource.data.hidden is bool);
+        && (!('hidden' in request.resource.data) || request.resource.data.hidden is bool)
+        && (!('pass' in request.resource.data) || request.resource.data.pass is bool)
+        && (!('live' in request.resource.data) || request.resource.data.live is bool);
     }
 
     // Settings: alerts (emails) and payments (test / live). Owner and managers change them.

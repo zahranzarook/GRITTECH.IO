@@ -1,5 +1,6 @@
 // Shared behaviour for the service, market and tool pages: nav, cart, product grid and details.
-import { PRODUCTS, STORE } from './data.js';
+import { PRODUCTS, STORE, PLANS } from './data.js';
+import { applyAccess } from './access-ui.js';
 import './slides.js';
 import { startCheckout } from './pay.js';
 import { trackEvent } from './track.js';
@@ -54,12 +55,13 @@ window.removeFromCart = id => { writeCart(readCart().filter(p => p.id !== id)); 
 window.checkoutCart = btn => startCheckout(toast, btn);
 
 function addToCart(id, quiet = false) {
-  const p = PRODUCTS.find(x => x.id === id);
+  const p = PRODUCTS.find(x => x.id === id) || PLANS.find(x => x.id === id);
   if (!p) return;
-  if (p.hidden) { toast(`${p.title} is not available right now.`); return; }
+  if (p.hidden || p.soon) { toast(`${p.title} is not available right now.`); return; }
   const cart = readCart();
   if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
-  cart.push({ id: p.id, title: p.title, price: p.price, categoryLabel: catOf(p.cat)?.name || '' });
+  const label = p.kind === 'pass' ? 'Founder\'s Pass · one payment' : p.kind === 'monthly' ? 'Plan · 30 days' : catOf(p.cat)?.name || '';
+  cart.push({ id: p.id, title: p.title, price: p.customerPrice ?? p.price, categoryLabel: label });
   writeCart(cart);
   updateCartUI();
   trackEvent('funnel', 'add_to_cart'); trackEvent('carts', p.id);
@@ -134,7 +136,7 @@ function card(p) {
       <div class="px-2 space-y-1.5 flex-1">
         <div class="flex items-start justify-between gap-4">
           <h3 class="font-display font-bold text-base leading-snug text-softWhite"><a href="${productUrl(p)}" class="mt-tile__link">${p.title}</a></h3>
-          <span class="mt-tile__price ${p.price === 0 ? '!text-industrialLime' : ''}">${priceLabel(p)}${p.wasPrice ? ` <s class="text-industrialSage font-normal">$${p.wasPrice}</s>` : ''}</span>
+          <span class="mt-tile__price ${p.price === 0 || p.owned || p.unlocked ? '!text-industrialLime' : ''}">${p.owned ? 'Owned' : p.unlocked ? 'Unlocked' : p.customerPrice != null ? `$${p.customerPrice} <s class="text-industrialSage font-normal">$${p.price}</s>` : `${priceLabel(p)}${p.wasPrice ? ` <s class="text-industrialSage font-normal">$${p.wasPrice}</s>` : ''}`}</span>
         </div>
         <p class="text-[13px] text-softWhite/70">${p.summary}</p>
         <p class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${(p.formats || []).join(' · ')}</p>
@@ -172,6 +174,11 @@ function renderProducts() {
 
 // ---- Events --------------------------------------------------------------
 document.addEventListener('click', e => {
+  const n = e.target.closest('[data-notify]');
+  if (n) {
+    n.outerHTML = `<form data-waitlist="${n.dataset.notify}" class="flex gap-2"><label class="sr-only" for="nf-${n.dataset.notify.length}">Email</label><input id="nf-${n.dataset.notify.length}" type="email" required autocomplete="email" placeholder="you@email.com" class="mt-input flex-1 min-w-0" /><button type="submit" class="mt-btn mt-btn--primary shrink-0">Notify me</button></form>`;
+    return;
+  }
   const t = e.target.closest('[data-add],[data-buy],[data-remove],[data-close-modal],[data-way-pick],[data-way]');
   if (t?.dataset.add) addToCart(t.dataset.add);
   else if (t?.dataset.buy) { addToCart(t.dataset.buy, true); document.querySelectorAll('.mt-modal').forEach(m => m.classList.add('hidden')); $('cart-drawer').classList.remove('hidden'); }
@@ -248,7 +255,10 @@ async function applyCatalog() {
   if (JSON.stringify(fresh) !== JSON.stringify(cart)) { writeCart(fresh); updateCartUI(); }
   if (changed && grid) renderProducts();
 }
-applyCatalog();
+applyCatalog().then(() => applyAccess({ toast, rerender: () => grid && renderProducts(), cart: { read: readCart, write: writeCart, update: updateCartUI } }));
+// Renewal emails link to /pricing/?renew=<plan>: put the plan in the cart and open it.
+const renew = new URLSearchParams(location.search).get('renew');
+if (renew && PLANS.some(x => x.id === renew)) { addToCart(renew, true); $('cart-drawer')?.classList.remove('hidden'); }
 
 updateCartUI();
 if (grid) {

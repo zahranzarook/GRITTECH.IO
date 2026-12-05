@@ -1,0 +1,231 @@
+// Runs the payments server against an in-memory Firestore, a fake Ziina and a fake Brevo.
+// node --import ./workers/pay/test/loader.mjs --test workers/pay/test/scenarios.test.mjs
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from './fake-google.js';
+import worker, { _test } from '../src/index.js';
+import { clearCatalog, DAY } from '../src/access.js';
+
+const env = { SITE: 'https://grittech.io', OWNER_EMAIL: 'hello@grittech.io', FIREBASE_PROJECT_ID: 'p', ZIINA_API_KEY: 'z', BREVO_API_KEY: 'b', DOWNLOAD_SECRET: 's', ZIINA_WEBHOOK_SECRET: 'w', FILES: {} };
+const intents = new Map(); const emails = [];
+globalThis.fetch = async (url, init = {}) => {
+  url = String(url);
+  const ok = body => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  if (url.includes('ziina.com/api/payment_intent') && init.method === 'POST') { const id = 'pi_' + (intents.size + 1); const b = JSON.parse(init.body); intents.set(id, { id, status: 'requires_payment_instrument', amount: b.amount }); return ok({ id, redirect_url: 'https://pay.ziina.com/' + id }); }
+  if (url.includes('ziina.com/api/payment_intent/')) return ok(intents.get(url.split('/').pop()));
+  if (url.includes('ziina.com/api/refund')) return ok({ id: 'r1', status: 'pending' });
+  if (url.includes('api.brevo.com/v3/smtp/email')) { emails.push(JSON.parse(init.body)); return ok({}); }
+  if (url.includes('api.brevo.com')) return ok({});
+  return ok({});
+};
+
+const call = (path, { user, body, method = body ? 'POST' : 'GET' } = {}) => worker.fetch(new Request('https://pay.grittech.io' + path, {
+  method, headers: { origin: 'https://grittech.io', 'content-type': 'application/json', ...(user ? { authorization: `Bearer ${user}|${user}@mail.com` } : {}) },
+  body: body ? JSON.stringify(body) : undefined }), env).then(async r => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
+// Buy: checkout, then Ziina marks it paid, then the success page asks for the order status.
+async function buy(user, items) {
+  const r = await call('/checkout', { user, body: { items } });
+  if (!r.order || r.free) return r;
+  const o = await fs.getDoc(env, `orders/${r.order}`);
+  intents.get(o.intentId).status = 'completed';
+  const s = await call('/order/' + r.order);
+  return { ...r, status2: s.status, amount: o.amount };
+}
+const owns = async (uid, id) => !!(await fs.getDoc(env, `users/${uid}/purchases/${id}`));
+const access = user => call('/me/access', { user });
+const dl = (user, productId) => call('/download', { user, body: { productId } });
+
+beforeEach(() => {
+  fs.reset(); intents.clear(); emails.length = 0; clearCatalog();
+  for (const u of ['ana', 'ben', 'cat', 'dev']) fs.put(`users/${u}`, { email: `${u}@mail.com`, name: u });
+  fs.put('config/payments', { live: true });
+  fs.put('catalog/noob-to-nerd', { live: true }); // opened in Admin
+  fs.put('catalog/ember-restaurant', { files: [{ key: 'products/ember/e.zip', name: 'e.zip' }] });
+  fs.put('catalog/grit-ui-bundle', { files: [{ key: 'products/ui/u.zip', name: 'u.zip' }] });
+});
+
+test('1. new customer buys one website theme at the regular price', async () => {
+  const r = await buy('ana', ['ember-restaurant']);
+  assert.equal(r.amount, 999); assert.equal(r.status2, 'paid');
+  assert.ok(await owns('ana', 'ember-restaurant'));
+  assert.equal(emails.length, 1, 'receipt email sent');
+});
+
+test('2+3. Founder\'s Pass: $49, owns every eligible product available at purchase', async () => {
+  const r = await buy('ana', ['founders-pass']);
+  assert.equal(r.amount, 4900);
+  for (const id of ['ember-restaurant', 'atlas-travel', 'haven-estates', 'velo-drive', 'bite-food-app', 'grit-ui-bundle', 'nexus-saas-theme', 'portal-starter'])
+    assert.ok(await owns('ana', id), id);
+  assert.equal(await owns('ana', 'starter-prompts'), false, 'free products are not part of the snapshot');
+  const a = await access('ana');
+  assert.ok(a.pass); assert.equal(a.prices['ember-restaurant'], 'owned');
+});
+
+test('pass in the cart with products it includes: only the pass is charged', async () => {
+  const r = await buy('ana', ['ember-restaurant', 'founders-pass']);
+  assert.equal(r.amount, 4900);
+});
+
+test('4+5+7. product released after the pass: $4.99 for the holder, not owned until bought', async () => {
+  await buy('ana', ['founders-pass']);
+  const m = await fs.getDoc(env, 'memberships/ana__founders-pass');
+  m.products = m.products.filter(id => id !== 'velo-drive'); // velo-drive published after Ana's pass
+  fs.put('memberships/ana__founders-pass', m); fs.db.delete('users/ana/purchases/velo-drive');
+  assert.equal((await access('ana')).prices['velo-drive'], 4.99);
+  assert.equal((await dl('ana', 'velo-drive')).status, 403, 'not included automatically');
+  const r = await buy('ana', ['velo-drive']);
+  assert.equal(r.amount, 499); assert.ok(await owns('ana', 'velo-drive'));
+});
+
+test('6+20. non-pass customer sees and pays the regular price; prices never come from the browser', async () => {
+  assert.equal((await access('ben')).prices['velo-drive'], undefined);
+  const r = await call('/checkout', { user: 'ben', body: { items: ['velo-drive'], price: 0.01 } });
+  assert.equal((await fs.getDoc(env, `orders/${r.order}`)).amount, 999);
+});
+
+test('admin can make a product ineligible for the pass discount', async () => {
+  await buy('ana', ['founders-pass']);
+  const m = await fs.getDoc(env, 'memberships/ana__founders-pass');
+  m.products = m.products.filter(id => id !== 'velo-drive'); fs.put('memberships/ana__founders-pass', m); fs.db.delete('users/ana/purchases/velo-drive');
+  fs.put('catalog/velo-drive', { pass: false }); clearCatalog();
+  assert.equal((await access('ana')).prices['velo-drive'], undefined);
+});
+
+test('8+9+10. Noob to Nerd: 5 themes + 5 UI per cycle, unique unlocks, re-downloads are free', async () => {
+  const r = await buy('ben', ['noob-to-nerd']);
+  assert.equal(r.amount, 1500);
+  let a = await access('ben');
+  assert.deepEqual([a.allowance.themes, a.allowance.ui], [{ used: 0, limit: 5 }, { used: 0, limit: 5 }]);
+  assert.equal((await call('/unlock', { user: 'ben', body: { productId: 'ember-restaurant' } })).ok, true);
+  assert.equal((await call('/unlock', { user: 'ben', body: { productId: 'ember-restaurant' } })).already, true);
+  for (let i = 0; i < 3; i++) assert.equal((await dl('ben', 'ember-restaurant')).status, 200);
+  a = await access('ben');
+  assert.equal(a.allowance.themes.used, 1, 'one unlock, many downloads');
+  assert.equal((await call('/unlock', { user: 'ben', body: { productId: 'grit-ui-bundle' } })).ok, true);
+  assert.equal((await access('ben')).allowance.ui.used, 1);
+  assert.equal((await call('/unlock', { user: 'ben', body: { productId: 'bite-food-app' } })).status, 400, 'app themes are not in the allowance');
+});
+
+test('limit: the 6th theme in a cycle is refused, also when clicked in parallel', async () => {
+  await buy('ben', ['noob-to-nerd']);
+  // Five extra published themes for the test.
+  const ids = ['ember-restaurant', 'atlas-travel', 'haven-estates', 'velo-drive'];
+  for (const id of ['nexus-saas-theme', 'studio-portfolio']) { fs.put(`catalog/${id}`, { files: [{ key: 'k', name: 'f' }] }); ids.push(id); }
+  clearCatalog();
+  const res = await Promise.all(ids.map(productId => call('/unlock', { user: 'ben', body: { productId } })));
+  assert.equal(res.filter(r => r.ok).length, 5);
+  assert.equal(res.filter(r => r.status === 409).length, 1);
+  assert.equal((await access('ben')).allowance.themes.used, 5);
+});
+
+test('11. allowance resets every 30 days, no rollover', async () => {
+  await buy('ben', ['noob-to-nerd']);
+  await call('/unlock', { user: 'ben', body: { productId: 'ember-restaurant' } });
+  // Renew early, then move the membership 31 days back in time.
+  await buy('ben', ['noob-to-nerd']);
+  const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd');
+  assert.ok(+new Date(m.paidUntil) - Date.now() > 59 * DAY, 'renewing early adds 30 days');
+  m.anchor = new Date(+new Date(m.anchor) - 31 * DAY); fs.put('memberships/ben__noob-to-nerd', m);
+  const a = await access('ben');
+  assert.equal(a.allowance.themes.used, 0, 'new cycle starts at 0');
+  assert.ok(a.unlocked.includes('ember-restaurant'), 'earlier unlocks stay available while paid');
+});
+
+test('12. cancelled / ended membership: no more unlocks, unlocked files stop', async () => {
+  await buy('ben', ['noob-to-nerd']);
+  await call('/unlock', { user: 'ben', body: { productId: 'ember-restaurant' } });
+  assert.equal((await call('/plan/cancel', { user: 'ben', body: { plan: 'noob-to-nerd' } })).status, 'cancelled');
+  assert.equal((await dl('ben', 'ember-restaurant')).status, 200, 'cancelled = still paid until the end date');
+  const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd'); m.paidUntil = new Date(Date.now() - 1000); fs.put('memberships/ben__noob-to-nerd', m);
+  assert.equal((await dl('ben', 'ember-restaurant')).status, 403);
+  assert.equal((await call('/unlock', { user: 'ben', body: { productId: 'atlas-travel' } })).status, 403);
+  assert.equal((await access('ben')).allowance, null);
+});
+
+test('13. paid courses stay after the membership ends', async () => {
+  fs.put('users/ben/enrollments/ai-agents', { title: 'Build Your First AI Agent', orderId: 'X' });
+  await buy('ben', ['noob-to-nerd']);
+  const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd'); m.paidUntil = new Date(Date.now() - 1000); fs.put('memberships/ben__noob-to-nerd', m);
+  await _test.renewals(env);
+  assert.equal((await fs.getDoc(env, 'memberships/ben__noob-to-nerd')).status, 'expired');
+  assert.ok(await fs.getDoc(env, 'users/ben/enrollments/ai-agents'));
+});
+
+test('14. a customer cannot download another customer\'s products', async () => {
+  await buy('ana', ['ember-restaurant']);
+  assert.equal((await dl('cat', 'ember-restaurant')).status, 403);
+  assert.equal((await dl(undefined, 'ember-restaurant')).status, 401);
+});
+
+test('15. failed payment grants nothing; visiting the success page is not enough', async () => {
+  const r = await call('/checkout', { user: 'ana', body: { items: ['ember-restaurant'] } });
+  const o = await fs.getDoc(env, `orders/${r.order}`); intents.get(o.intentId).status = 'failed';
+  await call('/order/' + r.order);
+  assert.equal(await owns('ana', 'ember-restaurant'), false);
+  const r2 = await call('/checkout', { user: 'ana', body: { items: ['ember-restaurant'] } });
+  await call('/order/' + r2.order); // still pending at Ziina
+  assert.equal(await owns('ana', 'ember-restaurant'), false);
+});
+
+test('16. duplicate confirmations (webhook + success page) never double-grant or double-extend', async () => {
+  const r = await call('/checkout', { user: 'ben', body: { items: ['noob-to-nerd'] } });
+  const o = await fs.getDoc(env, `orders/${r.order}`); intents.get(o.intentId).status = 'completed';
+  await Promise.all([call('/order/' + r.order), call('/order/' + r.order), _test.fulfil(env, o)]);
+  await call('/order/' + r.order);
+  const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd');
+  assert.ok(+new Date(m.paidUntil) - Date.now() < 31 * DAY, 'extended once');
+  assert.equal(m.orders.length, 1);
+});
+
+test('17. purchases follow the account, not the device', async () => {
+  await buy('ana', ['ember-restaurant']);
+  assert.equal((await access('ana')).prices['ember-restaurant'], 'owned');
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 200);
+});
+
+test('18. full refund removes what that order gave, and nothing else', async () => {
+  await buy('ana', ['ember-restaurant']);
+  await buy('ana', ['founders-pass']);
+  const passOrder = (await fs.query(env, 'orders', [['uid', 'EQUAL', 'ana']])).find(o => o.items[0].id === 'founders-pass');
+  await _test.revokeOrder(env, passOrder);
+  assert.ok(await owns('ana', 'ember-restaurant'), 'bought separately: kept');
+  assert.equal(await owns('ana', 'atlas-travel'), false, 'came with the pass: removed');
+  assert.equal((await fs.getDoc(env, 'memberships/ana__founders-pass')).status, 'refunded');
+  assert.equal((await access('ana')).pass, null);
+});
+
+test('19. unpublished or removed product stays downloadable for owners only', async () => {
+  await buy('ana', ['ember-restaurant']);
+  fs.put('catalog/ember-restaurant', { hidden: true, files: [{ key: 'products/ember/e.zip', name: 'e.zip' }] }); clearCatalog();
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 200);
+  assert.equal((await call('/checkout', { user: 'ben', body: { items: ['ember-restaurant'] } })).status, 400, 'no longer for sale');
+  // Removed from the catalogue file entirely, files still stored:
+  fs.put('catalog/old-theme', { title: 'Old theme', files: [{ key: 'k', name: 'f' }] }); clearCatalog();
+  fs.put('users/ana/purchases/old-theme', { title: 'Old theme', orderId: 'X' });
+  assert.equal((await dl('ana', 'old-theme')).status, 200);
+  assert.equal((await dl('ben', 'old-theme')).status, 403);
+});
+
+test('suspended accounts cannot check out, download or unlock', async () => {
+  await buy('ana', ['ember-restaurant']);
+  fs.put('users/ana', { email: 'ana@mail.com', suspended: true });
+  assert.equal((await call('/checkout', { user: 'ana', body: { items: ['atlas-travel'] } })).status, 403);
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 403);
+});
+
+test('GRIT Studio is not sold until switched on in Admin; separate from the pass', async () => {
+  await buy('ana', ['founders-pass']);
+  assert.equal((await call('/checkout', { user: 'ana', body: { items: ['grit-studio'] } })).status, 400);
+  fs.put('catalog/grit-studio', { live: true }); clearCatalog();
+  const r = await buy('ana', ['grit-studio']);
+  assert.equal(r.amount, 500, 'the pass does not discount tools');
+  assert.ok(await fs.getDoc(env, 'users/ana/tools/grit-studio'));
+});
+
+test('renewal reminder is emailed once, 3 days before the end', async () => {
+  await buy('ben', ['noob-to-nerd']); emails.length = 0;
+  const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd'); m.paidUntil = new Date(Date.now() + 2 * DAY); fs.put('memberships/ben__noob-to-nerd', m);
+  await _test.renewals(env); await _test.renewals(env);
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].htmlContent, /pricing\/\?renew=noob-to-nerd/);
+});

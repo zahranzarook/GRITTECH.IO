@@ -6,6 +6,7 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
+import { pricingBody, passStrip } from './pricing-page.mjs';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -297,6 +298,7 @@ for (const c of STORE) {
       </div>
       <div class="lg:col-span-6">${media(c.media, c.icon, 'Preview soon', '', { name: c.name, controls: true })}</div>
     </section>
+    <div class="pt-10">${passStrip({ ico })}</div>
 
     <section class="py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <aside class="lg:col-span-3" aria-label="Filters">
@@ -396,12 +398,14 @@ for (const p of PRODUCTS) {
         <p class="text-lg text-softWhite/75">${esc(p.summary)}</p>
         <div class="flex items-baseline gap-3">
           <span data-price-of="${p.id}" class="font-display font-bold text-4xl ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceText(p)}</span>
-          <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">${p.price === 0 ? 'with a free account' : 'one-time · USD'}</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" data-price-note="${p.id}">${p.price === 0 ? 'with a free account' : 'one-time · USD'}</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
           ${buy}
           ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="mt-btn">Live Demo ↗</a>` : ''}
         </div>
+        <div data-access-slot="${p.id}"></div>
+        ${p.price > 0 ? passStrip({ ico }) : ''}
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
@@ -553,6 +557,10 @@ writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Y
         <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" id="co-foot">Payments are processed securely by Ziina. We never see your card.</p>
       </div>
     </section>`, extra: '  <script type="module" src="/src/checkout-page.js"></script>' }));
+
+mkdirSync('pricing', { recursive: true });
+writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, Academy courses and the Noob to Nerd membership, and GRIT tools.', route: 'market',
+  body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />` }));
 
 mkdirSync('licence', { recursive: true });
 writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
