@@ -6,6 +6,7 @@
 import { auth, db, isConfigured } from './firebase.js';
 import { notify, saveLead } from './track.js';
 import { startCheckout, checkoutPending, payApi } from './pay.js';
+import { markActive } from './idle.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
@@ -130,12 +131,14 @@ async function handleAuthSubmit(e) {
     if (authMode === 'signup') {
       if (password.length < 8) throw { code: 'auth/weak-password' };
       const name = $('a-name').value.trim();
+      markActive();
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
       await ensureProfile(cred.user, name);
       sendEmailVerification(cred.user).catch(() => {});
       payApi('/marketing/consent', { method: 'POST', body: { consent: $('a-marketing').checked, source: 'signup' } }).catch(() => {});
     } else {
+      markActive();
       await signInWithEmailAndPassword(auth, email, password);
     }
   } catch (err) {
@@ -147,6 +150,7 @@ async function handleAuthSubmit(e) {
 
 async function handleGoogle() {
   try {
+    markActive();
     await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (err) {
     showAuthError(authError(err));
@@ -919,7 +923,7 @@ function init() {
   onAuthStateChanged(auth, async user => {
     // Lets other pages know to load this member's prices (src/access-ui.js) without loading Firebase first.
     try { user ? localStorage.setItem('grit-member', '1') : localStorage.removeItem('grit-member'); } catch { /* */ }
-    if (!user) { state = EMPTY(); show('view-auth'); return; }
+    if (!user) { state = EMPTY(); show('view-auth'); if (params.has('timeout')) showAuthError('You were signed out after 15 minutes without activity. Please sign in again.'); return; }
     show('view-loading');
     state.user = user;
     if (isAdmin() && !new URLSearchParams(location.search).has('member') && !DEMO) { location.replace('/admin/'); return; }

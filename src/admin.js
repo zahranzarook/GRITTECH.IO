@@ -6,6 +6,7 @@ import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendEmailVerification } from 'firebase/auth';
 import { collection, getDocs, getDoc, doc, query, where, documentId } from 'firebase/firestore/lite';
 import { initOps } from './admin-ops.js';
+import { markActive } from './idle.js';
 import { TZ_COUNTRY } from './tz-country.js';
 import { dayKey } from './track.js';
 
@@ -283,16 +284,19 @@ function tipFor(li) {
 const authMsg = e => ({ 'auth/invalid-credential': 'Wrong email or password.', 'auth/too-many-requests': 'Too many tries. Wait a minute and try again.', 'auth/popup-closed-by-user': 'Google sign-in was closed.' })[e.code] || 'Could not sign in. Please try again.';
 $('signin-form').addEventListener('submit', async e => {
   e.preventDefault(); $('s-error').classList.add('hidden');
+  markActive();
   try { await signInWithEmailAndPassword(auth, $('s-email').value.trim(), $('s-pass').value); }
   catch (err) { $('s-error').textContent = authMsg(err); $('s-error').classList.remove('hidden'); }
 });
-$('s-google').addEventListener('click', async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { $('s-error').textContent = authMsg(err); $('s-error').classList.remove('hidden'); } });
+$('s-google').addEventListener('click', async () => { markActive(); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { $('s-error').textContent = authMsg(err); $('s-error').classList.remove('hidden'); } });
 [$('signout'), $('signout2')].forEach(b => b.addEventListener('click', () => DEMO ? location.assign('/admin/') : signOut(auth)));
 $('resend').addEventListener('click', async () => { try { await sendEmailVerification(auth.currentUser); toast('Verification email sent. Open it, then sign in again.'); } catch { toast('Could not send. Try again in a minute.'); } });
 
 if (DEMO) { $('who').textContent = 'demo'; initOps({ user: null, role: 'owner', toast, demo: true }); load(); }
 else onAuthStateChanged(auth, async user => {
-  if (!user) { show('signin'); return; }
+  // Lets src/idle.js sign staff out after 15 idle minutes too.
+  try { user ? localStorage.setItem('grit-member', '1') : localStorage.removeItem('grit-member'); } catch { /* */ }
+  if (!user) { show('signin'); if (new URLSearchParams(location.search).has('timeout')) { $('s-error').textContent = 'Signed out after 15 minutes without activity.'; $('s-error').classList.remove('hidden'); } return; }
   if (!user.emailVerified) await user.reload().catch(() => {});
   $('who').textContent = user.email;
   // Team members added in Settings get a role; @grittech.io accounts are the owner.
