@@ -37,3 +37,19 @@ export async function leaveConsumerLists(env, email) {
   await upsertContact(env, email, { unlinkListIds: CONSUMER_LISTS, blacklisted: true });
   return true;
 }
+
+// Interest lists by tag (e.g. "GRIT Office"): found by name, or created next to the Launches list.
+const listCache = {};
+export async function listByName(env, name) {
+  if (!env.BREVO_API_KEY) return null;
+  if (listCache[name]) return listCache[name];
+  for (let offset = 0; offset < 1000; offset += 50) {
+    const page = await brevo(env, `/contacts/lists?limit=50&offset=${offset}`, 'GET');
+    const hit = (page?.lists || []).find(l => l.name.toLowerCase() === name.toLowerCase());
+    if (hit) return (listCache[name] = hit.id);
+    if ((page?.lists || []).length < 50) break;
+  }
+  const launches = await brevo(env, `/contacts/lists/${LISTS.launches}`, 'GET');
+  const made = await brevo(env, '/contacts/lists', 'POST', { name, folderId: launches.folderId });
+  return (listCache[name] = made.id);
+}
