@@ -279,3 +279,25 @@ export const TOOLS = [
     ],
     idealFor: 'YouTubers, reel makers, podcasters and social media teams.' },
 ];
+
+// Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
+// the pass never includes Academy or Tools, and memberships never include the pass.
+// kind 'pass' = one payment, keeps a snapshot of the Market at purchase time.
+// kind 'monthly' = paid 30 days at a time (Ziina has no auto-renew yet), with a reminder email before it ends.
+// soon: true = shown but not sold until switched on in Admin (catalog/{id}.live).
+export const PASS_NEW_PRICE = 4.99;
+export const PLANS = [
+  { id: 'founders-pass', kind: 'pass', area: 'market', title: 'GRIT Founder\'s Pass', price: 49,
+    line: 'Everything in GRIT Market today. One payment. Yours for life.',
+    points: ['Every eligible Market product available today', 'Yours for life, re-download any time', `New releases for $${PASS_NEW_PRICE} each`, 'One payment, no subscription'] },
+  { id: 'noob-to-nerd', kind: 'monthly', area: 'academy', title: 'Noob to Nerd membership', price: 15, days: 30, allowance: { themes: 5, ui: 5 }, soon: true,
+    line: 'Learn, build and grow with GRIT.',
+    points: ['The full Noob to Nerd programme', 'All free Academy lessons', 'Progress tracking and student resources', '5 website themes + 5 UI kits to unlock every month'] },
+  { id: 'grit-studio', kind: 'monthly', area: 'tools', title: 'GRIT Studio', price: 5, days: 30, soon: true,
+    line: 'The creator toolkit, in your browser.',
+    points: ['Background remover', 'Captions and subtitles', 'One-click campaigns', 'Export in every format'] },
+];
+
+// Paid Academy courses (one payment, lifetime access). Empty until the first course launches.
+// { id, title, price, lessons, blurb }
+export const COURSES = [];

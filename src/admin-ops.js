@@ -7,7 +7,7 @@ import { db } from './firebase.js';
 import {
   collection, collectionGroup, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, documentId, serverTimestamp, arrayUnion,
 } from 'firebase/firestore/lite';
-import { PRODUCTS, STORE } from './data.js';
+import { PRODUCTS, STORE, PLANS } from './data.js';
 import { payApi, PAY_API } from './pay.js';
 import { dayKey } from './track.js';
 
@@ -65,13 +65,14 @@ const LOAD = {
   users: async () => (await getDocs(collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toD(b.createdAt) || 0) - (toD(a.createdAt) || 0)),
   tickets: async () => (await getDocs(collectionGroup(db, 'tickets'))).docs.map(d => ({ id: d.id, uid: d.ref.parent.parent.id, ...d.data() })).sort((a, b) => (toD(b.updatedAt || b.createdAt) || 0) - (toD(a.updatedAt || a.createdAt) || 0)),
   events: async () => Object.fromEntries((await getDocs(query(collection(db, 'events'), where(documentId(), '>=', days(180)[0])))).docs.map(d => [d.id, d.data()])),
+  memberships: async () => (await getDocs(collection(db, 'memberships'))).docs.map(d => ({ id: d.id, ...d.data() })),
   catalog: async () => Object.fromEntries((await getDocs(collection(db, 'catalog'))).docs.map(d => [d.id, d.data()])),
   config: async () => { const [a, p] = await Promise.all(['alerts', 'payments'].map(n => getDoc(doc(db, 'config', n)).then(s => s.data() || {}).catch(() => ({})))); return { alerts: { newOrder: true, daily: true, weekly: true, ...a }, payments: { live: false, ...p } }; },
   team: async () => (await getDocs(collection(db, 'team'))).docs.map(d => ({ id: d.id, ...d.data() })),
 };
 const NEEDS = {
-  orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders'], support: ['tickets', 'users'],
-  products: ['catalog', 'events', 'orders'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
+  orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'],
+  products: ['catalog', 'events', 'orders', 'memberships'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
 };
 async function need(names, fresh = false) {
   await Promise.all(names.map(async n => {
@@ -186,7 +187,7 @@ function customersView() {
   (S.data.orders || []).filter(o => o.uid && o.status === 'paid' && !o.test).forEach(o => { spent[o.uid] = (spent[o.uid] || 0) + o.amount - (o.refunded || 0); count[o.uid] = (count[o.uid] || 0) + 1; });
   const q = S.ui.cq.toLowerCase();
   const list = users.filter(u => !q || `${u.name} ${u.email}`.toLowerCase().includes(q));
-  const rows = list.slice(0, 500).map(u => `<tr data-open="${esc(u.id)}" tabindex="0"><td>${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${st(u.plan === 'pro' ? 'ok' : 'free', u.plan === 'pro' ? 'Pro' : 'Free')}</td><td>${when(u.createdAt).split(',')[0]}</td><td class="font-mono">${fmt(count[u.id] || 0)}</td><td class="font-mono text-softWhite">${usd(spent[u.id] || 0)}</td></tr>`);
+  const rows = list.slice(0, 500).map(u => `<tr data-open="${esc(u.id)}" tabindex="0"><td>${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${(() => { const ms = (S.data.memberships || []).filter(m => m.uid === u.id); const pass = ms.some(m => m.plan === 'founders-pass' && m.status === 'active'); const noob = ms.some(m => m.plan === 'noob-to-nerd' && ['active', 'cancelled'].includes(m.status) && toD(m.paidUntil) > new Date()); return [pass && st('ok', 'Pass'), noob && st('ok', 'N2N'), u.plan === 'pro' && st('ok', 'Pro')].filter(Boolean).join(' ') || st('free', 'Free'); })()}${u.suspended ? ' ' + st('down', 'Hold') : ''}</td><td>${when(u.createdAt).split(',')[0]}</td><td class="font-mono">${fmt(count[u.id] || 0)}</td><td class="font-mono text-softWhite">${usd(spent[u.id] || 0)}</td></tr>`);
   const c = S.ui.customer && users.find(u => u.id === S.ui.customer);
   return head('Customers', `${fmt(users.length)} members`, btn('reload', 'Refresh') + btn('xlsx-customers', 'Export to Excel', 'mt-btn--primary'))
     + `<div class="grid grid-cols-1 xl:grid-cols-5 gap-3"><div class="xl:col-span-3">${plate('Members', 'Click a member to see their purchases, downloads and support requests.',
@@ -200,11 +201,16 @@ function customerCard(u, spent) {
   return plate(esc(u.name || u.email), `${esc(u.email)} · joined ${when(u.createdAt)} · spent ${usd(spent)}`, !d ? '<p class="text-sm text-industrialSage">Loading…</p>' : `
     <div class="space-y-5">
       ${can('manager') ? `<div class="flex flex-wrap items-end gap-2"><label class="text-xs text-industrialSage">Plan<select class="mt-input ad-mini mt-1" data-change="plan" data-id="${esc(u.id)}"><option value="free" ${u.plan !== 'pro' ? 'selected' : ''}>Free member</option><option value="pro" ${u.plan === 'pro' ? 'selected' : ''}>Academy Pro</option></select></label>
-        <label class="text-xs text-industrialSage">Give a product<select class="mt-input ad-mini mt-1" id="ops-grant">${PRODUCTS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>${btn('grant', 'Give', '', `data-id="${esc(u.id)}"`)}</div>` : ''}
-      <div><span class="mt-label block mb-2">Purchases</span>${list(d.purchases, p => `<li class="text-sm flex justify-between gap-3"><span>${esc(p.title)}</span><span class="font-mono text-xs text-industrialSage">${when(p.purchasedAt).split(',')[0]} · $${esc(p.price)}</span></li>`)}</div>
+        <label class="text-xs text-industrialSage">Give a product<select class="mt-input ad-mini mt-1" id="ops-grant">${PLANS.map(p => `<option value="${p.id}">${esc(p.title)}${p.kind === 'monthly' ? ' (30 days)' : ''}</option>`).join('')}${PRODUCTS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>${btn('grant', 'Give', '', `data-id="${esc(u.id)}"`)}</div>` : ''}
+      <div><span class="mt-label block mb-2">Plans</span>${list(d.memberships, m => `<li class="text-sm flex flex-wrap justify-between items-center gap-2"><span>${esc(PLANS.find(p => p.id === m.plan)?.title || m.plan)} ${st(m.status === 'active' ? 'ok' : m.status, m.status)}</span>
+          <span class="font-mono text-xs text-industrialSage">${m.kind === 'pass' ? `since ${when(m.purchasedAt).split(',')[0]} · ${(m.products || []).length} products` : `paid until ${when(m.paidUntil).split(',')[0]}`}</span>
+          ${m.kind === 'monthly' && can('manager') ? `<span class="flex gap-1">${btn('plan-fix', '+30 days', '', `data-id="${esc(u.id)}/${m.plan}" data-val="extend"`)}${btn('plan-fix', 'End now', '', `data-id="${esc(u.id)}/${m.plan}" data-val="end"`)}</span>` : ''}</li>`)}</div>
+      ${d.unlocks?.length ? `<div><span class="mt-label block mb-2">Unlocked with Noob to Nerd</span>${list(d.unlocks, x => `<li class="text-sm flex justify-between gap-3"><span>${esc(x.title)}</span><span class="font-mono text-xs text-industrialSage">${when(x.unlockedAt).split(',')[0]}</span></li>`)}</div>` : ''}
+      <div><span class="mt-label block mb-2">Purchases</span>${list(d.purchases, p => `<li class="text-sm flex justify-between gap-3"><span>${esc(p.title)}</span><span class="font-mono text-xs text-industrialSage">${when(p.purchasedAt).split(',')[0]} · ${p.source === 'founders-pass' ? 'Pass' : '$' + esc(p.price)}</span></li>`)}</div>
       <div><span class="mt-label block mb-2">Downloads</span>${list(d.downloads?.slice(0, 15), x => `<li class="text-sm flex justify-between gap-3"><span>${esc(x.file)}</span><span class="font-mono text-xs text-industrialSage">${when(x.downloadedAt)}</span></li>`)}</div>
       <div><span class="mt-label block mb-2">Support requests</span>${list(d.tickets, t => `<li class="text-sm flex justify-between gap-3"><span>${esc(t.subject)}</span>${st(t.status)}</li>`)}</div>
       ${can('manager') ? `<label class="block text-xs text-industrialSage">Private note<textarea class="mt-input !text-sm mt-1" rows="2" data-unote="${esc(u.id)}">${esc(u.note || '')}</textarea></label>${btn('save-unote', 'Save note', '', `data-id="${esc(u.id)}"`)}` : ''}
+      ${can('manager') ? `<div class="flex items-center gap-3">${u.suspended ? st('down', 'On hold') : ''}${btn('suspend', u.suspended ? 'Release account' : 'Put account on hold', '', `data-id="${esc(u.id)}/${u.suspended ? 'off' : 'on'}"`)}<span class="text-xs text-industrialSage">On hold: no checkout, downloads or unlocks.</span></div>` : ''}
       <a class="ad-link text-sm" href="${mailto(u.email, 'GRIT Technologies')}">Email ${esc(u.email)}</a>
     </div>`, btn('close-customer', 'Close'));
 }
@@ -212,9 +218,10 @@ async function openCustomer(uid) {
   S.ui.customer = uid; render();
   if (S.data['member_' + uid]) return;
   const sub = async n => S.demo ? DEMO.member(n) : (await getDocs(collection(db, 'users', uid, n)).catch(() => ({ docs: [] }))).docs.map(d => ({ id: d.id, ...d.data() }));
-  const [purchases, downloads, tickets] = await Promise.all([sub('purchases'), sub('downloads'), sub('tickets')]);
+  const [purchases, downloads, tickets, unlocks] = await Promise.all([sub('purchases'), sub('downloads'), sub('tickets'), S.demo ? [] : sub('unlocks')]);
   downloads.sort((a, b) => (toD(b.downloadedAt) || 0) - (toD(a.downloadedAt) || 0));
-  S.data['member_' + uid] = { purchases, downloads, tickets };
+  const memberships = (S.data.memberships || []).filter(m => m.uid === uid);
+  S.data['member_' + uid] = { purchases, downloads, tickets, unlocks, memberships };
   render();
 }
 
@@ -254,6 +261,7 @@ function productsView() {
       <td><input class="mt-input ad-mini ad-num" type="number" min="0" step="0.01" data-f="price" value="${o.price ?? p.price}" ${edit ? '' : 'disabled'} aria-label="Price" /></td>
       <td><input class="mt-input ad-mini ad-num" type="number" min="0" step="0.01" data-f="salePrice" value="${o.salePrice ?? ''}" placeholder="—" ${edit ? '' : 'disabled'} aria-label="Sale price" /></td>
       <td><label class="ad-check"><input type="checkbox" data-f="hidden" ${o.hidden ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Hidden</label></td>
+      <td><label class="ad-check" title="Included in new Founder's Passes and $4.99 for pass holders when released later"><input type="checkbox" data-f="pass" ${o.pass !== false ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Pass</label></td>
       <td class="wrap">${files.map(f => `<span class="flex items-center gap-2"><span class="text-softWhite/85">${esc(f.name)}</span><span class="text-industrialSage">${esc(f.size)}</span>${edit ? `<button type="button" class="text-industrialSage hover:text-softWhite" data-act="del-file" data-id="${p.id}" data-key="${esc(f.key)}" aria-label="Remove ${esc(f.name)}">✕</button>` : ''}</span>`).join('') || (p.price > 0 || p.id === 'starter-prompts' ? '<span style="color:var(--ad-down)">No file yet</span>' : '—')}
         ${edit ? `<label class="mt-btn mt-btn--sm mt-1 cursor-pointer">Upload<input type="file" class="hidden" data-upload="${p.id}" /></label>` : ''}</td>
       <td class="font-mono">${fmt(views[p.id])}</td><td class="font-mono">${fmt(carts[p.id])}</td><td class="font-mono">${fmt(sold[p.id])}</td><td class="font-mono text-softWhite">${usd(earned[p.id])}</td>
@@ -261,7 +269,24 @@ function productsView() {
   });
   return head('Products', `Store catalogue · sales for the last ${range()} days`, btn('reload', 'Refresh') + btn('xlsx-products', 'Export to Excel', 'mt-btn--primary'))
     + plate('Prices, sales and files', 'A sale price shows with the old price struck through. Hidden products can\'t be bought. Buyers download the files you upload here (private, 15-minute links). To add a brand-new product page, ask for it to be added to the catalogue.',
-      table(['Product', 'Price $', 'Sale $', 'Visible', 'Files', 'Views', 'Carts', 'Sold', 'Revenue', ''], rows));
+      table(['Product', 'Price $', 'Sale $', 'Visible', 'Pass', 'Files', 'Views', 'Carts', 'Sold', 'Revenue', ''], rows))
+    + plansPlate(cat, edit);
+}
+// Plans: price and whether it's on sale. The Founder's Pass sells while "Selling" is on; Noob to Nerd and
+// GRIT Studio stay "Opening soon" on the site until switched on here.
+function plansPlate(cat, edit) {
+  const mem = S.data.memberships || [];
+  const rows = PLANS.map(pl => {
+    const o = cat[pl.id] || {};
+    const selling = pl.soon ? !!o.live : !o.hidden;
+    const active = mem.filter(m => m.plan === pl.id && (pl.kind === 'pass' ? m.status === 'active' : ['active', 'cancelled'].includes(m.status) && toD(m.paidUntil) > new Date())).length;
+    return `<tr data-plrow="${pl.id}"><td class="wrap"><b class="text-softWhite">${esc(pl.title)}</b><span class="block text-industrialSage">${pl.kind === 'pass' ? 'One payment' : 'Per 30 days'}</span></td>
+      <td><input class="mt-input ad-mini ad-num" type="number" min="2" step="0.01" data-f="price" value="${o.price ?? pl.price}" ${edit ? '' : 'disabled'} aria-label="Price" /></td>
+      <td><label class="ad-check"><input type="checkbox" data-f="selling" ${selling ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Selling</label></td>
+      <td class="font-mono text-softWhite">${fmt(active)}</td><td>${edit ? btn('save-plan', 'Save', 'mt-btn--primary', `data-id="${pl.id}"`) : ''}</td></tr>`;
+  });
+  return plate('Plans', 'Founder\'s Pass: new passes include every product ticked "Pass" and not hidden; pass holders pay $4.99 for "Pass" products released after their purchase. Monthly plans are paid 30 days at a time; members get a renewal email 3 days before the end.',
+    table(['Plan', 'Price $', 'On sale', 'Active', ''], rows));
 }
 
 // ---------------------------------------------------------------- Marketing
@@ -453,9 +478,26 @@ async function act(a, el) {
     if (price === '' || +price < 0 || (sale !== '' && +sale < 0)) { toast('Enter a price of 0 or more.'); return; }
     if (sale !== '' && +sale >= +price) { toast('The sale price should be lower than the price.'); return; }
     if (+price > 0 && +price < 2 || sale !== '' && +sale > 0 && +sale < 2) { toast('Card payments start at $2 (or set 0 for free).'); return; }
-    const data = { price: +price, salePrice: sale === '' ? null : +sale, hidden, updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
+    const data = { price: +price, salePrice: sale === '' ? null : +sale, hidden, pass: row.querySelector('[data-f=pass]').checked, updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
     if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${p.title} saved. The site shows it within a minute.`)) S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data };
     return;
+  }
+  if (a === 'save-plan') {
+    const row = document.querySelector(`[data-plrow="${id}"]`), pl = PLANS.find(x => x.id === id);
+    const price = +row.querySelector('[data-f=price]').value, selling = row.querySelector('[data-f=selling]').checked;
+    if (!(price >= 2)) { toast('Plans start at $2.'); return; }
+    const data = { price, ...(pl.soon ? { live: selling } : { hidden: !selling }), updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
+    if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${pl.title} saved.`)) S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data };
+    return;
+  }
+  if (a === 'plan-fix' || a === 'suspend') {
+    const [uid, x] = id.split('/'); el.disabled = true;
+    try {
+      if (!S.demo) await payApi(a === 'suspend' ? '/admin/suspend' : '/admin/membership', { method: 'POST', body: a === 'suspend' ? { uid, suspended: x === 'on' } : { uid, plan: x, action: el.dataset.val, days: 30 } });
+      toast(a === 'suspend' ? (x === 'on' ? 'Account on hold.' : 'Account released.') : el.dataset.val === 'end' ? 'Plan ended.' : '30 days added.');
+      const u = S.data.users.find(m => m.id === uid); if (u && a === 'suspend') u.suspended = x === 'on';
+      delete S.data['member_' + uid]; S.data.memberships = await LOAD.memberships().catch(() => S.data.memberships); return openCustomer(uid);
+    } catch (e) { toast(e.message); el.disabled = false; return; }
   }
   if (a === 'del-file') {
     if (!confirmTwice(el, 'Confirm remove')) return;
@@ -584,6 +626,11 @@ const DEMO = (() => {
   });
   return {
     orders: () => orders, users: () => users, leads: () => leads, tickets: () => tickets, events: () => events,
+    memberships: () => [
+      { id: 'u1__founders-pass', uid: 'u1', plan: 'founders-pass', kind: 'pass', status: 'active', purchasedAt: ago(9), products: PRODUCTS.filter(p => p.price > 0).map(p => p.id) },
+      { id: 'u3__noob-to-nerd', uid: 'u3', plan: 'noob-to-nerd', kind: 'monthly', status: 'active', anchor: ago(12), paidUntil: ago(-18) },
+      { id: 'u5__noob-to-nerd', uid: 'u5', plan: 'noob-to-nerd', kind: 'monthly', status: 'cancelled', anchor: ago(25), paidUntil: ago(-5) },
+    ],
     catalog: () => ({ 'grit-ui-bundle': { files: [{ key: 'products/grit-ui-bundle/grit-ui-bundle-v1.zip', name: 'grit-ui-bundle-v1.zip', size: '48.2 MB' }] }, 'ember-restaurant': { salePrice: 7.99, files: [{ key: 'k', name: 'ember-salt-theme.zip', size: '12.4 MB' }] } }),
     config: () => ({ alerts: { newOrder: true, daily: true, weekly: true }, payments: { live: false } }),
     team: () => [{ id: 'sales@example.com', name: 'Sales helper', role: 'sales', addedAt: ago(3) }],

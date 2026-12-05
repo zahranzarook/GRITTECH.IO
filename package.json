@@ -8,7 +8,8 @@
     "dev": "node scripts/protect-demos.mjs && node scripts/build-pages.mjs && vite",
     "build": "node scripts/build-pages.mjs && node scripts/protect-demos.mjs && vite build && node scripts/media-cdn.mjs",
     "bundle:ui": "node tools/build-ui-bundle.mjs && cd tools && python3 figma_export.py elements",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pay": "node --import ./workers/pay/test/loader.mjs --test workers/pay/test/scenarios.test.mjs"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",

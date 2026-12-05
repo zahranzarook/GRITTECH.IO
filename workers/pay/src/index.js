@@ -6,6 +6,11 @@
 //   POST /checkout        (member)   cart -> order -> Ziina payment page (prices are checked here, never trusted from the browser)
 //   GET  /order/:id                  order status; also confirms the payment with Ziina, so it works without webhooks
 //   POST /webhook                    Ziina events (HMAC + IP checked)
+//   GET  /me/access       (member)   owned products, customer prices, pass, plans and allowance
+//   POST /unlock          (member)   unlock a product with the Noob to Nerd allowance
+//   POST /plan/cancel     (member)   stop / restart renewal reminders for a monthly plan
+//   POST /admin/membership           extend or end a member's plan  (owner, manager)
+//   POST /admin/suspend              put an account on hold / release it (owner, manager)
 //   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
 //   POST /download        (member)   short-lived link to a file the member owns
 //   GET  /file?...                   streams the file (signed link, 15 minutes)
@@ -16,10 +21,11 @@
 //   POST /admin/grant                give a product to a member (owner, manager)
 //   POST /admin/summary              email the summary now      (owner, manager)
 //   cron                             daily / weekly summary email
-import { PRODUCTS, STORE } from '../../../src/data.js';
+import { PRODUCTS, STORE, PLANS, PASS_NEW_PRICE } from '../../../src/data.js';
+import { catalog, clearCatalog, passSnapshot, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
-import { upsertContact, leaveConsumerLists, listByName, LISTS, BOUGHT_LIST } from './brevo.js';
+import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
@@ -46,21 +52,6 @@ async function hmacHex(secret, text) {
 }
 const sameHex = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-// Catalogue = src/data.js + admin changes in Firestore catalog/{id} (price, salePrice, hidden, files, version).
-let catCache = { at: 0, map: {} };
-async function catalog(env) {
-  if (Date.now() - catCache.at < 30e3) return catCache.map;
-  const over = Object.fromEntries((await listDocs(env, 'catalog')).map(d => [d.id, d]));
-  const map = {};
-  for (const p of PRODUCTS) {
-    const o = over[p.id] || {};
-    const price = o.salePrice ?? o.price ?? p.price;
-    map[p.id] = { id: p.id, title: p.title, cat: p.cat, category: catName(p.cat), price, hidden: !!o.hidden || !!p.placeholder && !o.files?.length && price > 0,
-      version: o.version || p.version || '1.0', files: o.files || [] };
-  }
-  catCache = { at: Date.now(), map };
-  return map;
-}
 const config = async (env, name, defaults) => ({ ...defaults, ...((await getDoc(env, `config/${name}`).catch(() => null)) || {}) });
 
 async function ziina(env, path, init = {}) {
@@ -80,12 +71,31 @@ async function fulfil(env, order, intent) {
   const writes = [setW(env, `orders/${order.id}`, { status: 'paid', paidAt: now, ziinaFee: intent?.fee_amount ?? null }, { merge: true, precondition: { updateTime: order.updateTime } })];
   const inc = [[['orders'], 1], [['revenue'], order.amount]];
   if (order.uid) {
+    const owned = new Set((await listDocs(env, `users/${order.uid}/purchases`)).map(d => d.id));
+    const purchaseW = (pid, p, price, source) => setW(env, `users/${order.uid}/purchases/${pid}`, {
+      title: p.title || pid, category: p.category || '', price, licence: 'Commercial', licenceKey: licenceKey(),
+      version: p.version || '1.0', purchasedAt: now, invoiceId: order.id, orderId: order.id, source });
     for (const it of order.items) {
-      const p = cat[it.id] || {};
-      writes.push(setW(env, `users/${order.uid}/purchases/${it.id}`, {
-        title: it.title, category: it.category || p.category || '', price: it.price / 100, licence: 'Commercial', licenceKey: licenceKey(),
-        version: p.version || '1.0', purchasedAt: now, invoiceId: order.id, orderId: order.id,
-      }));
+      const kind = it.kind || 'product', p = cat[it.id] || {};
+      if (kind === 'product') { writes.push(purchaseW(it.id, { ...p, title: it.title, category: it.category || p.category }, it.price / 100, order.kind === 'grant' ? 'grant' : 'purchase')); owned.add(it.id); }
+      else if (kind === 'course') writes.push(setW(env, `users/${order.uid}/enrollments/${it.id}`, { title: it.title, progress: 0, purchasedAt: now, orderId: order.id, price: it.price / 100 }));
+      else if (kind === 'pass') {
+        const snap = order.passSnapshot || passSnapshot(cat);
+        const added = snap.filter(pid => !owned.has(pid));
+        for (const pid of added) { writes.push(purchaseW(pid, cat[pid] || {}, 0, 'founders-pass')); owned.add(pid); }
+        writes.push(setW(env, `memberships/${order.uid}__${PASS}`, { uid: order.uid, email: order.email || '', name: order.name || '', plan: PASS, kind: 'pass',
+          status: 'active', orderId: order.id, purchasedAt: now, products: snap, added, price: it.price / 100 }));
+      } else if (kind === 'monthly') {
+        const pl = PLANS.find(x => x.id === it.id) || { days: 30, title: it.title };
+        const m = await getDoc(env, `memberships/${order.uid}__${it.id}`);
+        const cont = isPaid(m, +now);
+        const paidUntil = new Date(+(cont ? new Date(m.paidUntil) : now) + (pl.days || 30) * DAY);
+        writes.push(setW(env, `memberships/${order.uid}__${it.id}`, { uid: order.uid, email: order.email || '', name: order.name || '', plan: it.id, kind: 'monthly',
+          status: 'active', anchor: cont ? new Date(m.anchor) : now, paidUntil, lastOrder: order.id, orders: [...(m?.orders || []), order.id].slice(-36),
+          price: it.price / 100, createdAt: m?.createdAt ? new Date(m.createdAt) : now, updatedAt: now }));
+        writes.push(setW(env, `users/${order.uid}/subscriptions/${it.id}`, { name: pl.title, plan: 'Monthly', price: it.price / 100, period: '30 days', renewsAt: paidUntil, status: 'Active' }));
+        if (pl.area === 'tools') writes.push(setW(env, `users/${order.uid}/tools/${it.id}`, { name: pl.title, icon: 'i-studio', kind: 'subscription', status: 'Active', plan: 'Monthly', price: it.price / 100, renewsAt: paidUntil }));
+      }
       inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
     }
     writes.push(setW(env, `users/${order.uid}/invoices/${order.id}`, {
@@ -96,12 +106,20 @@ async function fulfil(env, order, intent) {
   writes.push(incW(env, `events/${day}`, inc));
   try { await commit(env, writes); }
   catch (e) { if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED') return { ...order, status: 'paid' }; throw e; } // already confirmed by the other path
+  if (order.uid && order.email && order.kind !== 'grant') {
+    const has = k => order.items.some(i => (i.kind || 'product') === k);
+    const lines = [`Thanks${order.name ? ', ' + order.name.split(' ')[0] : ''}! Your payment of $${(order.amount / 100).toFixed(2)} is confirmed (order ${order.id}).`,
+      order.items.map(i => `• ${i.title}`).join('<br>'),
+      ...(has('pass') ? [`Your Founder's Pass products are in My Purchases now. New releases are $${PASS_NEW_PRICE} for you, applied automatically when you're signed in.`] : []),
+      ...(has('monthly') ? ['Your plan is paid for 30 days. We\'ll email you a few days before it ends so you can renew in one click.'] : [])];
+    await sendEmail(env, { to: order.email, name: order.name, subject: `Your GRIT order ${order.id}`, html: emailHtml({ title: 'Payment confirmed', lines, button: 'Open my account', url: `${env.SITE}/account/` }) }).catch(e => console.warn('receipt email failed', e.message));
+  }
   // Marketing: only buyers who opted in are added to Brevo, to their Bought lists.
   if (order.uid && order.email) {
     try {
       const u = await getDoc(env, `users/${order.uid}`);
       if (u?.marketing?.consent) {
-        const lists = [...new Set(order.items.map(i => BOUGHT_LIST[i.category || (cat[i.id] || {}).category]).filter(Boolean))];
+        const lists = [...new Set(order.items.map(i => BOUGHT_LIST[(cat[i.id] || {}).cat]).filter(Boolean))];
         await upsertContact(env, order.email, { name: order.name || '', listIds: lists, unlinkListIds: [LISTS.freeMembers] });
       }
     } catch (e) { console.warn('brevo sync failed', e.message); }
@@ -157,6 +175,128 @@ async function waitlist(req, env) {
   return json(req, { ok: true, tag });
 }
 
+// ---------------------------------------------------------------- access (member)
+const del = (env, path) => ({ delete: `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` });
+
+// Full refund: take back what this order gave. Only items that came from this order are removed.
+async function revokeOrder(env, order) {
+  if (!order.uid) return;
+  const now = new Date(), writes = [];
+  for (const it of order.items) {
+    const kind = it.kind || 'product';
+    if (kind === 'product' || kind === 'course') {
+      const path = `users/${order.uid}/${kind === 'course' ? 'enrollments' : 'purchases'}/${it.id}`;
+      const cur = await getDoc(env, path);
+      if (cur?.orderId === order.id) writes.push(del(env, path));
+    } else if (kind === 'pass') {
+      const m = await getDoc(env, `memberships/${order.uid}__${PASS}`);
+      if (m?.orderId !== order.id) continue;
+      for (const pid of m.added || []) {
+        const cur = await getDoc(env, `users/${order.uid}/purchases/${pid}`);
+        if (cur?.orderId === order.id && cur.source === 'founders-pass') writes.push(del(env, `users/${order.uid}/purchases/${pid}`));
+      }
+      writes.push(setW(env, `memberships/${order.uid}__${PASS}`, { status: 'refunded', refundedAt: now }, { merge: true }));
+    } else if (kind === 'monthly') {
+      const m = await getDoc(env, `memberships/${order.uid}__${it.id}`);
+      if (!m) continue;
+      const days = PLANS.find(x => x.id === it.id)?.days || 30;
+      const paidUntil = new Date(Math.max(+now, +new Date(m.paidUntil) - days * DAY));
+      const over = +paidUntil <= +now;
+      writes.push(setW(env, `memberships/${order.uid}__${it.id}`, { paidUntil, status: over ? 'refunded' : m.status, updatedAt: now }, { merge: true }));
+      writes.push(setW(env, `users/${order.uid}/subscriptions/${it.id}`, { renewsAt: paidUntil, status: over ? 'Refunded' : 'Active' }, { merge: true }));
+    }
+  }
+  if (writes.length) await commit(env, writes);
+}
+
+// What the signed-in member has, and the price they'd pay for every Market product.
+async function myAccess(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return fail(req, 'Please sign in.', 401);
+  const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
+  const prices = {};
+  for (const p of Object.values(cat)) {
+    if (p.kind !== 'product' && p.kind !== 'pass' && p.kind !== 'course') continue;
+    const pr = priceFor(p, ent);
+    if (pr === 'owned' || pr !== p.price) prices[p.id] = pr;
+  }
+  const lim = ent.allowance?.limit || {};
+  return json(req, {
+    suspended: ent.suspended, newPrice: PASS_NEW_PRICE, prices,
+    unlocked: ent.noob ? [...ent.unlocked] : [],
+    pass: ent.pass ? { since: ent.pass.purchasedAt, count: ent.snapshot.size } : null,
+    plans: Object.fromEntries(Object.values(ent.plans).filter(m => m.kind === 'monthly').map(m => [m.plan, { status: m.status, paidUntil: m.paidUntil, paid: isPaid(m) }])),
+    allowance: ent.allowance ? { resetsAt: ent.allowance.end, themes: { used: ent.allowance.used.themes.length, limit: lim.themes }, ui: { used: ent.allowance.used.ui.length, limit: lim.ui } } : null,
+  });
+}
+
+// Noob to Nerd: unlock one product with this cycle's allowance. Counts unique products; atomic, so parallel
+// clicks or other browsers can't go over the limit.
+async function unlock(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return fail(req, 'Please sign in.', 401);
+  const { productId } = await req.json().catch(() => ({}));
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, 20 + Math.random() * 80 * attempt));
+    const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
+    if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
+    const p = cat[productId];
+    if (!p || p.kind !== 'product' || p.hidden) return fail(req, 'This product is not available right now.', 404);
+    if (ent.owned.has(p.id)) return json(req, { ok: true, owned: true });
+    if (!p.allowance) return fail(req, 'This product isn\'t part of the Noob to Nerd allowance.');
+    if (!ent.noob) return fail(req, 'Unlocking needs an active Noob to Nerd membership.', 403);
+    if (ent.unlocked.has(p.id)) return json(req, { ok: true, already: true });
+    const a = ent.allowance, bucket = p.allowance, used = a.used[bucket], limit = a.limit[bucket];
+    if (used.length >= limit) return fail(req, `You've unlocked all ${limit} ${ALLOWANCE_NAMES[bucket]} for this cycle. More on ${new Date(a.end).toDateString()}.`, 409);
+    const now = new Date();
+    try {
+      await commit(env, [
+        setW(env, `users/${user.uid}/allowances/${a.key}`, { themes: a.used.themes, ui: a.used.ui, [bucket]: [...used, p.id], cycleStart: a.start, cycleEnd: a.end, updatedAt: now },
+          { precondition: a.doc ? { updateTime: a.doc.updateTime } : { exists: false } }),
+        setW(env, `users/${user.uid}/unlocks/${p.id}`, { title: p.title, category: p.category, allowance: bucket, cycle: a.key, plan: NOOB, unlockedAt: now }),
+      ]);
+      return json(req, { ok: true, left: limit - used.length - 1 });
+    } catch (e) { if (e.code !== 'FAILED_PRECONDITION' && e.code !== 'ABORTED' && e.code !== 'ALREADY_EXISTS') throw e; }
+  }
+  return fail(req, 'Please try again.', 409);
+}
+
+// Monthly plans: 'cancel' stops reminders (access stays until the paid date); 'resume' turns them back on.
+async function planCancel(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return fail(req, 'Please sign in.', 401);
+  const { plan, resume } = await req.json().catch(() => ({}));
+  const m = await getDoc(env, `memberships/${user.uid}__${plan}`);
+  if (!m || m.kind !== 'monthly' || !isPaid(m)) return fail(req, 'No active plan to change.', 404);
+  const status = resume ? 'active' : 'cancelled';
+  await commit(env, [
+    setW(env, `memberships/${user.uid}__${plan}`, { status, updatedAt: new Date() }, { merge: true }),
+    setW(env, `users/${user.uid}/subscriptions/${plan}`, { status: resume ? 'Active' : 'Cancelled' }, { merge: true }),
+  ]);
+  return json(req, { ok: true, status, paidUntil: m.paidUntil });
+}
+
+// Daily: remind members 3 days before a monthly plan ends; mark ended plans as expired.
+async function renewals(env, now = Date.now()) {
+  const list = await query(env, 'memberships', [['kind', 'EQUAL', 'monthly']]);
+  let reminded = 0;
+  for (const m of list) {
+    const end = +new Date(m.paidUntil), key = new Date(end).toISOString();
+    const pl = PLANS.find(x => x.id === m.plan);
+    if (m.status === 'active' && end > now && end - now <= 3 * DAY && m.reminderFor !== key) {
+      const ok = await sendEmail(env, { to: m.email, name: m.name, subject: `Your ${pl?.title || 'GRIT plan'} ends on ${new Date(end).toDateString()}`,
+        html: emailHtml({ title: 'Time to renew', lines: [`Your ${pl?.title || 'plan'} is paid until ${new Date(end).toDateString()}.`, `Renew for another 30 days ($${m.price ?? pl?.price}) to keep your access${m.plan === NOOB ? ' and your monthly Market unlocks' : ''}. Paying early adds 30 days to the current end date.`],
+          button: 'Renew for 30 days', url: `${env.SITE}/pricing/?renew=${m.plan}` }) }).catch(() => false);
+      if (ok) { await setDoc(env, `memberships/${m.id}`, { reminderFor: key }, { merge: true }); reminded++; }
+    }
+    if (['active', 'cancelled'].includes(m.status) && end <= now) {
+      await commit(env, [setW(env, `memberships/${m.id}`, { status: 'expired', updatedAt: new Date(now) }, { merge: true }),
+        setW(env, `users/${m.uid}/subscriptions/${m.plan}`, { status: 'Ended' }, { merge: true })]);
+    }
+  }
+  return reminded;
+}
+
 // ---------------------------------------------------------------- routes
 async function checkout(req, env) {
   const user = await userFromToken(env, req);
@@ -164,21 +304,28 @@ async function checkout(req, env) {
   const body = await req.json().catch(() => ({}));
   const ids = [...new Set((body.items || []).map(String))].slice(0, 30);
   if (!ids.length) return fail(req, 'Your cart is empty.');
-  const cat = await catalog(env);
-  const owned = new Set((await listDocs(env, `users/${user.uid}/purchases`)).map(d => d.id));
+  const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
+  if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
+  // Buying the Founder's Pass: products it includes are dropped from the cart (they come with it).
+  const buyingPass = !ent.pass && ids.some(id => cat[id]?.kind === 'pass');
+  const snapshot = buyingPass ? passSnapshot(cat) : null;
+  const inPass = new Set(snapshot || []);
   const items = [];
   for (const id of ids) {
     const p = cat[id];
-    if (!p || p.hidden) return fail(req, `"${p?.title || id}" is not available right now.`);
-    if (owned.has(id)) continue; // already bought: don't charge twice
-    items.push({ id, title: p.title, category: p.category, price: cents(p.price) });
+    if (!p) return fail(req, `"${id}" is not available right now.`);
+    const price = priceFor(p, ent);
+    if (price === 'owned') continue; // already theirs: don't charge twice
+    if (buyingPass && p.kind === 'product' && inPass.has(id)) continue;
+    if (p.hidden) return fail(req, `"${p.title}" is not available right now.`);
+    items.push({ id, title: p.title, category: p.category, kind: p.kind, price: cents(price), regular: cents(p.regular ?? p.price) });
   }
   if (!items.length) return json(req, { owned: true, url: `${env.SITE}/account/#purchases` });
   const amount = items.reduce((s, i) => s + i.price, 0);
   const pay = await config(env, 'payments', { live: false });
   const id = orderId();
   const order = { uid: user.uid, email: user.email, name: user.name, items, amount, currency: 'USD', status: 'pending', kind: 'store', test: !pay.live,
-    source: String(body.source || '').slice(0, 80), createdAt: new Date() };
+    source: String(body.source || '').slice(0, 80), createdAt: new Date(), ...(snapshot ? { passSnapshot: snapshot } : {}) };
   if (amount === 0) {
     await setDoc(env, `orders/${id}`, order);
     const saved = await getDoc(env, `orders/${id}`);
@@ -222,7 +369,14 @@ async function webhook(req, env) {
   const [order] = await query(env, 'orders', [['intentId', 'EQUAL', intentId]], { limit: 1 });
   if (!order) return new Response('ok');
   if (event === 'payment_intent.status.updated') await syncWithZiina(env, order);
-  if (event === 'refund.status.updated') await setDoc(env, `orders/${order.id}`, { refundStatus: data.status, updatedAt: new Date() }, { merge: true });
+  if (event === 'refund.status.updated') {
+    await setDoc(env, `orders/${order.id}`, { refundStatus: data.status, updatedAt: new Date() }, { merge: true });
+    // A full refund made in the Ziina dashboard also removes access.
+    if (/complete/i.test(data.status || '') && order.status === 'paid' && (data.amount ?? order.amount) >= order.amount) {
+      await setDoc(env, `orders/${order.id}`, { status: 'refunded', refundedAt: new Date(), refundedBy: 'ziina' }, { merge: true });
+      await revokeOrder(env, order);
+    }
+  }
   return new Response('ok');
 }
 
@@ -232,8 +386,10 @@ async function downloadLink(req, env) {
   const { productId } = await req.json().catch(() => ({}));
   const p = (await catalog(env))[productId];
   if (!p) return fail(req, 'Product not found.', 404);
-  const owns = p.price === 0 || await getDoc(env, `users/${user.uid}/purchases/${productId}`) || await staffRole(env, user);
-  if (!owns) return fail(req, 'You don\'t own this product yet.', 403);
+  const ent = await entitlements(env, user.uid);
+  if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
+  const owns = canDownload(p, ent) || await staffRole(env, user);
+  if (!owns) return fail(req, ent.unlocked.has(productId) ? 'Your Noob to Nerd membership has ended. Renew it to download this again.' : 'You don\'t own this product yet.', 403);
   if (!p.files.length) return fail(req, 'The files for this product are being prepared. We\'ll email you when they\'re ready.', 404);
   const exp = Date.now() + 15 * 60e3;
   const links = await Promise.all(p.files.map(async f => ({ name: f.name, size: f.size,
@@ -273,8 +429,8 @@ async function admin(req, env, path) {
     const full = value === order.amount;
     const writes = [setW(env, `orders/${id}`, { status: full ? 'refunded' : 'paid', refunded: (order.refunded || 0) + value, refundStatus: r.status, refundId: r.id, refundedAt: new Date(), refundedBy: user.email }, { merge: true }),
       incW(env, `events/${dayKey()}`, [[['refunds'], value]])];
-    if (full && order.uid) for (const it of order.items) writes.push({ delete: `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${order.uid}/purchases/${it.id}` });
     await commit(env, writes);
+    if (full) await revokeOrder(env, order);
     return json(req, { ok: true, status: r.status, amount: value });
   }
 
@@ -315,7 +471,7 @@ async function admin(req, env, path) {
       files = files.filter(f => f.key !== key);
     } else return fail(req, 'Method not allowed.', 405);
     await setDoc(env, `catalog/${pid}`, { files, updatedAt: new Date(), updatedBy: user.email }, { merge: true });
-    catCache.at = 0;
+    clearCatalog();
     return json(req, { files });
   }
 
@@ -325,10 +481,41 @@ async function admin(req, env, path) {
     const p = (await catalog(env))[productId], member = await getDoc(env, `users/${uid}`);
     if (!p || !member) return fail(req, 'Member or product not found.', 404);
     const id = orderId();
-    await setDoc(env, `orders/${id}`, { uid, email: member.email, name: member.name || '', items: [{ id: p.id, title: p.title, category: p.category, price: 0 }], amount: 0, currency: 'USD',
-      status: 'pending', kind: 'grant', test: false, createdBy: user.email, createdAt: new Date() });
+    const cat = await catalog(env);
+    await setDoc(env, `orders/${id}`, { uid, email: member.email, name: member.name || '', items: [{ id: p.id, title: p.title, category: p.category, kind: p.kind, price: 0 }], amount: 0, currency: 'USD',
+      status: 'pending', kind: 'grant', test: false, createdBy: user.email, createdAt: new Date(), ...(p.kind === 'pass' ? { passSnapshot: passSnapshot(cat) } : {}) });
     await fulfil(env, await getDoc(env, `orders/${id}`));
     return json(req, { ok: true, order: id });
+  }
+
+  // Correct a member's plan by hand: add days, or end it now.
+  if (path === '/admin/membership' && req.method === 'POST') {
+    if (!can(['manager'])) return fail(req, 'Your role can\'t change plans.', 403);
+    const { uid, plan, action, days = 30 } = await req.json();
+    const m = await getDoc(env, `memberships/${uid}__${plan}`);
+    const pl = PLANS.find(x => x.id === plan);
+    if (!pl || pl.kind !== 'monthly') return fail(req, 'Unknown plan.', 404);
+    const now = new Date();
+    const n = Math.max(1, Math.min(365, +days || 30));
+    const cont = isPaid(m, +now);
+    const paidUntil = action === 'end' ? now : new Date(+(cont ? new Date(m.paidUntil) : now) + n * DAY);
+    const member = m || await getDoc(env, `users/${uid}`);
+    if (!member) return fail(req, 'Member not found.', 404);
+    await commit(env, [
+      setW(env, `memberships/${uid}__${plan}`, { uid, email: member.email || '', name: member.name || '', plan, kind: 'monthly', status: action === 'end' ? 'ended' : 'active',
+        anchor: cont ? new Date(m.anchor) : now, paidUntil, updatedAt: now, note: `${action === 'end' ? 'Ended' : `+${n} days`} by ${user.email}`, createdAt: m?.createdAt ? new Date(m.createdAt) : now }),
+      setW(env, `users/${uid}/subscriptions/${plan}`, { name: pl.title, plan: 'Monthly', price: m?.price ?? pl.price, period: '30 days', renewsAt: paidUntil, status: action === 'end' ? 'Ended' : 'Active' }),
+    ]);
+    return json(req, { ok: true, paidUntil });
+  }
+
+  // Put an account on hold (no checkout, downloads or unlocks) or release it.
+  if (path === '/admin/suspend' && req.method === 'POST') {
+    if (!can(['manager'])) return fail(req, 'Your role can\'t suspend accounts.', 403);
+    const { uid, suspended } = await req.json();
+    if (!uid || !(await getDoc(env, `users/${uid}`))) return fail(req, 'Member not found.', 404);
+    await setDoc(env, `users/${uid}`, { suspended: !!suspended, suspendedBy: user.email, suspendedAt: new Date() }, { merge: true });
+    return json(req, { ok: true, suspended: !!suspended });
   }
 
   if (path === '/admin/summary' && req.method === 'POST') {
@@ -366,6 +553,8 @@ async function health(req, env) {
   return json(req, out);
 }
 
+export const _test = { fulfil, revokeOrder, renewals };
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -376,6 +565,9 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
+      if (path === '/me/access' && req.method === 'GET') return await myAccess(req, env);
+      if (path === '/unlock' && req.method === 'POST') return await unlock(req, env);
+      if (path === '/plan/cancel' && req.method === 'POST') return await planCancel(req, env);
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
       if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
@@ -390,6 +582,7 @@ export default {
   async scheduled(event, env, ctx) {
     const alerts = await config(env, 'alerts', { daily: true, weekly: true });
     const monday = new Date().getUTCDay() === 1;
+    ctx.waitUntil(renewals(env).catch(e => console.error('renewals', e)));
     if (alerts.daily) ctx.waitUntil(sendSummary(env, 1));
     if (alerts.weekly && monday) ctx.waitUntil(sendSummary(env, 7));
   },
