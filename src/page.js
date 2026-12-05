@@ -243,7 +243,7 @@ async function applyCatalog() {
     const base = num(f.price) ?? p.price, sale = num(f.salePrice);
     const price = sale ?? base;
     if (price !== p.price || f.hidden?.booleanValue) changed = true;
-    Object.assign(p, { price, wasPrice: sale != null && sale < base ? base : undefined, hidden: !!f.hidden?.booleanValue });
+    Object.assign(p, { price, wasPrice: sale != null && sale < base ? base : undefined, hidden: !!f.hidden?.booleanValue, passOff: f.pass?.booleanValue === false });
     document.querySelectorAll(`[data-price-of="${p.id}"]`).forEach(el => {
       el.textContent = money(price);
       if (p.wasPrice) el.insertAdjacentHTML('beforeend', ` <s class="text-industrialSage text-[0.55em] font-mono">$${p.wasPrice}</s>`);
@@ -254,6 +254,13 @@ async function applyCatalog() {
   const cart = readCart(), fresh = cart.filter(c => !PRODUCTS.find(x => x.id === c.id)?.hidden).map(c => ({ ...c, price: PRODUCTS.find(x => x.id === c.id)?.price ?? c.price }));
   if (JSON.stringify(fresh) !== JSON.stringify(cart)) { writeCart(fresh); updateCartUI(); }
   if (changed && grid) renderProducts();
+  updatePassCount();
+}
+// Founder's Pass: how many products a pass bought now would include (same rule as the payments server:
+// paid, not hidden in Admin, "Pass" ticked). Coming-soon products count too.
+function updatePassCount() {
+  const n = PRODUCTS.filter(p => p.price > 0 && !p.hidden && !p.passOff).length;
+  document.querySelectorAll('[data-pass-count]').forEach(el => { el.textContent = n; });
 }
 applyCatalog().then(() => applyAccess({ toast, rerender: () => grid && renderProducts(), cart: { read: readCart, write: writeCart, update: updateCartUI } }));
 // Renewal emails link to /pricing/?renew=<plan>: put the plan in the cart and open it.

@@ -1,6 +1,6 @@
 // /pricing/: one page for all three price systems (Market, Academy, Tools), plus the Founder's Pass strip
 // used on Market pages. Buy buttons add the plan to the cart; src/page.js swaps them for the customer's status.
-import { PLANS, PASS_NEW_PRICE, PRODUCTS, TOOLS } from '../src/data.js';
+import { PLANS, PASS_NEW_PRICE, TOOLS, PRODUCTS } from '../src/data.js';
 
 const plan = id => PLANS.find(p => p.id === id);
 
@@ -18,8 +18,6 @@ export function passStrip({ ico }) {
 
 export function pricingBody({ esc, ico }) {
   const pass = plan('founders-pass'), noob = plan('noob-to-nerd'), studio = plan('grit-studio');
-  const paid = PRODUCTS.filter(p => p.price > 0);
-  const value = paid.filter(p => !p.placeholder).reduce((s, p) => s + p.price, 0);
   const office = TOOLS.find(t => t.slug === 'grit-ai-office'), nyra = TOOLS.find(t => t.slug === 'nyra');
   const list = pts => `<ul class="space-y-2.5 text-sm text-softWhite/85">${pts.map(x => `<li class="flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const planBtn = (p, label) => p.soon
@@ -61,7 +59,8 @@ export function pricingBody({ esc, ico }) {
           <p class="text-softWhite/85">${esc(pass.line)}</p>
           <div class="flex items-baseline gap-3"><span class="font-display font-bold text-5xl text-softWhite">$${pass.price}</span><span class="mt-label">one payment</span></div>
           ${list(pass.points)}
-          <p class="text-xs text-industrialSage">Includes the ${paid.length} paid products in the Market today (${paid.filter(p => p.placeholder).length} of them arriving soon), worth $${Math.round(value)}+ for the ready ones. Future releases are not included automatically: they're $${PASS_NEW_PRICE} each for you.</p>
+          <div class="mt-well px-4 py-3 flex items-center justify-between gap-3"><span class="mt-label">You'll unlock today</span><span class="font-display font-bold text-softWhite"><span data-pass-count>${PRODUCTS.filter(p => p.price > 0).length}</span> products</span></div>
+          <p class="text-xs text-industrialSage">Includes every eligible product in the Market on the day you buy. Future releases are not included automatically: they're $${PASS_NEW_PRICE} each for you.</p>
           ${planBtn(pass, `Get the Founder's Pass · $${pass.price}`)}
         </div>
       </div>
