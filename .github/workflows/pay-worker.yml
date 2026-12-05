@@ -4,6 +4,7 @@
 # Needs these GitHub secrets (Settings -> Secrets and variables -> Actions):
 #   CLOUDFLARE_API_TOKEN      Cloudflare token: "Edit Cloudflare Workers" template + Zone DNS Edit for grittech.io
 #   ZIINA_API_KEY             Ziina API key (Ziina dashboard -> Developers)
+#   BREVO_API_KEY            Brevo v3 API key (Brevo -> SSO & API keys). Optional: marketing sync is skipped without it
 #   FIREBASE_SERVICE_ACCOUNT  already there (used for hosting); needs the "Cloud Datastore User" role in Google Cloud IAM
 # Skips quietly until CLOUDFLARE_API_TOKEN is added.
 name: Deploy payments server
@@ -44,6 +45,7 @@ jobs:
         if: steps.check.outputs.go == 'yes'
         env:
           ZIINA_API_KEY: ${{ secrets.ZIINA_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           set -e
@@ -57,6 +59,7 @@ jobs:
           if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then echo "Ziina webhook registered."; else echo "::warning::Ziina webhook not registered (HTTP $code). Payments are still confirmed on the success page."; WEBHOOK_SECRET=""; fi
           node -e '
             const s = { ZIINA_API_KEY: process.env.ZIINA_API_KEY, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT, DOWNLOAD_SECRET: process.argv[1] };
+            if (process.env.BREVO_API_KEY) s.BREVO_API_KEY = process.env.BREVO_API_KEY;
             if (process.argv[2]) s.ZIINA_WEBHOOK_SECRET = process.argv[2];
             require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(s));' "$DOWNLOAD_SECRET" "$WEBHOOK_SECRET"
           npx wrangler secret bulk /tmp/secrets.json

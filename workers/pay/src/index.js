@@ -18,6 +18,7 @@
 import { PRODUCTS, STORE } from '../../../src/data.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
+import { upsertContact, leaveConsumerLists, LISTS, BOUGHT_LIST } from './brevo.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
@@ -94,6 +95,16 @@ async function fulfil(env, order, intent) {
   writes.push(incW(env, `events/${day}`, inc));
   try { await commit(env, writes); }
   catch (e) { if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED') return { ...order, status: 'paid' }; throw e; } // already confirmed by the other path
+  // Marketing: only buyers who opted in are added to Brevo, to their Bought lists.
+  if (order.uid && order.email) {
+    try {
+      const u = await getDoc(env, `users/${order.uid}`);
+      if (u?.marketing?.consent) {
+        const lists = [...new Set(order.items.map(i => BOUGHT_LIST[i.category || (cat[i.id] || {}).category]).filter(Boolean))];
+        await upsertContact(env, order.email, { name: order.name || '', listIds: lists, unlinkListIds: [LISTS.freeMembers] });
+      }
+    } catch (e) { console.warn('brevo sync failed', e.message); }
+  }
   const alerts = await config(env, 'alerts', { newOrder: true });
   if (alerts.newOrder && order.amount) {
     await notify(env, `New order ${order.id}: $${(order.amount / 100).toFixed(2)}${order.test ? ' (test)' : ''}`, {
@@ -102,6 +113,18 @@ async function fulfil(env, order, intent) {
     });
   }
   return { ...order, status: 'paid', paidAt: now };
+}
+
+// Sign-up checkbox and account toggle. Consent is stored on the user; Brevo only hears about opted-in users.
+async function marketingConsent(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return json(req, { error: 'Sign in first.' }, 401);
+  const body = await req.json().catch(() => ({}));
+  const consent = body.consent === true;
+  await setDoc(env, `users/${user.uid}`, { marketing: { consent, at: new Date(), source: body.source === 'account' ? 'account' : 'signup' } }, { merge: true });
+  if (consent) await upsertContact(env, user.email, { name: user.name, listIds: [LISTS.newSignups, LISTS.freeMembers] });
+  else await leaveConsumerLists(env, user.email);
+  return json(req, { ok: true, consent });
 }
 
 async function syncWithZiina(env, order) {
@@ -334,6 +357,7 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
+      if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
