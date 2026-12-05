@@ -559,6 +559,116 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
     </section>
     <p class="font-mono text-xs text-industrialSage">GRIT Technologies FZE LLC · Questions: <a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a></p>` }));
 
+// --- Privacy & Terms: plain-language legal pages linked from the footer ------
+const LEGAL_CONTACT = `<a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a>`;
+const legalSection = (h, paras) => `
+      <section class="space-y-3">
+        <h2 class="font-display font-bold text-xl text-softWhite">${esc(h)}</h2>
+        ${paras.map(x => `<p class="text-softWhite/80 leading-relaxed">${x}</p>`).join('')}
+      </section>`;
+const legalPage = ({ slug, title, intro, sections, updated }) => {
+  mkdirSync(slug, { recursive: true });
+  writeFileSync(`${slug}/index.html`, page({ title: `${title} — GRIT`, desc: intro, route: 'market', body: `${crumb('Company', '/#about', title)}
+    <article class="max-w-3xl space-y-10 pb-12">
+      <header class="space-y-4">
+        <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(title)}</h1>
+        <p class="text-lg text-softWhite/75">${intro}</p>
+        <p class="font-mono text-xs text-industrialSage">Last updated ${esc(updated)} · GRIT Technologies FZE LLC, United Arab Emirates · ${LEGAL_CONTACT}</p>
+      </header>
+      ${sections.map(([h, paras]) => legalSection(h, paras)).join('')}
+    </article>` }));
+};
+const LEGAL_UPDATED = '5 December 2026';
+
+legalPage({
+  slug: 'privacy',
+  title: 'Privacy Policy',
+  updated: LEGAL_UPDATED,
+  intro: 'This explains what GRIT Technologies FZE LLC collects when you use grittech.io, what we do with it, and how to ask us about it.',
+  sections: [
+    ['Who we are', [
+      'grittech.io is operated by GRIT Technologies FZE LLC, United Arab Emirates. For any privacy question or request, write to ' + LEGAL_CONTACT + '.',
+    ]],
+    ['What we collect', [
+      'Account details you give us: name, email address, and the sign-in method you choose (email and password, or Google).',
+      'Order details: the products you buy or download, order numbers, amounts and dates. Card details are never sent to us; payment is taken by Ziina.',
+      'Messages you send us: support requests, project enquiries, and contact form messages.',
+      'Usage information: pages viewed, products viewed, cart activity, searches and errors. This is used in aggregate to run the store and fix problems.',
+      'Device data we need to work: a session identifier, and the cart and preferences you save in your browser.',
+    ]],
+    ['How we use it', [
+      'To create and run your account, deliver your downloads, send order and support emails, answer your messages, prevent fraud and misuse, and improve the site and products.',
+    ]],
+    ['Who we share it with', [
+      'We use service providers to run the site: Google Firebase (accounts and data), Cloudflare (hosting, storage and downloads), Ziina (payments), and FormSubmit (email delivery). They process data only to provide their service to us.',
+      'We do not sell your personal data. We may disclose data if the law requires it.',
+    ]],
+    ['How long we keep it', [
+      'We keep account and order records for as long as your account exists and for the period needed for accounting and legal obligations. Usage data is kept in aggregate.',
+    ]],
+    ['Your choices and rights', [
+      'You can view and update your account details, and you can ask us to access, correct or delete your personal data by writing to ' + LEGAL_CONTACT + '. Some records must be kept for legal reasons and cannot be deleted.',
+    ]],
+    ['Security', [
+      'We protect data with access controls and encryption in transit. No online service is perfectly secure, so please use a strong password and keep your sign-in details private.',
+    ]],
+    ['Children', [
+      'grittech.io is not directed at children under 18, and we do not knowingly collect their data.',
+    ]],
+    ['Changes', [
+      'We may update this policy. The date at the top shows the latest version.',
+    ]],
+  ],
+});
+
+legalPage({
+  slug: 'terms',
+  title: 'Terms & Conditions',
+  updated: LEGAL_UPDATED,
+  intro: 'These terms govern your use of grittech.io and the products, licences and services sold by GRIT Technologies FZE LLC.',
+  sections: [
+    ['Who we are', [
+      'grittech.io is operated by GRIT Technologies FZE LLC, United Arab Emirates. GRIT Technologies FZE LLC is legally permitted to create software, AI developments, websites, apps and related digital products and services.',
+      'All communication, including disputes, goes to one address for everyone worldwide: ' + LEGAL_CONTACT + '.',
+    ]],
+    ['Who can buy', [
+      'Anyone, anywhere in the world, can create an account and buy from grittech.io. You must be able to form a binding contract under the law where you live.',
+    ]],
+    ['Licence to use products', [
+      'When you buy a product, you receive a licence for personal and commercial use. You may use the product in your own projects and for your clients.',
+      'You may not resell, redistribute, or list the product, its files or any copy of it on another marketplace or platform, whether modified or not.',
+    ]],
+    ['Courses and learning materials', [
+      'Courses, lesson plans and learning materials are for self-study to build practical knowledge. We do not issue certificates for them.',
+    ]],
+    ['Payments', [
+      'Prices are shown at checkout. Payment is taken securely by Ziina. An order is complete when payment is confirmed and the product becomes available in your account.',
+    ]],
+    ['Refunds', [
+      'Digital products are not refundable once purchased and downloaded.',
+      'We will refund a product only where it has a technical error that stops it working as described. To request a refund, write to ' + LEGAL_CONTACT + ' with your order number and a description of the problem.',
+    ]],
+    ['Support', [
+      'Human support is provided to customers who have made a purchase. Free members can use the self-help guides on the site and may purchase a product to unlock human support.',
+    ]],
+    ['Your content and conduct', [
+      'You are responsible for what you build with our products and for complying with the laws that apply to you. Do not use our products or site for unlawful purposes or to harm others.',
+    ]],
+    ['Intellectual property', [
+      'GRIT Technologies FZE LLC and its licensors own the products, designs, code and content, except where a product says otherwise. These terms grant you the licence described above and no other rights.',
+    ]],
+    ['Disclaimers and liability', [
+      'Products are provided as described on their page. To the fullest extent the law allows, we are not liable for indirect or consequential losses, and our total liability for any claim is limited to the amount you paid for the product in question.',
+    ]],
+    ['Disputes and governing law', [
+      'Please contact ' + LEGAL_CONTACT + ' first so we can try to resolve a dispute. These terms are governed by the laws of the United Arab Emirates.',
+    ]],
+    ['Changes', [
+      'We may update these terms. Changes apply to purchases made after the date of the update shown at the top.',
+    ]],
+  ],
+});
+
 // --- UI Elements: the live library IS the category page ---------------------
 {
   const c = STORE.find(x => x.cat === 'ui');
