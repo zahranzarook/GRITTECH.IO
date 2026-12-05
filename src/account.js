@@ -106,6 +106,7 @@ function setAuthMode(mode) {
   $('auth-title').textContent = signup ? 'Create your free account.' : 'Welcome back.';
   $('auth-sub').textContent = signup ? 'Free downloads, your purchases and your projects, all in one place.' : 'Sign in to your purchases, projects and Academy.';
   $('field-name').classList.toggle('hidden', !signup);
+  $('field-marketing').classList.toggle('hidden', !signup);
   $('a-name').required = signup;
   $('a-password').autocomplete = signup ? 'new-password' : 'current-password';
   $('auth-submit').textContent = signup ? 'Create Free Account →' : 'Sign In →';
@@ -132,6 +133,7 @@ async function handleAuthSubmit(e) {
       await updateProfile(cred.user, { displayName: name });
       await ensureProfile(cred.user, name);
       sendEmailVerification(cred.user).catch(() => {});
+      payApi('/marketing/consent', { method: 'POST', body: { consent: $('a-marketing').checked, source: 'signup' } }).catch(() => {});
     } else {
       await signInWithEmailAndPassword(auth, email, password);
     }
