@@ -83,9 +83,33 @@ export async function saveLead(data) {
     storeLead({ ...data, kind: kind === 'support' ? 'contact' : kind }).catch(() => false),
     notify(subject, rest),
   ]);
+  if (!saved || !mailed) trackEvent('formfail', !saved ? kind : 'email');
   if (!saved && !mailed) throw new Error('save failed');
+}
+
+// Shop and health events: +1 on events/{day} (Dubai time). Same privacy as page views: counters only.
+// group: funnel (product_view | add_to_cart | begin_checkout) | views | carts | searches | campaigns | errors | slow | formfail
+export function trackEvent(group, key) {
+  if (!LIVE || store.get('grit-notrack') === '1' || navigator.webdriver) return;
+  commit([{ transform: { document: `${DOCS}/events/${dayKey()}`, fieldTransforms: [inc('n'), inc(field(group, key))] } }]).catch(() => {});
+}
+const pagePath = () => location.pathname.replace(/^\/+|\/+$/g, '').replace(/\//g, '~') || 'home';
+function trackPage() {
+  const product = location.pathname.match(/^\/market\/[^/]+\/([a-z0-9-]+)\/?$/);
+  if (product) { trackEvent('funnel', 'product_view'); trackEvent('views', product[1]); }
+  const campaign = new URLSearchParams(location.search).get('utm_campaign');
+  try { if (campaign && sessionStorage.getItem('grit-campaign') !== campaign) { sessionStorage.setItem('grit-campaign', campaign); trackEvent('campaigns', campaign.toLowerCase()); } } catch { /* storage blocked */ }
+  let errored = false;
+  const onError = () => { if (!errored) { errored = true; trackEvent('errors', pagePath()); } };
+  addEventListener('error', e => { if (!e.filename || e.filename.startsWith(location.origin)) onError(); });
+  addEventListener('unhandledrejection', onError);
+  addEventListener('load', () => setTimeout(() => {
+    const nav = performance.getEntriesByType?.('navigation')?.[0];
+    if (nav && nav.loadEventEnd > 5000) trackEvent('slow', pagePath());
+  }, 0));
 }
 
 window.saveLead = saveLead;
 window.notifyOwner = notify;
-if (!location.pathname.startsWith('/admin')) trackView();
+window.gritTrack = trackEvent;
+if (!location.pathname.startsWith('/admin')) { trackView(); trackPage(); }

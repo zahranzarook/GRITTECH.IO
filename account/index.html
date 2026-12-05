@@ -69,6 +69,11 @@
         <span class="hidden sm:block whitespace-nowrap font-mono text-[8.5px] font-medium tracking-[0.16em] uppercase text-industrialSage">Member area</span>
       </a>
       <div class="flex items-center gap-2">
+        <div class="mt-skins" role="group" aria-label="Switch skins">
+          <button type="button" data-skin-set="matte" onclick="setSkin('matte')" aria-label="Matte green theme" title="Matte green"></button>
+          <button type="button" data-skin-set="maroon" onclick="setSkin('maroon')" aria-label="Maroon theme" title="Maroon"></button>
+          <button type="button" data-skin-set="light" onclick="setSkin('light')" aria-label="Light theme" title="Light"></button>
+        </div>
         <a href="/" class="mt-btn mt-btn--sm whitespace-nowrap">← <span class="hidden sm:inline">Back to&nbsp;</span>Site</a>
         <button type="button" id="nav-signout" class="hidden mt-btn mt-btn--sm whitespace-nowrap">Sign Out</button>
       </div>

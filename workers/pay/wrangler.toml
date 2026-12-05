@@ -1,0 +1,27 @@
+# GRIT payments server: https://pay.grittech.io
+# Deployed by .github/workflows/pay-worker.yml. Secrets (set by that workflow, never stored here):
+#   ZIINA_API_KEY, FIREBASE_SERVICE_ACCOUNT, ZIINA_WEBHOOK_SECRET, DOWNLOAD_SECRET
+name = "grit-pay"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = true
+routes = [{ pattern = "pay.grittech.io", custom_domain = true }]
+
+[vars]
+SITE = "https://grittech.io"
+OWNER_EMAIL = "hello@grittech.io"
+FIREBASE_PROJECT_ID = "grittech-io"
+FIREBASE_API_KEY = "AIzaSyBElOmxhETMvumsSqQeFpzAfdli7l5x0WQ" # public web key (same as the site)
+
+# Private bucket for product files (not the public media bucket).
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "grittech-downloads"
+
+# 05:00 UTC = 09:00 Dubai: daily summary (and the weekly one on Mondays).
+[triggers]
+crons = ["0 5 * * *"]
+
+[observability]
+enabled = true

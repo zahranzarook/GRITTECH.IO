@@ -12,15 +12,22 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    // Admin = a verified @grittech.io account (the /admin insights dashboard).
+    // Owner = a verified @grittech.io account. Team members (team/{email}) get a role:
+    //   manager (everything except team), sales (orders, enquiries, customers), support (support, customers), viewer (insights only).
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
         && request.auth.token.email.lower().matches('.*@grittech[.]io$');
     }
+    function teamPath() { return /databases/$(database)/documents/team/$(request.auth.token.email.lower()); }
+    function staff(roles) {
+      return isAdmin() || (signedIn() && request.auth.token.email_verified == true
+        && exists(teamPath()) && get(teamPath()).data.role in roles);
+    }
+    function anyStaff() { return staff(['manager', 'sales', 'support', 'viewer']); }
     function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
 
     match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
+      allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']);
 
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['name', 'email', 'plan', 'createdAt'])
@@ -34,15 +41,22 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && (!('prefs' in request.resource.data) || request.resource.data.prefs is map);
 
+      // Admin: change the member's plan and keep a private note.
+      allow update: if staff(['manager'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'note'])
+        && request.resource.data.get('plan', 'free') in ['free', 'pro']
+        && optStr(request.resource.data, 'note', 2000);
+
       allow delete: if false;
 
-      match /purchases/{id}   { allow read: if isOwner(uid); allow write: if false; }
-      match /projects/{id}    { allow read: if isOwner(uid); allow write: if false; }
+      // Written by the payments server (service account), read by the member and GRIT staff.
+      match /purchases/{id}   { allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
+      match /projects/{id}    { allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
       match /enrollments/{id} { allow read: if isOwner(uid); allow write: if false; }
-      match /downloads/{id}     { allow read: if isOwner(uid); allow write: if false; }
+      match /downloads/{id}     { allow read: if isOwner(uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
       match /tools/{id}         { allow read: if isOwner(uid); allow write: if false; }
       match /subscriptions/{id} { allow read: if isOwner(uid); allow write: if false; }
-      match /invoices/{id}      { allow read: if isOwner(uid); allow write: if false; }
+      match /invoices/{id}      { allow read: if isOwner(uid) || staff(['manager', 'sales']); allow write: if false; }
 
       // Saved products: the member adds and removes them.
       match /saved/{id} {
@@ -62,8 +76,16 @@ service cloud.firestore {
           && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
           && request.resource.data.message is string && request.resource.data.message.size() <= 4000
           && request.resource.data.createdAt == request.time;
+        // GRIT replies: status, replies list and time only.
+        allow update: if staff(['manager', 'support'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'replies', 'updatedAt', 'note'])
+          && request.resource.data.status in ['Open', 'Answered', 'Closed']
+          && (!('replies' in request.resource.data) || (request.resource.data.replies is list && request.resource.data.replies.size() <= 50));
       }
     }
+
+    // Admin lists every support request at once (collection group query).
+    match /{path=**}/tickets/{id} { allow read: if staff(['manager', 'support']); }
 
     // Daily visit counters (src/track.js). Anyone may add exactly one page view per write;
     // no personal data is stored. Only the admin can read them.
@@ -76,7 +98,7 @@ service cloud.firestore {
           && (!('sources' in d) || (d.sources is map && d.sources.size() <= 500))
           && (!('devices' in d) || (d.devices is map && d.devices.size() <= 3));
       }
-      allow read: if isAdmin();
+      allow read: if anyStaff();
       allow create: if day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
         && counts(request.resource.data)
         && request.resource.data.views == 1
@@ -89,7 +111,13 @@ service cloud.firestore {
 
     // Email list: newsletter / waitlist / enquiry / contact form sign-ups. Write-once from the site; admin reads.
     match /leads/{id} {
-      allow read, delete: if isAdmin();
+      allow read: if staff(['manager', 'sales']);
+      allow delete: if staff(['manager']);
+      // Enquiries inbox: status and private notes.
+      allow update: if staff(['manager', 'sales'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
+        && request.resource.data.get('status', 'new') in ['new', 'replied', 'quoted', 'paid', 'won', 'lost']
+        && optStr(request.resource.data, 'notes', 4000);
       allow create: if request.resource.data.keys().hasOnly(['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page', 'createdAt'])
         && request.resource.data.email is string && request.resource.data.email.size() <= 200
         && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
@@ -98,7 +126,47 @@ service cloud.firestore {
         && optStr(request.resource.data, 'name', 120) && optStr(request.resource.data, 'topic', 200)
         && optStr(request.resource.data, 'message', 4000) && optStr(request.resource.data, 'need', 200)
         && optStr(request.resource.data, 'timeline', 200) && optStr(request.resource.data, 'page', 200);
-      allow update: if false;
+    }
+
+    // Shop & health counters (src/track.js): +1 per write, counters only. Sales fields are written by the payments server.
+    match /events/{day} {
+      function clientKeys() { return ['n', 'funnel', 'views', 'carts', 'searches', 'nohits', 'campaigns', 'errors', 'slow', 'formfail']; }
+      allow read: if anyStaff();
+      allow create: if day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(clientKeys())
+        && request.resource.data.n == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(clientKeys())
+        && request.resource.data.n == resource.data.get('n', 0) + 1;
+      allow delete: if false;
+    }
+
+    // Orders: written only by the payments server. Staff read them.
+    match /orders/{id} { allow read: if staff(['manager', 'sales', 'support']); allow write: if false; }
+
+    // Product changes from the admin (price, sale price, hidden, files list). The site reads them to show prices.
+    match /catalog/{id} {
+      allow read: if true;
+      allow write: if staff(['manager'])
+        && request.resource.data.keys().hasOnly(['price', 'salePrice', 'hidden', 'version', 'note', 'files', 'updatedAt', 'updatedBy'])
+        && (!('price' in request.resource.data) || (request.resource.data.price is number && request.resource.data.price >= 0))
+        && (!('salePrice' in request.resource.data) || request.resource.data.salePrice == null || (request.resource.data.salePrice is number && request.resource.data.salePrice >= 0))
+        && (!('hidden' in request.resource.data) || request.resource.data.hidden is bool);
+    }
+
+    // Settings: alerts (emails) and payments (test / live). Owner and managers change them.
+    match /config/{name} {
+      allow read: if anyStaff();
+      allow write: if staff(['manager']) && name in ['alerts', 'payments'];
+    }
+
+    // Team access. Only the owner (@grittech.io) adds people; anyone can read their own entry.
+    match /team/{email} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.email.lower() == email);
+      allow list: if staff(['manager']);
+      allow write: if isAdmin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['role', 'name', 'addedAt', 'addedBy'])
+        && request.resource.data.role in ['manager', 'sales', 'support', 'viewer'];
+      allow delete: if isAdmin();
     }
 
     // Everything else is closed.

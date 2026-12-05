@@ -1,6 +1,9 @@
 // Shared behaviour for the service, market and tool pages: nav, cart, product grid and details.
 import { PRODUCTS, STORE } from './data.js';
 import './slides.js';
+import { startCheckout } from './pay.js';
+import { trackEvent } from './track.js';
+import { firebaseConfig } from './firebase-config.js';
 
 const $ = id => document.getElementById(id);
 const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -19,7 +22,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => $('toast-box').classList.add('hidden'), 4200);
 }
 
-// ---- Cart (shared with the homepage via localStorage; simulated until payments are live) ----
+// ---- Cart (shared with the homepage via localStorage; checkout runs in src/pay.js) ----
 const CART_KEY = 'grit-cart';
 const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
 const writeCart = items => { try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
@@ -48,22 +51,18 @@ function updateCartUI() {
 
 window.toggleCartDrawer = () => $('cart-drawer').classList.toggle('hidden');
 window.removeFromCart = id => { writeCart(readCart().filter(p => p.id !== id)); updateCartUI(); };
-window.checkoutCart = () => {
-  if (!readCart().length) { toast('Your cart is empty.'); return; }
-  writeCart([]);
-  updateCartUI();
-  window.toggleCartDrawer();
-  toast('Thanks! Your download links are on their way.');
-};
+window.checkoutCart = btn => startCheckout(toast, btn);
 
 function addToCart(id, quiet = false) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
+  if (p.hidden) { toast(`${p.title} is not available right now.`); return; }
   const cart = readCart();
   if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
   cart.push({ id: p.id, title: p.title, price: p.price, categoryLabel: catOf(p.cat)?.name || '' });
   writeCart(cart);
   updateCartUI();
+  trackEvent('funnel', 'add_to_cart'); trackEvent('carts', p.id);
   if (!quiet) toast(`Added ${p.title} to your cart.`);
 }
 window.addToCart = addToCart;
@@ -91,7 +90,7 @@ const badgeOf = p => p.badge || (p.price === 0 ? 'Free' : '');
 // Filters live in the URL (?tag=WebGL&format=HTML&price=free) so tag links on product pages land pre-filtered.
 const params = new URLSearchParams(location.search);
 const picked = { tag: new Set(params.getAll('tag')), format: new Set(params.getAll('format')), price: new Set(params.getAll('price')) };
-const inCat = () => PRODUCTS.filter(p => p.cat === grid.dataset.cat);
+const inCat = () => PRODUCTS.filter(p => p.cat === grid.dataset.cat && !p.hidden);
 
 function counts(list, key) {
   const m = new Map();
@@ -135,7 +134,7 @@ function card(p) {
       <div class="px-2 space-y-1.5 flex-1">
         <div class="flex items-start justify-between gap-4">
           <h3 class="font-display font-bold text-base leading-snug text-softWhite"><a href="${productUrl(p)}" class="mt-tile__link">${p.title}</a></h3>
-          <span class="mt-tile__price ${p.price === 0 ? '!text-industrialLime' : ''}">${priceLabel(p)}</span>
+          <span class="mt-tile__price ${p.price === 0 ? '!text-industrialLime' : ''}">${priceLabel(p)}${p.wasPrice ? ` <s class="text-industrialSage font-normal">$${p.wasPrice}</s>` : ''}</span>
         </div>
         <p class="text-[13px] text-softWhite/70">${p.summary}</p>
         <p class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${(p.formats || []).join(' · ')}</p>
@@ -200,7 +199,15 @@ $('store-clear')?.addEventListener('click', e => {
   syncUrl(); renderFilters(); renderProducts();
 });
 if ($('store-search') && params.get('q')) $('store-search').value = params.get('q');
-$('store-search')?.addEventListener('input', () => { syncUrl(); renderProducts(); });
+let searchTimer;
+$('store-search')?.addEventListener('input', () => {
+  syncUrl(); renderProducts();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {               // popular searches in the admin (counted once the typing stops)
+    const term = $('store-search').value.trim().toLowerCase();
+    if (term.length >= 2) { trackEvent('searches', term); if (grid && !grid.querySelector('article')) trackEvent('nohits', term); }
+  }, 1500);
+});
 $('store-sort')?.addEventListener('change', renderProducts);
 
 // ---- Live preview videos: play only while on screen (never with reduced motion) ----
@@ -212,6 +219,36 @@ const liveIO = new IntersectionObserver(es => es.forEach(e => {
 const watchVideos = () => document.querySelectorAll('video[data-live]:not([data-watched])').forEach(v => { v.dataset.watched = '1'; liveIO.observe(v); });
 new MutationObserver(watchVideos).observe(document.body, { childList: true, subtree: true });
 watchVideos();
+
+// ---- Prices, sales and hidden products set in the admin (Firestore catalog/{id}, public read) ----
+const money = n => (n === 0 ? 'Free' : `$${n}`);
+async function applyCatalog() {
+  let docs = [];
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/catalog?pageSize=300&key=${firebaseConfig.apiKey}`);
+    docs = (await r.json()).documents || [];
+  } catch { return; }
+  const num = v => v && ('integerValue' in v || 'doubleValue' in v) ? Number(v.integerValue ?? v.doubleValue) : undefined;
+  let changed = false;
+  for (const d of docs) {
+    const p = PRODUCTS.find(x => x.id === d.name.split('/').pop()); if (!p) continue;
+    const f = d.fields || {};
+    const base = num(f.price) ?? p.price, sale = num(f.salePrice);
+    const price = sale ?? base;
+    if (price !== p.price || f.hidden?.booleanValue) changed = true;
+    Object.assign(p, { price, wasPrice: sale != null && sale < base ? base : undefined, hidden: !!f.hidden?.booleanValue });
+    document.querySelectorAll(`[data-price-of="${p.id}"]`).forEach(el => {
+      el.textContent = money(price);
+      if (p.wasPrice) el.insertAdjacentHTML('beforeend', ` <s class="text-industrialSage text-[0.55em] font-mono">$${p.wasPrice}</s>`);
+    });
+    document.querySelectorAll(`[data-buy="${p.id}"]`).forEach(b => { b.textContent = b.textContent.replace(/\$[\d.]+/, money(price)); });
+    if (p.hidden) document.querySelectorAll(`[data-buy="${p.id}"],[data-add="${p.id}"]`).forEach(b => { b.disabled = true; b.textContent = 'Not available right now'; });
+  }
+  const cart = readCart(), fresh = cart.filter(c => !PRODUCTS.find(x => x.id === c.id)?.hidden).map(c => ({ ...c, price: PRODUCTS.find(x => x.id === c.id)?.price ?? c.price }));
+  if (JSON.stringify(fresh) !== JSON.stringify(cart)) { writeCart(fresh); updateCartUI(); }
+  if (changed && grid) renderProducts();
+}
+applyCatalog();
 
 updateCartUI();
 if (grid) {

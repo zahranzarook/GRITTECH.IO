@@ -4,7 +4,8 @@
 // /admin/?demo shows the layout with sample data.
 import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendEmailVerification } from 'firebase/auth';
-import { collection, getDocs, query, where, documentId } from 'firebase/firestore/lite';
+import { collection, getDocs, getDoc, doc, query, where, documentId } from 'firebase/firestore/lite';
+import { initOps } from './admin-ops.js';
 import { TZ_COUNTRY } from './tz-country.js';
 import { dayKey } from './track.js';
 
@@ -12,7 +13,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const DEMO = new URLSearchParams(location.search).has('demo');
-const LIME = '#83A94B', BLUE = '#6C8CE6';
+const LIME = 'var(--ad-a)', BLUE = 'var(--ad-b)'; // per-skin chart colours (src/main.css)
 const regionName = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return cc => d.of(cc) || cc; } catch { return cc => cc; } })();
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '🌐';
 
@@ -35,10 +36,11 @@ async function load() {
   if (DEMO) { Object.assign(state, demoData()); render(); return; }
   try {
     const from = days(180)[0];
+    const none = { docs: [] }; // team roles that can't see members / leads still get the visit numbers
     const [s, u, l] = await Promise.all([
       getDocs(query(collection(db, 'stats'), where(documentId(), '>=', from))),
-      getDocs(collection(db, 'users')),
-      getDocs(collection(db, 'leads')),
+      getDocs(collection(db, 'users')).catch(() => none),
+      getDocs(collection(db, 'leads')).catch(() => none),
     ]);
     state.stats = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
     state.users = u.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -61,6 +63,9 @@ function sum(keys) {
   }
   return t;
 }
+const toCountries = zones => { const c = {}; for (const [z, n] of Object.entries(zones)) { const cc = TZ_COUNTRY[z.replace(/~/g, '/')] || '??'; c[cc] = (c[cc] || 0) + n; } return c; };
+const countryName = cc => cc === '??' ? 'Unknown' : regionName(cc);
+const pageName = p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/';
 const countIn = (list, keys) => { const set = new Set(keys); return list.filter(x => set.has(toDay(x.createdAt))).length; };
 
 // ---------------------------------------------------------------- render
@@ -81,8 +86,7 @@ function render() {
 
   trend(cur);
 
-  const countries = {};
-  for (const [z, n] of Object.entries(a.zones)) { const cc = TZ_COUNTRY[z.replace(/~/g, '/')] || '??'; countries[cc] = (countries[cc] || 0) + n; }
+  const countries = toCountries(a.zones);
   bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors');
   bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views');
   bars('sources', a.sources, s => s === 'direct' ? 'Direct / typed in' : s, 'visitors');
@@ -125,11 +129,11 @@ function trend(keys) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
     ${ticks.map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" class="ad-grid"/><text x="${P.l - 8}" y="${y(t) + 4}" text-anchor="end" class="ad-axis">${fmt(t)}</text>`).join('')}
     ${keys.map((k, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ad-axis">${shortDate(k)}</text>`).join('')}
-    <path d="${line(pv)}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${line(v)}" fill="none" stroke="${LIME}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${line(pv)}" fill="none" class="ad-line-b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${line(v)}" fill="none" class="ad-line-a" stroke-width="2" stroke-linejoin="round"/>
     <line id="xh" y1="${P.t}" y2="${H - P.b}" class="ad-xh" visibility="hidden"/>
-    <circle id="dot-pv" r="4" fill="${BLUE}" stroke="#171C18" stroke-width="2" visibility="hidden"/>
-    <circle id="dot-v" r="4" fill="${LIME}" stroke="#171C18" stroke-width="2" visibility="hidden"/>
+    <circle id="dot-pv" r="4" class="ad-dot-b" stroke-width="2" visibility="hidden"/>
+    <circle id="dot-v" r="4" class="ad-dot-a" stroke-width="2" visibility="hidden"/>
     <rect x="${P.l}" y="0" width="${W - P.l - P.r}" height="${H}" fill="transparent" id="hit"/>
   </svg>`;
   const hit = el.querySelector('#hit'), tip = $('ad-tip');
@@ -185,6 +189,62 @@ function emails() {
     : empty(state.q || state.kind !== 'all' ? 'No matches.' : 'No emails yet. Form sign-ups appear here.');
 }
 
+// ---- Excel (.xlsx): every section of the dashboard for the selected range, one sheet each.
+async function exportExcel(only) {
+  const btn = only ? $('export-xlsx-list') : $('export-xlsx'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Preparing…';
+  try {
+    const { default: writeExcelFile } = await import('write-excel-file/browser');
+    const H = t => ({ value: t, fontWeight: 'bold' });
+    const toDate = ts => ts ? (ts.toDate ? ts.toDate() : new Date(ts)) : null;
+    // Excel dates have no time zone: write Dubai wall-clock time (UTC+4, no daylight saving).
+    const D = d => d ? { value: new Date(d.getTime() + 4 * 3600e3), type: Date, format: 'dd mmm yyyy' } : null;
+    const emailSheet = () => ({ sheet: 'Email list', stickyRowsCount: 1, columns: [{ width: 34 }, { width: 22 }, { width: 22 }, { width: 34 }, { width: 14 }],
+      data: [['Email', 'Name', 'Source', 'Details', 'First seen'].map(H),
+        ...filtered().map(r => [r.email, r.name || null, [...r.kinds].map(k => KIND[k] || k).join(' + '), [...r.details].join('; ') || null, D(toDate(r.first))])] });
+    let sheets;
+    if (only) sheets = [emailSheet()];
+    else {
+      const cur = days(state.range), prev = days(state.range, new Date(Date.now() - state.range * 864e5));
+      const a = sum(cur), b = sum(prev);
+      const day = k => new Date(k + 'T00:00:00+04:00');
+      const byDay = list => { const m = {}; list.forEach(x => { const k = toDay(x.createdAt); m[k] = (m[k] || 0) + 1; }); return m; };
+      const su = byDay(state.users), le = byDay(state.leads);
+      const share = (obj, name) => { const rows = Object.entries(obj).sort((x, y) => y[1] - x[1]); const t = rows.reduce((s, r) => s + r[1], 0) || 1;
+        return rows.map(([k, n]) => [name(k), n, { value: n / t, format: '0.0%' }]); };
+      const breakdown = (sheet, head, obj, name) => ({ sheet, stickyRowsCount: 1, columns: [{ width: 34 }, { width: 12 }, { width: 10 }], data: [[head, 'Count', 'Share'].map(H), ...share(obj, name)] });
+      const change = (n, o) => o ? { value: (n - o) / o, format: '+0%;-0%;0%' } : null;
+      sheets = [
+        { sheet: 'Summary', columns: [{ width: 22 }, { width: 16 }, { width: 18 }, { width: 14 }], data: [
+          [H('GRIT Insights'), `${shortDate(cur[0])} – ${shortDate(cur[cur.length - 1])}`, 'Dubai time', null],
+          [null, null, null, null],
+          ['Measure', 'This period', `Previous ${state.range} days`, 'Change'].map(H),
+          ['Visitors', a.visitors, b.visitors, change(a.visitors, b.visitors)],
+          ['Page views', a.views, b.views, change(a.views, b.views)],
+          ['Sign-ups', countIn(state.users, cur), countIn(state.users, prev), change(countIn(state.users, cur), countIn(state.users, prev))],
+          ['Email leads', countIn(state.leads, cur), countIn(state.leads, prev), change(countIn(state.leads, cur), countIn(state.leads, prev))],
+          ['Members (all time)', state.users.length, null, null],
+          ['Emails on list (all time)', emailRows().length, null, null],
+        ] },
+        { sheet: 'Daily', stickyRowsCount: 1, columns: [{ width: 14 }, { width: 11 }, { width: 12 }, { width: 10 }, { width: 12 }],
+          data: [['Date', 'Visitors', 'Page views', 'Sign-ups', 'Email leads'].map(H),
+            ...cur.map(k => [D(day(k)), state.stats[k]?.visitors || 0, state.stats[k]?.views || 0, su[k] || 0, le[k] || 0])] },
+        breakdown('Countries', 'Country', toCountries(a.zones), countryName),
+        breakdown('Pages', 'Page', a.pages, pageName),
+        breakdown('Sources', 'Source', a.sources, x => x === 'direct' ? 'Direct / typed in' : x),
+        breakdown('Devices', 'Device', a.devices, x => x[0].toUpperCase() + x.slice(1)),
+        { sheet: 'Sign-ups', stickyRowsCount: 1, columns: [{ width: 22 }, { width: 34 }, { width: 8 }, { width: 14 }],
+          data: [['Name', 'Email', 'Plan', 'Joined'].map(H), ...state.users.map(u => [u.name || null, u.email || null, u.plan || 'free', D(toDate(u.createdAt))])] },
+        emailSheet(),
+      ];
+    }
+    const name = only ? `GRIT email list ${dayKey()}.xlsx` : `GRIT insights ${state.range}d ${dayKey()}.xlsx`;
+    await writeExcelFile(sheets, { fontFamily: 'Calibri', fontSize: 11 }).toFile(name);
+    toast('Excel file downloaded.');
+  } catch (err) { console.error(err); toast('Could not create the Excel file.'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
 function exportCsv() {
   const cell = s => `"${String(s ?? '').replace(/"/g, '""')}"`.replace(/^"([=+\-@])/, '"\'$1'); // no spreadsheet formulas
   const rows = filtered().map(r => [r.email, r.name, [...r.kinds].map(k => KIND[k] || k).join(' + '), [...r.details].join('; '), longDate(r.first)].map(cell).join(','));
@@ -194,11 +254,14 @@ function exportCsv() {
 }
 
 // ---------------------------------------------------------------- events
-function setRange(n) { state.range = n; document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.range === n))); render(); }
+window.gritAdmin = { get range() { return state.range; }, toast };
+function setRange(n) { state.range = n; dispatchEvent(new Event('grit-range')); document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.range === n))); render(); }
 document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => setRange(+b.dataset.range)));
 document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => { state.kind = b.dataset.kind; document.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-selected', String(x === b))); emails(); }));
 $('q').addEventListener('input', e => { state.q = e.target.value; emails(); });
 $('export').addEventListener('click', exportCsv);
+$('export-xlsx').addEventListener('click', () => exportExcel(false));
+$('export-xlsx-list').addEventListener('click', () => exportExcel(true));
 $('copy-emails').addEventListener('click', async () => { const list = filtered().map(r => r.email).join(', '); try { await navigator.clipboard.writeText(list); toast(`Copied ${filtered().length} emails.`); } catch { toast('Copy failed.'); } });
 $('refresh').addEventListener('click', load);
 $('toggle-table').addEventListener('click', e => { const open = $('trend-table').classList.toggle('hidden') === false; e.currentTarget.setAttribute('aria-expanded', open); e.currentTarget.textContent = open ? 'Chart only' : 'Table'; });
@@ -227,18 +290,22 @@ $('s-google').addEventListener('click', async () => { try { await signInWithPopu
 [$('signout'), $('signout2')].forEach(b => b.addEventListener('click', () => DEMO ? location.assign('/admin/') : signOut(auth)));
 $('resend').addEventListener('click', async () => { try { await sendEmailVerification(auth.currentUser); toast('Verification email sent. Open it, then sign in again.'); } catch { toast('Could not send. Try again in a minute.'); } });
 
-if (DEMO) { $('who').textContent = 'demo'; load(); }
+if (DEMO) { $('who').textContent = 'demo'; initOps({ user: null, role: 'owner', toast, demo: true }); load(); }
 else onAuthStateChanged(auth, async user => {
   if (!user) { show('signin'); return; }
   if (!user.emailVerified) await user.reload().catch(() => {});
   $('who').textContent = user.email;
-  if (!isAdmin(user)) {
+  // Team members added in Settings get a role; @grittech.io accounts are the owner.
+  let role = isAdmin(user) ? 'owner' : '';
+  if (!role && user.emailVerified) role = (await getDoc(doc(db, 'team', user.email.toLowerCase())).catch(() => null))?.data()?.role || '';
+  if (!role) {
     const grit = /@grittech\.io$/i.test(user.email || '');
-    $('denied-why').textContent = grit ? `${user.email} isn't verified yet. Open the verification email we sent, then sign in again.` : `Insights opens only for @grittech.io accounts. You're signed in as ${user.email}.`;
+    $('denied-why').textContent = grit ? `${user.email} isn't verified yet. Open the verification email we sent, then sign in again.` : `Admin opens only for @grittech.io accounts and people added to the team${user.emailVerified ? '' : ' (with a verified email)'}. You're signed in as ${user.email}.`;
     $('resend').classList.toggle('hidden', !grit);
     show('denied'); return;
   }
   try { localStorage.setItem('grit-notrack', localStorage.getItem('grit-notrack') ?? '1'); nt.checked = localStorage.getItem('grit-notrack') === '1'; } catch { /* */ }
+  initOps({ user, role, toast });
   load();
 });
 
