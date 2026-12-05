@@ -1,0 +1,41 @@
+# Builds every paid download (themes, app theme, UI Bundle, with Figma files), checks each one opens
+# without errors, uploads the zips to the private R2 bucket and attaches them to the products.
+# Runs when theme or element sources change on main, or by hand (Actions tab -> Run workflow).
+name: Publish product files
+on:
+  push:
+    branches: [main]
+    paths: ['demo/**', 'demo-src/**', 'src/elements/**', 'src/demo/**', 'public/demo/**', 'tools/build-packages.mjs', 'tools/build-ui-bundle.mjs', 'tools/figma_export.py', 'tools/publish-files.mjs', '.github/workflows/product-files.yml']
+  workflow_dispatch:
+concurrency: product-files
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cd workers/pay && npm install --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Build the UI Bundle
+        run: node tools/build-ui-bundle.mjs
+      - name: Figma files (UI Bundle + themes)
+        run: |
+          npx vite --port 5173 --strictPort > /tmp/vite.log 2>&1 &
+          npx --yes wait-on http://localhost:5173/ -t 60000
+          python tools/figma_export.py
+      - name: Build the zips
+        run: node tools/build-packages.mjs
+      - name: Check every download opens without errors
+        run: python tools/check_packages.py
+      - name: Upload and attach to the products
+        run: node tools/publish-files.mjs
