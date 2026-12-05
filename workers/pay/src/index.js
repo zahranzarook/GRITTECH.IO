@@ -6,6 +6,7 @@
 //   POST /checkout        (member)   cart -> order -> Ziina payment page (prices are checked here, never trusted from the browser)
 //   GET  /order/:id                  order status; also confirms the payment with Ziina, so it works without webhooks
 //   POST /webhook                    Ziina events (HMAC + IP checked)
+//   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
 //   POST /download        (member)   short-lived link to a file the member owns
 //   GET  /file?...                   streams the file (signed link, 15 minutes)
 //   POST /admin/refund               refund an order            (owner, manager)
@@ -18,7 +19,7 @@
 import { PRODUCTS, STORE } from '../../../src/data.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
-import { upsertContact, leaveConsumerLists, LISTS, BOUGHT_LIST } from './brevo.js';
+import { upsertContact, leaveConsumerLists, listByName, LISTS, BOUGHT_LIST } from './brevo.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
@@ -136,6 +137,24 @@ async function syncWithZiina(env, order) {
     return { ...order, status: intent.status === 'failed' ? 'failed' : 'canceled' };
   }
   return order;
+}
+
+// Launch interest from the product pages. The person asked to be emailed, so they go straight to Brevo:
+// the tag's own list (created on first use) and the Launches list. The site also saves it to leads/ for Admin.
+const WAITLIST_TAGS = ['GRIT Office', 'NYRA', 'GRIT Studio'];
+async function waitlist(req, env) {
+  const b = await req.json().catch(() => ({}));
+  if (b.website) return json(req, { ok: true }); // bots fill the hidden field
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(req, 'Please enter a valid email.');
+  const tag = WAITLIST_TAGS.find(t => t === b.tag);
+  if (!tag) return fail(req, 'Unknown list.');
+  const name = String(b.name || '').trim().slice(0, 80);
+  try {
+    const list = await listByName(env, tag);
+    await upsertContact(env, email, { name, listIds: [list, LISTS.launches].filter(Boolean) });
+  } catch (e) { console.warn('brevo waitlist failed', e.message); return fail(req, 'Could not save right now. Please try again.', 502); }
+  return json(req, { ok: true, tag });
 }
 
 // ---------------------------------------------------------------- routes
@@ -356,6 +375,7 @@ export default {
       if (path === '/checkout' && req.method === 'POST') return await checkout(req, env);
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
+      if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
       if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
