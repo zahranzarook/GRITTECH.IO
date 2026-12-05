@@ -9,7 +9,7 @@ import { startCheckout, checkoutPending, payApi } from './pay.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
-  updateProfile, signOut,
+  updateProfile, signOut, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
 } from 'firebase/auth';
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp,
@@ -89,6 +89,9 @@ function toast(msg) {
 // Auth view
 // ---------------------------------------------------------------
 const AUTH_ERRORS = {
+  'auth/invalid-action-code': 'That sign-in link has already been used or has expired. Request a new one.',
+  'auth/expired-action-code': 'That sign-in link has expired. Request a new one.',
+  'auth/invalid-email': 'Enter a valid email address.',
   'auth/invalid-credential': 'That email and password don\'t match. Try again or reset your password.',
   'auth/invalid-email': 'Please enter a valid email address.',
   'auth/email-already-in-use': 'There\'s already an account with this email. Sign in instead.',
@@ -98,6 +101,40 @@ const AUTH_ERRORS = {
   'auth/network-request-failed': 'Network problem. Check your connection and try again.',
   'auth/unauthorized-domain': 'Google sign-in isn\'t enabled on this address yet. Use email instead.',
 };
+// Email-link sign-in: a one-time link is emailed; opening it on this device signs the member in.
+const LINK_KEY = 'grit-link-email';
+const linkUrl = () => `${location.origin}/account/?link=1`;
+
+async function handleEmailLink() {
+  const email = $('a-email').value.trim();
+  if (!email) { showAuthError('Type your email above, then tap "Email me a sign-in link" again.'); return; }
+  try {
+    await sendSignInLinkToEmail(auth, email, { url: linkUrl(), handleCodeInApp: true });
+    try { localStorage.setItem(LINK_KEY, email); } catch { /* private mode */ }
+    $('auth-error').classList.add('hidden');
+    toast('Check your inbox for a sign-in link. Open it on this device.');
+  } catch (err) {
+    showAuthError(authError(err));
+  }
+}
+
+// Completes the sign-in when the member opens the emailed link.
+async function completeEmailLink() {
+  if (!isSignInWithEmailLink(auth, location.href)) return;
+  let email = '';
+  try { email = localStorage.getItem(LINK_KEY) || ''; } catch { /* */ }
+  if (!email) email = $('a-email').value.trim();
+  if (!email) { showAuthError('Type the email you asked the link to be sent to, then open the link again.'); return; }
+  try {
+    markActive();
+    await signInWithEmailLink(auth, email, location.href);
+    try { localStorage.removeItem(LINK_KEY); } catch { /* */ }
+    history.replaceState(null, '', '/account/');
+  } catch (err) {
+    showAuthError(authError(err));
+  }
+}
+
 const authError = e => AUTH_ERRORS[e?.code] || 'Something went wrong. Please try again.';
 
 function setAuthMode(mode) {
@@ -112,6 +149,7 @@ function setAuthMode(mode) {
   $('a-password').autocomplete = signup ? 'new-password' : 'current-password';
   $('auth-submit').textContent = signup ? 'Create Free Account →' : 'Sign In →';
   $('forgot-link').classList.toggle('hidden', signup);
+  $('link-btn').classList.toggle('hidden', signup);
   $('auth-error').classList.add('hidden');
 }
 
@@ -906,6 +944,7 @@ function init() {
   $('auth-form').addEventListener('submit', handleAuthSubmit);
   $('google-btn').addEventListener('click', handleGoogle);
   $('forgot-link').addEventListener('click', handleForgot);
+  $('link-btn').addEventListener('click', handleEmailLink);
   $('nav-signout').addEventListener('click', doSignOut);
   $('verify-resend').addEventListener('click', async () => {
     try { if (!DEMO) await sendEmailVerification(auth.currentUser); toast('Verification email sent.'); }
@@ -916,6 +955,7 @@ function init() {
   if (DEMO) { loadDemoData(); show('view-dashboard'); renderDashboard(); return; }
   if (!isConfigured) { show('view-setup'); return; }
 
+  completeEmailLink();
   onAuthStateChanged(auth, async user => {
     // Lets other pages know to load this member's prices (src/access-ui.js) without loading Firebase first.
     try { user ? localStorage.setItem('grit-member', '1') : localStorage.removeItem('grit-member'); } catch { /* */ }
