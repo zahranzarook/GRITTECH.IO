@@ -196,6 +196,7 @@ export const PRODUCTS = [
     features: ['Home, search, orders and profile tabs', 'Restaurant pages with menus', 'Dish customiser with extras and quantity', 'Live basket and checkout', 'Animated rider tracking', 'Restaurants and dishes in one editable file', 'Setup guide and free updates'],
     notes: ['Works in any modern mobile browser', 'Respects reduced-motion settings', 'Want it as a real app? We can build it for you'] },
   { id: 'lacquerie-nail-salon', title: 'Lacquerie Nail Salon Theme', media: ['/media/store/lacquerie-1.webp', '/media/store/lacquerie-2.webp', '/media/store/lacquerie-3.webp', '/media/store/lacquerie-4.webp'], cat: 'themes', price: 9.99, badge: 'New', pop: 90, added: '2026-12-06', version: '1.0',
+    demo: '/demo/lacquerie-nail-salon/',
     seo: 'Lacquerie: Nail Salon Website Theme with Colour-Changing Hand, 3D Bottle & Set Builder',
     summary: 'Nail salon theme with a colour-changing hand, a 3D bottle and a nail set builder.',
     about: 'A calm, editorial one-page website for nail salons and beauty studios. A photographed hand takes the shade a visitor picks and changes pose as they scroll, and the whole page follows the colour. A 3D bottle, a set builder, menu, gallery, team, memberships and a booking widget sit on one scroll story. Services, prices, stylists and time slots live in one data file.',

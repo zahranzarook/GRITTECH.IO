@@ -53,7 +53,7 @@ for (const name of readdirSync(SRC)) {
   cpSync(from, to, { recursive: true });
 
   for (const file of walk(to)) {
-    if (/\.md$/i.test(file)) { rmSync(file); continue; }
+    if (/\.(md|py)$/i.test(file)) { rmSync(file); continue; }
     if (file.endsWith('.js')) {
       const code = `${GUARD}\n;${fixIndexLinks(readFileSync(file, 'utf8'))}`;
       writeFileSync(file, JavaScriptObfuscator.obfuscate(code, OBFUSCATE).getObfuscatedCode());
