@@ -967,6 +967,9 @@ function init() {
     show('view-loading');
     state.user = user;
     if (isAdmin() && !new URLSearchParams(location.search).has('member') && !DEMO) { location.replace('/admin/'); return; }
+    // Signed in from GRIT Academy: go straight back to the lesson (same-site paths only).
+    const back = params.get('next') || '';
+    if (back.startsWith('/learn/') && !DEMO) { location.replace(back); return; }
     try {
       await loadMemberData(user);
     } catch {
