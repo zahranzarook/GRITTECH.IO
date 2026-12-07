@@ -11,7 +11,7 @@ const MAX = 1_500_000;
 const PROGRAMS = {
   'understanding-ai': { title: 'Understanding AI', path: '/learn/' },
   'the-new-way-of-building': { title: 'The New Way of Building', path: '/learn/' },
-  'running-business-with-ai': { title: 'Running a Business with AI', path: '/learn/' },
+  'running-business-with-ai': { title: 'Running a Business with AI', path: '/learn/#/c/running-business-with-ai/m/ch1', paid: true },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -56,7 +56,9 @@ export async function serveShare(req, env, rest) {
   const url = `${new URL(req.url).origin}/s/${m[1]}`, img = `${url}.png?v=${encodeURIComponent(obj.etag)}`;
   const go = `${env.SITE}${meta.path}`;
   const title = `${who ? `${who} completed` : 'I completed'} "${meta.title}" on grittech.io`;
-  const desc = 'A free, interactive program from www.grittech.io. Try it for FREE too!';
+  const desc = meta.paid
+    ? 'A practical, interactive program from www.grittech.io. Take it yourself and earn the badge.'
+    : 'A free, interactive program from www.grittech.io. Try it for FREE too!';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="website"><meta property="og:site_name" content="GRIT Technologies">
