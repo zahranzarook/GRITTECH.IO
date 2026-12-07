@@ -14,7 +14,7 @@ async def serve(route):
     if path.is_file(): await route.fulfill(path=str(path), content_type=mimetypes.guess_type(str(path))[0] or 'application/octet-stream')
     else: await route.fulfill(status=404, body='not found')
 
-PAGES = ['ember-restaurant', 'atlas-travel', 'bite-food-app', 'haven-estates', 'velo-drive', 'lacquerie-nail-salon', 'grit-ui-bundle']
+PAGES = ['ember-restaurant', 'atlas-travel', 'bite-food-app', 'haven-estates', 'velo-drive', 'lacquerie-nail-salon', 'grit-fit-app/preview', 'grit-ui-bundle']
 
 
 async def main():
@@ -29,7 +29,7 @@ async def main():
             page.on('response', lambda r, out=problems: out.append(f'{r.status} {r.url[:120]}') if r.status >= 400 and 'pkg.test' in r.url else None)
             await page.goto(f'http://pkg.test/{name}/', wait_until='load')
             await page.wait_for_timeout(2500)
-            await page.screenshot(path=f'/tmp/package-{name}.png')
+            await page.screenshot(path=f"/tmp/package-{name.replace('/', '-')}.png")
             print(name, 'OK' if not problems else problems[:8])
             failed = failed or bool(problems)
             await page.close()
