@@ -47,20 +47,20 @@ export async function serveShare(req, env, rest) {
   if (m[2]) {
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'image/png', 'cache-control': 'public, max-age=3600', etag: obj.httpEtag } });
   }
-  const meta = PROGRAMS[obj.customMetadata?.program] || { title: 'GRIT Academy', path: '/learn/' };
+  const meta = PROGRAMS[obj.customMetadata?.program] || { title: 'GRIT', path: '/learn/' };
   const who = obj.customMetadata?.name;
   const url = `${new URL(req.url).origin}/s/${m[1]}`, img = `${url}.png?v=${encodeURIComponent(obj.etag)}`;
   const go = `${env.SITE}${meta.path}`;
-  const title = `${who ? `${who} completed` : 'I completed'} "${meta.title}" on GRIT Academy`;
+  const title = `${who ? `${who} completed` : 'I completed'} "${meta.title}" on grittech.io`;
   const desc = 'A free, interactive program from www.grittech.io. Try it for FREE too!';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta property="og:type" content="website"><meta property="og:site_name" content="GRIT Academy">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GRIT Technologies">
 <meta property="og:url" content="${esc(url)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">
 <meta http-equiv="refresh" content="0; url=${esc(go)}"><link rel="canonical" href="${esc(go)}">
 <style>body{font:16px system-ui,sans-serif;background:#101211;color:#E9ECE7;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#9BC45A}</style>
-</head><body><p><a href="${esc(go)}">Open ${esc(meta.title)} on GRIT Academy →</a></p></body></html>`;
+</head><body><p><a href="${esc(go)}">Open ${esc(meta.title)} on grittech.io →</a></p></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }

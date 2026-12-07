@@ -248,6 +248,7 @@ test('share: only after finishing the program; valid image; page has the card as
   const page = await worker.fetch(new Request(j.url), env); const html = await page.text();
   assert.match(html, /property="og:image" content="https:\/\/pay\.grittech\.io\/s\/[a-f0-9]{16}\.png/);
   assert.match(html, /twitter:card" content="summary_large_image"/);
+  assert.doesNotMatch(html, /Academy/);
   assert.match(html, /url=https:\/\/grittech\.io\/learn\//);
   const img = await worker.fetch(new Request(j.url + '.png'), env);
   assert.equal(img.headers.get('content-type'), 'image/png');

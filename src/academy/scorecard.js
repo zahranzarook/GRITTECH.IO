@@ -65,7 +65,7 @@ function footer(ctx, W, H, M, scale) {
   const logo = pathOf('grit-logo');
   if (logo) { ctx.save(); ctx.translate(M, H - M * 1.55); ctx.scale(scale / 1483, scale / 1483); ctx.fillStyle = C.ink; ctx.fill(new Path2D(logo), 'evenodd'); ctx.restore(); }
   const fy = H - M * 1.55 + scale * 0.2;
-  ctx.fillStyle = C.sub; ctx.font = `600 ${Math.round(scale * 0.13)}px "JetBrains Mono", monospace`; ctx.fillText('ACADEMY', M + scale * 1.1, fy);
+  ctx.fillStyle = C.sub; ctx.font = `500 ${Math.round(scale * 0.1)}px "JetBrains Mono", monospace`; ctx.fillText('GRIT TECHNOLOGIES, UAE', M + scale * 1.1, fy);
   ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.font = `700 ${Math.round(scale * 0.17)}px Manrope, sans-serif`;
   ctx.fillText('Try it free · grittech.io', W - M, fy); ctx.textAlign = 'left';
 }
@@ -95,7 +95,7 @@ function drawWide(cv, d, cover) {
 
 export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady, beforeUpload }) {
   const d = { course: c, name, badges, boxes: [['SCORE', `${stats.score ?? 0}%`], ['XP EARNED', String(xp)], ['CHAPTERS', `${stats.done}/${stats.total}`]] };
-  const fileName = `GRIT-Academy-${c.title.replace(/[^A-Za-z0-9]+/g, '-')}-score-card.png`;
+  const fileName = `GRIT-${c.title.replace(/[^A-Za-z0-9]+/g, '-')}-score-card.png`;
   const st = { blob: null, file: null, href: null, shareUrl: null };
 
   const ready = (async () => {
