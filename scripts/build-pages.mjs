@@ -259,7 +259,7 @@ const howItWorks = `
       </ol>
     </section>`;
 
-const faq = `
+const faqFor = list => `
     <section class="py-12 border-t border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-4 space-y-3">
         <span class="mt-label text-industrialLime block">Questions</span>
@@ -267,10 +267,17 @@ const faq = `
         <p class="text-sm text-softWhite/70">Read the full <a href="/licence/" class="text-industrialLime hover:text-softWhite">licence</a> or email <a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a>.</p>
       </div>
       <div class="lg:col-span-8 space-y-3">
-        ${FAQ.map(([q, a]) => `
+        ${list.map(([q, a]) => `
         <details class="mt-faq mt-well p-5"><summary class="font-display font-bold text-softWhite">${esc(q)}</summary><p class="text-sm text-softWhite/70 pt-3">${esc(a)}</p></details>`).join('')}
       </div>
     </section>`;
+const faq = faqFor(FAQ);
+// Monthly-access products (the GRIT UI Bundle): the payment question is about 30-day access.
+const MONTHLY_FAQ = [
+  ['How does monthly access work?', 'Each payment unlocks everything in this product for 30 days, including every new addition we release in that time. Renew every 30 days to keep downloading new additions. Nothing renews automatically.'],
+  ['What happens when my access ends?', 'Files you downloaded while your access was active keep their commercial licence for projects you started in that time. Downloading anything new, or again, needs active access.'],
+  ...FAQ.slice(1),
+];
 
 const includes = `
     <section class="py-12 border-t border-softWhite/10">
@@ -363,7 +370,7 @@ for (const p of PRODUCTS) {
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
-    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.badge === 'Bundle' ? 'Unlock full bundle' : 'Buy now'} · ${priceText(p)}</button>
+    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.monthly ? 'Unlock for 30 days' : 'Buy now'} · ${priceText(p)}</button>
        <button type="button" data-add="${p.id}" class="mt-btn">Add to cart</button>`;
   const meta = [
     ['Category', `<a href="/market/${c.slug}/" class="hover:text-industrialLime">${esc(c.name)}</a>`],
@@ -398,7 +405,7 @@ for (const p of PRODUCTS) {
         <p class="text-lg text-softWhite/75">${esc(p.summary)}</p>
         <div class="flex items-baseline gap-3">
           <span data-price-of="${p.id}" class="font-display font-bold text-4xl ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceText(p)}</span>
-          <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" data-price-note="${p.id}">${p.price === 0 ? 'with a free account' : 'one-time · USD'}</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" data-price-note="${p.id}">${p.price === 0 ? 'with a free account' : p.monthly ? 'per 30 days · USD' : 'one-time · USD'}</span>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
           ${buy}
@@ -433,7 +440,7 @@ for (const p of PRODUCTS) {
       </div>
     </section>
 ${includes}
-${faq}
+${p.monthly ? faqFor(MONTHLY_FAQ) : faq}
 
     <section class="pt-10">
       <span class="mt-label block mb-4">You might also like</span>
@@ -543,6 +550,7 @@ const LICENCE = [
   ['Full access', ['Every file in the download is yours, source included.', 'Use it in unlimited projects.', 'Change anything you like.']],
   ['Commercial rights', ['Use it for your business or your clients.', 'Sell the websites, apps and designs you build with it.', 'No attribution needed.']],
   ['One rule', ['Don\'t resell or share the files themselves as a template, kit or download.']],
+  ['Monthly access', ['The Founder\'s Pass and the GRIT UI Bundle are paid 30 days at a time.', 'While your access is active you can download everything it covers, including new additions.', 'Files you downloaded while active keep this licence for projects you started in that time.', 'Downloading anything new, or again, needs active access.']],
 ];
 // Checkout result page: Ziina sends buyers back here (?order=…&s=success|cancel|failed); src/checkout-page.js confirms the order.
 mkdirSync('checkout', { recursive: true });
@@ -568,7 +576,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
       <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">One simple licence.</h1>
       <p class="text-lg text-softWhite/75">We build everything in the GRIT Market ourselves, so once you buy, you get full access and full commercial rights. Pay once, use it forever.</p>
     </section>
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-5 pb-12">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 pb-12">
       ${LICENCE.map(([h, items]) => `
       <div class="mt-plate p-7 space-y-4">
         <span class="mt-label text-industrialLime block">${esc(h)}</span>
@@ -707,8 +715,8 @@ legalPage({
     </div>
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
-      <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one · every platform · Figma-ready · commercial licence</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}</span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
+      <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one we add · every platform · Figma-ready · commercial licence · 30 days of access per payment</span></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}<small> / 30 days</small></span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
     </div>
 
 

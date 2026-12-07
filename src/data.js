@@ -208,13 +208,13 @@ export const PRODUCTS = [
     summary: 'Dark site theme for SaaS and AI startups.', compatibility: 'HTML, Next.js',
     tags: ['SaaS', 'AI', 'Dark', 'Startup'], formats: ['HTML', 'Next.js'],
     features: ['Home, pricing, docs and blog pages', 'Responsive on every screen', 'Easy to rebrand', 'Free updates'] },
-  { id: 'grit-ui-bundle', title: 'GRIT UI Bundle', cat: 'ui', price: 19, badge: 'Bundle', pop: 99, added: '2026-11-27', version: '1.0',
+  { id: 'grit-ui-bundle', title: 'GRIT UI Bundle', cat: 'ui', price: 19, monthly: true, days: 30, badge: 'Monthly access', pop: 99, added: '2026-11-27', version: '1.0',
     seo: 'GRIT UI Bundle: 36+ Interactive & 3D UI Elements for Any Business, with GSAP Scroll Effects (HTML, CSS, JS)',
-    summary: 'Every GRIT UI element for every major platform, Figma-ready, plus every new one we release.',
-    about: 'All interactive elements from the GRIT UI library in one purchase: a shredder delete button, paper-plane send, gold price calculator, floor & view picker, delivery tracker, desert safari picker, tear-off tickets, 3D property cards, booking pickers, calculators, loaders and GSAP + Lenis scroll effects, grouped by industry. Every element is ready for every major platform: a working HTML page, a paste-in block for WordPress, Webflow, Shopify, Wix, Framer and Squarespace, a Web Component for any framework, and ready-made React / Next.js and Vue / Nuxt components. Each one is also Figma-ready: an SVG you can drop into Figma as editable layers, plus a 2x PNG, so designers can work with it too. Photos and libraries are included, so nothing depends on our servers. Full commercial rights and free updates as the library grows.',
+    summary: 'Every GRIT UI element for every major platform, Figma-ready. $19 unlocks the whole library for 30 days, including every new element we add.',
+    about: 'All interactive elements from the GRIT UI library in one purchase: a shredder delete button, paper-plane send, gold price calculator, floor & view picker, delivery tracker, desert safari picker, tear-off tickets, 3D property cards, booking pickers, calculators, loaders and GSAP + Lenis scroll effects, grouped by industry. Every element is ready for every major platform: a working HTML page, a paste-in block for WordPress, Webflow, Shopify, Wix, Framer and Squarespace, a Web Component for any framework, and ready-made React / Next.js and Vue / Nuxt components. Each one is also Figma-ready: an SVG you can drop into Figma as editable layers, plus a 2x PNG, so designers can work with it too. Photos and libraries are included, so nothing depends on our servers. $19 unlocks the whole library for 30 days: download anything, including every new element we add while your access is active. Renew every 30 days to keep downloading new additions. Everything you download while active keeps its full commercial licence for projects you start in that time.',
     demo: '/store/ui-elements/', media: ['/media/store/grit-ui-library-1.webp'], video: '/media/store/grit-ui-library.mp4',
     tags: ['3D', 'Buttons', 'Cards', 'Booking', 'Scroll animation', 'Pointer physics', 'Gold', 'Real estate', 'Tourism'], formats: ['HTML', 'CSS', 'Vanilla JS', 'Web Component', 'React', 'Vue', 'Figma-ready', 'GSAP'], compatibility: 'HTML, React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress, Webflow, Shopify, Wix, Framer and Squarespace; Figma-ready',
-    features: ['All 36 elements, and every new one', 'Grouped by industry: gold, property, tourism, delivery, events and more', 'GSAP + Lenis scroll & motion set', 'Ready for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more', 'Figma-ready: SVG + 2x PNG for every element', 'Photos and libraries included: works offline', 'Full commercial rights', 'Free updates'] },
+    features: ['All 36+ elements, plus every new one added while your access is active', 'Grouped by industry: gold, property, tourism, delivery, events and more', 'GSAP + Lenis scroll & motion set', 'Ready for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more', 'Figma-ready: SVG + 2x PNG for every element', 'Photos and libraries included: works offline', 'Full commercial rights', 'Free updates'] },
   { id: 'angular-icons', title: 'GRIT Angular Icons', media: ['/media/store/angular-icons-1.webp'], cat: 'assets', price: 29, placeholder: true, pop: 50, added: '2026-09-10',
     seo: 'GRIT Angular Icons: Geometric Line Icon Set (SVG, React, Figma-ready)',
     summary: 'Sharp, geometric line icons for interfaces.', compatibility: 'SVG, React, Figma-ready',
@@ -285,14 +285,13 @@ export const TOOLS = [
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
 // the pass never includes Academy or Tools, and memberships never include the pass.
-// kind 'pass' = one payment, keeps a snapshot of the Market at purchase time.
 // kind 'monthly' = paid 30 days at a time (Ziina has no auto-renew yet), with a reminder email before it ends.
+// (Older lifetime passes were kind 'pass'; the products they included stay owned.)
 // soon: true = shown but not sold until switched on in Admin (catalog/{id}.live).
-export const PASS_NEW_PRICE = 4.99;
 export const PLANS = [
-  { id: 'founders-pass', kind: 'pass', area: 'market', title: 'GRIT Founder\'s Pass', price: 49,
-    line: 'Everything in GRIT Market today. One payment. Yours for life.',
-    points: ['Every eligible Market product available today', 'Yours for life, re-download any time', `New releases for $${PASS_NEW_PRICE} each`, 'One payment, no subscription'] },
+  { id: 'founders-pass', kind: 'monthly', area: 'market', title: 'GRIT Founder\'s Pass', price: 49, days: 30,
+    line: 'All of GRIT Market, unlimited, for 30 days.',
+    points: ['Unlimited downloads of everything in GRIT Market', 'Website themes, app themes, UI bundles, 3D assets, AI skills and workflows', 'New themes, app themes, UI elements, 3D assets and AI skills added every week', 'Files you download keep their commercial licence', 'Renew every 30 days, stop any time'] },
   { id: 'noob-to-nerd', kind: 'monthly', area: 'academy', title: 'Noob to Nerd membership', price: 15, days: 30, allowance: { themes: 5, ui: 5 }, soon: true,
     line: 'Learn, build and grow with GRIT.',
     points: ['The full Noob to Nerd programme', 'All free Academy lessons', 'Progress tracking and student resources', '5 website themes + 5 UI kits to unlock every month'] },

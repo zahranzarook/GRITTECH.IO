@@ -1,5 +1,5 @@
 // Signed-in members see their own prices and status on Market and pricing pages:
-// "Owned", the Founder's Pass $4.99 price, Noob to Nerd unlocks, and plan status. Prices shown here are only
+// "Owned", "Included" with an active Founder's Pass, active monthly access, Noob to Nerd unlocks, and plan status. Prices shown here are only
 // a preview; the payments server works out the real price again at checkout.
 import { PRODUCTS, PLANS } from './data.js';
 import { payApi } from './pay.js';
@@ -16,25 +16,27 @@ export async function applyAccess({ toast, rerender, cart }) {
   window.gritAccess = a;
   const unlocked = new Set(a.unlocked || []);
   const noob = a.plans?.['noob-to-nerd'];
+  const subs = new Set(a.subs || []);
+  const until = id => { const d = a.plans?.[id]?.paidUntil; return d ? new Date(d).toDateString() : ''; };
 
   for (const p of PRODUCTS) {
     const pr = a.prices?.[p.id];
     const isUnlocked = unlocked.has(p.id);
-    p.owned = pr === 'owned'; p.unlocked = isUnlocked;
+    const included = pr === 'included', active = !!p.monthly && subs.has(p.id);
+    p.owned = pr === 'owned'; p.unlocked = isUnlocked; p.included = included || active;
     p.customerPrice = typeof pr === 'number' ? pr : undefined;
     const priceEls = document.querySelectorAll(`[data-price-of="${p.id}"]`);
     const buys = document.querySelectorAll(`[data-buy="${p.id}"],[data-add="${p.id}"]`);
     const note = document.querySelector(`[data-price-note="${p.id}"]`);
-    if (p.owned || isUnlocked) {
-      priceEls.forEach(el => { el.textContent = p.owned ? 'Owned' : 'Unlocked'; el.classList.add('text-industrialLime'); });
-      if (note) note.textContent = p.owned ? 'in your account' : 'with Noob to Nerd';
+    if (p.owned || isUnlocked || p.included) {
+      priceEls.forEach(el => { el.textContent = p.owned ? 'Owned' : included ? 'Included' : active ? 'Active' : 'Unlocked'; el.classList.add('text-industrialLime'); });
+      if (note) note.textContent = p.owned ? 'in your account' : included ? `with your Founder's Pass · until ${until('founders-pass')}` : active ? `your access runs until ${until(p.id)}` : 'with Noob to Nerd';
       buys.forEach((b, i) => {
         if (i === 0) b.outerHTML = `<a href="/account/?tab=purchases" class="mt-btn mt-btn--primary">Download in your account →</a>`;
         else b.remove();
       });
     } else if (p.customerPrice != null) {
       priceEls.forEach(el => { el.innerHTML = `${money(p.customerPrice)} <s class="text-industrialSage text-[0.55em] font-mono">${money(p.price)}</s>`; });
-      if (note) note.textContent = 'Founder\'s Pass price · one-time';
       document.querySelectorAll(`[data-buy="${p.id}"]`).forEach(b => { b.textContent = b.textContent.replace(/\$[\d.]+/, money(p.customerPrice)); });
     }
     // Noob to Nerd: unlock with this cycle's allowance.
@@ -50,9 +52,7 @@ export async function applyAccess({ toast, rerender, cart }) {
 
   if (a.pass) document.querySelectorAll('[data-pass-offer]').forEach(el => { el.remove(); });
 
-  // Pricing page plan buttons.
-  const passBtn = document.querySelector('[data-plan-card="founders-pass"] [data-buy]');
-  if (a.pass && passBtn) passBtn.outerHTML = `<a href="/account/?tab=purchases" class="w-full mt-btn">You have the Founder's Pass · see your products</a>`;
+  // Pricing page plan buttons: an active plan becomes "Renew".
   for (const pl of PLANS.filter(x => x.kind === 'monthly')) {
     const m = a.plans?.[pl.id];
     const btn = document.querySelector(`[data-plan-card="${pl.id}"] [data-buy]`);
@@ -63,7 +63,7 @@ export async function applyAccess({ toast, rerender, cart }) {
   // Cart: drop things they own, show their prices.
   if (cart) {
     const items = cart.read();
-    const fresh = items.filter(c => a.prices?.[c.id] !== 'owned').map(c => (typeof a.prices?.[c.id] === 'number' ? { ...c, price: a.prices[c.id] } : c));
+    const fresh = items.filter(c => a.prices?.[c.id] !== 'owned' && a.prices?.[c.id] !== 'included').map(c => (typeof a.prices?.[c.id] === 'number' ? { ...c, price: a.prices[c.id] } : c));
     if (JSON.stringify(fresh) !== JSON.stringify(items)) { cart.write(fresh); cart.update(); }
   }
   rerender?.();

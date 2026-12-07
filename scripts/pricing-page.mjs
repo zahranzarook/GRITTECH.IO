@@ -1,8 +1,9 @@
 // /pricing/: one page for all three price systems (Market, Academy, Tools), plus the Founder's Pass strip
 // used on Market pages. Buy buttons add the plan to the cart; src/page.js swaps them for the customer's status.
-import { PLANS, PASS_NEW_PRICE, TOOLS, PRODUCTS } from '../src/data.js';
+import { PLANS, TOOLS, PRODUCTS } from '../src/data.js';
 
 const plan = id => PLANS.find(p => p.id === id);
+const bundle = () => PRODUCTS.find(p => p.id === 'grit-ui-bundle');
 
 // Short offer strip for Market pages (hidden by src/page.js for pass holders).
 export function passStrip({ ico }) {
@@ -10,8 +11,8 @@ export function passStrip({ ico }) {
   return `
     <aside class="mt-row ofc-pass flex-col sm:flex-row !items-start sm:!items-center gap-4" data-pass-offer>
       <span class="mt-key !w-11 shrink-0 text-industrialLime">${ico('i-bag')}</span>
-      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · $${p.price} once</span>
-        <span class="text-sm text-softWhite/70">Every eligible Market product available today, yours for life. New releases are $${PASS_NEW_PRICE} for you.</span></div>
+      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · $${p.price} per 30 days</span>
+        <span class="text-sm text-softWhite/70">Unlimited downloads of everything in GRIT Market, with new themes, UI, 3D assets and AI skills added every week.</span></div>
       <a href="/pricing/#market" class="mt-btn mt-btn--sm shrink-0">See the pass →</a>
     </aside>`;
 }
@@ -30,7 +31,9 @@ export function pricingBody({ esc, ico }) {
         <p class="text-softWhite/70 mt-3">${p}</p>
       </div>`;
   const FAQ = [
-    ['Does the Founder\'s Pass include future products?', `No. It includes every eligible Market product available on the day you buy it, for life. Anything released later is $${PASS_NEW_PRICE} for you instead of the regular price, applied automatically at checkout when you're signed in.`],
+    ['What does the Founder\'s Pass include?', 'Unlimited downloads of every eligible product in GRIT Market for 30 days: website themes, app themes, the GRIT UI Bundle, 3D and design assets, AI skills and workflows. We add new ones every week, and everything added while your pass is active is included.'],
+    ['What happens when my access ends?', 'Files you downloaded while your Founder\'s Pass or UI Bundle access was active keep their commercial licence for projects you started in that time. To download anything new, or download again, renew for another 30 days.'],
+    ['Why is the UI Bundle monthly?', `We keep adding new UI elements to the library. $${bundle().price} unlocks the whole library for 30 days, including everything we add in that time. Renew every 30 days to keep getting new additions.`],
     ['Does the Founder\'s Pass include Academy or Tools?', 'No. Academy courses, the Noob to Nerd membership, software and services are priced separately.'],
     ['What do Noob to Nerd members get from the Market?', `Each 30 days you can unlock ${noob.allowance.themes} website themes and ${noob.allowance.ui} UI kits or design assets. Downloading something you've unlocked again is free. Unused unlocks don't roll over. Unlocked products are available while your membership is paid; they are not yours to keep after it ends, though files you already downloaded stay covered by the licence.`],
     ['How do monthly plans renew?', 'You pay for 30 days at a time. We email you a few days before it ends with a one-click renew link. Paying early adds 30 days. If you don\'t renew, the plan simply ends. Nothing is charged automatically.'],
@@ -46,21 +49,28 @@ export function pricingBody({ esc, ico }) {
     </section>
 
     <section id="market" class="py-14 border-t border-softWhite/10">
-      ${head('01', 'GRIT Market', 'Buy one, or get the lot.', 'Website themes, app themes, UI kits, design assets, AI workflows and AI skill files.')}
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      ${head('01', 'GRIT Market', 'Buy one, or get everything.', 'Website themes, app themes, UI kits, design assets, AI workflows and AI skill files.')}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="mt-plate p-7 space-y-5">
           <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">Individual products</span><span class="mt-label">One-time</span></div>
           <p class="text-softWhite/70 text-sm">Pay once for the product you need. Lifetime access, re-downloads and commercial rights.</p>
-          ${list(['Website and app themes from $9.99', 'UI kits and bundles', 'AI workflows and skill files', 'Free updates to the version you bought'])}
+          ${list(['Website and app themes from $9.99', 'Design assets, AI workflows and skill files', 'Free updates to the version you bought'])}
           <a href="/#market" class="w-full mt-btn">Browse the Market →</a>
         </div>
+        <div class="mt-plate p-7 space-y-5" data-plan-card="grit-ui-bundle">
+          <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">GRIT UI Bundle</span><span class="mt-label">Monthly access</span></div>
+          <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-price-of="grit-ui-bundle">$${bundle().price}</span><span class="mt-label">per 30 days</span></div>
+          ${list(['Every GRIT UI element, ready for every major platform', 'New elements added all the time, included while active', 'Download anything for 30 days', 'Downloaded files keep their commercial licence'])}
+          <p class="text-xs text-industrialSage">Renew every 30 days to keep getting new additions. Nothing renews automatically.</p>
+          <button type="button" class="w-full mt-btn" data-buy="grit-ui-bundle">Unlock the UI Bundle · $${bundle().price}</button>
+        </div>
         <div class="mt-plate p-7 space-y-5 border-industrialLime/40" data-plan-card="founders-pass">
-          <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">${esc(pass.title)}</span><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Early customers</span></div>
+          <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">${esc(pass.title)}</span><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">All access</span></div>
           <p class="text-softWhite/85">${esc(pass.line)}</p>
-          <div class="flex items-baseline gap-3"><span class="font-display font-bold text-5xl text-softWhite">$${pass.price}</span><span class="mt-label">one payment</span></div>
+          <div class="flex items-baseline gap-3"><span class="font-display font-bold text-5xl text-softWhite">$${pass.price}</span><span class="mt-label">per 30 days</span></div>
           ${list(pass.points)}
-          <div class="mt-well px-4 py-3 flex items-center justify-between gap-3"><span class="mt-label">You'll unlock today</span><span class="font-display font-bold text-softWhite"><span data-pass-count>${PRODUCTS.filter(p => p.price > 0).length}</span> products</span></div>
-          <p class="text-xs text-industrialSage">Includes every eligible product in the Market on the day you buy. Future releases are not included automatically: they're $${PASS_NEW_PRICE} each for you.</p>
+          <div class="mt-well px-4 py-3 flex items-center justify-between gap-3"><span class="mt-label">In the Market now</span><span class="font-display font-bold text-softWhite"><span data-pass-count>${PRODUCTS.filter(p => p.price > 0).length}</span> products, growing weekly</span></div>
+          <p class="text-xs text-industrialSage">Not included: Academy programs and GRIT tools. Paid 30 days at a time; we remind you before it ends and nothing renews automatically.</p>
           ${planBtn(pass, `Get the Founder's Pass · $${pass.price}`)}
         </div>
       </div>

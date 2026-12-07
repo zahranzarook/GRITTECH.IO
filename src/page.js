@@ -60,7 +60,7 @@ function addToCart(id, quiet = false) {
   if (p.hidden || p.soon) { toast(`${p.title} is not available right now.`); return; }
   const cart = readCart();
   if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
-  const label = p.kind === 'pass' ? 'Founder\'s Pass · one payment' : p.kind === 'monthly' ? 'Plan · 30 days' : catOf(p.cat)?.name || '';
+  const label = p.kind === 'monthly' || p.monthly ? `${p.id === 'founders-pass' ? 'Founder\'s Pass' : p.monthly ? 'Monthly access' : 'Plan'} · 30 days` : catOf(p.cat)?.name || '';
   cart.push({ id: p.id, title: p.title, price: p.customerPrice ?? p.price, categoryLabel: label });
   writeCart(cart);
   updateCartUI();
@@ -265,7 +265,7 @@ function updatePassCount() {
 applyCatalog().then(() => applyAccess({ toast, rerender: () => grid && renderProducts(), cart: { read: readCart, write: writeCart, update: updateCartUI } }));
 // Renewal emails link to /pricing/?renew=<plan>: put the plan in the cart and open it.
 const renew = new URLSearchParams(location.search).get('renew');
-if (renew && PLANS.some(x => x.id === renew)) { addToCart(renew, true); $('cart-drawer')?.classList.remove('hidden'); }
+if (renew && [...PLANS, ...PRODUCTS.filter(x => x.monthly)].some(x => x.id === renew)) { addToCart(renew, true); $('cart-drawer')?.classList.remove('hidden'); }
 
 updateCartUI();
 if (grid) {

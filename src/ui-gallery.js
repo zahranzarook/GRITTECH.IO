@@ -96,8 +96,8 @@ function openDetail(id) {
     <details class="mt-faq"><summary class="mt-label">View the code</summary><pre class="ui-code !mx-0 mt-3"><code>${esc(snippet(e))}</code></pre></details>` : `
     <div class="space-y-1">
       <span class="mt-label block">Part of the GRIT UI Bundle</span>
-      <p class="font-display font-bold text-xl text-softWhite">All ${ELEMENTS.length} elements for $${BUNDLE.price}</p>
-      <p class="text-xs text-softWhite/65">This element comes with the full pack: every element on this page, every new release, every platform and a commercial licence. One payment.</p>
+      <p class="font-display font-bold text-xl text-softWhite">All ${ELEMENTS.length} elements for $${BUNDLE.price} per 30 days</p>
+      <p class="text-xs text-softWhite/65">This element comes with the full pack: every element on this page, every new one we add while your access is active, every platform and a commercial licence. Renew every 30 days to keep getting new additions.</p>
     </div>
     <div class="flex flex-col sm:flex-row gap-2">
       <button type="button" class="mt-btn mt-btn--primary flex-1" data-buy="grit-ui-bundle">Unlock full bundle · $${BUNDLE.price}</button>
