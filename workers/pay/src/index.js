@@ -12,6 +12,7 @@
 //   POST /admin/membership           extend or end a member's plan  (owner, manager)
 //   POST /admin/suspend              put an account on hold / release it (owner, manager)
 //   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
+//   POST /share           (member)   store an Academy score card; GET /s/:id share page, /s/:id.png image
 //   POST /download        (member)   short-lived link to a file the member owns
 //   GET  /file?...                   streams the file (signed link, 15 minutes)
 //   POST /admin/refund               refund an order            (owner, manager)
@@ -25,6 +26,7 @@ import { PRODUCTS, STORE, PLANS, PASS_NEW_PRICE } from '../../../src/data.js';
 import { catalog, clearCatalog, passSnapshot, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
+import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
@@ -571,6 +573,8 @@ export default {
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
       if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
+      if (path === '/share' && req.method === 'POST') return await saveShare(req, env, { json, fail });
+      if (path.startsWith('/s/') && req.method === 'GET') return await serveShare(req, env, path.slice(3));
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
       return fail(req, 'Not found.', 404);

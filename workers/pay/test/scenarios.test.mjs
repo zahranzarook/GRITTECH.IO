@@ -229,3 +229,28 @@ test('renewal reminder is emailed once, 3 days before the end', async () => {
   assert.equal(emails.length, 1);
   assert.match(emails[0].htmlContent, /pricing\/\?renew=noob-to-nerd/);
 });
+
+// ---- Academy score card sharing ----------------------------------------------------------------
+test('share: only after finishing the program; valid image; page has the card as its preview', async () => {
+  const store = new Map();
+  env.FILES.put = async (k, body, opts) => store.set(k, { body, ...opts });
+  env.FILES.get = async k => { const o = store.get(k); return o && { body: o.body, httpMetadata: o.httpMetadata, customMetadata: o.customMetadata, etag: 'e1', httpEtag: '"e1"' }; };
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+  const up = user => worker.fetch(new Request('https://pay.grittech.io/share?program=understanding-ai', { method: 'POST', headers: { origin: 'https://grittech.io', 'content-type': 'image/png', authorization: `Bearer ${user}|${user}@mail.com` }, body: png }), env);
+  assert.equal((await up('ana')).status, 403);
+  fs.put('users/ana/learning/progress', { json: JSON.stringify({ courses: { 'understanding-ai': { completedAt: 1 } } }) });
+  const ok = await up('ana'); const j = await ok.json();
+  assert.equal(ok.status, 200);
+  assert.match(j.url, /^https:\/\/pay\.grittech\.io\/s\/[a-f0-9]{16}$/);
+  assert.equal((await (await up('ana')).json()).url, j.url); // re-share replaces the same card
+  const bad = await worker.fetch(new Request('https://pay.grittech.io/share?program=understanding-ai', { method: 'POST', headers: { authorization: 'Bearer ana|ana@mail.com' }, body: 'not an image' }), env);
+  assert.equal(bad.status, 400);
+  const page = await worker.fetch(new Request(j.url), env); const html = await page.text();
+  assert.match(html, /property="og:image" content="https:\/\/pay\.grittech\.io\/s\/[a-f0-9]{16}\.png/);
+  assert.match(html, /twitter:card" content="summary_large_image"/);
+  assert.doesNotMatch(html, /Academy/);
+  assert.match(html, /url=https:\/\/grittech\.io\/learn\//);
+  const img = await worker.fetch(new Request(j.url + '.png'), env);
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.equal((await worker.fetch(new Request('https://pay.grittech.io/s/../../x'), env)).status, 404);
+});

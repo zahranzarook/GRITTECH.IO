@@ -16,6 +16,8 @@ import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp,
 } from 'firebase/firestore/lite';
 import { PLANS, PASS_NEW_PRICE } from './data.js';
+import { COURSE_IDS, loadCourse } from './academy/data.js';
+import { courseStats, continueTarget, emptyProgress, BADGES } from './academy/progress.js';
 
 // ---------------------------------------------------------------
 // Content that is not per-user (moves to Firestore when the catalogue is live)
@@ -24,16 +26,6 @@ const FREE_DOWNLOADS = [
   { id: 'starter-prompts', title: 'Starter Prompt Pack', type: 'Prompt pack', icon: 'i-prompt', size: '1.2 MB' },
   { id: 'html-starter', title: 'HTML + Tailwind Starter', type: 'Starter file', icon: 'i-file', size: '340 KB' },
   { id: 'launch-checklist', title: 'Website Launch Checklist', type: 'Checklist', icon: 'i-check', size: '180 KB' },
-];
-
-// Academy catalogue. Noob to Nerd is the flagship program (Pro).
-const COURSES = [
-  { id: 'noob-to-nerd', title: 'Noob to Nerd', flagship: true, lessons: 24,
-    blurb: 'From zero to your first website and app, shipped with AI workflows.',
-    modules: ['Set up your AI workspace', 'Plan it like a product', 'Build your first website', 'Make it yours: design & content', 'Build your first app', 'Ship it: domain, hosting, stores'] },
-  { id: 'ai-agents', title: 'Build Your First AI Agent', lessons: 8, blurb: 'Agents that research, write and file work for you.' },
-  { id: 'tactile-ui', title: 'Tactile UI & Design Systems', lessons: 10, blurb: 'Design interfaces people want to touch.' },
-  { id: 'saas-mvp', title: 'Ship Your First SaaS MVP', lessons: 12, blurb: 'From idea to paying users.' },
 ];
 
 const PROJECT_STAGES = ['Brief', 'Quote', 'Build', 'Review', 'Live'];
@@ -237,7 +229,19 @@ async function loadMemberData(user) {
   ]);
   Object.assign(state, { purchases, downloads, projects, tools, subscriptions, invoices, saved, tickets, memberships, unlocks, access,
     enrollments: Object.fromEntries(enrollments.map(e => [e.id, e])) });
+  await loadLearning(() => getDoc(doc(db, 'users', user.uid, 'learning', 'progress')).then(d => (d.exists() ? JSON.parse(d.data().json || 'null') : null)));
 }
+
+// GRIT Academy programs and this member's saved progress (written by the learning app at /learn/).
+async function loadLearning(read) {
+  state.programs = await Promise.all(COURSE_IDS.map(id => loadCourse(id))).catch(() => []);
+  state.learning = (await read().catch(() => null)) || emptyProgress();
+}
+const programInfo = c => {
+  const st = courseStats(state.learning, c), cp = state.learning.courses[c.id];
+  const next = continueTarget(state.learning, c), started = !!cp && Object.values(cp.lessons || {}).some(l => l.status !== 'not_started');
+  return { c, st, next, started, nextLesson: next && c.byId[next], href: st.completed ? `/learn/#/c/${c.id}/complete` : next ? `/learn/#/c/${c.id}/l/${next}` : '/learn/' };
+};
 
 // Sample member for the preview (?demo): an Academy Pro member with purchases, tools, courses and a project.
 function loadDemoData() {
@@ -365,14 +369,11 @@ const label = t => `<span class="mt-label block mb-3">${t}</span>`;
 const pill = (t, accent = false) => `<span class="mt-pill ${accent ? 'mt-pill--accent' : ''} !py-1 !px-2.5 !text-[10px]">${esc(t)}</span>`;
 const meter = pct => `<div class="mt-meter" style="--v:${pct}%"><span></span></div>`;
 const key = ic => `<span class="mt-key !w-10 shrink-0 text-industrialLime">${icon(ic)}</span>`;
-function courseProgress(c) {
-  const done = state.enrollments[c.id]?.progress || 0;
-  return { done, pct: Math.round((done / c.lessons) * 100) };
-}
 
 // ---- Overview ---------------------------------------------------------------
 function renderOverview() {
-  const started = COURSES.filter(c => courseProgress(c).done > 0 && courseProgress(c).pct < 100);
+  const progs = (state.programs || []).map(programInfo);
+  const started = progs.filter(p => p.started && !p.st.completed);
   const subs = state.subscriptions || state.tools.filter(t => t.kind === 'subscription');
   const nextBill = subs.filter(x => x.renewsAt).sort((a, b) => new Date(a.renewsAt) - new Date(b.renewsAt))[0];
   const stat = (lab, value, sub, tab) => `
@@ -385,7 +386,7 @@ function renderOverview() {
   return `
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       ${stat('Purchases', state.purchases.length, state.purchases.length ? 'Ready to download' : 'Nothing yet', 'purchases')}
-      ${stat('Courses', started.length, started.length ? 'In progress' : 'Start learning', 'academy')}
+      ${stat('Programs', started.length, started.length ? 'In progress' : progs.some(p => p.st.completed) ? 'Completed' : 'Start learning free', 'academy')}
       ${stat('Tools', state.tools.filter(t => t.kind !== 'waitlist').length, 'Active or downloaded', 'tools')}
       ${stat('Next bill', nextBill ? money(nextBill.price) : '—', nextBill ? `${esc(nextBill.name)} · ${fmtDate(nextBill.renewsAt)}` : 'No subscriptions', 'billing')}
     </div>
@@ -399,12 +400,12 @@ function renderOverview() {
     <div class="mt-plate p-5 mt-5 flex flex-col sm:flex-row sm:items-center gap-4">
       ${key('i-play')}
       <div class="flex-1 space-y-2 min-w-0">
-        <div class="flex flex-wrap items-center gap-2"><span class="mt-label">Continue learning</span>${next.flagship ? pill('Flagship', true) : ''}</div>
-        <div class="flex justify-between gap-4"><span class="font-display font-bold text-softWhite">${esc(next.title)}</span><span class="font-mono text-xs text-industrialSage shrink-0">${courseProgress(next).done}/${next.lessons}</span></div>
-        ${meter(courseProgress(next).pct)}
-        ${state.enrollments[next.id]?.lastLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: ${esc(state.enrollments[next.id].lastLesson)}</p>` : ''}
+        <span class="mt-label block">Continue learning</span>
+        <div class="flex justify-between gap-4"><span class="font-display font-bold text-softWhite">${esc(next.c.title)}</span><span class="font-mono text-xs text-industrialSage shrink-0">${next.st.done}/${next.st.total} chapters</span></div>
+        ${meter(next.st.pct)}
+        ${next.nextLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: Chapter ${next.nextLesson.number} · ${esc(next.nextLesson.title)}</p>` : ''}
       </div>
-      <button type="button" data-lesson="${next.id}" class="mt-btn mt-btn--primary mt-btn--sm shrink-0">Resume →</button>
+      <a href="${next.href}" class="mt-btn mt-btn--primary mt-btn--sm shrink-0">Continue →</a>
     </div>` : ''}
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
@@ -564,67 +565,34 @@ function renderDownloads() {
 }
 
 // ---- My Academy ---------------------------------------------------------------
+// Programs come from the learning app's catalogue; progress, XP and badges from the member's saved progress.
 function renderAcademy() {
-  const pro = isPro();
-  const flagship = COURSES.find(c => c.flagship);
-  const fp = courseProgress(flagship);
-  const perModule = flagship.lessons / flagship.modules.length;
-  const certs = COURSES.filter(c => state.enrollments[c.id]?.certificate);
-  return sectionHead('My Academy', pro ? 'Academy Pro: every course, every project file, themes & assets included.' : 'Free lessons and downloads. Courses and Noob to Nerd come with Pro.',
-    pro ? pill('Academy Pro', true) : '<a href="/pricing/#academy" class="mt-btn mt-btn--primary mt-btn--sm self-start">See Noob to Nerd →</a>') + planCard('noob-to-nerd') + `
-    <article class="mt-plate p-5 sm:p-6 space-y-5 ${pro ? '' : 'opacity-80'}">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">${pill('Flagship learning program', true)}</div>
-          <h3 class="font-display font-bold text-2xl text-softWhite">${flagship.title}</h3>
-          <p class="text-sm text-softWhite/70">${flagship.blurb}</p>
-        </div>
-        <div class="text-right"><span class="font-display font-bold text-3xl text-softWhite">${fp.pct}%</span><span class="block font-mono text-[11px] text-industrialSage">${fp.done}/${flagship.lessons} lessons</span></div>
-      </div>
-      ${meter(fp.pct)}
-      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        ${flagship.modules.map((m, i) => {
-          const doneL = Math.max(0, Math.min(perModule, fp.done - i * perModule));
-          const st = doneL >= perModule ? 'done' : doneL > 0 ? 'now' : 'next';
-          return `<li class="acc-line ${st === 'next' ? 'opacity-60' : ''}">
-            <span class="font-mono text-[11px] ${st === 'done' ? 'text-industrialLime' : 'text-industrialSage'} w-6">${st === 'done' ? '✓' : String(i + 1).padStart(2, '0')}</span>
-            <span class="flex-1 text-left">${esc(m)}</span>${st === 'now' ? pill('In progress', true) : ''}</li>`;
-        }).join('')}
-      </ol>
-      <div class="flex flex-wrap gap-2">
-        ${pro ? `<button type="button" data-lesson="${flagship.id}" class="mt-btn mt-btn--primary mt-btn--sm">Resume lesson →</button>` : '<a href="/#academy" class="mt-btn mt-btn--primary mt-btn--sm">Unlock with Pro →</a>'}
-        <button type="button" data-lesson-files class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Project files</button>
-      </div>
-    </article>
-
-    <div class="mt-6">${label('Courses')}
-      <div class="space-y-2.5">
-        ${COURSES.filter(c => !c.flagship).map(c => {
-          const { done, pct } = courseProgress(c);
-          const open = pro || done;
-          return `
-          <div class="mt-row ${open ? '' : 'opacity-60'}">
-            ${key(pct === 100 ? 'i-check' : open ? 'i-play' : 'i-lock')}
-            <div class="flex-1 space-y-1.5 min-w-0">
-              <div class="flex justify-between gap-4"><span class="font-display font-bold text-sm text-softWhite">${c.title}</span><span class="font-mono text-[11px] text-industrialSage shrink-0">${pct === 100 ? 'Completed' : `${done}/${c.lessons}`}</span></div>
-              ${meter(pct)}
-            </div>
-            ${open ? `<button type="button" data-lesson="${c.id}" class="mt-btn mt-btn--sm shrink-0">${pct === 100 ? 'Review' : done ? 'Resume' : 'Start'}</button>` : ''}
-          </div>`;
-        }).join('')}
-      </div>
+  const progs = (state.programs || []).map(programInfo).sort((a, b) => (b.started && !b.st.completed) - (a.started && !a.st.completed) || b.st.done - a.st.done);
+  const pr = state.learning.profile;
+  const badgeNames = { ...BADGES, ...Object.fromEntries((state.programs || []).filter(c => c.badge).map(c => [c.badge.id, c.badge.name])) };
+  const badges = (pr.badges || []).filter(b => badgeNames[b]);
+  return sectionHead('My Academy', 'Your programs, progress and badges. Pick up exactly where you stopped.',
+    '<a href="/learn/" class="mt-btn mt-btn--primary mt-btn--sm self-start">Open GRIT Academy →</a>') + `
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <div class="mt-well p-4"><span class="mt-label block">XP</span><span class="font-display font-bold text-2xl text-softWhite">${pr.xp || 0}</span></div>
+      <div class="mt-well p-4"><span class="mt-label block">Day streak</span><span class="font-display font-bold text-2xl text-softWhite">${pr.streakDays || 0}</span></div>
+      <div class="mt-well p-4"><span class="mt-label block">Badges</span><span class="font-display font-bold text-2xl text-softWhite">${badges.length}</span></div>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
-      <div class="mt-plate p-5">${label('Certificates')}
-        ${certs.length ? certs.map(c => `<div class="acc-line">${icon('i-shape', 'ico text-industrialLime')}<span class="flex-1">${esc(c.title)}</span><button type="button" data-cert="${c.id}" class="mt-btn mt-btn--sm">PDF</button></div>`).join('')
-          : '<p class="text-sm text-softWhite/60">Finish a course to earn your first certificate.</p>'}
-      </div>
-      <div class="mt-plate p-5">${label('Included with Pro')}
-        <div class="acc-line">${icon('i-theme', 'ico text-industrialLime')}<span class="flex-1">Website themes & assets for your projects</span>${pro ? '<a href="/#market" class="mt-btn mt-btn--sm">Browse</a>' : ''}</div>
-        <div class="acc-line">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1">Project files for every lesson</span></div>
-      </div>
-    </div>`;
+    <div class="space-y-3">
+      ${progs.map(({ c, st, started, nextLesson, href }) => `
+      <article class="mt-plate p-3 sm:p-4 flex flex-col sm:flex-row gap-4">
+        ${c.cover ? `<a href="${href}" class="block sm:w-56 shrink-0"><img src="${esc(c.cover.replace('/cover.webp', '/cover-800.webp'))}" alt="" class="w-full aspect-video object-cover rounded-xl" loading="lazy" /></a>` : ''}
+        <div class="flex-1 min-w-0 space-y-2 py-1">
+          <div class="flex flex-wrap items-center gap-2">${pill(c.kind === 'free' ? 'Free program' : 'Program', true)}${st.completed ? pill('Completed') : started ? pill('In progress') : ''}</div>
+          <h3 class="font-display font-bold text-lg text-softWhite">${esc(c.title)}</h3>
+          <p class="text-sm text-softWhite/70">${esc(c.subtitle || '')}</p>
+          <div class="flex items-center gap-3"><div class="flex-1 min-w-0">${meter(st.pct)}</div><span class="font-mono text-[11px] text-industrialSage shrink-0">${st.done}/${st.total} chapters</span></div>
+          ${st.completed ? `<p class="text-xs text-softWhite/60">Score ${st.score ?? 0}%${c.badge ? ` · ${esc(c.badge.name)} badge earned` : ''}</p>` : started && nextLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: Chapter ${nextLesson.number} · ${esc(nextLesson.title)}</p>` : `<p class="text-xs text-softWhite/60">${esc(String(c.estMinutes))} minutes · ${c.order.length} chapters</p>`}
+          <a href="${href}" class="mt-btn ${st.completed ? '' : 'mt-btn--primary'} mt-btn--sm">${st.completed ? 'View your score card →' : started ? 'Continue →' : 'Start free →'}</a>
+        </div>
+      </article>`).join('') || '<p class="text-sm text-softWhite/60">Programs are loading. Refresh if this stays empty.</p>'}
+    </div>
+    ${badges.length ? `<div class="mt-6">${label('Your badges')}<div class="flex flex-wrap gap-2">${badges.map(b => pill(badgeNames[b], true)).join('')}</div></div>` : ''}`;
 }
 
 // ---- My Tools -----------------------------------------------------------------
@@ -943,7 +911,7 @@ document.addEventListener('click', async e => {
 // ---------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------
-function init() {
+async function init() {
   document.querySelectorAll('#auth-tabs button').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.mode)));
   $('auth-form').addEventListener('submit', handleAuthSubmit);
   $('google-btn').addEventListener('click', handleGoogle);
@@ -956,7 +924,13 @@ function init() {
   });
   setAuthMode(authMode);
 
-  if (DEMO) { loadDemoData(); show('view-dashboard'); renderDashboard(); return; }
+  if (DEMO) {
+    loadDemoData();
+    // Sample learner: halfway through Understanding AI.
+    await loadLearning(async () => ({ v: 1, profile: { xp: 145, streakDays: 3, badges: ['first-lesson'], review: {} },
+      courses: { 'understanding-ai': { lastLessonId: 'c03', lessons: { c01: { status: 'completed' }, c02: { status: 'completed' }, c03: { status: 'in_progress', step: 1 } } } } }));
+    show('view-dashboard'); renderDashboard(); return;
+  }
   if (!isConfigured) { show('view-setup'); return; }
 
   completeEmailLink();

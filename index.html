@@ -407,7 +407,7 @@
         </div>
 
         <!-- Programs (each opens in the learning app at /learn/) -->
-        <div class="mb-10">
+        <div>
           <div class="flex items-center justify-between gap-4 mb-4"><span class="mt-label">Programs</span><a href="/learn/" class="mt-label hover:text-softWhite">My learning →</a></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
@@ -431,93 +431,6 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-          <!-- Plan switch (.mt-state) -->
-          <div class="lg:col-span-5 mt-plate p-6 sm:p-8 space-y-6">
-            <div class="flex justify-center">
-              <label class="mt-state" aria-label="Switch between Free and Pro plans">
-                <input type="checkbox" role="switch" id="plan-switch" onchange="toggleAcademyPlan(this.checked)">
-                <span class="mt-state__track">
-                  <span class="mt-state__layer mt-state__layer--a">Free plan</span>
-                  <span class="mt-state__layer mt-state__layer--b">Pro plan</span>
-                </span>
-                <span class="mt-state__knob">
-                  <span class="mt-state__face mt-state__face--a">FREE</span>
-                  <span class="mt-state__face mt-state__face--b">PRO</span>
-                </span>
-              </label>
-            </div>
-
-            <div id="plan-free" class="mt-well p-6 space-y-5">
-              <div class="flex items-baseline justify-between">
-                <span class="font-display font-bold text-3xl text-softWhite">Free</span>
-                <span class="mt-label">Free account</span>
-              </div>
-              <ul class="space-y-2.5 text-sm text-softWhite/85">
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Prompt packs</li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Short tutorials</li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Starter templates &amp; checklists</li>
-              </ul>
-              <a href="/account/?mode=signup&tab=academy" class="w-full mt-btn mt-btn--primary">Get Started →</a>
-            </div>
-
-            <div id="plan-pro" class="hidden mt-well p-6 space-y-5">
-              <div class="flex items-baseline justify-between">
-                <span class="font-display font-bold text-3xl text-softWhite">Pro <span class="text-base font-normal text-softWhite/60">$15 / 30 days</span></span>
-                <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Opening soon</span>
-              </div>
-              <ul class="space-y-2.5 text-sm text-softWhite/85">
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Everything in Free</li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg><span><b class="font-semibold text-softWhite">Noob to Nerd</b> flagship program</span></li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Full step-by-step courses</li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Project files for every lesson</li>
-                <li class="flex items-center gap-3"><svg class="ico text-industrialLime" viewBox="0 0 24 24"><use href="#i-check"/></svg>Unlock 5 themes + 5 UI kits every month</li>
-              </ul>
-              <div class="grid grid-cols-2 gap-2"><button type="button" onclick="openNotifyModal('Academy Pro', 'Join the Pro waitlist')" class="mt-btn mt-btn--primary">Join the list →</button><a href="/pricing/#academy" class="mt-btn">See pricing</a></div>
-            </div>
-          </div>
-
-          <!-- What you get -->
-          <div class="lg:col-span-7 space-y-4">
-            <div class="mt-row mt-lift justify-between gap-4 !border-industrialLime/40">
-              <div class="flex items-center gap-4">
-                <span class="mt-key !w-11 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-learn"/></svg></span>
-                <div><h3 class="font-display font-bold text-base text-softWhite">Noob to Nerd</h3><p class="text-sm text-softWhite/70">No idea where to start? Join, learn and ship your first website and app with AI workflows.</p></div>
-              </div>
-              <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px] shrink-0">Flagship · Pro</span>
-            </div>
-            <div class="mt-row mt-lift justify-between">
-              <div class="flex items-center gap-4">
-                <span class="mt-key !w-11 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-prompt"/></svg></span>
-                <div><h3 class="font-display font-bold text-base text-softWhite">Prompt Packs</h3><p class="text-sm text-softWhite/70">Copy, paste, create. For images, video and copy.</p></div>
-              </div>
-              <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px] shrink-0">Free</span>
-            </div>
-            <div class="mt-row mt-lift justify-between">
-              <div class="flex items-center gap-4">
-                <span class="mt-key !w-11 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span>
-                <div><h3 class="font-display font-bold text-base text-softWhite">Tutorials</h3><p class="text-sm text-softWhite/70">Short videos that show how we build, step by step.</p></div>
-              </div>
-              <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px] shrink-0">Free</span>
-            </div>
-            <div class="mt-row mt-lift justify-between">
-              <div class="flex items-center gap-4">
-                <span class="mt-key !w-11 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></span>
-                <div><h3 class="font-display font-bold text-base text-softWhite">Starter Files</h3><p class="text-sm text-softWhite/70">Templates and checklists to start faster.</p></div>
-              </div>
-              <span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px] shrink-0">Free</span>
-            </div>
-            <div class="mt-row mt-lift justify-between">
-              <div class="flex items-center gap-4">
-                <span class="mt-key !w-11 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-learn"/></svg></span>
-                <div><h3 class="font-display font-bold text-base text-softWhite">Full Courses</h3><p class="text-sm text-softWhite/70">AI, web and design, from first step to finished project.</p></div>
-              </div>
-              <span class="mt-pill !py-1 !px-3 !text-[10px] shrink-0">Pro</span>
-            </div>
-          </div>
-
-        </div>
       </div>
     </section>
 
@@ -933,13 +846,6 @@
       else showToast('Checkout is loading. Please try again in a moment.');
     }
 
-    // =========================================================
-    // ACADEMY PLAN SWITCH (.mt-state)
-    // =========================================================
-    function toggleAcademyPlan(isPro) {
-      document.getElementById('plan-free').classList.toggle('hidden', isPro);
-      document.getElementById('plan-pro').classList.toggle('hidden', !isPro);
-    }
 
     // =========================================================
     // ABOUT DIAL (.mt-dial)
