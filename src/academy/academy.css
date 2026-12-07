@@ -279,3 +279,6 @@ ul.ac-list { list-style: square; } ol.ac-list { list-style: decimal; }
 .ac-sbtn .ac-ico { width: 1.2rem; height: 1.2rem; }
 .ac-share__card img { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: var(--mt-raised); }
 .ac-share__native { min-height: 3.1rem; gap: .5rem; }
+.ac-sbtn--wa { width: 100%; background: #1F7A45; border-color: #1F7A45; color: #FFFFFF; }
+.ac-sbtn--wa:hover { border-color: #26A05A; background: #23894D; }
+.ac-share__card [hidden] { display: none !important; }

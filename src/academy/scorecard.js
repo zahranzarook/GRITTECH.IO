@@ -139,6 +139,13 @@ export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady,
       toast(dl ? `Card downloaded${ok ? ' and caption copied' : ''}. Post it from the Instagram app.` : 'Your card is still being prepared. Try again in a moment.');
       return;
     }
+    if (net === 'whatsapp') {
+      // WhatsApp takes the full message: caption plus the learner's link, which previews as their card.
+      const msg = text.replace(/www\.grittech\.io/, 'www.grittech.io') + (st.shareUrl ? `\n\n${link}` : `\n\n${SITE}`);
+      const w = window.open(`https://wa.me/?text=${enc(msg)}`, '_blank');
+      if (w) try { w.opener = null; } catch { /* */ } else toast('Allow pop-ups for grittech.io to open WhatsApp.');
+      return;
+    }
     const ok = copy(text);
     const url = net === 'x' ? `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(link)}`
       : net === 'linkedin' ? `https://www.linkedin.com/sharing/share-offsite/?url=${enc(link)}`

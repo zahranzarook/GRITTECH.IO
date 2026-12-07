@@ -514,6 +514,7 @@ function completeScreen(c) {
         <label class="ac-eyebrow" for="ac-caption">Caption</label>
         <textarea id="ac-caption" class="mt-input ac-caption" rows="5">${esc(caption(c))}</textarea>
         <button type="button" class="mt-btn mt-btn--primary ac-share__native" data-act="native" hidden>${icon('i-arrow')} Share my score card</button>
+        <button type="button" class="ac-sbtn ac-sbtn--wa" data-act="share" data-to="whatsapp">${icon('s-whatsapp')}Share on WhatsApp</button>
         <div class="ac-share__btns">
           <button type="button" class="ac-sbtn" data-act="share" data-to="linkedin">${icon('s-linkedin')}LinkedIn</button>
           <button type="button" class="ac-sbtn" data-act="share" data-to="x">${icon('s-x')}X</button>
@@ -521,7 +522,7 @@ function completeScreen(c) {
           <button type="button" class="ac-sbtn" data-act="share" data-to="instagram">${icon('s-instagram')}Instagram</button>
         </div>
         <div class="ac-share__btns"><button type="button" class="mt-btn mt-btn--primary" data-act="download">${icon('i-down')} Download card</button><button type="button" class="mt-btn" data-act="copycap">${icon('i-copy')} Copy caption</button></div>
-        <p class="ac-hint" id="ac-share-tip">LinkedIn, Facebook and X show your score card as the post preview. Instagram takes the image itself: on a phone it opens straight in the app; on a computer we download it for you.</p>
+        <p class="ac-hint" id="ac-share-tip">WhatsApp, LinkedIn, Facebook and X show your score card as the post preview. Instagram takes the image itself: on a phone it opens straight in the app; on a computer we download it for you.</p>
       </div>
     </section>
     <div class="ac-intro">${c.completion.message.map(p => `<p>${esc(p)}</p>`).join('')}</div>
