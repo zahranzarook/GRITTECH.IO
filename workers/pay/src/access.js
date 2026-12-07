@@ -2,7 +2,7 @@
 //
 // Firestore (written only by this server):
 //   memberships/{uid}__{plan}   one per member and plan
-//       pass:    { uid, email, name, plan, kind: 'pass', status, orderId, purchasedAt, products: [ids in the snapshot] }
+//       pass:    (older lifetime passes) { uid, email, name, plan, kind: 'pass', status, orderId, purchasedAt, products }
 //       monthly: { uid, email, name, plan, kind: 'monthly', status: active | cancelled | expired | refunded | ended,
 //                  anchor (start of this run of paid months), paidUntil, lastOrder, reminderFor }
 //   users/{uid}/purchases/{id}    owned products (bought, from the Founder's Pass snapshot, or granted). Never removed
@@ -13,13 +13,15 @@
 //   users/{uid}/subscriptions/{plan}, users/{uid}/tools/{id}  copies the dashboard shows
 //
 // Rules:
-//   Founder's Pass: owns every eligible product published when the pass was bought (snapshot). Later eligible
-//     releases cost PASS_NEW_PRICE (or less if the regular price is lower). Not Academy, not Tools.
+//   Founder's Pass: $49 per 30 days. While paid, every eligible Market product (and the UI Bundle) downloads
+//     without paying. Files downloaded keep their licence; new downloads need paid access. Not Academy, not Tools.
+//     Older lifetime passes: the products in their snapshot are owned (purchases) and stay theirs.
+//   Market subscriptions (products with monthly: true, e.g. the GRIT UI Bundle): 30 days of downloads per payment.
 //   Noob to Nerd: while paid, 5 website themes + 5 UI kits / design assets can be unlocked per 30-day cycle.
 //     A cycle counts unique products: downloading again is free. Unused unlocks don't roll over.
 //     Unlocked products stay available while the membership is paid; they are not owned after it ends.
 //   Monthly plans are paid 30 days at a time. Paying again before the end adds 30 days.
-import { PRODUCTS, STORE, PLANS, COURSES, PASS_NEW_PRICE } from '../../../src/data.js';
+import { PRODUCTS, STORE, PLANS, COURSES } from '../../../src/data.js';
 import { getDoc, listDocs, query } from './google.js';
 
 export const DAY = 864e5;
@@ -46,7 +48,7 @@ export async function catalog(env) {
     const unpublished = !!o.hidden;
     // A placeholder with no files yet is listed but can't be bought.
     const comingSoon = !!p.placeholder && !o.files?.length && price > 0;
-    map[p.id] = { id: p.id, kind: 'product', title: p.title, cat: p.cat, category: catName(p.cat), price, regular,
+    map[p.id] = { id: p.id, kind: p.monthly ? 'monthly' : 'product', area: 'market', days: p.days || 30, title: p.title, cat: p.cat, category: catName(p.cat), price, regular,
       unpublished, hidden: unpublished || comingSoon, comingSoon, pass: price > 0 && (o.pass ?? true), allowance: allowanceOf(p.cat),
       version: o.version || p.version || '1.0', files: o.files || [], added: p.added || '' };
   }
@@ -69,8 +71,10 @@ export async function catalog(env) {
   return map;
 }
 
-// Products a Founder's Pass bought right now would include.
+// Products a lifetime Founder's Pass (older orders and grants) included.
 export const passSnapshot = cat => Object.values(cat).filter(p => p.kind === 'product' && p.pass && !p.unpublished && !p.removed).map(p => p.id);
+// Market items an active Founder's Pass downloads without paying.
+export const inPass = item => !!item && item.area === 'market' && !!item.cat && item.pass && !item.unpublished && !item.removed;
 
 // The current 30-day cycle of a monthly membership.
 export function cycleOf(m, now = Date.now()) {
@@ -88,7 +92,8 @@ export async function entitlements(env, uid, now = Date.now()) {
     query(env, 'memberships', [['uid', 'EQUAL', uid]]), listDocs(env, `users/${uid}/enrollments`), getDoc(env, `users/${uid}`),
   ]);
   const plans = Object.fromEntries(members.map(m => [m.plan, m]));
-  const pass = plans[PASS]?.status === 'active' ? plans[PASS] : null;
+  const pass = isPaid(plans[PASS], now) ? plans[PASS] : null;
+  const subs = new Set(Object.values(plans).filter(m => isPaid(m, now)).map(m => m.plan));
   const noob = isPaid(plans[NOOB], now) ? plans[NOOB] : null;
   let allowance = null;
   if (noob) {
@@ -101,18 +106,19 @@ export async function entitlements(env, uid, now = Date.now()) {
     owned: new Set(purchases.map(p => p.id)), purchases,
     unlocked: new Set(unlocks.map(u => u.id)), unlocks,
     courses: new Set(enrollments.map(e => e.id)),
-    plans, pass, snapshot: new Set(pass?.products || []), noob, allowance,
+    plans, pass, subs, noob, allowance,
   };
 }
 
-// The price this member pays for one catalogue item, or 'owned' when there is nothing to pay.
+// The price this member pays for one catalogue item, 'owned' when it's theirs, or 'included' when an
+// active Founder's Pass covers it.
 export function priceFor(item, ent) {
   if (item.kind === 'product') {
     if (ent.owned.has(item.id)) return 'owned';
-    if (ent.pass && item.pass && !ent.snapshot.has(item.id)) return Math.min(item.price, PASS_NEW_PRICE);
+    if (ent.pass && inPass(item)) return 'included';
     return item.price;
   }
-  if (item.kind === 'pass') return ent.pass ? 'owned' : item.price;
+  if (item.kind === 'monthly' && item.cat && ent.pass && inPass(item)) return 'included';
   if (item.kind === 'course') return ent.courses.has(item.id) ? 'owned' : item.price;
   return item.price; // monthly: paying again adds 30 days
 }
@@ -122,5 +128,7 @@ export function canDownload(item, ent) {
   if (!item) return false;
   if (item.price === 0 && !item.removed) return true;
   if (ent.owned.has(item.id)) return true;
+  if (ent.pass && inPass(item)) return true;
+  if (item.kind === 'monthly' && ent.subs.has(item.id)) return true;
   return ent.unlocked.has(item.id) && !!ent.noob;
 }

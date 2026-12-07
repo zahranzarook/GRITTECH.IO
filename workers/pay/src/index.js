@@ -22,8 +22,8 @@
 //   POST /admin/grant                give a product to a member (owner, manager)
 //   POST /admin/summary              email the summary now      (owner, manager)
 //   cron                             daily / weekly summary email
-import { PRODUCTS, STORE, PLANS, PASS_NEW_PRICE } from '../../../src/data.js';
-import { catalog, clearCatalog, passSnapshot, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
+import { PRODUCTS, STORE, PLANS } from '../../../src/data.js';
+import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
@@ -88,7 +88,7 @@ async function fulfil(env, order, intent) {
         writes.push(setW(env, `memberships/${order.uid}__${PASS}`, { uid: order.uid, email: order.email || '', name: order.name || '', plan: PASS, kind: 'pass',
           status: 'active', orderId: order.id, purchasedAt: now, products: snap, added, price: it.price / 100 }));
       } else if (kind === 'monthly') {
-        const pl = PLANS.find(x => x.id === it.id) || { days: 30, title: it.title };
+        const pl = PLANS.find(x => x.id === it.id) || { days: cat[it.id]?.days || 30, title: it.title };
         const m = await getDoc(env, `memberships/${order.uid}__${it.id}`);
         const cont = isPaid(m, +now);
         const paidUntil = new Date(+(cont ? new Date(m.paidUntil) : now) + (pl.days || 30) * DAY);
@@ -112,8 +112,9 @@ async function fulfil(env, order, intent) {
     const has = k => order.items.some(i => (i.kind || 'product') === k);
     const lines = [`Thanks${order.name ? ', ' + order.name.split(' ')[0] : ''}! Your payment of $${(order.amount / 100).toFixed(2)} is confirmed (order ${order.id}).`,
       order.items.map(i => `• ${i.title}`).join('<br>'),
-      ...(has('pass') ? [`Your Founder's Pass products are in My Purchases now. New releases are $${PASS_NEW_PRICE} for you, applied automatically when you're signed in.`] : []),
-      ...(has('monthly') ? ['Your plan is paid for 30 days. We\'ll email you a few days before it ends so you can renew in one click.'] : [])];
+      ...(order.items.some(i => i.id === PASS) ? ['Your Founder\'s Pass is active: download anything in GRIT Market for the next 30 days, including everything we add while it\'s active. Files you download keep their commercial licence.'] : []),
+      ...(order.items.some(i => i.kind === 'monthly' && i.id !== PASS && cat[i.id]?.cat) ? ['Your access is active for 30 days: download everything in it, including new additions, from My Purchases.'] : []),
+      ...(has('monthly') ? ['Access is paid 30 days at a time. We\'ll email you a few days before it ends so you can renew in one click.'] : [])];
     await sendEmail(env, { to: order.email, name: order.name, subject: `Your GRIT order ${order.id}`, html: emailHtml({ title: 'Payment confirmed', lines, button: 'Open my account', url: `${env.SITE}/account/` }) }).catch(e => console.warn('receipt email failed', e.message));
   }
   // Marketing: only buyers who opted in are added to Brevo, to their Bought lists.
@@ -218,15 +219,16 @@ async function myAccess(req, env) {
   const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
   const prices = {};
   for (const p of Object.values(cat)) {
-    if (p.kind !== 'product' && p.kind !== 'pass' && p.kind !== 'course') continue;
+    if (p.kind !== 'product' && p.kind !== 'course' && !(p.kind === 'monthly' && p.cat)) continue;
     const pr = priceFor(p, ent);
     if (pr === 'owned' || pr !== p.price) prices[p.id] = pr;
   }
   const lim = ent.allowance?.limit || {};
   return json(req, {
-    suspended: ent.suspended, newPrice: PASS_NEW_PRICE, prices,
+    suspended: ent.suspended, prices,
     unlocked: ent.noob ? [...ent.unlocked] : [],
-    pass: ent.pass ? { since: ent.pass.purchasedAt, count: ent.snapshot.size } : null,
+    pass: ent.pass ? { status: ent.pass.status, paidUntil: ent.pass.paidUntil } : null,
+    subs: [...ent.subs],
     plans: Object.fromEntries(Object.values(ent.plans).filter(m => m.kind === 'monthly').map(m => [m.plan, { status: m.status, paidUntil: m.paidUntil, paid: isPaid(m) }])),
     allowance: ent.allowance ? { resetsAt: ent.allowance.end, themes: { used: ent.allowance.used.themes.length, limit: lim.themes }, ui: { used: ent.allowance.used.ui.length, limit: lim.ui } } : null,
   });
@@ -243,7 +245,7 @@ async function unlock(req, env) {
     const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
     if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
     const p = cat[productId];
-    if (!p || p.kind !== 'product' || p.hidden) return fail(req, 'This product is not available right now.', 404);
+    if (!p || !p.cat || p.hidden) return fail(req, 'This product is not available right now.', 404);
     if (ent.owned.has(p.id)) return json(req, { ok: true, owned: true });
     if (!p.allowance) return fail(req, 'This product isn\'t part of the Noob to Nerd allowance.');
     if (!ent.noob) return fail(req, 'Unlocking needs an active Noob to Nerd membership.', 403);
@@ -284,10 +286,10 @@ async function renewals(env, now = Date.now()) {
   let reminded = 0;
   for (const m of list) {
     const end = +new Date(m.paidUntil), key = new Date(end).toISOString();
-    const pl = PLANS.find(x => x.id === m.plan);
+    const pl = PLANS.find(x => x.id === m.plan) || PRODUCTS.find(x => x.id === m.plan);
     if (m.status === 'active' && end > now && end - now <= 3 * DAY && m.reminderFor !== key) {
       const ok = await sendEmail(env, { to: m.email, name: m.name, subject: `Your ${pl?.title || 'GRIT plan'} ends on ${new Date(end).toDateString()}`,
-        html: emailHtml({ title: 'Time to renew', lines: [`Your ${pl?.title || 'plan'} is paid until ${new Date(end).toDateString()}.`, `Renew for another 30 days ($${m.price ?? pl?.price}) to keep your access${m.plan === NOOB ? ' and your monthly Market unlocks' : ''}. Paying early adds 30 days to the current end date.`],
+        html: emailHtml({ title: 'Time to renew', lines: [`Your ${pl?.title || 'plan'} is paid until ${new Date(end).toDateString()}.`, `Renew for another 30 days ($${m.price ?? pl?.price}) to keep your access${m.plan === NOOB ? ' and your monthly Market unlocks' : m.plan === PASS ? ' to everything in GRIT Market, including this week\'s new releases' : ''}. Files you've already downloaded stay licensed. Paying early adds 30 days to the current end date.`],
           button: 'Renew for 30 days', url: `${env.SITE}/pricing/?renew=${m.plan}` }) }).catch(() => false);
       if (ok) { await setDoc(env, `memberships/${m.id}`, { reminderFor: key }, { merge: true }); reminded++; }
     }
@@ -308,17 +310,15 @@ async function checkout(req, env) {
   if (!ids.length) return fail(req, 'Your cart is empty.');
   const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
   if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
-  // Buying the Founder's Pass: products it includes are dropped from the cart (they come with it).
-  const buyingPass = !ent.pass && ids.some(id => cat[id]?.kind === 'pass');
-  const snapshot = buyingPass ? passSnapshot(cat) : null;
-  const inPass = new Set(snapshot || []);
+  // Buying the Founder's Pass: Market items it covers are dropped from the cart (they come with it).
+  const buyingPass = !ent.pass && ids.includes(PASS);
   const items = [];
   for (const id of ids) {
     const p = cat[id];
     if (!p) return fail(req, `"${id}" is not available right now.`);
     const price = priceFor(p, ent);
-    if (price === 'owned') continue; // already theirs: don't charge twice
-    if (buyingPass && p.kind === 'product' && inPass.has(id)) continue;
+    if (price === 'owned' || price === 'included') continue; // already theirs: don't charge twice
+    if (buyingPass && id !== PASS && inPass(p)) continue;
     if (p.hidden) return fail(req, `"${p.title}" is not available right now.`);
     items.push({ id, title: p.title, category: p.category, kind: p.kind, price: cents(price), regular: cents(p.regular ?? p.price) });
   }
@@ -327,7 +327,7 @@ async function checkout(req, env) {
   const pay = await config(env, 'payments', { live: false });
   const id = orderId();
   const order = { uid: user.uid, email: user.email, name: user.name, items, amount, currency: 'USD', status: 'pending', kind: 'store', test: !pay.live,
-    source: String(body.source || '').slice(0, 80), createdAt: new Date(), ...(snapshot ? { passSnapshot: snapshot } : {}) };
+    source: String(body.source || '').slice(0, 80), createdAt: new Date() };
   if (amount === 0) {
     await setDoc(env, `orders/${id}`, order);
     const saved = await getDoc(env, `orders/${id}`);
@@ -391,7 +391,10 @@ async function downloadLink(req, env) {
   const ent = await entitlements(env, user.uid);
   if (ent.suspended) return fail(req, 'This account is on hold. Please contact hello@grittech.io.', 403);
   const owns = canDownload(p, ent) || await staffRole(env, user);
-  if (!owns) return fail(req, ent.unlocked.has(productId) ? 'Your Noob to Nerd membership has ended. Renew it to download this again.' : 'You don\'t own this product yet.', 403);
+  if (!owns) return fail(req, ent.unlocked.has(productId) ? 'Your Noob to Nerd membership has ended. Renew it to download this again.'
+    : ent.plans[PASS]?.kind === 'monthly' && inPass(p) ? 'Your Founder\'s Pass has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.'
+    : p.kind === 'monthly' && ent.plans[productId] ? `Your ${p.title} access has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.`
+    : 'You don\'t own this product yet.', 403);
   if (!p.files.length) return fail(req, 'The files for this product are being prepared. We\'ll email you when they\'re ready.', 404);
   const exp = Date.now() + 15 * 60e3;
   const links = await Promise.all(p.files.map(async f => ({ name: f.name, size: f.size,

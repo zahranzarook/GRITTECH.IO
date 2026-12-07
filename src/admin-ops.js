@@ -627,7 +627,7 @@ const DEMO = (() => {
   return {
     orders: () => orders, users: () => users, leads: () => leads, tickets: () => tickets, events: () => events,
     memberships: () => [
-      { id: 'u1__founders-pass', uid: 'u1', plan: 'founders-pass', kind: 'pass', status: 'active', purchasedAt: ago(9), products: PRODUCTS.filter(p => p.price > 0).map(p => p.id) },
+      { id: 'u1__founders-pass', uid: 'u1', plan: 'founders-pass', kind: 'monthly', status: 'active', price: 49, anchor: ago(9), paidUntil: new Date(Date.now() + 21 * 864e5) },
       { id: 'u3__noob-to-nerd', uid: 'u3', plan: 'noob-to-nerd', kind: 'monthly', status: 'active', anchor: ago(12), paidUntil: ago(-18) },
       { id: 'u5__noob-to-nerd', uid: 'u5', plan: 'noob-to-nerd', kind: 'monthly', status: 'cancelled', anchor: ago(25), paidUntil: ago(-5) },
     ],

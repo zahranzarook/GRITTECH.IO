@@ -15,7 +15,7 @@ import {
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp,
 } from 'firebase/firestore/lite';
-import { PLANS, PASS_NEW_PRICE } from './data.js';
+import { PLANS, PRODUCTS } from './data.js';
 import { COURSE_IDS, loadCourse } from './academy/data.js';
 import { courseStats, continueTarget, emptyProgress, BADGES } from './academy/progress.js';
 
@@ -264,11 +264,10 @@ function loadDemoData() {
   ];
   state.purchases[2].source = 'founders-pass';
   state.memberships = [
-    { plan: 'founders-pass', kind: 'pass', status: 'active', purchasedAt: d('2026-11-26'), products: ['ember-restaurant', 'atlas-travel', 'haven-estates', 'velo-drive', 'bite-food-app', 'grit-ui-bundle'] },
-    { plan: 'noob-to-nerd', kind: 'monthly', status: 'active', price: 15, anchor: d('2026-11-20'), paidUntil: new Date(Date.now() + 14 * 864e5) },
+    { plan: 'founders-pass', kind: 'monthly', status: 'active', price: 49, anchor: d('2026-11-26'), paidUntil: new Date(Date.now() + 19 * 864e5) },
   ];
-  state.unlocks = [{ id: 'nexus-saas-theme', title: 'Nexus SaaS Theme', category: 'Website Themes', unlockedAt: d('2026-12-01') }];
-  state.access = { plans: { 'noob-to-nerd': { paid: true } }, allowance: { resetsAt: new Date(Date.now() + 14 * 864e5), themes: { used: 1, limit: 5 }, ui: { used: 0, limit: 5 } } };
+  state.unlocks = [];
+  state.access = { plans: {}, allowance: null };
   state.enrollments = { 'noob-to-nerd': { progress: 9, lastLesson: 'Build your first website · Lesson 3: Your homepage', updatedAt: d('2026-12-02') }, 'ai-agents': { progress: 8, certificate: true, updatedAt: d('2026-11-10') } };
   state.tools = [
     { id: 'grit-ai-office', name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Early access', plan: 'Desktop licence', version: '0.9 beta', devices: [1, 2], licenceKey: 'GRIT-OFC-4D7T-QM8Z' },
@@ -276,7 +275,7 @@ function loadDemoData() {
     { id: 'grit-studio', name: 'GRIT Studio', icon: 'i-studio', kind: 'waitlist', status: 'On the waitlist', plan: 'We email you at launch' },
   ];
   state.subscriptions = [
-    { id: 'noob-to-nerd', name: 'Noob to Nerd membership', plan: 'Monthly', price: 15, period: '30 days', renewsAt: new Date(Date.now() + 14 * 864e5), status: 'Active' },
+    { id: 'founders-pass', name: 'GRIT Founder\'s Pass', plan: 'Monthly', price: 49, period: '30 days', renewsAt: new Date(Date.now() + 19 * 864e5), status: 'Active' },
     { name: 'NYRA', plan: 'Starter · monthly', price: 49, period: 'month', renewsAt: d('2026-12-28'), status: 'Active' },
   ];
   state.invoices = [
@@ -284,7 +283,7 @@ function loadDemoData() {
     { id: 'GT-1048', title: 'NYRA Starter · Nov 28 – Dec 28', amount: 49, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
     { id: 'GT-1042', title: 'GRIT UI Bundle', amount: 19, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
     { id: 'GT-1037', title: 'Atlas Travel & Visa Theme', amount: 9.99, status: 'Paid', paidAt: d('2026-11-26'), method: 'Apple Pay' },
-    { id: 'GT-1021', title: 'GRIT Academy Pro · yearly', amount: 99, status: 'Paid', paidAt: d('2026-10-01'), method: 'Visa •••• 4242' },
+    { id: 'GT-1021', title: 'GRIT Founder\'s Pass · 30 days', amount: 49, status: 'Paid', paidAt: d('2026-10-01'), method: 'Visa •••• 4242' },
   ];
   state.saved = [
     { id: 'ember-restaurant', title: 'Ember & Salt Restaurant Theme', price: 9.99, href: '/market/website-themes/ember-restaurant/' },
@@ -294,7 +293,7 @@ function loadDemoData() {
   state.tickets = [{ id: 'T-208', subject: 'Using the UI Bundle in Webflow', status: 'Answered', updatedAt: d('2026-11-29') }];
   state.notices = [
     ['i-down', 'GRIT UI Bundle 1.1 is out: 4 new elements.', 'purchases'],
-    ['i-learn', 'New in Noob to Nerd: Module 4, Make it yours.', 'academy'],
+    ['i-learn', 'New free program: The New Way of Building.', 'academy'],
     ['i-card', 'NYRA renews on 28 Dec for $49.', 'billing'],
   ];
 }
@@ -391,9 +390,9 @@ function renderOverview() {
       ${stat('Next bill', nextBill ? money(nextBill.price) : '—', nextBill ? `${esc(nextBill.name)} · ${fmtDate(nextBill.renewsAt)}` : 'No subscriptions', 'billing')}
     </div>
 
-    ${membership('founders-pass')?.status === 'active' || paidPlan('noob-to-nerd') ? `
+    ${paidPlan('founders-pass') || paidPlan('noob-to-nerd') ? `
     <div class="flex flex-wrap gap-2 mt-5">
-      ${membership('founders-pass')?.status === 'active' ? `<button type="button" data-goto="purchases" class="mt-tag mt-tag--accent">Founder's Pass · new releases $${PASS_NEW_PRICE}</button>` : ''}
+      ${paidPlan('founders-pass') ? `<button type="button" data-goto="purchases" class="mt-tag mt-tag--accent">Founder's Pass · unlimited Market until ${fmtDate(toDate(paidPlan('founders-pass').paidUntil))}</button>` : ''}
       ${paidPlan('noob-to-nerd') && state.access?.allowance ? `<button type="button" data-goto="academy" class="mt-tag mt-tag--accent">Noob to Nerd · ${state.access.allowance.themes.limit - state.access.allowance.themes.used} themes + ${state.access.allowance.ui.limit - state.access.allowance.ui.used} UI kits left</button>` : ''}
     </div>` : ''}
     ${next ? `
@@ -447,20 +446,32 @@ function confirmStep(b) {
 
 // ---- Founder's Pass and monthly plans ----------------------------------------------
 const toDate = v => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
-const planOf = id => PLANS.find(p => p.id === id) || { title: id };
+const planOf = id => PLANS.find(p => p.id === id) || PRODUCTS.find(p => p.id === id) || { title: id };
 const membership = id => (state.memberships || []).find(m => m.plan === id);
 const paidPlan = id => { const m = membership(id); return m && ['active', 'cancelled'].includes(m.status) && toDate(m.paidUntil) > new Date() ? m : null; };
+// Market access: the Founder's Pass and the UI Bundle are paid 30 days at a time. While active, everything they
+// cover downloads from here; files already downloaded stay licensed after access ends.
+const monthlyOf = id => membership(id)?.kind === 'monthly';
 function passCard() {
-  const m = membership('founders-pass');
-  if (!m || m.status !== 'active') return `
+  const pass = paidPlan('founders-pass');
+  const cards = (monthlyOf('founders-pass') ? planCard('founders-pass') : '') + (monthlyOf('grit-ui-bundle') ? planCard('grit-ui-bundle') : '');
+  const offer = pass ? '' : `
     <div class="mt-row flex-col sm:flex-row !items-start sm:!items-center gap-4 mb-5">${key('i-bag')}
-      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · $49 once</span><span class="text-sm text-softWhite/70">Every eligible Market product available today, yours for life. New releases $${PASS_NEW_PRICE} for you.</span></div>
+      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · <s class="text-industrialSage font-normal">$150+</s> $49 per 30 days</span><span class="text-sm text-softWhite/70">Every theme, UI element, icon pack, AI skill and workflow in GRIT Market, plus everything we add each month.</span></div>
       <a href="/pricing/#market" class="mt-btn mt-btn--sm shrink-0">See the pass →</a></div>`;
-  return `
-    <div class="mt-plate p-5 mb-5 flex flex-col sm:flex-row sm:items-center gap-4 border-industrialLime/40">${key('i-bag')}
-      <div class="flex-1"><div class="flex flex-wrap items-center gap-2">${pill('Founder\'s Pass', true)}<span class="text-xs text-industrialSage">since ${fmtDate(toDate(m.purchasedAt))}</span></div>
-        <p class="text-sm text-softWhite/80 mt-1.5">${(m.products || []).length} products included and in your purchases below. New Market releases are <b class="text-softWhite">$${PASS_NEW_PRICE}</b> for you, applied automatically at checkout.</p></div>
-      <a href="/#market" class="mt-btn mt-btn--sm shrink-0">See new releases →</a></div>`;
+  return cards + offer + includedList();
+}
+function includedList() {
+  const pass = paidPlan('founders-pass'), ui = paidPlan('grit-ui-bundle');
+  const owned = new Set(state.purchases.map(p => p.id));
+  const list = PRODUCTS.filter(p => !owned.has(p.id) && (pass ? p.price > 0 && !p.placeholder : ui && p.id === 'grit-ui-bundle'));
+  if (!list.length) return '';
+  return `<div class="mb-6">${label(pass ? 'Included with your Founder\'s Pass' : 'Included with your access')}
+    <p class="text-xs text-industrialSage mb-3">Download anything while your access is active. Files you download keep their commercial licence.</p>
+    <div class="space-y-2">${list.map(p => `
+      <div class="acc-line">${icon('i-file', 'ico text-industrialLime')}<span class="flex-1"><b class="font-semibold text-softWhite">${esc(p.title)}</b><span class="block text-xs text-industrialSage">v${esc(p.version || '1.0')}${p.added ? ` · added ${fmtDate(new Date(p.added))}` : ''}</span></span>
+        <button type="button" data-download="${esc(p.id)}" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download</button></div>`).join('')}
+    </div></div>`;
 }
 function planCard(id) {
   const pl = planOf(id), m = membership(id), paid = paidPlan(id), a = state.access?.allowance;
@@ -471,7 +482,7 @@ function planCard(id) {
   return `
     <div class="mt-plate p-5 space-y-4 mb-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
-        <div><span class="mt-label block">${esc(pl.area === 'academy' ? 'Academy membership' : 'Subscription')}</span><h3 class="font-display font-bold text-lg text-softWhite">${esc(pl.title)}</h3>
+        <div><span class="mt-label block">${esc(pl.area === 'academy' ? 'Academy membership' : pl.area === 'market' || pl.cat ? 'Market access' : 'Subscription')}</span><h3 class="font-display font-bold text-lg text-softWhite">${esc(pl.title)}</h3>
           <p class="text-xs text-industrialSage">${esc(status)} · ${money(m.price ?? pl.price)} per 30 days</p></div>
         <div class="flex flex-wrap gap-2">
           <button type="button" data-renew="${id}" class="mt-btn mt-btn--primary mt-btn--sm">${paid ? 'Renew · +30 days' : 'Restart'}</button>
@@ -480,7 +491,7 @@ function planCard(id) {
       </div>
       ${id === 'noob-to-nerd' && paid && a ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${meterRow('Website themes', a.themes)}${meterRow('UI kits & design assets', a.ui)}</div>
         <p class="text-xs text-industrialSage">Unlocks reset ${fmtDate(toDate(a.resetsAt))}. Unused unlocks don't roll over. Downloading something again is free.</p>` : ''}
-      <p class="text-xs text-softWhite/55">Paid 30 days at a time. Nothing is charged automatically; we email you before it ends. Cancel stops the reminders and access ends on the paid date.</p>
+      <p class="text-xs text-softWhite/55">Paid 30 days at a time. We email you before it ends. Cancel stops the reminders and access ends on the paid date.</p>
     </div>`;
 }
 function unlockedList() {
@@ -676,8 +687,8 @@ function renderBilling() {
       <div class="mt-plate p-5 lg:col-span-2">${label('Active plans')}
         ${subs.length ? subs.map(x => `
           <div class="acc-line">${icon('i-auto', 'ico text-industrialLime')}<span class="flex-1"><b class="font-semibold text-softWhite">${esc(x.name)}</b> <span class="text-softWhite/60">· ${esc(x.plan)}</span><span class="block text-xs text-industrialSage">${money(x.price)} / ${x.period} · ${x.status && x.status !== 'Active' ? `${esc(x.status)} · until` : 'paid until'} ${fmtDate(toDate(x.renewsAt))}</span></span>
-          <span class="flex gap-2">${PLANS.some(p => p.id === x.id) ? `<button type="button" data-renew="${esc(x.id)}" class="mt-btn mt-btn--sm">Renew</button>${x.status === 'Active' ? `<button type="button" data-plan-cancel="${esc(x.id)}" class="mt-btn mt-btn--sm">Cancel</button>` : ''}` : `<button type="button" data-plan="${esc(x.name)}" class="mt-btn mt-btn--sm">Change</button><button type="button" data-cancel="${esc(x.name)}" class="mt-btn mt-btn--sm">Cancel</button>`}</span></div>`).join('')
-          : '<p class="text-sm text-softWhite/60">No active plans. Everything you buy in the Market is a one-time payment.</p>'}
+          <span class="flex gap-2">${planOf(x.id).price ? `<button type="button" data-renew="${esc(x.id)}" class="mt-btn mt-btn--sm">Renew</button>${x.status === 'Active' ? `<button type="button" data-plan-cancel="${esc(x.id)}" class="mt-btn mt-btn--sm">Cancel</button>` : ''}` : `<button type="button" data-plan="${esc(x.name)}" class="mt-btn mt-btn--sm">Change</button><button type="button" data-cancel="${esc(x.name)}" class="mt-btn mt-btn--sm">Cancel</button>`}</span></div>`).join('')
+          : '<p class="text-sm text-softWhite/60">No active plans. Market products are one-time payments; the Founder\'s Pass and the UI Bundle are 30 days at a time.</p>'}
       </div>
       <div class="mt-plate p-5 space-y-3">${label('Payment method')}
         ${DEMO ? `<div class="mt-well p-4 flex items-center gap-3">${icon('i-card', 'ico text-industrialLime')}<span class="flex-1 text-sm text-softWhite">Visa •••• 4242<span class="block text-xs text-industrialSage">Expires 08 / 28</span></span></div>`
@@ -787,7 +798,7 @@ function renderSettings() {
         ${label('Email preferences')}
         ${toggle('productUpdates', 'Updates to things I own', 'New versions of my themes, kits and tools')}
         ${toggle('newReleases', 'New in the Market', 'New themes, UI elements and AI skills')}
-        ${toggle('academyNews', 'Academy news', 'New lessons and Noob to Nerd modules')}
+        ${toggle('academyNews', 'Academy news', 'New lessons and programs')}
         ${toggle('offers', 'Offers', 'Occasional discounts and bundles')}
       </div>
 
@@ -871,7 +882,7 @@ document.addEventListener('click', async e => {
     if (DEMO) { toast(SIM); return; }
     if (pb.dataset.renew) {
       const pl = planOf(pb.dataset.renew);
-      try { const c = JSON.parse(localStorage.getItem('grit-cart')) || []; if (!c.some(x => x.id === pl.id)) c.push({ id: pl.id, title: pl.title, price: pl.price, categoryLabel: 'Plan · 30 days' }); localStorage.setItem('grit-cart', JSON.stringify(c)); } catch { /* */ }
+      try { const c = JSON.parse(localStorage.getItem('grit-cart')) || []; if (!c.some(x => x.id === pl.id)) c.push({ id: pl.id, title: pl.title, price: pl.price, categoryLabel: `${pl.area === 'market' || pl.cat ? 'Market access' : 'Plan'} · 30 days` }); localStorage.setItem('grit-cart', JSON.stringify(c)); } catch { /* */ }
       startCheckout(toast, pb);
       return;
     }

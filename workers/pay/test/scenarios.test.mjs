@@ -51,30 +51,55 @@ test('1. new customer buys one website theme at the regular price', async () => 
   assert.equal(emails.length, 1, 'receipt email sent');
 });
 
-test('2+3. Founder\'s Pass: $49, owns every eligible product available at purchase', async () => {
+test('2+3. Founder\'s Pass: $49 for 30 days of unlimited Market downloads, nothing owned', async () => {
   const r = await buy('ana', ['founders-pass']);
   assert.equal(r.amount, 4900);
-  for (const id of ['ember-restaurant', 'atlas-travel', 'haven-estates', 'velo-drive', 'bite-food-app', 'grit-ui-bundle', 'nexus-saas-theme', 'portal-starter'])
-    assert.ok(await owns('ana', id), id);
-  assert.equal(await owns('ana', 'starter-prompts'), false, 'free products are not part of the snapshot');
   const a = await access('ana');
-  assert.ok(a.pass); assert.equal(a.prices['ember-restaurant'], 'owned');
+  assert.ok(a.pass); assert.equal(a.prices['ember-restaurant'], 'included'); assert.equal(a.prices['grit-ui-bundle'], 'included');
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 200);
+  assert.equal((await dl('ana', 'grit-ui-bundle')).status, 200, 'the UI Bundle is part of the pass');
+  assert.equal(await owns('ana', 'ember-restaurant'), false, 'access, not ownership');
+  const m = await fs.getDoc(env, 'memberships/ana__founders-pass');
+  assert.equal(m.kind, 'monthly'); assert.ok(+new Date(m.paidUntil) - Date.now() > 29 * DAY);
 });
 
 test('pass in the cart with products it includes: only the pass is charged', async () => {
-  const r = await buy('ana', ['ember-restaurant', 'founders-pass']);
+  const r = await buy('ana', ['ember-restaurant', 'grit-ui-bundle', 'founders-pass']);
   assert.equal(r.amount, 4900);
 });
 
-test('4+5+7. product released after the pass: $4.99 for the holder, not owned until bought', async () => {
+test('4+5+7. new releases come with an active pass; after it ends new downloads need renewal', async () => {
   await buy('ana', ['founders-pass']);
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 200);
   const m = await fs.getDoc(env, 'memberships/ana__founders-pass');
-  m.products = m.products.filter(id => id !== 'velo-drive'); // velo-drive published after Ana's pass
-  fs.put('memberships/ana__founders-pass', m); fs.db.delete('users/ana/purchases/velo-drive');
-  assert.equal((await access('ana')).prices['velo-drive'], 4.99);
-  assert.equal((await dl('ana', 'velo-drive')).status, 403, 'not included automatically');
-  const r = await buy('ana', ['velo-drive']);
-  assert.equal(r.amount, 499); assert.ok(await owns('ana', 'velo-drive'));
+  fs.put('memberships/ana__founders-pass', { ...m, paidUntil: new Date(Date.now() - DAY) });
+  const d = await dl('ana', 'ember-restaurant');
+  assert.equal(d.status, 403); assert.match(d.error, /Renew/);
+  assert.equal((await access('ana')).prices['ember-restaurant'], undefined, 'regular price again');
+  await buy('ana', ['founders-pass']);
+  assert.equal((await dl('ana', 'ember-restaurant')).status, 200, 'renewed');
+});
+
+test('UI Bundle: $19 unlocks it for 30 days, renewing adds 30 days', async () => {
+  const r = await buy('ben', ['grit-ui-bundle']);
+  assert.equal(r.amount, 1900);
+  assert.equal(await owns('ben', 'grit-ui-bundle'), false);
+  assert.equal((await dl('ben', 'grit-ui-bundle')).status, 200);
+  assert.equal((await dl('ben', 'ember-restaurant')).status, 403, 'the bundle is UI only');
+  const m1 = await fs.getDoc(env, 'memberships/ben__grit-ui-bundle');
+  await buy('ben', ['grit-ui-bundle']);
+  const m2 = await fs.getDoc(env, 'memberships/ben__grit-ui-bundle');
+  assert.ok(+new Date(m2.paidUntil) - +new Date(m1.paidUntil) > 29 * DAY);
+  fs.put('memberships/ben__grit-ui-bundle', { ...m2, paidUntil: new Date(Date.now() - DAY) });
+  assert.equal((await dl('ben', 'grit-ui-bundle')).status, 403);
+});
+
+test('older lifetime passes keep the products they included', async () => {
+  fs.put('memberships/cat__founders-pass', { uid: 'cat', plan: 'founders-pass', kind: 'pass', status: 'active', products: ['ember-restaurant'] });
+  fs.put('users/cat/purchases/ember-restaurant', { title: 'Ember', source: 'founders-pass' });
+  const a = await access('cat');
+  assert.equal(a.pass, null); assert.equal(a.prices['ember-restaurant'], 'owned'); assert.equal(a.prices['velo-drive'], undefined);
+  assert.equal((await dl('cat', 'ember-restaurant')).status, 200);
 });
 
 test('6+20. non-pass customer sees and pays the regular price; prices never come from the browser', async () => {
@@ -83,10 +108,8 @@ test('6+20. non-pass customer sees and pays the regular price; prices never come
   assert.equal((await fs.getDoc(env, `orders/${r.order}`)).amount, 999);
 });
 
-test('admin can make a product ineligible for the pass discount', async () => {
+test('admin can take a product out of the pass', async () => {
   await buy('ana', ['founders-pass']);
-  const m = await fs.getDoc(env, 'memberships/ana__founders-pass');
-  m.products = m.products.filter(id => id !== 'velo-drive'); fs.put('memberships/ana__founders-pass', m); fs.db.delete('users/ana/purchases/velo-drive');
   fs.put('catalog/velo-drive', { pass: false }); clearCatalog();
   assert.equal((await access('ana')).prices['velo-drive'], undefined);
 });
@@ -189,8 +212,7 @@ test('18. full refund removes what that order gave, and nothing else', async () 
   const passOrder = (await fs.query(env, 'orders', [['uid', 'EQUAL', 'ana']])).find(o => o.items[0].id === 'founders-pass');
   await _test.revokeOrder(env, passOrder);
   assert.ok(await owns('ana', 'ember-restaurant'), 'bought separately: kept');
-  assert.equal(await owns('ana', 'atlas-travel'), false, 'came with the pass: removed');
-  assert.equal((await fs.getDoc(env, 'memberships/ana__founders-pass')).status, 'refunded');
+  assert.equal((await dl('ana', 'atlas-travel')).status, 403, 'pass access removed');
   assert.equal((await access('ana')).pass, null);
 });
 
