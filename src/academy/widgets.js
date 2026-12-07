@@ -19,11 +19,15 @@ export function shuffled(id, options) {
 export function cardHTML(c) {
   const paras = a => (a || []).map(p => `<p>${esc(p)}</p>`).join('');
   const list = c.list?.length ? `<${c.ordered ? 'ol' : 'ul'} class="ac-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</${c.ordered ? 'ol' : 'ul'}>` : '';
+  const cols = c.columns ? `<div class="ac-compare">${c.columns.map(col => `<div class="ac-compare__side ${col.good ? 'is-good' : ''}"><span class="ac-eyebrow">${esc(col.label)}</span><${col.ordered ? 'ol' : 'ul'} class="ac-list">${col.items.map(x => `<li>${esc(x)}</li>`).join('')}</${col.ordered ? 'ol' : 'ul'}></div>`).join('')}</div>` : '';
+  const table = c.table ? `<div class="ac-table-wrap"><table class="ac-table"><thead><tr>${c.table.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.rows.map(r => `<tr>${r.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const links = c.links?.length ? `<p class="ac-links">${c.links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)} ${icon('i-arrow')}</a>`).join('')}</p>` : '';
   const compare = c.compare ? `<div class="ac-compare">${c.compare.map((x, i) => `<div class="ac-compare__side ${i ? 'is-good' : ''}"><span class="ac-eyebrow">${i ? 'Better' : 'Vague'}</span><p>${esc(x)}</p></div>`).join('')}</div>` : '';
-  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''}">
+  const takeaway = c.tone === 'takeaway';
+  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''} ${takeaway ? 'ac-card--take' : ''}">
     ${c.tone === 'warning' ? `<span class="ac-eyebrow ac-warn">${icon('i-alert')} Watch out</span>` : ''}
-    ${c.title ? `<h3 class="ac-card__title">${esc(c.title)}</h3>` : ''}
-    <div class="ac-card__body">${paras(c.body)}${list}${compare}${paras(c.after)}</div>
+    ${takeaway ? `<span class="ac-eyebrow">${icon('i-star')} Chapter takeaway</span>` : c.title ? `<h3 class="ac-card__title">${esc(c.title)}</h3>` : ''}
+    <div class="ac-card__body">${paras(c.body)}${list}${cols}${table}${compare}${links}${paras(c.after)}</div>
   </article>`;
 }
 export const objectivesCard = (objs, mins) => `<article class="ac-card ac-card--obj">
@@ -155,6 +159,22 @@ export function activityHTML(a, st = {}) {
       ${st.checked ? '<button type="button" class="mt-btn mt-btn--sm" data-act="reset">Try again</button>' : `<button type="button" class="mt-btn mt-btn--primary" data-act="check" ${all ? '' : 'disabled'}>Check my answers</button>`}
     </div>`;
   }
+  if (a.type === 'write') {
+    return `<div class="ac-act" data-activity="${a.id}">${head}
+      ${a.tips ? `<div class="ac-chips">${a.tips.map(t => `<span class="ac-chip ac-chip--sm ac-chip--tip">${icon('i-check')}${esc(t)}</span>`).join('')}</div>` : ''}
+      <label class="sr-only" for="w-${a.id}">Your instruction</label>
+      <textarea id="w-${a.id}" class="mt-input ac-write" data-write="${a.id}" rows="4" placeholder="${esc(a.placeholder || '')}">${esc(st.text || '')}</textarea>
+      <div class="ac-chips"><button type="button" class="mt-btn mt-btn--primary" data-act="save">${st.saved ? 'Saved ✓' : 'Save my answer'}</button><button type="button" class="mt-btn" data-act="example">${st.shown ? 'Hide example' : 'Show an example answer'}</button></div>
+      ${st.shown ? `<div class="ac-fb is-info" role="status">${icon('i-learn')}<div><strong>Example:</strong> ${esc(a.example)}</div></div>` : ''}
+    </div>`;
+  }
+  if (a.type === 'pick') {
+    const o = st.choice !== undefined ? a.options[st.choice] : null;
+    return `<div class="ac-act" data-activity="${a.id}">${head}
+      <div class="ac-opts ac-opts--grid">${a.options.map((x, i) => `<button type="button" class="ac-opt ${st.choice === i ? 'is-picked' : ''}" data-act="choose" data-i="${i}" aria-pressed="${st.choice === i}"><span class="ac-opt__text">${esc(x.text)}</span></button>`).join('')}</div>
+      ${o ? `<div class="ac-pick" role="status"><span class="ac-eyebrow">${esc(o.label)}</span><p>${esc(o.summary)}</p><span class="ac-eyebrow">Your possible starting steps</span><ol class="ac-list">${o.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+    </div>`;
+  }
   return '';
 }
 
@@ -174,6 +194,11 @@ export function activityEvent(a, st, act, ds) {
     if (act === 'choose') { st.choice = Number(ds.i); st.done = true; st.correct = st.choice === a.correctIndex; }
   } else if (a.type === 'order') {
     if (act === 'step') { st.seq = [...(st.seq || []), Number(ds.i)]; if (st.seq.length === a.steps.length) { st.done = true; st.correct = st.seq.every((v, i) => v === i); } }
+  } else if (a.type === 'write') {
+    if (act === 'save') { st.text = ds.text ?? st.text; st.saved = !!(st.text || '').trim(); if (st.saved) { st.done = true; st.correct = true; } }
+    if (act === 'example') { st.text = ds.text ?? st.text; st.shown = !st.shown; st.done = true; st.correct ??= false; }
+  } else if (a.type === 'pick') {
+    if (act === 'choose') { st.choice = Number(ds.i); st.done = true; st.correct = true; }
   } else if (a.type === 'scenarios') {
     if (act === 'scn') { const p = new Set((st.picks || {})[ds.i] || []); p.has(ds.c) ? p.delete(ds.c) : p.add(ds.c); st.picks = { ...(st.picks || {}), [ds.i]: [...p] }; }
     if (act === 'check') { st.checked = true; st.done = true; st.correct = a.scenarios.every((s, i) => { const m = st.picks[i] || []; return s.answer.length === m.length && s.answer.every(x => m.includes(x)); }); }

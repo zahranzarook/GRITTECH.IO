@@ -313,16 +313,9 @@ export default {
       "You have a foundation for understanding the technology that's shaping the next generation of software.",
       'But understanding AI is only one part of the picture.',
     ],
-    next: {
-      eyebrow: 'Ready to understand how it all works?',
-      text: "You've learned about AI models and agents. But what about the websites, applications, databases, APIs and software systems behind them?",
-      title: 'From Vibe Coder to Confident Developer',
-      meta: '40 lessons · 8 modules · Beginner-friendly · Self-paced',
-      price: '$19.99',
-      priceNote: 'One-time payment · Lifetime access to this program',
-      tagline: 'Understand what happens behind the code. Build with confidence.',
-      cta: 'Explore the flagship program',
-      href: '/pricing/#academy',
-    },
+    next: [
+      { program: 'the-new-way-of-building', eyebrow: 'Continue learning for FREE', hook: 'You know what AI is. Now see how AI made it easy for anyone to build things.', cta: 'Continue learning for FREE' },
+      { program: 'vibe-coder-to-developer', eyebrow: 'Want to skip ahead?', hook: 'Ready to skip straight to learning how to build properly? Start with the flagship program.', cta: 'See the flagship program' },
+    ],
   },
 };

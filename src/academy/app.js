@@ -5,6 +5,9 @@ import '../idle.js';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, isConfigured } from '../firebase.js';
 import { COURSE_IDS, loadCourse } from './data.js';
+import { UPCOMING } from './flagship.js';
+import { saveLead } from '../track.js';
+import { PAY_API } from '../pay.js';
 import { LocalStore, AccountStore } from './store.js';
 import * as P from './progress.js';
 import { shareCard, caption } from './scorecard.js';
@@ -52,6 +55,7 @@ function parse() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'review') return { view: 'review' };
   if (parts[0] === 'glossary') return { view: 'glossary' };
+  if (parts[0] === 'p' && parts[1]) return { view: 'program', programId: parts[1] };
   if (parts[0] === 'c' && parts[1]) {
     if (parts[2] === 'l' && parts[3]) return { view: 'lesson', courseId: parts[1], lessonId: parts[3] };
     if (parts[2] === 'm' && parts[3]) return { view: 'module', courseId: parts[1], moduleId: parts[3] };
@@ -77,6 +81,7 @@ async function render() {
   // Lessons, review, glossary and results need a free account; signed-out visitors see the descriptions only.
   if (!S.user && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return gateScreen(c, r);
   if (r.view === 'lesson') { if (!c.byId[r.lessonId]) return go('#/'); return lessonScreen(c, r.lessonId); }
+  if (r.view === 'program') return programScreen(r.programId);
   if (r.view === 'module') return moduleScreen(c, r.moduleId);
   if (r.view === 'complete') return completeScreen(c);
   if (r.view === 'review') return reviewScreen();
@@ -131,7 +136,7 @@ function stepsOf(lesson) {
   s.push({ id: 'learn', label: 'Learn' });
   if (lesson.activities.length) s.push({ id: 'activity', label: 'Try it' });
   if (lesson.keyTerms.length) s.push({ id: 'terms', label: 'Key terms' });
-  if (lesson.quiz.length || lesson.recall.length) s.push({ id: 'practise', label: 'Practise' });
+  if (lesson.quiz.length || lesson.recall.length) s.push({ id: 'practise', label: lesson.practiceLabel || 'Practise' });
   if (lesson.projectPrompt) s.push({ id: 'project', label: 'Your project' });
   s.push({ id: 'finish', label: 'Finish' });
   return s;
@@ -152,7 +157,8 @@ function homeScreen() {
   if (!S.user) {
     app.innerHTML = `<header class="ac-hero"><div><span class="ac-eyebrow">GRIT Academy</span><h1 class="ac-h1">Learn to build. Start free.</h1></div></header>
       ${gateBox('Create a free account to start learning', 'Watch, swipe, practise and earn badges. Sign in to open every chapter and save your progress across devices.')}
-      ${courses.map(courseBlock).join('')}`;
+      ${courses.map(courseBlock).join('')}
+      ${Object.values(UPCOMING).map(upcomingBlock).join('')}`;
     S.onSearch = null;
     return;
   }
@@ -181,6 +187,7 @@ function homeScreen() {
     <a class="ac-review mt-plate" href="#/glossary"><span class="ac-eyebrow">Glossary</span><strong>${courses.reduce((n, c) => n + c.terms.length, 0)} key terms</strong><span class="ac-sub">Flip through every term in one deck.</span></a>
   </section>
   ${courses.map(courseBlock).join('')}
+  ${Object.values(UPCOMING).map(upcomingBlock).join('')}
   ${badgesBlock()}`;
   S.onSearch = q => search(q);
 }
@@ -302,7 +309,7 @@ function lessonScreen(c, lessonId) {
           <p class="ac-legal">© ${new Date().getFullYear()} GRIT Technologies FZE LLC. All rights reserved. This video and all program materials are licensed to you for personal, non-commercial viewing on GRIT Academy only. Downloading, recording, copying, reproducing, repurposing, redistributing, publicly displaying or sharing any part of them outside GRIT Academy without our prior written permission is prohibited and may result in removal of access and legal action. See our <a href="/terms/">Terms &amp; Conditions</a>.</p>`
         : `<div class="ac-video ac-video--soon">${icon('i-play')}<strong>Video coming soon</strong><span class="ac-sub">Read the transcript below in the meantime.</span></div>`}
         <h2 class="ac-h3">${esc(v.title)}</h2>
-        <details class="ac-transcript" ${v.src ? '' : 'open'}><summary>Transcript</summary><div>${v.transcript.map(t => `<p>${esc(t)}</p>`).join('')}</div></details>
+        ${v.transcript?.length ? `<details class="ac-transcript" ${v.src ? '' : 'open'}><summary>Transcript</summary><div>${v.transcript.map(t => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
       </div>`;
     }
     if (step.id === 'learn') {
@@ -436,7 +443,8 @@ function lessonScreen(c, lessonId) {
     const a = host && lesson.activities.find(x => x.id === host.dataset.activity);
     if (a) {
       const prev = l.activities[a.id];
-      const { st } = activityEvent(a, prev, act, ds);
+      const input = host.querySelector('[data-write]');
+      const { st } = activityEvent(a, prev, act, input ? { ...ds, text: input.value } : ds);
       if (st.done && !prev?.done) gain(P.XP.activity + (st.correct ? P.XP.correct : 0));
       l.activities[a.id] = st;
       save(); draw();
@@ -526,16 +534,9 @@ function completeScreen(c) {
         <p class="ac-hint" id="ac-share-tip">WhatsApp, LinkedIn, Facebook and X show your score card as the post preview. Instagram takes the image itself: on a phone it opens straight in the app; on a computer we download it for you.</p>
       </div>
     </section>
+    ${c.completion.explored ? `<div class="ac-intro"><h2 class="ac-h3">What you've explored</h2><ul class="ac-checks">${c.completion.explored.map(x => `<li>${icon('i-check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>` : ''}
     <div class="ac-intro">${c.completion.message.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-    ${n ? `<article class="mt-plate ac-upsell">
-      <span class="ac-eyebrow">${esc(n.eyebrow)}</span>
-      <p class="ac-sub">${esc(n.text)}</p>
-      <h2 class="ac-h2">${esc(n.title)}</h2>
-      <p class="ac-facts-line">${esc(n.meta)}</p>
-      <p class="ac-price"><strong>${esc(n.price)}</strong><span>${esc(n.priceNote)}</span></p>
-      <p>${esc(n.tagline)}</p>
-      <a class="mt-btn mt-btn--primary" href="${esc(n.href)}">${esc(n.cta)} ${icon('i-arrow')}</a>
-    </article>` : ''}
+    ${(n || []).map((x, i) => nextCard(x, i)).join('')}
     <a class="mt-btn" href="#/">Back to dashboard</a>
   </section>`;
   const badges = S.p.profile.badges.filter(b => b === c.badge?.id || P.BADGES[b]).map(b => ({ id: b, name: badgeName(b), icon: badgeIcon(b, c) }));
@@ -557,6 +558,75 @@ function completeScreen(c) {
     if (act === 'share') return share.to(ds.to, text(), toast, html => {
       const h = document.getElementById('ac-share-hint'); h.innerHTML = `${icon('i-check')}<span>${html}</span>`; h.hidden = false;
     });
+  };
+}
+
+// A "what's next" card after a program: another free program, or an upcoming paid one.
+function nextCard(n, i = 0) {
+  const free = S.courses[n.program], up = UPCOMING[n.program];
+  if (free) {
+    const st = P.courseStats(S.p, free), started = st.done > 0;
+    const href = st.completed ? `#/c/${free.id}/complete` : `#/c/${free.id}/l/${P.continueTarget(S.p, free) || free.order[0]}`;
+    return `<article class="mt-plate ac-upsell ac-next ${i === 0 ? 'is-first' : ''}">
+      ${free.cover ? `<a href="${href}" class="ac-next__img"><img src="${esc(free.cover.replace('/cover.webp', '/cover-800.webp'))}" alt="" loading="lazy" /></a>` : ''}
+      <div class="ac-next__body"><span class="ac-eyebrow">${esc(n.eyebrow)}</span>
+      <p class="ac-next__hook">${esc(n.hook || n.text || '')}</p>
+      <h2 class="ac-h2">${esc(free.title)}</h2><p class="ac-sub">${esc(free.subtitle || '')}</p>
+      <p class="ac-facts-line">${free.order.length} chapters · ${esc(free.estMinutes)} minutes · Free</p>
+      <a class="mt-btn mt-btn--primary" href="${href}">${esc(st.completed ? 'See your results' : started ? 'Continue' : n.cta)} ${icon('i-arrow')}</a></div>
+    </article>`;
+  }
+  if (up) return `<article class="mt-plate ac-upsell ac-next">
+      <a href="#/p/${up.id}" class="ac-next__img"><img src="${esc(up.cover)}" alt="" loading="lazy" /></a>
+      <div class="ac-next__body"><span class="ac-eyebrow">${esc(n.eyebrow)}</span>
+      <p class="ac-next__hook">${esc(n.hook || n.text || '')}</p>
+      <h2 class="ac-h2">${esc(up.title)}</h2><p>${esc(up.tagline)}</p>
+      <p class="ac-facts-line">${up.facts.slice(0, 4).map(esc).join(' · ')}</p>
+      <p class="ac-price"><strong>${esc(up.price)}</strong><span>${esc(up.priceNote)}</span></p>
+      <a class="mt-btn ${i === 0 ? 'mt-btn--primary' : ''}" href="#/p/${up.id}">${esc(n.cta)} ${icon('i-arrow')}</a></div>
+    </article>`;
+  return '';
+}
+
+// Dashboard block for an upcoming paid program.
+const upcomingBlock = up => `<section class="ac-course">
+  <div class="ac-course__head"><div><span class="ac-eyebrow">${esc(up.label)} · Coming soon</span><h2 class="ac-h2">${esc(up.title)}</h2><p class="ac-sub">${esc(up.tagline)}</p></div>
+  <ul class="ac-facts">${up.facts.slice(0, 4).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+  <a class="mt-plate ac-soon" href="#/p/${up.id}"><img src="${esc(up.cover)}" alt="" loading="lazy" /><span><strong>${esc(up.price)}</strong> ${esc(up.priceNote)}</span><span class="mt-btn">See the program ${icon('i-arrow')}</span></a>
+</section>`;
+
+// Public page for an upcoming program: what it is, price, and a notify form.
+function programScreen(id) {
+  const up = UPCOMING[id];
+  if (!up) return go('#/');
+  S.on = null; S.onKey = null;
+  app.innerHTML = `${crumbs([['Dashboard', '#/'], [up.title]])}
+  <section class="ac-program">
+    <img class="ac-program__cover" src="${esc(up.cover)}" alt="${esc(up.title)} cover" />
+    <div class="ac-program__body">
+      <span class="ac-eyebrow">${esc(up.label)} · Coming soon</span>
+      <h1 class="ac-h1">${esc(up.title)}</h1>
+      <p class="ac-next__hook">${esc(up.tagline)}</p>
+      ${up.text.map(t => `<p class="ac-sub">${esc(t)}</p>`).join('')}
+      <ul class="ac-checks">${up.facts.map(f => `<li>${icon('i-check')}<span>${esc(f)}</span></li>`).join('')}</ul>
+      <p class="ac-price"><strong>${esc(up.price)}</strong><span>${esc(up.priceNote)}</span></p>
+      <form class="ac-notify mt-plate" data-notify="${esc(up.id)}" autocomplete="on">
+        <label class="ac-eyebrow" for="n-email">Get notified when it opens</label>
+        <div class="ac-recall"><input id="n-email" name="email" type="email" required class="mt-input ac-input" placeholder="you@email.com" value="${esc(S.user?.email || '')}" /><button class="mt-btn mt-btn--primary" type="submit">Notify me</button></div>
+        <p class="ac-hint">One email when it opens. No spam.</p>
+      </form>
+    </div>
+  </section>`;
+  S.onSubmit = async form => {
+    const email = form.email.value.trim(), btn = form.querySelector('button');
+    if (!email) return;
+    btn.disabled = true;
+    const lead = saveLead({ kind: 'waitlist', topic: up.tag, email, name: S.user?.displayName || '', page: '/learn/#/p/' + up.id });
+    const brevo = fetch(`${PAY_API}/waitlist`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, name: S.user?.displayName || '', tag: up.tag }) })
+      .then(r => (r.ok ? r : Promise.reject(new Error('waitlist'))));
+    const [a, b] = await Promise.allSettled([lead, brevo]);
+    if (a.status === 'rejected' && b.status === 'rejected') { btn.disabled = false; toast("We couldn't save that. Please try again."); return; }
+    form.innerHTML = `<div class="ac-fb is-right" role="status">${icon('i-check')}<div><strong>You're on the list.</strong> We'll email ${esc(email)} when ${esc(up.title)} opens.</div></div>`;
   };
 }
 

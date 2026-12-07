@@ -110,7 +110,7 @@ test('limit: the 6th theme in a cycle is refused, also when clicked in parallel'
   await buy('ben', ['noob-to-nerd']);
   // Five extra published themes for the test.
   const ids = ['ember-restaurant', 'atlas-travel', 'haven-estates', 'velo-drive'];
-  for (const id of ['nexus-saas-theme', 'studio-portfolio']) { fs.put(`catalog/${id}`, { files: [{ key: 'k', name: 'f' }] }); ids.push(id); }
+  for (const id of ['nexus-saas-theme', 'lacquerie-nail-salon']) { fs.put(`catalog/${id}`, { files: [{ key: 'k', name: 'f' }] }); ids.push(id); }
   clearCatalog();
   const res = await Promise.all(ids.map(productId => call('/unlock', { user: 'ben', body: { productId } })));
   assert.equal(res.filter(r => r.ok).length, 5);
