@@ -419,7 +419,7 @@ for (const p of PRODUCTS) {
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
-            <p class="text-sm text-softWhite/70">${p.cat === 'apps' ? 'We turn this into your real iOS and Android app with your brand, menu, payments and admin dashboard, and the theme is free when we build it.' : 'We set this theme up with your content, logo, domain and languages, and the theme is free when we build your site.'}</p></div>
+            <p class="text-sm text-softWhite/70">${p.cat === 'apps' ? 'We turn this into your real iOS and Android app with your brand, your content, payments and an admin dashboard, and the theme is free when we build it.' : 'We set this theme up with your content, logo, domain and languages, and the theme is free when we build your site.'}</p></div>
           <a href="/?start=${p.cat === 'apps' ? 'app' : 'web'}&theme=${p.id}&name=${encodeURIComponent(p.title)}&ref=${encodeURIComponent(productHref(p))}" class="mt-btn mt-btn--sm shrink-0">Build it for me →</a>
         </div>` : ''}
         <dl class="mt-well p-5 grid grid-cols-[auto,1fr] gap-x-6 gap-y-2.5 text-sm">
