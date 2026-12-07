@@ -5,7 +5,7 @@
 //
 // What buyers get (no GRIT demo bar, no obfuscation, readable code):
 //   ember-restaurant, atlas-travel, bite-food-app  <- demo/<name>/ (ES modules, libraries bundled into vendor/)
-//   haven-estates, velo-drive                      <- demo-src/<name>/ (already clean static themes)
+//   haven-estates, velo-drive, lacquerie-nail-salon <- demo-src/<name>/ (already clean static themes)
 //   grit-ui-bundle                                 <- downloads/grit-ui-bundle/
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -213,8 +213,8 @@ hello@grittech.io
   writeFileSync(`${dir}/LICENCE.txt`, LICENCE(p));
 }
 
-// ---- Haven Estates, Velo Drive: already clean ------------------------------------------------------
-for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive']]) {
+// ---- Haven Estates, Velo Drive, Lacquerie: already clean ------------------------------------------------------
+for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive'], ['lacquerie-nail-salon', 'lacquerie-nail-salon']]) {
   const dir = `${OUT}/${id}`;
   cpSync(`demo-src/${name}`, dir, { recursive: true });
   writeFileSync(`${dir}/LICENCE.txt`, LICENCE(product(id)));
