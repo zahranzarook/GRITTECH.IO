@@ -9,7 +9,10 @@ const C = { lime: '#9BC45A', ink: '#EEF1EA', sub: '#A9B3A6' };
 
 export function caption(c) {
   const tags = (c.hashtags || ['#LearningAI', '#GritTechIO']).join(' ');
-  return `I had fun learning and completing the "${c.title}" ${c.noun || 'program'} from www.grittech.io. You can try it for FREE too!\n\n${tags}`;
+  const invite = c.kind === 'paid'
+    ? 'Worth every minute. Take it yourself at www.grittech.io.'
+    : 'You can try it for FREE too!';
+  return `I had fun learning and completing the "${c.title}" ${c.noun || 'program'} from www.grittech.io. ${invite}\n\n${tags}`;
 }
 
 const pathOf = id => [...document.querySelectorAll(`symbol#${id} path`)].map(p => p.getAttribute('d')).join(' ');
@@ -61,13 +64,13 @@ function badgeRow(ctx, badges, x, y, w, size, label) {
     if (label) { ctx.fillStyle = C.ink; ctx.font = `600 ${label}px Manrope, sans-serif`; ctx.textAlign = 'center'; ctx.fillText(b.name, cx, cy + size / 2 + label * 1.55); ctx.textAlign = 'left'; }
   });
 }
-function footer(ctx, W, H, M, scale) {
+function footer(ctx, W, H, M, scale, paid) {
   const logo = pathOf('grit-logo');
   if (logo) { ctx.save(); ctx.translate(M, H - M * 1.55); ctx.scale(scale / 1483, scale / 1483); ctx.fillStyle = C.ink; ctx.fill(new Path2D(logo), 'evenodd'); ctx.restore(); }
   const fy = H - M * 1.55 + scale * 0.2;
   ctx.fillStyle = C.sub; ctx.font = `500 ${Math.round(scale * 0.1)}px "JetBrains Mono", monospace`; ctx.fillText('GRIT TECHNOLOGIES, UAE', M + scale * 1.1, fy);
   ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.font = `700 ${Math.round(scale * 0.17)}px Manrope, sans-serif`;
-  ctx.fillText('Try it free · grittech.io', W - M, fy); ctx.textAlign = 'left';
+  ctx.fillText(paid ? 'Take the program · grittech.io' : 'Try it free · grittech.io', W - M, fy); ctx.textAlign = 'left';
 }
 
 function drawPortrait(cv, d, cover) {
@@ -79,7 +82,7 @@ function drawPortrait(cv, d, cover) {
   y += 46; ctx.fillStyle = C.sub; ctx.font = '500 30px Manrope, sans-serif'; ctx.fillText(d.name ? `Completed by ${d.name}` : d.course.subtitle || '', M, y);
   y += 46; statBoxes(ctx, d.boxes, M, y, cw, 132, 20, 54);
   badgeRow(ctx, d.badges, M, y + 172, cw, 76, 19);
-  footer(ctx, W, H, M, 150);
+  footer(ctx, W, H, M, 150, d.course.kind === 'paid');
 }
 function drawWide(cv, d, cover) {
   const ctx = cv.getContext('2d'), W = 1200, H = 630, M = 48; bg(ctx, W, H);
@@ -90,7 +93,7 @@ function drawWide(cv, d, cover) {
   y += 36; ctx.fillStyle = C.sub; ctx.font = '500 22px Manrope, sans-serif'; ctx.fillText(d.name ? `Completed by ${d.name}` : d.course.subtitle || '', M, y);
   y += 34; statBoxes(ctx, d.boxes, M, y, W - M * 3 - cw, 104, 12, 40);
   badgeRow(ctx, d.badges, W - M - cw, M + 10 + ch + 34, cw, 58, 14);
-  footer(ctx, W, H, M, 120);
+  footer(ctx, W, H, M, 120, d.course.kind === 'paid');
 }
 
 export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady, beforeUpload }) {

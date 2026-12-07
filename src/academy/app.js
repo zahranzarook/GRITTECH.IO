@@ -565,7 +565,7 @@ function completeScreen(c) {
       <div class="ac-share__side">
         <span class="ac-eyebrow">Your score card</span>
         <h2 class="ac-h2" id="ac-share-h">Share what you learned</h2>
-        <p class="ac-sub">Post your score card and invite friends to try it free.</p>
+        <p class="ac-sub">Post your score card and invite friends to ${c.kind === 'paid' ? 'take the program too' : 'try it free'}.</p>
         <label class="ac-eyebrow" for="ac-caption">Caption</label>
         <textarea id="ac-caption" class="mt-input ac-caption" rows="5">${esc(caption(c))}</textarea>
         <button type="button" class="mt-btn mt-btn--primary ac-share__native" data-act="native" hidden>${icon('i-arrow')} Share my score card</button>
@@ -619,7 +619,7 @@ function nextCard(n, i = 0) {
       <div class="ac-next__body"><span class="ac-eyebrow">${esc(n.eyebrow)}</span>
       <p class="ac-next__hook">${esc(n.hook || n.text || '')}</p>
       <h2 class="ac-h2">${esc(free.title)}</h2><p class="ac-sub">${esc(free.subtitle || '')}</p>
-      <p class="ac-facts-line">${free.order.length} chapters · ${esc(free.estMinutes)} minutes · Free</p>
+      <p class="ac-facts-line">${free.order.length} chapters · ${esc(free.estMinutes)} minutes · ${free.kind === 'paid' ? `$${free.price.toFixed(2)} one-time` : 'Free'}</p>
       <a class="mt-btn mt-btn--primary" href="${href}">${esc(st.completed ? 'See your results' : started ? 'Continue' : n.cta)} ${icon('i-arrow')}</a></div>
     </article>`;
   }
