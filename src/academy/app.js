@@ -506,13 +506,14 @@ function completeScreen(c) {
       </dl>
     </div>
     <section class="ac-share mt-plate" aria-labelledby="ac-share-h">
-      <div class="ac-share__card"><canvas id="ac-card" width="1080" height="1350" role="img" aria-label="Your score card for ${esc(c.title)}"></canvas></div>
+      <div class="ac-share__card"><canvas id="ac-card" width="1080" height="1350" aria-hidden="true"></canvas><img id="ac-card-img" alt="Your score card for ${esc(c.title)}" hidden /></div>
       <div class="ac-share__side">
         <span class="ac-eyebrow">Your score card</span>
         <h2 class="ac-h2" id="ac-share-h">Share what you learned</h2>
         <p class="ac-sub">Post your score card and invite friends to try it free.</p>
         <label class="ac-eyebrow" for="ac-caption">Caption</label>
         <textarea id="ac-caption" class="mt-input ac-caption" rows="5">${esc(caption(c))}</textarea>
+        <button type="button" class="mt-btn mt-btn--primary ac-share__native" data-act="native" hidden>${icon('i-arrow')} Share my score card</button>
         <div class="ac-share__btns">
           <button type="button" class="ac-sbtn" data-act="share" data-to="linkedin">${icon('s-linkedin')}LinkedIn</button>
           <button type="button" class="ac-sbtn" data-act="share" data-to="x">${icon('s-x')}X</button>
@@ -520,7 +521,7 @@ function completeScreen(c) {
           <button type="button" class="ac-sbtn" data-act="share" data-to="instagram">${icon('s-instagram')}Instagram</button>
         </div>
         <div class="ac-share__btns"><button type="button" class="mt-btn mt-btn--primary" data-act="download">${icon('i-down')} Download card</button><button type="button" class="mt-btn" data-act="copycap">${icon('i-copy')} Copy caption</button></div>
-        <p class="ac-hint" id="ac-share-tip">Social sites don't let websites attach images for you. We download your card and copy the caption, so you can paste both.</p>
+        <p class="ac-hint" id="ac-share-tip">LinkedIn, Facebook and X show your score card as the post preview. Instagram takes the image itself: on a phone it opens straight in the app; on a computer we download it for you.</p>
       </div>
     </section>
     <div class="ac-intro">${c.completion.message.map(p => `<p>${esc(p)}</p>`).join('')}</div>
@@ -536,15 +537,24 @@ function completeScreen(c) {
     <a class="mt-btn" href="#/">Back to dashboard</a>
   </section>`;
   const badges = S.p.profile.badges.filter(b => b === c.badge?.id || P.BADGES[b]).map(b => ({ id: b, name: badgeName(b), icon: badgeIcon(b, c) }));
-  const share = shareCard(document.getElementById('ac-card'), { course: c, stats: st, xp: S.p.profile.xp, badges, name: S.user?.displayName || '' });
+  const share = shareCard(document.getElementById('ac-card'), {
+    course: c, stats: st, xp: S.p.profile.xp, badges, name: S.user?.displayName || '',
+    beforeUpload: () => S.store.save(S.p),
+    // Show the finished card as an image, so phones can also long-press to save it.
+    onReady: s => {
+      const img = document.getElementById('ac-card-img'), cv = document.getElementById('ac-card');
+      if (s.href && img) { img.src = s.href; img.hidden = false; cv.hidden = true; }
+      if (share.canShareFile()) document.querySelector('.ac-share__native')?.removeAttribute('hidden');
+    },
+  });
   S.on = (act, ds) => {
     const text = () => document.getElementById('ac-caption').value;
-    if (act === 'download') return share.download().then(() => toast('Score card downloaded.'));
-    if (act === 'copycap') return copy(text()).then(ok => toast(ok ? 'Caption copied.' : 'Select the caption and copy it.'));
+    if (act === 'download') return toast(share.download() ? 'Score card downloaded.' : 'Your card is still being prepared. Try again in a moment.');
+    if (act === 'copycap') return toast(share.copy(text()) ? 'Caption copied.' : 'Select the caption and copy it.');
+    if (act === 'native') return share.nativeShare(text());
     if (act === 'share') return share.to(ds.to, text(), toast);
   };
 }
-const copy = t => navigator.clipboard?.writeText(t).then(() => true, () => false) ?? Promise.resolve(false);
 
 // ---- review (Leitner) ---------------------------------------------------------------------------
 function findItem(it) {

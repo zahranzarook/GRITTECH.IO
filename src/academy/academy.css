@@ -277,3 +277,5 @@ ul.ac-list { list-style: square; } ol.ac-list { list-style: decimal; }
 .ac-sbtn { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; border-radius: 12px; border: 1px solid var(--mt-rim); background: var(--mt-bg); box-shadow: var(--mt-raised); color: var(--mt-ink); font-weight: 600; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
 .ac-sbtn:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--mt-accent) 60%, transparent); }
 .ac-sbtn .ac-ico { width: 1.2rem; height: 1.2rem; }
+.ac-share__card img { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: var(--mt-raised); }
+.ac-share__native { min-height: 3.1rem; gap: .5rem; }
