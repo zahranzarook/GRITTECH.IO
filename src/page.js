@@ -26,6 +26,9 @@ function toast(msg) {
 // ---- Cart (shared with the homepage via localStorage; checkout runs in src/pay.js) ----
 const CART_KEY = 'grit-cart';
 const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
+const PASS_ID = 'founders-pass';
+// Paid Market products the Founder's Pass includes.
+const inPass = id => { const x = PRODUCTS.find(q => q.id === id); return !!x && x.price > 0; };
 const writeCart = items => { try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
 
 function updateCartUI() {
@@ -46,6 +49,13 @@ function updateCartUI() {
           <button type="button" data-remove="${p.id}" class="text-industrialSage hover:text-softWhite" aria-label="Remove ${p.title}">${icon('i-close', 'ico')}</button>
         </div>
       </div>`).join('');
+  // One-time products and no pass yet: a quiet pointer to the Founder's Pass.
+  const pass = PLANS.find(x => x.id === PASS_ID);
+  if (pass && !cart.some(x => x.id === PASS_ID) && cart.some(x => inPass(x.id))) $('cart-items-list').insertAdjacentHTML('beforeend', `
+      <div class="mt-well p-3.5 space-y-2 border border-industrialLime/30">
+        <p class="text-xs text-softWhite/75">Need more than one? The Founder's Pass includes ${cart.filter(x => inPass(x.id)).length > 1 ? 'all of these' : 'this'}, plus every theme, UI element, icon pack, AI skill and workflow in GRIT Market.</p>
+        <button type="button" data-buy-pass class="mt-btn mt-btn--sm"><s class="text-industrialSage">$${pass.worth}</s>&nbsp;$${pass.price} per 30 days · switch to the pass</button>
+      </div>`);
   const total = cart.reduce((s, p) => s + p.price, 0);
   $('cart-total').textContent = `$${Number.isInteger(total) ? total : total.toFixed(2)}`;
 }
@@ -58,8 +68,17 @@ function addToCart(id, quiet = false) {
   const p = PRODUCTS.find(x => x.id === id) || PLANS.find(x => x.id === id);
   if (!p) return;
   if (p.hidden || p.soon) { toast(`${p.title} is not available right now.`); return; }
-  const cart = readCart();
+  let cart = readCart();
   if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
+  // The Founder's Pass covers every paid Market product: it replaces them in the cart, and they aren't added next to it.
+  if (inPass(id) && cart.some(x => x.id === PASS_ID)) { if (!quiet) toast(`${p.title} is already included in your Founder's Pass.`); return; }
+  if (id === PASS_ID) {
+    const covered = cart.filter(x => inPass(x.id));
+    if (covered.length) {
+      cart = cart.filter(x => !inPass(x.id));
+      if (!quiet) { quiet = true; toast(`Founder's Pass added. It includes ${covered.length > 1 ? `the ${covered.length} products` : covered[0].title} you had in your cart, so we took ${covered.length > 1 ? 'them' : 'it'} out.`); }
+    }
+  }
   const label = p.kind === 'monthly' || p.monthly ? `${p.id === 'founders-pass' ? 'Founder\'s Pass' : p.monthly ? 'Monthly access' : 'Plan'} · 30 days` : catOf(p.cat)?.name || '';
   cart.push({ id: p.id, title: p.title, price: p.customerPrice ?? p.price, categoryLabel: label });
   writeCart(cart);
@@ -68,6 +87,7 @@ function addToCart(id, quiet = false) {
   if (!quiet) toast(`Added ${p.title} to your cart.`);
 }
 window.addToCart = addToCart;
+document.addEventListener('click', e => { if (e.target.closest('[data-buy-pass]')) addToCart(PASS_ID); });
 
 // Early-access forms on the GRIT Tools pages: saved to the email list and emailed to hello@grittech.io (src/track.js).
 document.addEventListener('submit', e => {

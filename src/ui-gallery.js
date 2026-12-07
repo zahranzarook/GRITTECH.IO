@@ -58,14 +58,14 @@ function render() {
     <article class="mt-plate mt-lift p-1.5 flex flex-col gap-2 ui-card" id="${e.id}">
       <div class="ui-stage" style="background:${e.stage}">
         <iframe data-el="${e.id}" title="${e.name} live preview" sandbox="allow-scripts" loading="lazy"></iframe>
-        <span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In full bundle'}</span>
+        <span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In UI Bundle'}</span>
       </div>
       <div class="px-1.5 pb-1 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 class="font-display font-bold text-[14px] leading-snug text-softWhite"><button type="button" class="mt-tile__link" data-open="${e.id}">${e.name}</button></h3>
           <span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${e.industry}</span>
         </div>
-        <button type="button" class="mt-btn mt-btn--primary mt-btn--sm shrink-0" data-open="${e.id}">${e.free ? 'Download' : 'Get full pack'}</button>
+        <button type="button" class="mt-btn mt-btn--primary mt-btn--sm shrink-0" data-open="${e.id}">${e.free ? 'Download' : 'UI Bundle · $' + BUNDLE.price}</button>
       </div>
     </article>`).join('')
     : `<div class="col-span-full mt-well p-10 text-center font-mono text-sm text-industrialSage">Nothing matches that yet.</div>`;
@@ -78,7 +78,7 @@ function openDetail(id) {
   const e = ELEMENTS.find(x => x.id === id);
   if (!e || !modal) return;
   $('ui-d-stage').style.background = e.stage;
-  $('ui-d-stage').innerHTML = `<iframe title="${e.name} live preview" sandbox="allow-scripts"></iframe><span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In the full bundle'}</span>`;
+  $('ui-d-stage').innerHTML = `<iframe title="${e.name} live preview" sandbox="allow-scripts"></iframe><span class="mt-badge ${e.free ? '' : 'mt-badge--lock'}">${e.free ? 'Free' : '◆ In the UI Bundle'}</span>`;
   const big = $('ui-d-stage').querySelector('iframe');
   big.addEventListener('load', () => post(big, { gx: 'play', delay: 600 }), { once: true });
   big.srcdoc = doc(e);
@@ -97,11 +97,11 @@ function openDetail(id) {
     <div class="space-y-1">
       <span class="mt-label block">Part of the GRIT UI Bundle</span>
       <p class="font-display font-bold text-xl text-softWhite">All ${ELEMENTS.length} elements for $${BUNDLE.price} per 30 days</p>
-      <p class="text-xs text-softWhite/65">This element comes with the full pack: every element on this page, every new one we add while your access is active, every platform and a commercial licence. Renew every 30 days to keep getting new additions.</p>
+      <p class="text-xs text-softWhite/65">This element comes with the UI Bundle: every element on this page, every new one we add while your access is active, every platform and a commercial licence. Renew every 30 days to keep getting new additions.</p>
     </div>
     <div class="flex flex-col sm:flex-row gap-2">
-      <button type="button" class="mt-btn mt-btn--primary flex-1" data-buy="grit-ui-bundle">Unlock full bundle · $${BUNDLE.price}</button>
-      <a href="/market/ui-elements/grit-ui-bundle/" class="mt-btn flex-1">What's in the pack</a>
+      <button type="button" class="mt-btn mt-btn--primary flex-1" data-buy="grit-ui-bundle">Unlock the UI Bundle · $${BUNDLE.price}</button>
+      <a href="/market/ui-elements/grit-ui-bundle/" class="mt-btn flex-1">What's in the UI Bundle</a>
     </div>`;
   modal.classList.remove('hidden');
   history.replaceState(null, '', `#${e.id}`);

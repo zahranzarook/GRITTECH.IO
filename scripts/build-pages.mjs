@@ -6,7 +6,7 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
-import { pricingBody, passStrip } from './pricing-page.mjs';
+import { pricingBody, passStrip, passChoice } from './pricing-page.mjs';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -234,13 +234,14 @@ const priceText = p => (p.price === 0 ? 'Free' : `$${p.price}`);
 const catBy = key => STORE.find(c => c.cat === key);
 const productHref = p => `/market/${catBy(p.cat).slug}/${p.id}/`;
 
+const NOUN = { themes: 'theme', apps: 'app theme', ui: 'bundle', assets: 'pack', files: 'pack', prompts: 'pack' };
 const HOW = [
   ['Preview it live', 'Open the live demo and click around before you buy. What you see is what you get.'],
-  ['Check out once', 'Pay once, no subscription. Your files are in your account straight away.'],
+  ['Pick how you pay', 'Buy just this one, or get everything in the Market with the Founder\'s Pass. Your files are in your account straight away.'],
   ['Make it yours', 'Swap in your logo, colours and content with the setup guide, then publish.'],
 ];
 const FAQ = [
-  ['Is this a one-time payment?', 'Yes. You pay once and keep the files, including every update to that product.'],
+  ['Is this a one-time payment?', 'Yes. You pay once and keep the files, including every update to that product. Need more than one? The Founder\'s Pass covers everything in the Market for 30 days.'],
   ['Can I use it commercially?', 'Yes. You get full access and full commercial rights: use it for your business, your clients and anything you sell. Just don\'t resell the files themselves.'],
   ['Do I need to know how to code?', 'Themes come with a step-by-step setup guide. If you\'d rather not touch code, we can set it up for you as a service.'],
   ['What if something doesn\'t work?', 'Email hello@grittech.io and a real person will help you fix it.'],
@@ -274,7 +275,7 @@ const faqFor = list => `
 const faq = faqFor(FAQ);
 // Monthly-access products (the GRIT UI Bundle): the payment question is about 30-day access.
 const MONTHLY_FAQ = [
-  ['How does monthly access work?', 'Each payment unlocks everything in this product for 30 days, including every new addition we release in that time. Renew every 30 days to keep downloading new additions. Nothing renews automatically.'],
+  ['How does monthly access work?', 'Each payment unlocks everything in this product for 30 days, including every new addition we release in that time. Renew every 30 days to keep downloading new additions. Want themes, icons and AI files too? The Founder\'s Pass includes the UI Bundle and everything else in the Market.'],
   ['What happens when my access ends?', 'Files you downloaded while your access was active keep their commercial licence for projects you started in that time. Downloading anything new, or again, needs active access.'],
   ...FAQ.slice(1),
 ];
@@ -370,7 +371,7 @@ for (const p of PRODUCTS) {
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
-    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.monthly ? 'Unlock for 30 days' : 'Buy now'} · ${priceText(p)}</button>
+    : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.monthly ? 'Unlock the UI Bundle' : 'Buy now'} · ${priceText(p)}</button>
        <button type="button" data-add="${p.id}" class="mt-btn">Add to cart</button>`;
   const meta = [
     ['Category', `<a href="/market/${c.slug}/" class="hover:text-industrialLime">${esc(c.name)}</a>`],
@@ -412,7 +413,7 @@ for (const p of PRODUCTS) {
           ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="mt-btn">Live Demo ↗</a>` : ''}
         </div>
         <div data-access-slot="${p.id}"></div>
-        ${p.price > 0 ? passStrip({ ico }) : ''}
+        ${p.price > 0 ? passChoice({ ico, product: p, noun: NOUN[p.cat] || 'product' }) : ''}
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
@@ -567,14 +568,14 @@ writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Y
     </section>`, extra: '  <script type="module" src="/src/checkout-page.js"></script>' }));
 
 mkdirSync('pricing', { recursive: true });
-writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, Academy courses and the Noob to Nerd membership, and GRIT tools.', route: 'market',
+writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, free and paid Academy programs, and GRIT tools.', route: 'market',
   body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />` }));
 
 mkdirSync('licence', { recursive: true });
 writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
     <section class="max-w-3xl space-y-6 pb-12">
       <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">One simple licence.</h1>
-      <p class="text-lg text-softWhite/75">We build everything in the GRIT Market ourselves, so once you buy, you get full access and full commercial rights. Pay once, use it forever.</p>
+      <p class="text-lg text-softWhite/75">We build everything in the GRIT Market ourselves, so once you buy, you get full access and full commercial rights. Buy a product once and use it forever, or download everything with the Founder\'s Pass.</p>
     </section>
     <section class="grid grid-cols-1 md:grid-cols-2 gap-5 pb-12">
       ${LICENCE.map(([h, items]) => `
@@ -704,7 +705,7 @@ legalPage({
     <section class="max-w-3xl space-y-5 pb-10">
       <span class="mt-pill">${ico(c.icon, 'ico text-industrialLime')}${esc(c.name)}</span>
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Interactive UI, ready to paste.</h1>
-      <p class="text-lg text-softWhite/75">Buttons, cards, pickers, calculators and scroll effects for real industries. Everything below is live. Play with any of them, open one for the details, download the free ones, and unlock the full set with one bundle: ready for HTML, React, Vue, WordPress, Webflow, Shopify and more, and Figma-ready designs for every element.</p>
+      <p class="text-lg text-softWhite/75">Buttons, cards, pickers, calculators and scroll effects for real industries. Everything below is live. Play with any of them, open one for the details, download the free ones, and unlock the full set with the UI Bundle: ready for HTML, React, Vue, WordPress, Webflow, Shopify and more, and Figma-ready designs for every element.</p>
     </section>
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
       <div id="ui-filters" class="flex flex-wrap gap-2"></div>
@@ -716,8 +717,9 @@ legalPage({
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
       <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one we add · every platform · Figma-ready · commercial licence · 30 days of access per payment</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}<small> / 30 days</small></span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock full bundle</button></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}<small> / 30 days</small></span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock the UI Bundle</button></div>
     </div>
+    <div class="mt-6">${passStrip({ ico })}</div>
 
 
     <section class="mt-16 mt-row justify-between flex-col sm:flex-row items-start sm:items-center">

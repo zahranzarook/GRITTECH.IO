@@ -265,10 +265,9 @@ function loadDemoData() {
   state.purchases[2].source = 'founders-pass';
   state.memberships = [
     { plan: 'founders-pass', kind: 'monthly', status: 'active', price: 49, anchor: d('2026-11-26'), paidUntil: new Date(Date.now() + 19 * 864e5) },
-    { plan: 'noob-to-nerd', kind: 'monthly', status: 'active', price: 15, anchor: d('2026-11-20'), paidUntil: new Date(Date.now() + 14 * 864e5) },
   ];
-  state.unlocks = [{ id: 'nexus-saas-theme', title: 'Nexus SaaS Theme', category: 'Website Themes', unlockedAt: d('2026-12-01') }];
-  state.access = { plans: { 'noob-to-nerd': { paid: true } }, allowance: { resetsAt: new Date(Date.now() + 14 * 864e5), themes: { used: 1, limit: 5 }, ui: { used: 0, limit: 5 } } };
+  state.unlocks = [];
+  state.access = { plans: {}, allowance: null };
   state.enrollments = { 'noob-to-nerd': { progress: 9, lastLesson: 'Build your first website · Lesson 3: Your homepage', updatedAt: d('2026-12-02') }, 'ai-agents': { progress: 8, certificate: true, updatedAt: d('2026-11-10') } };
   state.tools = [
     { id: 'grit-ai-office', name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Early access', plan: 'Desktop licence', version: '0.9 beta', devices: [1, 2], licenceKey: 'GRIT-OFC-4D7T-QM8Z' },
@@ -276,7 +275,7 @@ function loadDemoData() {
     { id: 'grit-studio', name: 'GRIT Studio', icon: 'i-studio', kind: 'waitlist', status: 'On the waitlist', plan: 'We email you at launch' },
   ];
   state.subscriptions = [
-    { id: 'noob-to-nerd', name: 'Noob to Nerd membership', plan: 'Monthly', price: 15, period: '30 days', renewsAt: new Date(Date.now() + 14 * 864e5), status: 'Active' },
+    { id: 'founders-pass', name: 'GRIT Founder\'s Pass', plan: 'Monthly', price: 49, period: '30 days', renewsAt: new Date(Date.now() + 19 * 864e5), status: 'Active' },
     { name: 'NYRA', plan: 'Starter · monthly', price: 49, period: 'month', renewsAt: d('2026-12-28'), status: 'Active' },
   ];
   state.invoices = [
@@ -284,7 +283,7 @@ function loadDemoData() {
     { id: 'GT-1048', title: 'NYRA Starter · Nov 28 – Dec 28', amount: 49, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
     { id: 'GT-1042', title: 'GRIT UI Bundle', amount: 19, status: 'Paid', paidAt: d('2026-11-28'), method: 'Visa •••• 4242' },
     { id: 'GT-1037', title: 'Atlas Travel & Visa Theme', amount: 9.99, status: 'Paid', paidAt: d('2026-11-26'), method: 'Apple Pay' },
-    { id: 'GT-1021', title: 'GRIT Academy Pro · yearly', amount: 99, status: 'Paid', paidAt: d('2026-10-01'), method: 'Visa •••• 4242' },
+    { id: 'GT-1021', title: 'GRIT Founder\'s Pass · 30 days', amount: 49, status: 'Paid', paidAt: d('2026-10-01'), method: 'Visa •••• 4242' },
   ];
   state.saved = [
     { id: 'ember-restaurant', title: 'Ember & Salt Restaurant Theme', price: 9.99, href: '/market/website-themes/ember-restaurant/' },
@@ -294,7 +293,7 @@ function loadDemoData() {
   state.tickets = [{ id: 'T-208', subject: 'Using the UI Bundle in Webflow', status: 'Answered', updatedAt: d('2026-11-29') }];
   state.notices = [
     ['i-down', 'GRIT UI Bundle 1.1 is out: 4 new elements.', 'purchases'],
-    ['i-learn', 'New in Noob to Nerd: Module 4, Make it yours.', 'academy'],
+    ['i-learn', 'New free program: The New Way of Building.', 'academy'],
     ['i-card', 'NYRA renews on 28 Dec for $49.', 'billing'],
   ];
 }
@@ -458,7 +457,7 @@ function passCard() {
   const cards = (monthlyOf('founders-pass') ? planCard('founders-pass') : '') + (monthlyOf('grit-ui-bundle') ? planCard('grit-ui-bundle') : '');
   const offer = pass ? '' : `
     <div class="mt-row flex-col sm:flex-row !items-start sm:!items-center gap-4 mb-5">${key('i-bag')}
-      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · $49 per 30 days</span><span class="text-sm text-softWhite/70">Unlimited downloads of everything in GRIT Market, with new themes, UI, 3D assets and AI skills added every week.</span></div>
+      <div class="flex-1"><span class="font-display font-bold text-softWhite block">GRIT Founder's Pass · <s class="text-industrialSage font-normal">$150+</s> $49 per 30 days</span><span class="text-sm text-softWhite/70">Every theme, UI element, icon pack, AI skill and workflow in GRIT Market, plus everything we add each month.</span></div>
       <a href="/pricing/#market" class="mt-btn mt-btn--sm shrink-0">See the pass →</a></div>`;
   return cards + offer + includedList();
 }
@@ -492,7 +491,7 @@ function planCard(id) {
       </div>
       ${id === 'noob-to-nerd' && paid && a ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${meterRow('Website themes', a.themes)}${meterRow('UI kits & design assets', a.ui)}</div>
         <p class="text-xs text-industrialSage">Unlocks reset ${fmtDate(toDate(a.resetsAt))}. Unused unlocks don't roll over. Downloading something again is free.</p>` : ''}
-      <p class="text-xs text-softWhite/55">Paid 30 days at a time. Nothing is charged automatically; we email you before it ends. Cancel stops the reminders and access ends on the paid date.</p>
+      <p class="text-xs text-softWhite/55">Paid 30 days at a time. We email you before it ends. Cancel stops the reminders and access ends on the paid date.</p>
     </div>`;
 }
 function unlockedList() {
@@ -799,7 +798,7 @@ function renderSettings() {
         ${label('Email preferences')}
         ${toggle('productUpdates', 'Updates to things I own', 'New versions of my themes, kits and tools')}
         ${toggle('newReleases', 'New in the Market', 'New themes, UI elements and AI skills')}
-        ${toggle('academyNews', 'Academy news', 'New lessons and Noob to Nerd modules')}
+        ${toggle('academyNews', 'Academy news', 'New lessons and programs')}
         ${toggle('offers', 'Offers', 'Occasional discounts and bundles')}
       </div>
 
