@@ -14,7 +14,7 @@ async def serve(route):
     if path.is_file(): await route.fulfill(path=str(path), content_type=mimetypes.guess_type(str(path))[0] or 'application/octet-stream')
     else: await route.fulfill(status=404, body='not found')
 
-PAGES = ['ember-restaurant', 'atlas-travel', 'bite-food-app', 'haven-estates', 'velo-drive', 'lacquerie-nail-salon', 'grit-fit-app/preview', 'grit-ui-bundle']
+PAGES = ['ember-restaurant', 'atlas-travel', 'bite-food-app', 'haven-estates', 'velo-drive', 'lacquerie-nail-salon', 'grit-fit-app/preview', 'nexus-saas', 'grit-ui-bundle']
 
 
 async def main():
