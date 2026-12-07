@@ -47,6 +47,8 @@ export const SKILL_SETS = [
 ];
 
 export const SKILL_COUNT = SKILL_SETS.reduce((n, s) => n + s.skills.length, 0);
+// What customers see. The library keeps growing, so never show the exact total.
+export const SKILL_LABEL = '100+';
 export const PLATFORMS = 'Claude (Skills and Projects), ChatGPT (custom GPTs and Projects), Gemini (Gems), Codex, Cursor and any agent that reads Markdown instructions';
 
 const cover = id => [`/media/store/${id}-1.webp`];
@@ -54,16 +56,16 @@ const common = { cat: 'prompts', placeholder: true, added: '2026-12-07', version
 
 export const SKILL_PRODUCTS = [
   { ...common, id: SKILL_BUNDLE.id, title: 'Complete AI Skills Collection', price: SKILL_BUNDLE.price, badge: 'Best value', pop: 99, media: cover(SKILL_BUNDLE.id),
-    seo: `Complete AI Skills Collection: ${SKILL_COUNT} Specialised Skills for Claude, ChatGPT & Gemini`,
-    summary: `All ${SKILL_COUNT} specialised AI skills across ${SKILL_SETS.length} industries. One payment, yours to keep.`,
-    about: `Stop getting generic answers. This is every GRIT AI skill in one download: ${SKILL_COUNT} specialised skills across ${SKILL_SETS.map(s => s.name).join(', ')}. Each skill is a ready-to-use SKILL.md file that gives your AI the knowledge, the step-by-step workflow and the quality checks a specialist would use, so it works like an expert instead of a chatbot. Drop them into Claude as Skills, or paste them into a ChatGPT custom GPT, a Gemini Gem or any agent that reads Markdown instructions.`,
+    seo: `Complete AI Skills Collection: ${SKILL_LABEL} Specialised Skills for Claude, ChatGPT & Gemini`,
+    summary: `${SKILL_LABEL} specialised AI skills across ${SKILL_SETS.length} industries. One payment, yours to keep.`,
+    about: `Stop getting generic answers. This is every GRIT AI skill in one download: ${SKILL_LABEL} specialised skills across ${SKILL_SETS.map(s => s.name).join(', ')}. Each skill is a ready-to-use SKILL.md file that gives your AI the knowledge, the step-by-step workflow and the quality checks a specialist would use, so it works like an expert instead of a chatbot. Drop them into Claude as Skills, or paste them into a ChatGPT custom GPT, a Gemini Gem or any agent that reads Markdown instructions.`,
     tags: ['All industries', 'Claude', 'ChatGPT', 'Gemini', 'Best value'],
-    features: [`${SKILL_COUNT} specialised skills, ${SKILL_SETS.length} industry collections`, 'Ready-to-use SKILL.md files', 'Workflows, frameworks and quality checks built in', 'Works with Claude, ChatGPT, Gemini, Codex and more', 'One-time payment, permanent access to the files', 'Setup guide for every platform'],
+    features: [`${SKILL_LABEL} specialised skills, ${SKILL_SETS.length} industry collections`, 'Ready-to-use SKILL.md files', 'Workflows, frameworks and quality checks built in', 'Works with Claude, ChatGPT, Gemini, Codex and more', 'One-time payment, permanent access to the files', 'Setup guide for every platform'],
     notes: ['Saves over 30% compared with buying all nine collections one by one', 'Includes every collection listed on the AI Skills page'] },
   ...SKILL_SETS.map((s, i) => ({ ...common, id: s.id, title: `${s.name} AI Skills`, price: SKILL_PRICE, pop: 90 - i, media: cover(s.id),
     seo: `${s.name} AI Skills: ${s.skills.length} Specialised Skills for Claude, ChatGPT & Gemini`,
     summary: `${s.skills.length} specialised skills. ${s.hook}`,
     about: `${s.hook} This collection gives your AI ${s.skills.length} specialised skills for ${s.name.toLowerCase()}: ${s.skills.join(', ')}. Each one is a ready-to-use SKILL.md file with the knowledge, workflow and quality checks a specialist would use. Use them in Claude as Skills, or paste them into a ChatGPT custom GPT, a Gemini Gem or any agent that reads Markdown instructions.`,
     tags: s.tags, features: s.skills,
-    notes: ['Ready-to-use SKILL.md files', 'Works with Claude, ChatGPT, Gemini, Codex and more', `Or get all ${SKILL_COUNT} skills for $${SKILL_BUNDLE.price}`] })),
+    notes: ['Ready-to-use SKILL.md files', 'Works with Claude, ChatGPT, Gemini, Codex and more', `Or get all ${SKILL_LABEL} skills for $${SKILL_BUNDLE.price}`] })),
 ];

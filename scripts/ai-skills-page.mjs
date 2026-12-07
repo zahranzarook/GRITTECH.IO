@@ -1,6 +1,6 @@
 // /market/ai-skills/: the AI Skills landing page (its own layout, like UI Elements).
 // Content comes from src/ai-skills.js; products and prices from src/data.js (live prices sync in src/page.js).
-import { SKILL_SETS, SKILL_BUNDLE, SKILL_PRICE, SKILL_COUNT } from '../src/ai-skills.js';
+import { SKILL_SETS, SKILL_BUNDLE, SKILL_PRICE, SKILL_LABEL } from '../src/ai-skills.js';
 
 const money = n => `$${Number(n).toFixed(2)}`;
 const allSeparately = SKILL_SETS.length * SKILL_PRICE;
@@ -10,7 +10,7 @@ export const SKILLS_FAQ = [
   ['What is an AI skill?', 'A skill is a ready-made instruction file (SKILL.md) that teaches your AI how a specialist works: what to ask, which steps to follow, which frameworks to use and how to check the result. Instead of a generic answer, you get the work a professional would do.'],
   ['Which AI tools do they work with?', 'Claude reads them natively as Skills. In ChatGPT, add one to a custom GPT or a Project. In Gemini, paste it into a Gem. Codex, Cursor and any agent that reads Markdown instructions can use them too. A setup guide comes with every download.'],
   ['Is it a one-time payment?', `Yes. Each collection is ${money(SKILL_PRICE)} once, and the complete collection is ${money(SKILL_BUNDLE.price)} once. The files you buy are yours to keep.`],
-  ['Can I start with one industry and upgrade later?', `Yes. Buy the collection you need today for ${money(SKILL_PRICE)}. When you want every industry, the complete collection gives you all ${SKILL_COUNT} skills in one download.`],
+  ['Can I start with one industry and upgrade later?', `Yes. Buy the collection you need today for ${money(SKILL_PRICE)}. When you want every industry, the complete collection gives you all ${SKILL_LABEL} skills in one download.`],
   ['Can I use them for client work?', 'Yes. Use them in your own business and in work you do for clients. Please don\'t resell or share the files themselves.'],
 ];
 
@@ -66,7 +66,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
           ${['Research-backed', 'Professionally curated', 'Multi-platform', 'Ready to use'].map(tick).join('')}
         </ul>
-        <div class="mt-media relative max-w-xl" style="aspect-ratio:16/9"><img src="/media/store/${bundle.id}-1-800.webp" srcset="/media/store/${bundle.id}-1-800.webp 800w, /media/store/${bundle.id}-1.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw" alt="Complete AI Skills Collection: ${SKILL_COUNT} skills across ${SKILL_SETS.length} industries" class="w-full h-full object-cover" /></div>
+        <div class="mt-media relative max-w-xl" style="aspect-ratio:16/9"><img src="/media/store/${bundle.id}-1-800.webp" srcset="/media/store/${bundle.id}-1-800.webp 800w, /media/store/${bundle.id}-1.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw" alt="Complete AI Skills Collection: ${SKILL_LABEL} skills across ${SKILL_SETS.length} industries" class="w-full h-full object-cover" /></div>
       </div>
       <div class="lg:col-span-5">${buyBox(true)}</div>
     </section>
@@ -98,7 +98,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
           <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Explore AI skills by industry.</h2>
           <p class="text-softWhite/75">Each collection is a complete specialist toolkit for one industry. Start with the one you need.</p>
         </div>
-        <span class="font-mono text-xs uppercase tracking-wider text-industrialSage">${SKILL_COUNT} skills · ${money(SKILL_PRICE)} each collection</span>
+        <span class="font-mono text-xs uppercase tracking-wider text-industrialSage">${SKILL_LABEL} skills · ${money(SKILL_PRICE)} each collection</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${SKILL_SETS.map(tile).join('')}</div>
     </section>
@@ -116,7 +116,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
       <div class="lg:col-span-7 space-y-5">
         <span class="mt-label text-industrialLime block">One collection. 100+ capabilities.</span>
         <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Get everything.<br>Keep everything.</h2>
-        <ul class="space-y-2.5 text-softWhite/85">${[`100+ specialised AI skills (${SKILL_COUNT} in total)`, `All ${SKILL_SETS.length} industry collections`, 'One-time payment', 'Permanent access to purchased files', 'Works with Claude, ChatGPT, Gemini and more'].map(tick).join('')}</ul>
+        <ul class="space-y-2.5 text-softWhite/85">${[`${SKILL_LABEL} specialised AI skills`, `All ${SKILL_SETS.length} industry collections`, 'One-time payment', 'Permanent access to purchased files', 'Works with Claude, ChatGPT, Gemini and more'].map(tick).join('')}</ul>
         <p class="text-sm text-industrialSage">Buying all ${SKILL_SETS.length} collections one by one costs ${money(allSeparately)}. The complete collection saves you ${saving}%.</p>
       </div>
       <div class="lg:col-span-5">${buyBox()}</div>

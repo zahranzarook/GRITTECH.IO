@@ -8,7 +8,7 @@ import { officeBody } from './office-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
-import { SKILL_COUNT, SKILL_SETS } from '../src/ai-skills.js';
+import { SKILL_LABEL, SKILL_SETS } from '../src/ai-skills.js';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -774,8 +774,8 @@ legalPage({
   ];
   mkdirSync(`market/${c.slug}`, { recursive: true });
   writeFileSync(`market/${c.slug}/index.html`, page({
-    title: `${SKILL_COUNT}+ Specialised AI Skills for Claude, ChatGPT & Gemini — GRIT Market`,
-    desc: `Stop chatting with AI. Start giving it skills. ${SKILL_COUNT} ready-to-use AI skills across ${SKILL_SETS.length} industries, from $4.99. Works with Claude, ChatGPT, Gemini and more.`,
+    title: `${SKILL_LABEL} Specialised AI Skills for Claude, ChatGPT & Gemini — GRIT Market`,
+    desc: `Stop chatting with AI. Start giving it skills. ${SKILL_LABEL} ready-to-use AI skills across ${SKILL_SETS.length} industries, from $4.99. Works with Claude, ChatGPT, Gemini and more.`,
     route: 'market', body: skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, productHref, PRODUCTS }),
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <meta property="og:image" content="${SITE}/media/store/ai-skills-complete-1.webp" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }

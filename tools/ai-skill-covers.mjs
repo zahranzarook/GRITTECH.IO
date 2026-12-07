@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { SKILL_SETS, SKILL_BUNDLE, SKILL_COUNT } from '../src/ai-skills.js';
+import { SKILL_SETS, SKILL_BUNDLE, SKILL_LABEL } from '../src/ai-skills.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -92,7 +92,7 @@ function bundleStack() {
       <div class="card" style="width:190px;height:240px;left:${x}px;top:${y}px;transform:rotate(${r}deg);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)">
         <div class="face" style="padding:22px 20px;gap:14px">${icon(s.glyph, 64, '#83a94b', 1.6)}<span class="k" style="font-size:12px;letter-spacing:.14em;color:#e9ece7;line-height:1.35">${s.short}</span>
         <div style="height:8px;width:56px;background:${s.accent}"></div></div></div>`;
-  }).join('') + `<div class="count" style="left:1300px;top:740px;font-size:34px">${SKILL_COUNT} SKILLS<small>ALL ${SKILL_SETS.length} INDUSTRIES</small></div><div class="neon" style="left:1486px;top:720px"></div>`;
+  }).join('') + `<div class="count" style="left:1300px;top:740px;font-size:34px">${SKILL_LABEL} SKILLS<small>ALL ${SKILL_SETS.length} INDUSTRIES</small></div><div class="neon" style="left:1486px;top:720px"></div>`;
 }
 
 const doc = (title, checks, art) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
@@ -102,7 +102,7 @@ const doc = (title, checks, art) => `<!doctype html><html><head><meta charset="u
 ${art}<div class="grain"></div></body></html>`;
 
 const jobs = [
-  { id: SKILL_BUNDLE.id, html: doc(`Complete<br><em>AI Skills</em><br>Collection`, [`${SKILL_COUNT} specialised skills`, `${SKILL_SETS.length} industry collections`, 'Claude · ChatGPT · Gemini'], bundleStack()) },
+  { id: SKILL_BUNDLE.id, html: doc(`Complete<br><em>AI Skills</em><br>Collection`, [`${SKILL_LABEL} specialised skills`, `${SKILL_SETS.length} industry collections`, 'Claude · ChatGPT · Gemini'], bundleStack()) },
   ...SKILL_SETS.map(s => ({ id: s.id, html: doc(`${s.name.replace(' & ', '<br>&amp; ')}<br><em>AI Skills</em>`, [`${s.skills.length} specialised skills`, 'Claude · ChatGPT · Gemini', 'Ready to use'], stack(s)) })),
 ];
 
