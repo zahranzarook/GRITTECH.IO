@@ -229,6 +229,7 @@ async function myAccess(req, env) {
     unlocked: ent.noob ? [...ent.unlocked] : [],
     pass: ent.pass ? { status: ent.pass.status, paidUntil: ent.pass.paidUntil } : null,
     subs: [...ent.subs],
+    courses: [...ent.courses],
     plans: Object.fromEntries(Object.values(ent.plans).filter(m => m.kind === 'monthly').map(m => [m.plan, { status: m.status, paidUntil: m.paidUntil, paid: isPaid(m) }])),
     allowance: ent.allowance ? { resetsAt: ent.allowance.end, themes: { used: ent.allowance.used.themes.length, limit: lim.themes }, ui: { used: ent.allowance.used.ui.length, limit: lim.ui } } : null,
   });

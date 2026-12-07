@@ -5,6 +5,7 @@
 const SOURCES = {
   'understanding-ai': () => import('./courses/understanding-ai.js'),
   'the-new-way-of-building': () => import('./courses/the-new-way-of-building.js'),
+  'running-business-with-ai': () => import('./courses/running-business-with-ai.js'),
 };
 
 export const COURSE_IDS = Object.keys(SOURCES);

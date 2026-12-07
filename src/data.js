@@ -303,4 +303,7 @@ export const PLANS = [
 
 // Paid Academy courses (one payment, lifetime access). Empty until the first course launches.
 // { id, title, price, lessons, blurb }
-export const COURSES = [];
+export const COURSES = [
+  { id: 'running-business-with-ai', title: 'Running a Business with AI', price: 9.99, lessons: 24,
+    blurb: 'Find the AI opportunities in your business, keep it personal, and automate what should be automated.' },
+];

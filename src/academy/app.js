@@ -7,7 +7,7 @@ import { auth, isConfigured } from '../firebase.js';
 import { COURSE_IDS, loadCourse } from './data.js';
 import { UPCOMING } from './flagship.js';
 import { saveLead } from '../track.js';
-import { PAY_API } from '../pay.js';
+import { PAY_API, payApi, startCheckout } from '../pay.js';
 import { LocalStore, AccountStore } from './store.js';
 import * as P from './progress.js';
 import { shareCard, caption } from './scorecard.js';
@@ -80,6 +80,8 @@ async function render() {
   window.scrollTo({ top: 0, behavior: 'instant' });
   // Lessons, review, glossary and results need a free account; signed-out visitors see the descriptions only.
   if (!S.user && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return gateScreen(c, r);
+  // Paid programs: lessons open only for members enrolled in that program (one payment, lifetime access).
+  if (c?.kind === 'paid' && ['lesson', 'module', 'complete'].includes(r.view) && !(await enrolled(c.id))) return buyScreen(c);
   if (r.view === 'lesson') { if (!c.byId[r.lessonId]) return go('#/'); return lessonScreen(c, r.lessonId); }
   if (r.view === 'program') return programScreen(r.programId);
   if (r.view === 'module') return moduleScreen(c, r.moduleId);
@@ -116,6 +118,32 @@ function gateScreen(c, r) {
     ${l ? `<header class="ac-hero"><div><span class="ac-eyebrow">Chapter ${l.number} · about ${l.estMinutes} min</span><h1 class="ac-h1">${esc(l.title)}</h1></div></header>
       <div class="ac-card ac-card--obj ac-gate__preview"><h3 class="ac-card__title">In this chapter you will learn to…</h3><ul class="ac-checks">${l.objectives.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
     ${gateBox(l ? 'Sign in to start this chapter' : 'Sign in to continue', 'Create a free GRIT account or sign in to open the lessons, track your progress and earn XP and badges.')}`;
+}
+
+// ---- paid programs ------------------------------------------------------------------------------
+async function enrolled(id) {
+  if (!S.user) return false;
+  try { return (await payApi('/me/access')).courses?.includes(id) ?? false; } catch { return false; }
+}
+function buyScreen(c) {
+  S.on = (act, ds, el) => {
+    if (act !== 'buy') return;
+    // Add this program to the cart, keeping anything already in it, then go to checkout.
+    try {
+      const cart = JSON.parse(localStorage.getItem('grit-cart')) || [];
+      if (!cart.some(x => x.id === c.id)) cart.push({ id: c.id, title: c.title, price: c.price, categoryLabel: 'Paid program · lifetime' });
+      localStorage.setItem('grit-cart', JSON.stringify(cart));
+    } catch { /* storage blocked: checkout will show an empty cart */ }
+    startCheckout(toast, el);
+  };
+  S.onKey = null; S.onSubmit = null;
+  app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title]])}
+    <header class="ac-hero"><div><span class="ac-eyebrow">Paid program</span><h1 class="ac-h1">${esc(c.title)}</h1></div></header>
+    <div class="mt-plate ac-gate">
+      <p class="ac-sub">One payment of $${c.price.toFixed(2)} gives you lifetime access to every chapter, activity and the final assessment.</p>
+      <div class="ac-gate__acts"><button class="mt-btn mt-btn--primary" type="button" data-act="buy">Buy for $${c.price.toFixed(2)} ${icon('i-arrow')}</button></div>
+      <p class="ac-hint">Secure checkout. Your progress and badge are saved to your account.</p>
+    </div>`;
 }
 
 // ---- pieces -------------------------------------------------------------------------------------
