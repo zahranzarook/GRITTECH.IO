@@ -276,3 +276,23 @@ test('share: only after finishing the program; valid image; page has the card as
   assert.equal(img.headers.get('content-type'), 'image/png');
   assert.equal((await worker.fetch(new Request('https://pay.grittech.io/s/../../x'), env)).status, 404);
 });
+
+test('AI skills: not sold until files are uploaded, then $4.99 per collection and $29.99 for all', async () => {
+  const early = await call('/checkout', { user: 'ana', body: { items: ['ai-skills-real-estate'] } });
+  assert.equal(early.status, 400, 'placeholder without files cannot be bought');
+  fs.put('catalog/ai-skills-real-estate', { files: [{ key: 'products/skills/re.zip', name: 're.zip' }] });
+  fs.put('catalog/ai-skills-complete', { files: [{ key: 'products/skills/all.zip', name: 'all.zip' }] });
+  clearCatalog();
+  const one = await buy('ana', ['ai-skills-real-estate']);
+  assert.equal(one.amount, 499); assert.ok(await owns('ana', 'ai-skills-real-estate'));
+  const all = await buy('ben', ['ai-skills-complete']);
+  assert.equal(all.amount, 2999); assert.ok(await owns('ben', 'ai-skills-complete'));
+});
+
+test('AI skills are part of the Founder\'s Pass', async () => {
+  fs.put('catalog/ai-skills-complete', { files: [{ key: 'products/skills/all.zip', name: 'all.zip' }] });
+  clearCatalog();
+  await buy('cat', ['founders-pass']);
+  const a = await access('cat');
+  assert.equal(a.prices['ai-skills-complete'], 'included');
+});

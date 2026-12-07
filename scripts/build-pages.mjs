@@ -7,6 +7,8 @@ import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice } from './pricing-page.mjs';
+import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
+import { SKILL_LABEL, SKILL_SETS } from '../src/ai-skills.js';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -292,7 +294,7 @@ const includes = `
     </section>`;
 
 for (const c of STORE) {
-  if (c.cat === 'ui') continue; // UI Elements is the live library page (built below)
+  if (c.cat === 'ui' || c.cat === 'prompts') continue; // UI Elements and AI Skills have their own pages (built below)
   const body = `${crumb('Market', '/#market', c.name)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-softWhite/10">
@@ -759,6 +761,23 @@ legalPage({
     desc: 'Live, interactive UI elements for restaurants, real estate, fashion, travel, salons and fitness, plus GSAP scroll effects. Copy self-contained HTML, CSS and JavaScript with one click.',
     route: 'market', body, extra: detail,
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />` }));
+}
+
+// --- AI Skills: its own landing page --------------------------------------
+{
+  const c = STORE.find(x => x.cat === 'prompts');
+  const items = PRODUCTS.filter(p => p.cat === 'prompts');
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'AI Skills — GRIT Market', url: `${SITE}/market/${c.slug}/`,
+      hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p), offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SKILLS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  mkdirSync(`market/${c.slug}`, { recursive: true });
+  writeFileSync(`market/${c.slug}/index.html`, page({
+    title: `${SKILL_LABEL} Specialised AI Skills for Claude, ChatGPT & Gemini — GRIT Market`,
+    desc: `Stop chatting with AI. Start giving it skills. ${SKILL_LABEL} ready-to-use AI skills across ${SKILL_SETS.length} industries, from $4.99. Works with Claude, ChatGPT, Gemini and more.`,
+    route: 'market', body: skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, productHref, PRODUCTS }),
+    head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <meta property="og:image" content="${SITE}/media/store/ai-skills-complete-1.webp" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
 // --- Guides & FAQ (SEO help centre) ---------------------------------------
