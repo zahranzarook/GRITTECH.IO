@@ -522,6 +522,7 @@ function completeScreen(c) {
           <button type="button" class="ac-sbtn" data-act="share" data-to="instagram">${icon('s-instagram')}Instagram</button>
         </div>
         <div class="ac-share__btns"><button type="button" class="mt-btn mt-btn--primary" data-act="download">${icon('i-down')} Download card</button><button type="button" class="mt-btn" data-act="copycap">${icon('i-copy')} Copy caption</button></div>
+        <p class="ac-share__hint" id="ac-share-hint" role="status" hidden></p>
         <p class="ac-hint" id="ac-share-tip">WhatsApp, LinkedIn, Facebook and X show your score card as the post preview. Instagram takes the image itself: on a phone it opens straight in the app; on a computer we download it for you.</p>
       </div>
     </section>
@@ -553,7 +554,9 @@ function completeScreen(c) {
     if (act === 'download') return toast(share.download() ? 'Score card downloaded.' : 'Your card is still being prepared. Try again in a moment.');
     if (act === 'copycap') return toast(share.copy(text()) ? 'Caption copied.' : 'Select the caption and copy it.');
     if (act === 'native') return share.nativeShare(text());
-    if (act === 'share') return share.to(ds.to, text(), toast);
+    if (act === 'share') return share.to(ds.to, text(), toast, html => {
+      const h = document.getElementById('ac-share-hint'); h.innerHTML = `${icon('i-check')}<span>${html}</span>`; h.hidden = false;
+    });
   };
 }
 
