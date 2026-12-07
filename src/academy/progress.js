@@ -94,12 +94,12 @@ export function matchAnswer(input, answer, accept = []) {
 // ---- lessons and courses ------------------------------------------------------------------------
 // A lesson is complete once every practice item has been attempted, whatever the score.
 export function practiceAttempted(lesson, l) {
-  return lesson.quiz.every(q => l.quiz[q.id] !== undefined) && lesson.recall.every(r => l.recall[r.id] !== undefined);
+  return lesson.quiz.every(q => l.quiz?.[q.id] !== undefined) && lesson.recall.every(r => l.recall?.[r.id] !== undefined);
 }
 export function scoreOf(lesson, l) {
   const total = lesson.quiz.length + lesson.recall.length;
   if (!total) return null;
-  const right = lesson.quiz.filter(q => l.quiz[q.id]?.correct).length + lesson.recall.filter(r => l.recall[r.id]?.correct).length;
+  const right = lesson.quiz.filter(q => l.quiz?.[q.id]?.correct).length + lesson.recall.filter(r => l.recall?.[r.id]?.correct).length;
   return Math.round((right / total) * 100);
 }
 
