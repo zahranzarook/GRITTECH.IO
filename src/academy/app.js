@@ -71,6 +71,7 @@ async function render() {
   const r = S.route;
   try {
     for (const id of COURSE_IDS) S.courses[id] ??= await loadCourse(id);
+    if (S.user && !owned) await enrolled('');
   } catch (e) {
     app.innerHTML = `<div class="ac-empty">${icon('i-alert')}<h1>We couldn't load the course.</h1><p>Check your connection and refresh the page.</p></div>`;
     return;
@@ -121,10 +122,14 @@ function gateScreen(c, r) {
 }
 
 // ---- paid programs ------------------------------------------------------------------------------
+// Paid programs the member owns, fetched once per page load (null until known).
+let owned = null;
 async function enrolled(id) {
   if (!S.user) return false;
-  try { return (await payApi('/me/access')).courses?.includes(id) ?? false; } catch { return false; }
+  if (!owned) { try { owned = new Set((await payApi('/me/access')).courses || []); } catch { return false; } }
+  return owned.has(id);
 }
+const isLocked = c => c.kind === 'paid' && !owned?.has(c.id);
 function buyScreen(c) {
   S.on = (act, ds, el) => {
     if (act !== 'buy') return;
@@ -137,13 +142,21 @@ function buyScreen(c) {
     startCheckout(toast, el);
   };
   S.onKey = null; S.onSubmit = null;
+  const price = `$${c.price.toFixed(2)}`;
   app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title]])}
-    <header class="ac-hero"><div><span class="ac-eyebrow">Paid program</span><h1 class="ac-h1">${esc(c.title)}</h1></div></header>
-    <div class="mt-plate ac-gate">
-      <p class="ac-sub">One payment of $${c.price.toFixed(2)} gives you lifetime access to every chapter, activity and the final assessment.</p>
-      <div class="ac-gate__acts"><button class="mt-btn mt-btn--primary" type="button" data-act="buy">Buy for $${c.price.toFixed(2)} ${icon('i-arrow')}</button></div>
-      <p class="ac-hint">Secure checkout. Your progress and badge are saved to your account.</p>
-    </div>`;
+  <section class="ac-program">
+    ${c.cover ? `<img class="ac-program__cover" src="${esc(c.cover)}" alt="${esc(c.title)} cover" />` : ''}
+    <div class="ac-program__body">
+      <span class="ac-eyebrow">${esc(c.label || 'Paid program')}</span>
+      <h1 class="ac-h1">${esc(c.title)}</h1>
+      <p class="ac-next__hook">${esc(c.subtitle || '')}</p>
+      ${(c.intro || []).map(t => `<p class="ac-sub">${esc(t)}</p>`).join('')}
+      <ul class="ac-checks">${c.modules.map(m => `<li>${icon('i-check')}<span>${esc(m.title.replace(/^Chapter \d+ · /, ''))}</span></li>`).join('')}</ul>
+      <p class="ac-price"><strong>${price}</strong><span>one-time · lifetime access · ${c.order.length} lessons · ${esc(c.estMinutes)} minutes</span></p>
+      <div class="ac-gate__acts"><button class="mt-btn mt-btn--primary" type="button" data-act="buy">Get the program · ${price} ${icon('i-arrow')}</button></div>
+      <p class="ac-hint">Secure checkout. Earn the ${esc(c.badge?.name || 'program')} badge when you finish.</p>
+    </div>
+  </section>`;
 }
 
 // ---- pieces -------------------------------------------------------------------------------------
@@ -212,7 +225,7 @@ function homeScreen() {
       </dl>
     </div>
     <a class="ac-review mt-plate" href="#/review"><span class="ac-eyebrow">Review</span><strong>${due ? `${due} item${due === 1 ? '' : 's'} due today` : 'Nothing due today'}</strong><span class="ac-sub">${due ? 'A quick 5-minute review keeps it fresh.' : 'Wrong answers and “practise again” cards come back here.'}</span></a>
-    <a class="ac-review mt-plate" href="#/glossary"><span class="ac-eyebrow">Glossary</span><strong>${courses.reduce((n, c) => n + c.terms.length, 0)} key terms</strong><span class="ac-sub">Flip through every term in one deck.</span></a>
+    <a class="ac-review mt-plate" href="#/glossary"><span class="ac-eyebrow">Glossary</span><strong>${courses.filter(c => !isLocked(c)).reduce((n, c) => n + c.terms.length, 0)} key terms</strong><span class="ac-sub">Flip through every term in one deck.</span></a>
   </section>
   ${courses.map(courseBlock).join('')}
   ${Object.values(UPCOMING).map(upcomingBlock).join('')}
@@ -221,6 +234,12 @@ function homeScreen() {
 }
 
 function courseBlock(c) {
+  // A paid program the member doesn't own yet shows as a product, linking to its program page.
+  if (isLocked(c)) return `<section class="ac-course">
+    <div class="ac-course__head"><div><span class="ac-eyebrow">${esc(c.label || 'Paid program')}</span><h2 class="ac-h2">${esc(c.title)}</h2><p class="ac-sub">${esc(c.subtitle || '')}</p></div>
+    <ul class="ac-facts"><li>${esc(c.estMinutes)} minutes</li><li>${esc(c.level)}</li><li>${c.order.length} lessons</li><li>${c.modules.length} chapters</li></ul></div>
+    <a class="mt-plate ac-soon" href="#/c/${c.id}/m/${c.modules[0].id}">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy" />` : ''}<span><strong>$${c.price.toFixed(2)}</strong> one-time · lifetime access</span><span class="mt-btn mt-btn--primary">See the program ${icon('i-arrow')}</span></a>
+  </section>`;
   const cp = S.p.courses[c.id] || P.emptyCourse(), st = P.courseStats(S.p, c), next = P.continueTarget(S.p, c);
   const lessonRow = id => {
     const l = c.byId[id], lp = cp.lessons[id];
@@ -715,8 +734,8 @@ function reviewScreen() {
 
 // ---- glossary -----------------------------------------------------------------------------------
 function glossaryScreen() {
-  const all = Object.values(S.courses).flatMap(c => c.terms.map(t => ({ ...t, course: c })));
-  const mods = Object.values(S.courses).flatMap(c => c.modules.map(m => ({ c, m })));
+  const all = Object.values(S.courses).filter(c => !isLocked(c)).flatMap(c => c.terms.map(t => ({ ...t, course: c })));
+  const mods = Object.values(S.courses).filter(c => !isLocked(c)).flatMap(c => c.modules.map(m => ({ c, m })));
   const ui = { q: '', mod: '', flipped: new Set() };
   const draw = () => {
     const list = all.filter(t => (!ui.mod || t.moduleId === ui.mod) && (!ui.q || (t.term + ' ' + t.definition).toLowerCase().includes(ui.q)));
@@ -738,7 +757,7 @@ function glossaryScreen() {
 
 // ---- start --------------------------------------------------------------------------------------
 async function useStore(store, user) {
-  S.store = store; S.user = user;
+  S.store = store; S.user = user; owned = null;
   try { S.p = await store.load(); }
   catch {
     S.p = await new LocalStore().load();
