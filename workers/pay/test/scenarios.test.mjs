@@ -296,3 +296,19 @@ test('AI skills are part of the Founder\'s Pass', async () => {
   const a = await access('cat');
   assert.equal(a.prices['ai-skills-complete'], 'included');
 });
+
+test('paid program: $9.99 through Ziina enrols for life; buying again charges nothing', async () => {
+  const r = await buy('cat', ['running-business-with-ai']);
+  assert.equal(r.amount, 999); assert.equal(r.status2, 'paid');
+  assert.ok(await fs.getDoc(env, 'users/cat/enrollments/running-business-with-ai'));
+  assert.deepEqual((await access('cat')).courses, ['running-business-with-ai']);
+  const again = await call('/checkout', { user: 'cat', body: { items: ['running-business-with-ai'] } });
+  assert.equal(again.owned, true, 'already owned: no second payment');
+});
+
+test('paid program in a cart with a theme: one Ziina payment for both', async () => {
+  const r = await buy('dev', ['running-business-with-ai', 'ember-restaurant']);
+  assert.equal(r.amount, 999 + 999); assert.equal(r.status2, 'paid');
+  assert.ok(await fs.getDoc(env, 'users/dev/enrollments/running-business-with-ai'));
+  assert.ok(await owns('dev', 'ember-restaurant'));
+});
