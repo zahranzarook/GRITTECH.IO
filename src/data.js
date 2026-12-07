@@ -2,6 +2,7 @@
 // Edit here, then `npm run build` regenerates /services/* and /store/*.
 // `media` = cover slides (16:9) in /public/media/: <slug>-1..4.webp plus an <slug>-N-800.webp for small screens.
 // Order: 1 hero, 2 features, 3 examples, 4 process. An .mp4 path also works for a looping video slide.
+import { SKILL_PRODUCTS } from './ai-skills.js';
 const slides = slug => [1, 2, 3, 4].map(n => `/media/${slug}-${n}.webp`);
 
 export const SERVICES = [
@@ -141,11 +142,12 @@ export const STORE = [
     perks: ['Ready-to-run automations', 'Agentic AI workflows', 'Dashboards included', 'Setup guide + free updates'],
   },
   {
-    slug: 'ai-skills', cat: 'prompts', icon: 'i-prompt', name: 'AI Skills', media: slides('prompt-packs'),
-    title: 'AI skills that level up your agents.',
-    tagline: 'Skill files for Claude, Codex and other AI agents, plus prompt packs for AI video and audio. Start with a free pack.',
-    card: 'Claude & Codex skills, plus video and audio prompts.',
-    perks: ['Ready-to-install skill files', 'Claude, Codex & more', 'Video & audio prompt packs', 'Free starter pack'],
+    slug: 'ai-skills', cat: 'prompts', icon: 'i-prompt', name: 'AI Skills',
+    media: ['ai-skills-complete', 'ai-skills-content-creation', 'ai-skills-real-estate', 'ai-skills-travel-tourism'].map(id => `/media/store/${id}-1.webp`),
+    title: 'Stop chatting with AI. Start giving it skills.',
+    tagline: '100+ specialised AI skills across 9 industries. Give Claude, ChatGPT and Gemini the playbook of a real expert.',
+    card: '100+ specialised skills for Claude, ChatGPT and Gemini.',
+    perks: ['100+ ready-to-use skills', 'Claude, ChatGPT, Gemini & more', 'From $4.99 per industry', 'One payment, yours to keep'],
   },
 ];
 
@@ -235,6 +237,7 @@ export const PRODUCTS = [
     summary: 'Free prompts for images, video and copy.', compatibility: 'Any AI image or text tool',
     tags: ['Image', 'Video', 'Copywriting', 'Beginner'], formats: ['PDF', 'Text'],
     features: ['Copy-paste prompts', 'Image, video and copy', 'Examples included', 'Free with a GRIT account'] },
+  ...SKILL_PRODUCTS,
 ];
 
 // GRIT Tools: our own software (GRIT Ventures). Each gets a page at /products/{slug}/.
