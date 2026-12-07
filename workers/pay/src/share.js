@@ -11,6 +11,7 @@ const MAX = 1_500_000;
 const PROGRAMS = {
   'understanding-ai': { title: 'Understanding AI', path: '/learn/' },
   'the-new-way-of-building': { title: 'The New Way of Building', path: '/learn/' },
+  'running-business-with-ai': { title: 'Running a Business with AI', path: '/learn/' },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

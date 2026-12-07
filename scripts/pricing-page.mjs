@@ -107,7 +107,7 @@ export function pricingBody({ esc, ico }) {
 
     <section id="academy" class="py-14 border-t border-softWhite/10">
       ${head('02', 'GRIT Academy', 'Start free. Go deeper when you\'re ready.', 'Free programs to get you started, and focused paid programs at one fixed price. No membership.')}
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">Understanding AI</span><span class="mt-label">Free program</span></div>
           <p class="text-softWhite/75 text-sm">What AI really is, how it works and where it's going, in plain language.</p>
           ${list(['Short interactive chapters', 'Progress saved to your account', 'A score card to share when you finish'])}
@@ -116,6 +116,10 @@ export function pricingBody({ esc, ico }) {
           <p class="text-softWhite/75 text-sm">How AI made it possible for one person to build what used to take a team.</p>
           ${list(['Short interactive chapters', 'Hands-on activities', 'A score card to share when you finish'])}
           <a href="/learn/" class="w-full mt-btn">Learn for FREE →</a></div>
+        <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">Running a Business with AI</span><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">New</span></div>
+          <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite">$9.99</span><span class="mt-label">one-time</span></div>
+          ${list(['Lifetime access to all 24 lessons', 'Save time without sounding generic', 'Your own 7-day AI plan and blueprint'])}
+          <a href="/learn/#/c/running-business-with-ai/m/ch1" class="w-full mt-btn mt-btn--primary">Get the program →</a></div>
         <div class="mt-plate p-7 space-y-5 border-industrialLime/40"><div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">From Vibe Coder to Confident Developer</span><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Flagship</span></div>
           <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite">$19.99</span><span class="mt-label">one-time</span></div>
           ${list(['Lifetime access to this program', 'First 3 lessons free', 'Go from prompting to building properly'])}
