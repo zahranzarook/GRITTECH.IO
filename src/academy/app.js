@@ -7,6 +7,7 @@ import { auth, isConfigured } from '../firebase.js';
 import { COURSE_IDS, loadCourse } from './data.js';
 import { LocalStore, AccountStore } from './store.js';
 import * as P from './progress.js';
+import { shareCard, caption } from './scorecard.js';
 import { esc, icon, fmtTime, cardHTML, objectivesCard, flipHTML, questionHTML, recallHTML, activityHTML, activityEvent } from './widgets.js';
 
 const app = document.getElementById('app');
@@ -73,6 +74,8 @@ async function render() {
   const c = r.courseId && S.courses[r.courseId];
   if (r.courseId && !c) return go('#/');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  // Lessons, review, glossary and results need a free account; signed-out visitors see the descriptions only.
+  if (!S.user && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return gateScreen(c, r);
   if (r.view === 'lesson') { if (!c.byId[r.lessonId]) return go('#/'); return lessonScreen(c, r.lessonId); }
   if (r.view === 'module') return moduleScreen(c, r.moduleId);
   if (r.view === 'complete') return completeScreen(c);
@@ -91,15 +94,36 @@ app.addEventListener('submit', e => { e.preventDefault(); S.onSubmit?.(e.target)
 app.addEventListener('input', e => { if (e.target.matches('[data-search]')) S.onSearch?.(e.target.value); });
 document.addEventListener('keydown', e => { if (!e.target.closest('input, textarea')) S.onKey?.(e); });
 
+// ---- sign-in gate -------------------------------------------------------------------------------
+const signupHref = () => `/account/?mode=signup&next=${encodeURIComponent('/learn/' + location.hash)}`;
+const signinHref = () => `/account/?next=${encodeURIComponent('/learn/' + location.hash)}`;
+const gateBox = (title, text) => `<div class="ac-gate mt-plate">
+  <span class="ac-badge ac-badge--lg">${icon('i-lock')}</span>
+  <h2 class="ac-h2">${esc(title)}</h2>
+  <p class="ac-sub">${esc(text)}</p>
+  <div class="ac-gate__acts"><a class="mt-btn mt-btn--primary" href="${signupHref()}">Create a free account ${icon('i-arrow')}</a><a class="mt-btn" href="${signinHref()}">Sign in</a></div>
+  <p class="ac-hint">Free forever. Your progress, XP and badges are saved to your account.</p>
+</div>`;
+function gateScreen(c, r) {
+  S.on = null; S.onKey = null; S.onSubmit = null;
+  const l = r.view === 'lesson' && c?.byId[r.lessonId];
+  app.innerHTML = `${crumbs([['Dashboard', '#/'], ...(c ? [[c.title, '#/']] : []), [l ? `Chapter ${l.number}` : r.view === 'review' ? 'Review' : r.view === 'glossary' ? 'Glossary' : 'Results']])}
+    ${l ? `<header class="ac-hero"><div><span class="ac-eyebrow">Chapter ${l.number} · about ${l.estMinutes} min</span><h1 class="ac-h1">${esc(l.title)}</h1></div></header>
+      <div class="ac-card ac-card--obj ac-gate__preview"><h3 class="ac-card__title">In this chapter you will learn to…</h3><ul class="ac-checks">${l.objectives.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
+    ${gateBox(l ? 'Sign in to start this chapter' : 'Sign in to continue', 'Create a free GRIT account or sign in to open the lessons, track your progress and earn XP and badges.')}`;
+}
+
 // ---- pieces -------------------------------------------------------------------------------------
 const ring = (pct, size = 76) => `<svg class="ac-ring" viewBox="0 0 36 36" width="${size}" height="${size}" role="img" aria-label="${pct}% complete">
   <circle cx="18" cy="18" r="15.5" class="ac-ring__track"/><circle cx="18" cy="18" r="15.5" class="ac-ring__bar" style="stroke-dasharray:${(pct * 97.4) / 100} 97.4"/>
   <text x="18" y="20.5" text-anchor="middle">${pct}%</text></svg>`;
 const bar = pct => `<span class="ac-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>`;
+const BADGE_ICONS = { 'first-lesson': 'b-flag', 'first-module': 'b-layers', 'streak-7': 'b-flame', 'perfect-lesson': 'b-target', 'course-complete': 'b-trophy' };
+const badgeIcon = (id, c) => BADGE_ICONS[id] || c?.badge?.icon || 'i-star';
+const badgeName = id => P.BADGES[id] || Object.values(S.courses).find(c => c.badge?.id === id)?.badge.name || id;
 const statusIcon = st => st === 'completed' ? `<span class="ac-st is-done" title="Completed">${icon('i-check')}<span class="sr-only">Completed</span></span>`
   : st === 'in_progress' ? '<span class="ac-st is-now" title="In progress"><i></i><span class="sr-only">In progress</span></span>' : '<span class="ac-st" title="Not started"><span class="sr-only">Not started</span></span>';
 const crumbs = items => `<nav class="ac-crumbs" aria-label="Breadcrumb">${items.map(([t, h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`).join('<span aria-hidden="true">/</span>')}</nav>`;
-const syncNote = () => S.user ? '' : `<div class="ac-note">${icon('i-user')}<p>Your progress is saved on this device. <a href="/account/?next=${encodeURIComponent('/learn/' + location.hash)}">Sign in or create a free account</a> to keep it across devices.</p></div>`;
 
 function stepsOf(lesson) {
   const s = [];
@@ -125,20 +149,26 @@ function homeScreen() {
   const stats = P.courseStats(S.p, recent);
   const due = P.dueCount(S.p);
   const started = tp && tp.status === 'in_progress';
+  if (!S.user) {
+    app.innerHTML = `<header class="ac-hero"><div><span class="ac-eyebrow">GRIT Academy</span><h1 class="ac-h1">Learn to build. Start free.</h1></div></header>
+      ${gateBox('Create a free account to start learning', 'Watch, swipe, practise and earn badges. Sign in to open every chapter and save your progress across devices.')}
+      ${courses.map(courseBlock).join('')}`;
+    S.onSearch = null;
+    return;
+  }
   app.innerHTML = `
   <header class="ac-hero">
     <div><span class="ac-eyebrow">GRIT Academy</span><h1 class="ac-h1">${S.user?.displayName ? `Welcome back, ${esc(S.user.displayName.split(' ')[0])}.` : 'Your learning dashboard'}</h1></div>
     <label class="ac-search">${icon('i-search')}<span class="sr-only">Search lessons and key terms</span><input data-search type="search" class="mt-input" placeholder="Search lessons and key terms" /></label>
   </header>
   <div id="ac-results" class="ac-results" hidden></div>
-  ${syncNote()}
-  <section class="ac-grid">
+    <section class="ac-grid">
     ${target ? `<a class="ac-continue mt-plate" href="#/c/${recent.id}/l/${target}">
       <span class="ac-eyebrow">${started ? 'Continue where you stopped' : stats.done ? 'Up next' : 'Start here'} · ${esc(recent.title)}</span>
       <strong class="ac-continue__title">Chapter ${tl.number}: ${esc(tl.title)}</strong>
       <span class="ac-continue__meta">${started ? `${stepsOf(tl)[tp.step]?.label || 'Learn'} step · ` : ''}about ${minutesLeft(tl, tp)} min left</span>
       <span class="mt-btn mt-btn--primary ac-continue__btn">${started ? 'Continue' : 'Start'} ${icon('i-arrow')}</span>
-    </a>` : `<a class="ac-continue mt-plate" href="#/c/${recent.id}/complete"><span class="ac-eyebrow">Course complete</span><strong class="ac-continue__title">${esc(recent.title)}</strong><span class="ac-continue__meta">You finished every chapter. See your results.</span><span class="mt-btn mt-btn--primary ac-continue__btn">View results ${icon('i-arrow')}</span></a>`}
+    </a>` : `<a class="ac-continue mt-plate" href="#/c/${recent.id}/complete"><span class="ac-eyebrow">Program complete</span><strong class="ac-continue__title">${esc(recent.title)}</strong><span class="ac-continue__meta">You finished every chapter. See your score card.</span><span class="mt-btn mt-btn--primary ac-continue__btn">View results ${icon('i-arrow')}</span></a>`}
     <div class="ac-stats mt-plate">
       ${ring(stats.pct)}
       <dl>
@@ -180,7 +210,7 @@ function badgesBlock() {
   const all = { ...P.BADGES, ...Object.fromEntries(Object.values(S.courses).filter(c => c.badge).map(c => [c.badge.id, c.badge.name])) };
   return `<section class="ac-course"><h2 class="ac-h3">Badges</h2><ul class="ac-badges">${Object.entries(all).map(([id, name]) => {
     const has = S.p.profile.badges.includes(id);
-    return `<li class="${has ? 'is-on' : ''}"><span class="ac-badge">${icon(has ? 'i-star' : 'i-lock')}</span><span>${esc(name)}</span><span class="sr-only">${has ? 'earned' : 'not earned yet'}</span></li>`; }).join('')}</ul></section>`;
+    return `<li class="${has ? 'is-on' : ''}"><span class="ac-badge">${icon(badgeIcon(id, Object.values(S.courses).find(c => c.badge?.id === id)))}</span><span>${esc(name)}</span><span class="sr-only">${has ? 'earned' : 'not earned yet'}</span></li>`; }).join('')}</ul></section>`;
 }
 
 function search(q) {
@@ -269,7 +299,7 @@ function lessonScreen(c, lessonId) {
       return `<div class="ac-watch">
         ${v.src ? `<div class="ac-video"><video id="ac-video" controls preload="none" playsinline poster="${esc(v.poster || '')}" controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback oncontextmenu="return false" aria-label="${esc(v.title)}"><source src="${esc(v.src)}" type="video/mp4"></video></div>
           <div class="ac-speed" role="group" aria-label="Playback speed"><span class="ac-eyebrow">Speed</span>${speeds.map(s => `<button type="button" data-act="speed" data-s="${s}" aria-pressed="${s === 1}">${s}×</button>`).join('')}</div>
-          <p class="ac-legal">© ${new Date().getFullYear()} GRIT Technologies FZE LLC. All rights reserved. This video and all course materials are licensed to you for personal, non-commercial viewing on GRIT Academy only. Downloading, recording, copying, reproducing, repurposing, redistributing, publicly displaying or sharing any part of them outside GRIT Academy without our prior written permission is prohibited and may result in removal of access and legal action. See our <a href="/terms/">Terms &amp; Conditions</a>.</p>`
+          <p class="ac-legal">© ${new Date().getFullYear()} GRIT Technologies FZE LLC. All rights reserved. This video and all program materials are licensed to you for personal, non-commercial viewing on GRIT Academy only. Downloading, recording, copying, reproducing, repurposing, redistributing, publicly displaying or sharing any part of them outside GRIT Academy without our prior written permission is prohibited and may result in removal of access and legal action. See our <a href="/terms/">Terms &amp; Conditions</a>.</p>`
         : `<div class="ac-video ac-video--soon">${icon('i-play')}<strong>Video coming soon</strong><span class="ac-sub">Read the transcript below in the meantime.</span></div>`}
         <h2 class="ac-h3">${esc(v.title)}</h2>
         <details class="ac-transcript" ${v.src ? '' : 'open'}><summary>Transcript</summary><div>${v.transcript.map(t => `<p>${esc(t)}</p>`).join('')}</div></details>
@@ -315,10 +345,10 @@ function lessonScreen(c, lessonId) {
       const score = P.scoreOf(lesson, l), e = ui.earned;
       return `<div class="ac-done ${reduced ? 'is-in' : ''}">
         <div class="ac-done__burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg"></i>`).join('')}</div>
-        <span class="ac-badge ac-badge--lg">${icon('i-star')}</span>
+        <span class="ac-badge ac-badge--lg">${icon(e?.badges?.length ? badgeIcon(e.badges[e.badges.length - 1], c) : 'i-star')}</span>
         <h2 class="ac-h2">Chapter ${lesson.number} complete</h2>
         <dl class="ac-done__stats">${score !== null ? `<div><dt>Score</dt><dd>${score}%</dd></div>` : ''}<div><dt>XP earned</dt><dd>+${e ? e.xp : 0}</dd></div><div><dt>Total XP</dt><dd>${S.p.profile.xp}</dd></div></dl>
-        ${e?.badges?.length ? `<p class="ac-sub">New badge${e.badges.length > 1 ? 's' : ''}: ${e.badges.map(b => esc(P.BADGES[b] || c.badge?.name || b)).join(', ')}</p>` : ''}
+        ${e?.badges?.length ? `<p class="ac-sub">New badge${e.badges.length > 1 ? 's' : ''}: ${e.badges.map(b => esc(badgeName(b))).join(', ')}</p>` : ''}
         ${lesson.quiz.some(q => l.quiz[q.id] && !l.quiz[q.id].correct) || lesson.recall.some(r => l.recall[r.id] && !l.recall[r.id].correct) ? '<p class="ac-sub">The questions you missed are in your Review.</p>' : ''}
       </div>`;
     }
@@ -333,7 +363,7 @@ function lessonScreen(c, lessonId) {
     l.step = steps.length - 1;
     ui.earned = { xp: S.p.profile.xp - before + (ui.sessionXP || 0), badges: out.badges };
     save(true);
-    if (out.courseDone) toast(`Course complete! You earned the ${c.badge?.name || 'course'} badge.`);
+    if (out.courseDone) toast(`Program complete! You earned the ${c.badge?.name || 'program'} badge.`);
   }
   const setStep = i => {
     i = Math.max(0, Math.min(steps.length - 1, i));
@@ -460,11 +490,11 @@ function completeScreen(c) {
     app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Results']])}<div class="ac-empty">${icon('i-learn')}<h1 class="ac-h2">Almost there</h1><p class="ac-sub">You've finished ${st.done} of ${st.total} chapters. Complete them all to earn the ${esc(c.badge?.name || '')} badge.</p>${t ? `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/l/${t}">Continue ${icon('i-arrow')}</a>` : ''}</div>`;
     return;
   }
-  app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Course completed']])}
+  app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Program completed']])}
   <section class="ac-complete">
     <div class="ac-done is-in"><div class="ac-done__burst" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</div>
-      <span class="ac-eyebrow">Course completed</span>
-      <span class="ac-badge ac-badge--xl">${icon('i-star')}</span>
+      <span class="ac-eyebrow">Program completed</span>
+      <span class="ac-badge ac-badge--xl">${icon(c.badge?.icon || 'i-star')}</span>
       <strong class="ac-badge__name">${esc(c.badge?.name || '')}</strong>
       <h1 class="ac-h1">${esc(c.completion.title)}</h1>
       <p class="ac-sub">${esc(c.completion.lead)}</p>
@@ -475,6 +505,24 @@ function completeScreen(c) {
         <div><dt>XP</dt><dd>${S.p.profile.xp}</dd></div>
       </dl>
     </div>
+    <section class="ac-share mt-plate" aria-labelledby="ac-share-h">
+      <div class="ac-share__card"><canvas id="ac-card" width="1080" height="1350" role="img" aria-label="Your score card for ${esc(c.title)}"></canvas></div>
+      <div class="ac-share__side">
+        <span class="ac-eyebrow">Your score card</span>
+        <h2 class="ac-h2" id="ac-share-h">Share what you learned</h2>
+        <p class="ac-sub">Post your score card and invite friends to try it free.</p>
+        <label class="ac-eyebrow" for="ac-caption">Caption</label>
+        <textarea id="ac-caption" class="mt-input ac-caption" rows="5">${esc(caption(c))}</textarea>
+        <div class="ac-share__btns">
+          <button type="button" class="ac-sbtn" data-act="share" data-to="linkedin">${icon('s-linkedin')}LinkedIn</button>
+          <button type="button" class="ac-sbtn" data-act="share" data-to="x">${icon('s-x')}X</button>
+          <button type="button" class="ac-sbtn" data-act="share" data-to="facebook">${icon('s-facebook')}Facebook</button>
+          <button type="button" class="ac-sbtn" data-act="share" data-to="instagram">${icon('s-instagram')}Instagram</button>
+        </div>
+        <div class="ac-share__btns"><button type="button" class="mt-btn mt-btn--primary" data-act="download">${icon('i-down')} Download card</button><button type="button" class="mt-btn" data-act="copycap">${icon('i-copy')} Copy caption</button></div>
+        <p class="ac-hint" id="ac-share-tip">Social sites don't let websites attach images for you. We download your card and copy the caption, so you can paste both.</p>
+      </div>
+    </section>
     <div class="ac-intro">${c.completion.message.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     ${n ? `<article class="mt-plate ac-upsell">
       <span class="ac-eyebrow">${esc(n.eyebrow)}</span>
@@ -487,7 +535,16 @@ function completeScreen(c) {
     </article>` : ''}
     <a class="mt-btn" href="#/">Back to dashboard</a>
   </section>`;
+  const badges = S.p.profile.badges.filter(b => b === c.badge?.id || P.BADGES[b]).map(b => ({ id: b, name: badgeName(b), icon: badgeIcon(b, c) }));
+  const share = shareCard(document.getElementById('ac-card'), { course: c, stats: st, xp: S.p.profile.xp, badges, name: S.user?.displayName || '' });
+  S.on = (act, ds) => {
+    const text = () => document.getElementById('ac-caption').value;
+    if (act === 'download') return share.download().then(() => toast('Score card downloaded.'));
+    if (act === 'copycap') return copy(text()).then(ok => toast(ok ? 'Caption copied.' : 'Select the caption and copy it.'));
+    if (act === 'share') return share.to(ds.to, text(), toast);
+  };
 }
+const copy = t => navigator.clipboard?.writeText(t).then(() => true, () => false) ?? Promise.resolve(false);
 
 // ---- review (Leitner) ---------------------------------------------------------------------------
 function findItem(it) {
@@ -577,7 +634,10 @@ async function useStore(store, user) {
   }
   render();
 }
-if (isConfigured && auth) {
+// Local preview only (localhost + ?demo): acts as a signed-in learner, saving to this browser.
+const DEMO = new URLSearchParams(location.search).has('demo') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if (DEMO) useStore(new LocalStore(), { uid: 'demo', displayName: 'Zahran Zarook' });
+else if (isConfigured && auth) {
   let first = true;
   onAuthStateChanged(auth, user => {
     try { localStorage.setItem('grit-member', user ? '1' : '0'); } catch { /* */ }

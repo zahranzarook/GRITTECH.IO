@@ -9,7 +9,7 @@ export const BADGES = {
   'first-module': 'First module',
   'streak-7': '7-day streak',
   'perfect-lesson': 'Perfect lesson',
-  'course-complete': 'Course complete',
+  'course-complete': 'Program complete',
 };
 const DAY = 86400000;
 

@@ -7,15 +7,18 @@ export default {
   kind: 'free',
   title: 'Understanding AI',
   subtitle: 'From Generative AI to AI Agents',
-  label: 'Free · Mini course',
+  label: 'Free · Mini program',
+  noun: 'program',
   level: 'Beginner friendly',
   estMinutes: '25–30',
   intro: [
     'Artificial intelligence is changing how we work, create and interact with technology. But AI is much bigger than asking ChatGPT a question.',
-    'In this interactive mini course, discover what AI actually is, how generative AI works, what makes AI agents different, and where this technology is heading.',
+    'In this interactive mini program, discover what AI actually is, how generative AI works, what makes AI agents different, and where this technology is heading.',
     'No programming knowledge required. Just curiosity.',
   ],
-  badge: { id: 'ai-explorer', name: 'AI Explorer' },
+  badge: { id: 'ai-explorer', name: 'AI Explorer', icon: 'b-compass' },
+  cover: '/media/academy/understanding-ai/cover.webp',
+  hashtags: ['#LearningAI', '#UnderstandingAI', '#GenerativeAI', '#GritTechIO'],
 
   videos: {
     evolution: {
@@ -316,9 +319,9 @@ export default {
       title: 'From Vibe Coder to Confident Developer',
       meta: '40 lessons · 8 modules · Beginner-friendly · Self-paced',
       price: '$19.99',
-      priceNote: 'One-time payment · Lifetime access to this course',
+      priceNote: 'One-time payment · Lifetime access to this program',
       tagline: 'Understand what happens behind the code. Build with confidence.',
-      cta: 'Explore the flagship course',
+      cta: 'Explore the flagship program',
       href: '/pricing/#academy',
     },
   },
