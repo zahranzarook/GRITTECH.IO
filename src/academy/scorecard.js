@@ -131,12 +131,18 @@ export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady,
     navigator.share({ files: [st.file], text }).catch(() => {});
     return true;
   }
-  function to(net, text, toast) {
+  // Phones and tablets only: their share menu lists Instagram. Computers have no Instagram app to share to.
+  const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches);
+  const paste = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
+  function to(net, text, toast, hint = () => {}) {
     const enc = encodeURIComponent, link = st.shareUrl || SITE;
     if (net === 'instagram') {
-      if (nativeShare(text)) { copy(text); return; }
+      if (isPhone() && nativeShare(text)) { copy(text); return; }
       const ok = copy(text), dl = download();
-      toast(dl ? `Card downloaded${ok ? ' and caption copied' : ''}. Post it from the Instagram app.` : 'Your card is still being prepared. Try again in a moment.');
+      if (!dl) { toast('Your card is still being prepared. Try again in a moment.'); return; }
+      const w = window.open('https://www.instagram.com/', '_blank');
+      if (w) try { w.opener = null; } catch { /* */ }
+      hint(`Card downloaded${ok ? ' and caption copied' : ''}. On Instagram, click <b>Create (+)</b>, choose the downloaded card, then paste the caption with <b>${paste}</b>.`);
       return;
     }
     if (net === 'whatsapp') {
@@ -153,7 +159,7 @@ export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady,
     const win = window.open(url, '_blank', 'width=640,height=720');
     if (win) try { win.opener = null; } catch { /* */ }
     if (net === 'x') toast(st.shareUrl ? 'Your post and score card are ready in the X window.' : 'Your post is ready in the X window.');
-    else toast(`${ok ? 'Caption copied. Paste it' : 'Copy the caption and paste it'} in the ${net === 'linkedin' ? 'LinkedIn' : 'Facebook'} window.${st.shareUrl ? ' Your score card shows as the preview.' : ''}`);
+    else hint(`${ok ? 'Caption copied.' : 'Copy the caption above.'} ${net === 'linkedin' ? 'LinkedIn' : 'Facebook'} doesn't let websites fill in your post, so click in the post box and press <b>${paste}</b> to paste it.${st.shareUrl ? ' Your score card shows as the preview.' : ''}`);
     if (!win) toast('Allow pop-ups for grittech.io to open the share window.');
   }
   return { ready, download, to, copy, nativeShare, canShareFile, state: st };

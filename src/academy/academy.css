@@ -282,3 +282,6 @@ ul.ac-list { list-style: square; } ol.ac-list { list-style: decimal; }
 .ac-sbtn--wa { justify-self: start; background: #1F7A45; border-color: #1F7A45; color: #FFFFFF; }
 .ac-sbtn--wa:hover { border-color: #26A05A; background: #23894D; }
 .ac-share__card [hidden] { display: none !important; }
+.ac-share__hint { display: flex; gap: .55rem; align-items: flex-start; padding: .75rem .9rem; border-radius: 12px; font-size: .9rem; line-height: 1.5; color: var(--mt-ink); background: color-mix(in srgb, var(--mt-accent) 12%, transparent); border-left: 3px solid var(--mt-accent); }
+.ac-share__hint[hidden] { display: none; }
+.ac-share__hint .ac-ico { color: var(--mt-accent); margin-top: .2rem; }
