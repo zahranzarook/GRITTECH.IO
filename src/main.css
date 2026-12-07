@@ -1574,19 +1574,13 @@ button.acc-line:hover, a.acc-line:hover { color: var(--mt-ink); }
 }
 [data-skin="light"] :is(.mt-plate, .mt-row, .mt-tile.mt-plate) { background-color: #FFFFFF; }
 [data-skin="light"] :is(.mt-well, .mt-input, .mt-seg) { background-color: #F6F7F5; }
-[data-skin="light"] .mt-btn:not(.mt-btn--primary) {
-  background: linear-gradient(180deg, #FFFFFF, #F7F8F6); color: var(--ink); border-color: rgb(0 0 0 / 0.12);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), inset 0 1px 0 #FFFFFF;
-}
-[data-skin="light"] .mt-btn:not(.mt-btn--primary):hover { background: #FFFFFF; color: var(--ink); border-color: rgb(0 0 0 / 0.2); box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 10px 20px -8px rgb(0 0 0 / 0.18); }
-[data-skin="light"] .mt-btn--primary {
+/* Light skin: every button is the same dark, modern ink button (primary and secondary alike). */
+[data-skin="light"] .mt-btn {
   background: linear-gradient(180deg, #3A3A3D 0%, #1D1D1F 55%, #141416 100%); border-color: #141416;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 18px -6px rgb(0 0 0 / 0.35);
 }
-[data-skin="light"] .mt-btn--primary:hover { background: linear-gradient(180deg, #46464A 0%, #2A2A2D 55%, #1D1D1F 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 4px rgb(0 0 0 / 0.2), 0 14px 26px -8px rgb(0 0 0 / 0.4); }
+[data-skin="light"] .mt-btn:hover { background: linear-gradient(180deg, #46464A 0%, #2A2A2D 55%, #1D1D1F 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 4px rgb(0 0 0 / 0.2), 0 14px 26px -8px rgb(0 0 0 / 0.4); }
 [data-skin="light"] :where(.mt-tag, .mt-pill):not(.mt-pill--accent):not(.mt-tag--accent) { background: #EEF0EC; color: #3A3A3C; border-color: transparent; }
-[data-skin="light"] .mt-key { background: linear-gradient(180deg, #FFFFFF, #F0F2EE); color: #2E3A24; border: 1px solid rgb(0 0 0 / 0.08); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), inset 0 1px 0 #FFFFFF; }
-[data-skin="light"] .mt-key:hover { background: #FFFFFF; color: #2E3A24; border-color: rgb(0 0 0 / 0.14); }
 [data-skin="light"] :is(.mt-pill--accent, .mt-tag--accent) { background: #E6EFD9; color: #3E5A1F; border-color: rgb(62 90 31 / 0.18); box-shadow: none; }
 html[data-skin="light"] :is(.mt-pill.mt-pill--accent.mt-pill--accent, .mt-tag.mt-tag--accent.mt-tag--accent) { --c-lime: 62 90 31; --c-neon: 62 90 31; color: #3E5A1F; }
 
