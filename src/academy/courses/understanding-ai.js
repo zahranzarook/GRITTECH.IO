@@ -23,9 +23,9 @@ export default {
   videos: {
     evolution: {
       title: 'The Evolution of AI — From Smart Machines to AI Agents',
-      src: '/media/academy/understanding-ai/evolution-of-ai-720.mp4',
-      poster: '/media/academy/understanding-ai/evolution-of-ai-poster.webp',
-      seconds: 157,
+      src: '/media/academy/understanding-ai/evolution-of-ai-v2-720.mp4',
+      poster: '/media/academy/understanding-ai/evolution-of-ai-v2-poster.webp',
+      seconds: 144,
       transcript: [
         'Imagine having a computer that could recognise your face, understand your voice, write a story, create an image and even help you complete your daily tasks.',
         'Sounds futuristic?',
