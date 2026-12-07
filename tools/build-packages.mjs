@@ -214,7 +214,7 @@ hello@grittech.io
 }
 
 // ---- Haven Estates, Velo Drive, Lacquerie, GRIT Fit (Expo app): already clean ------------------------------------------------------
-for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive'], ['lacquerie-nail-salon', 'lacquerie-nail-salon'], ['grit-fit-app', 'grit-fit-app']]) {
+for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive'], ['lacquerie-nail-salon', 'lacquerie-nail-salon'], ['grit-fit-app', 'grit-fit-app'], ['nexus-saas-theme', 'nexus-saas']]) {
   const dir = `${OUT}/${id}`;
   cpSync(`demo-src/${name}`, dir, { recursive: true });
   writeFileSync(`${dir}/LICENCE.txt`, LICENCE(product(id)));
