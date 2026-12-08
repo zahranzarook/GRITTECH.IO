@@ -21,7 +21,7 @@ bucket_name = "grittech-downloads"
 
 # 05:00 UTC = 09:00 Dubai: daily summary (and the weekly one on Mondays).
 [triggers]
-crons = ["0 5 * * *"]
+crons = ["0 5 * * *", "*/15 * * * *"]
 
 [observability]
 enabled = true
