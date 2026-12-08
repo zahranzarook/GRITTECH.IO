@@ -307,6 +307,29 @@ async function planCancel(req, env) {
 }
 
 // Daily: remind members 3 days before a monthly plan ends; mark ended plans as expired.
+// New account alerts: every account created in the last 24 hours that hasn't been announced yet is emailed
+// to the owner with its details. Runs on the server every 15 minutes, so it doesn't depend on the browser.
+// users/{uid}.alertedAt is set only after the email is sent, so a failed send is retried on the next run.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function newAccountAlerts(env, now = Date.now()) {
+  const users = await query(env, 'users', [['createdAt', 'GREATER_THAN_OR_EQUAL', new Date(now - DAY)]]);
+  let sent = 0;
+  for (const u of users) {
+    if (u.alertedAt || !u.email) continue;
+    const created = u.createdAt ? new Date(u.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', dateStyle: 'medium', timeStyle: 'short' }) + ' (Dubai)' : 'Unknown';
+    const rows = [
+      ['Name', u.name || 'Not given'], ['Email', u.email], ['Plan', u.plan || 'free'], ['Signed up', created],
+      ['Marketing emails', u.marketing?.consent ? 'Yes, opted in' : 'No'], ['Sign-up source', u.marketing?.source || 'signup'],
+      ['User ID', u.id],
+    ];
+    const lines = rows.map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`);
+    const ok = await sendEmail(env, { to: env.OWNER_EMAIL, name: 'GRIT', subject: `New account: ${u.name || u.email}`, html: emailHtml({
+      title: 'New account registered', lines, button: 'Open Admin', url: `${env.SITE}/admin/` }) }).catch(e => { console.error('account alert', e.message); return false; });
+    if (ok) { await setDoc(env, `users/${u.id}`, { alertedAt: new Date(now) }, { merge: true }); sent++; }
+  }
+  return sent;
+}
+
 async function renewals(env, now = Date.now()) {
   const list = await query(env, 'memberships', [['kind', 'EQUAL', 'monthly']]);
   let reminded = 0;
@@ -614,6 +637,7 @@ export default {
     }
   },
   async scheduled(event, env, ctx) {
+    if (event.cron === '*/15 * * * *') { ctx.waitUntil(newAccountAlerts(env).catch(e => console.error('new account alerts', e))); return; }
     const alerts = await config(env, 'alerts', { daily: true, weekly: true });
     const monday = new Date().getUTCDay() === 1;
     ctx.waitUntil(renewals(env).catch(e => console.error('renewals', e)));
