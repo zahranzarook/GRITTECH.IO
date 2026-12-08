@@ -1,4 +1,3 @@
-import './magnet.js';
 import './smooth.js';
 import './track.js';
 // Cover slideshows: cross-fades the images inside every [data-slides] frame.

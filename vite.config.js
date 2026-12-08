@@ -14,5 +14,5 @@ function findPages(dir, out = {}) {
 }
 
 export default defineConfig({
-  build: { rollupOptions: { input: findPages('.') } },
+  build: { target: 'es2022', rollupOptions: { input: findPages('.') } },
 });
