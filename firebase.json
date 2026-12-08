@@ -54,6 +54,12 @@
         ]
       }
     ],
+    "rewrites": [
+      {
+        "source": "/openai-business-profile-b8375dd3735b2edf4a4906503151f9d941002e7dd0abed0ed29fc0a1b156e019.html",
+        "destination": "/openai-verification.htm"
+      }
+    ],
     "redirects": [
       {
         "source": "/market/ui-elements/library",
