@@ -42,6 +42,12 @@ export async function startCheckout(toast = alert, btn) {
       location.href = '/account/?mode=signup&next=checkout';
       return;
     }
+    if (!user.emailVerified) await user.reload().catch(() => {});
+    if (!user.emailVerified) {
+      store(PENDING, '1');
+      location.href = '/account/?next=checkout';
+      return;
+    }
     store(PENDING, null);
     trackEvent('funnel', 'begin_checkout');
     let source = '';

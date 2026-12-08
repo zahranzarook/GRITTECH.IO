@@ -312,3 +312,12 @@ test('paid program in a cart with a theme: one Ziina payment for both', async ()
   assert.ok(await fs.getDoc(env, 'users/dev/enrollments/running-business-with-ai'));
   assert.ok(await owns('dev', 'ember-restaurant'));
 });
+
+test('unverified email: no checkout, downloads, unlocks, access or marketing sign-up', async () => {
+  const u = 'eve-unverified';
+  for (const [path, body] of [['/checkout', { items: ['ember-restaurant'] }], ['/download', { productId: 'ember-restaurant' }],
+    ['/unlock', { productId: 'ember-restaurant' }], ['/me/access'], ['/marketing/consent', { consent: true }]]) {
+    const r = await call(path, { user: u, body });
+    assert.equal(r.status, 403, path); assert.equal(r.code, 'unverified', path);
+  }
+});
