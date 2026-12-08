@@ -1590,3 +1590,7 @@ html[data-skin="light"] :is(.mt-pill.mt-pill--accent.mt-pill--accent, .mt-tag.mt
 .mt-btn.flex-1 { flex: 0 0 auto; }
 :is(.grid, .flex-col, .space-y-1, .space-y-2, .space-y-3, .space-y-4, .space-y-5, .space-y-6) > .mt-btn { justify-self: start; align-self: flex-start; }
 :is(.items-center, .text-center, .justify-center, .place-items-center) > .mt-btn { justify-self: center; align-self: center; }
+
+
+/* ===== SOCIAL LINKS ===== */
+.soc-row { display: flex; align-items: center; gap: 8px; }
