@@ -324,3 +324,38 @@ ul.ac-list { list-style: square; } ol.ac-list { list-style: decimal; }
 [data-skin="light"] :is(.ac-sbtn:not(.ac-sbtn--wa), .ac-round) { background: linear-gradient(180deg, #3A3A3D 0%, #1D1D1F 55%, #141416 100%); border-color: #141416; color: #FFFFFF; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 14px -6px rgb(0 0 0 / 0.3); }
 [data-skin="light"] .ac-round[disabled] { opacity: .3; }
 .ac-sbtn .ac-ico { width: 1em; height: 1em; }
+
+/* ===== Kids programs (theme: 'kids'): soft pastel cards, activities and quizzes ===== */
+.ac-kids { --k-mint: #9FE3C1; --k-sky: #A9D4FA; --k-lilac: #CDB9FA; --k-peach: #FBC6A4; --k-lemon: #F5E08E; --k-pink: #F7B3D0; }
+.ac-kids :is(.ac-card, .ac-act, .ac-flip__face) {
+  --k: var(--k-sky);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--k) 26%, var(--mt-bg)), color-mix(in srgb, var(--k) 13%, var(--mt-bg)));
+  border-color: color-mix(in srgb, var(--k) 55%, transparent);
+  border-radius: 22px;
+}
+.ac-kids :is(.ac-card, .ac-act) .ac-eyebrow, .ac-kids .ac-card__title { color: color-mix(in srgb, var(--k) 75%, var(--mt-ink)); }
+.ac-kids .ac-deck__slide:nth-child(6n+1) .ac-card { --k: var(--k-sky); }
+.ac-kids .ac-deck__slide:nth-child(6n+2) .ac-card { --k: var(--k-mint); }
+.ac-kids .ac-deck__slide:nth-child(6n+3) .ac-card { --k: var(--k-lilac); }
+.ac-kids .ac-deck__slide:nth-child(6n+4) .ac-card { --k: var(--k-peach); }
+.ac-kids .ac-deck__slide:nth-child(6n+5) .ac-card { --k: var(--k-lemon); }
+.ac-kids .ac-deck__slide:nth-child(6n+6) .ac-card { --k: var(--k-pink); }
+.ac-kids .ac-card--warn { --k: var(--k-peach); }
+.ac-kids .ac-card--take { --k: var(--k-mint); }
+.ac-kids .ac-act:nth-of-type(3n+1) { --k: var(--k-lilac); }
+.ac-kids .ac-act:nth-of-type(3n+2) { --k: var(--k-mint); }
+.ac-kids .ac-act:nth-of-type(3n+3) { --k: var(--k-lemon); }
+.ac-kids .ac-flip__front { --k: var(--k-sky); } .ac-kids .ac-flip__back { --k: var(--k-mint); }
+/* Quiz answers and activity choices: each option its own soft colour until it is marked right or wrong. */
+.ac-kids .ac-opt:not(.is-right):not(.is-wrong), .ac-kids .ac-chip:not(.is-right):not(.is-wrong):not(.ac-chip--tip), .ac-kids .ac-sort__row:not(.is-right):not(.is-wrong) {
+  background: color-mix(in srgb, var(--k, var(--k-sky)) 20%, var(--mt-bg)); border-color: color-mix(in srgb, var(--k, var(--k-sky)) 55%, transparent);
+}
+.ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+1) { --k: var(--k-sky); }
+.ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+2) { --k: var(--k-mint); }
+.ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+3) { --k: var(--k-lilac); }
+.ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+4) { --k: var(--k-peach); }
+.ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+5) { --k: var(--k-lemon); }
+.ac-kids .ac-opt__key { background: color-mix(in srgb, var(--k, var(--k-sky)) 35%, var(--mt-bg)); color: var(--mt-ink); border-radius: 10px; }
+.ac-kids .ac-opt:hover:not([disabled]) { transform: translateY(-2px) rotate(-.3deg); }
+
+.ac-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 1.1rem; background: var(--mt-bg-lo); }

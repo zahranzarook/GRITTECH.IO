@@ -63,6 +63,9 @@ function parse() {
   }
   return { view: 'home' };
 }
+// What a program calls one lesson unit: 'Chapter' by default, 'Lesson' for programs that set unit.
+const U = c => c?.unit || 'Chapter';
+const u = c => U(c).toLowerCase();
 const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
 addEventListener('hashchange', () => render());
 
@@ -78,6 +81,8 @@ async function render() {
   }
   const c = r.courseId && S.courses[r.courseId];
   if (r.courseId && !c) return go('#/');
+  // Kids programs use soft pastel cards and quizzes.
+  app.classList.toggle('ac-kids', c?.theme === 'kids');
   window.scrollTo({ top: 0, behavior: 'instant' });
   // Lessons, review, glossary and results need a free account; signed-out visitors see the descriptions only.
   if (S.unverified && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return verifyScreen();
@@ -116,10 +121,10 @@ const gateBox = (title, text) => `<div class="ac-gate mt-plate">
 function gateScreen(c, r) {
   S.on = null; S.onKey = null; S.onSubmit = null;
   const l = r.view === 'lesson' && c?.byId[r.lessonId];
-  app.innerHTML = `${crumbs([['Dashboard', '#/'], ...(c ? [[c.title, '#/']] : []), [l ? `Chapter ${l.number}` : r.view === 'review' ? 'Review' : r.view === 'glossary' ? 'Glossary' : 'Results']])}
-    ${l ? `<header class="ac-hero"><div><span class="ac-eyebrow">Chapter ${l.number} · about ${l.estMinutes} min</span><h1 class="ac-h1">${esc(l.title)}</h1></div></header>
-      <div class="ac-card ac-card--obj ac-gate__preview"><h3 class="ac-card__title">In this chapter you will learn to…</h3><ul class="ac-checks">${l.objectives.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
-    ${gateBox(l ? 'Sign in to start this chapter' : 'Sign in to continue', 'Create a free GRIT account or sign in to open the lessons, track your progress and earn XP and badges.')}`;
+  app.innerHTML = `${crumbs([['Dashboard', '#/'], ...(c ? [[c.title, '#/']] : []), [l ? `${U(c)} ${l.number}` : r.view === 'review' ? 'Review' : r.view === 'glossary' ? 'Glossary' : 'Results']])}
+    ${l ? `<header class="ac-hero"><div><span class="ac-eyebrow">${U(c)} ${l.number} · about ${l.estMinutes} min</span><h1 class="ac-h1">${esc(l.title)}</h1></div></header>
+      <div class="ac-card ac-card--obj ac-gate__preview"><h3 class="ac-card__title">In this ${u(c)} you will learn to…</h3><ul class="ac-checks">${l.objectives.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
+    ${gateBox(l ? `Sign in to start this ${u(c)}` : 'Sign in to continue', 'Create a free GRIT account or sign in to open the lessons, track your progress and earn XP and badges.')}`;
 }
 
 // Signed in but the email isn't verified yet: nothing opens until it is.
@@ -224,14 +229,14 @@ function homeScreen() {
     <section class="ac-grid">
     ${target ? `<a class="ac-continue mt-plate" href="#/c/${recent.id}/l/${target}">
       <span class="ac-eyebrow">${started ? 'Continue where you stopped' : stats.done ? 'Up next' : 'Start here'} · ${esc(recent.title)}</span>
-      <strong class="ac-continue__title">Chapter ${tl.number}: ${esc(tl.title)}</strong>
+      <strong class="ac-continue__title">${U(recent)} ${tl.number}: ${esc(tl.title)}</strong>
       <span class="ac-continue__meta">${started ? `${stepsOf(tl)[tp.step]?.label || 'Learn'} step · ` : ''}about ${minutesLeft(tl, tp)} min left</span>
       <span class="mt-btn mt-btn--primary ac-continue__btn">${started ? 'Continue' : 'Start'} ${icon('i-arrow')}</span>
     </a>` : `<a class="ac-continue mt-plate" href="#/c/${recent.id}/complete"><span class="ac-eyebrow">Program complete</span><strong class="ac-continue__title">${esc(recent.title)}</strong><span class="ac-continue__meta">You finished every chapter. See your score card.</span><span class="mt-btn mt-btn--primary ac-continue__btn">View results ${icon('i-arrow')}</span></a>`}
     <div class="ac-stats mt-plate">
       ${ring(stats.pct)}
       <dl>
-        <div><dt>Chapters</dt><dd>${stats.done}/${stats.total}</dd></div>
+        <div><dt>${U(recent)}s</dt><dd>${stats.done}/${stats.total}</dd></div>
         <div><dt>XP</dt><dd>${S.p.profile.xp}</dd></div>
         <div><dt>Day streak</dt><dd>${S.p.profile.streakDays || 0}</dd></div>
       </dl>
@@ -261,7 +266,7 @@ function courseBlock(c) {
   return `<section class="ac-course">
     <div class="ac-course__head">
       <div><span class="ac-eyebrow">${esc(c.label || '')}</span><h2 class="ac-h2">${esc(c.title)}</h2><p class="ac-sub">${esc(c.subtitle || '')}</p></div>
-      <ul class="ac-facts"><li>${esc(c.estMinutes)} minutes</li><li>${esc(c.level)}</li><li>${c.order.length} chapters</li>${video ? `<li>${video} explainer video</li>` : ''}</ul>
+      <ul class="ac-facts"><li>${esc(c.estMinutes)} minutes</li><li>${esc(c.level)}</li><li>${c.order.length} ${u(c)}s</li>${video ? `<li>${video} explainer video</li>` : ''}</ul>
     </div>
     ${st.done === 0 ? `<div class="ac-intro">${c.intro.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
     ${c.modules.length === 1
@@ -285,8 +290,8 @@ function search(q) {
   if (q.length < 2) { box.hidden = true; return; }
   const hits = [];
   for (const c of Object.values(S.courses)) {
-    for (const l of c.lessons) if (l.title.toLowerCase().includes(q)) hits.push(`<li><a href="#/c/${c.id}/l/${l.id}"><span class="ac-eyebrow">Chapter ${l.number}</span>${esc(l.title)}</a></li>`);
-    for (const t of c.terms) if (t.term.toLowerCase().includes(q) || t.definition.toLowerCase().includes(q)) hits.push(`<li><a href="#/c/${c.id}/l/${t.lessonId}"><span class="ac-eyebrow">Key term · Chapter ${c.byId[t.lessonId].number}</span>${esc(t.term)}<span class="ac-sub">${esc(t.definition)}</span></a></li>`);
+    for (const l of c.lessons) if (l.title.toLowerCase().includes(q)) hits.push(`<li><a href="#/c/${c.id}/l/${l.id}"><span class="ac-eyebrow">${U(c)} ${l.number}</span>${esc(l.title)}</a></li>`);
+    for (const t of c.terms) if (t.term.toLowerCase().includes(q) || t.definition.toLowerCase().includes(q)) hits.push(`<li><a href="#/c/${c.id}/l/${t.lessonId}"><span class="ac-eyebrow">Key term · ${U(c)} ${c.byId[t.lessonId].number}</span>${esc(t.term)}<span class="ac-sub">${esc(t.definition)}</span></a></li>`);
   }
   box.hidden = false;
   box.innerHTML = hits.length ? `<ul>${hits.slice(0, 8).join('')}</ul>` : '<p class="ac-sub">No lessons or terms match that.</p>';
@@ -326,7 +331,7 @@ function lessonScreen(c, lessonId) {
     app.innerHTML = `
     <div class="ac-player">
       <header class="ac-player__head">
-        ${crumbs([['Dashboard', '#/'], [c.title, '#/'], [`Chapter ${lesson.number}`]])}
+        ${crumbs([['Dashboard', '#/'], [c.title, '#/'], [`${U(c)} ${lesson.number}`]])}
         <h1 class="ac-h2">${esc(lesson.title)}</h1>
         <ol class="ac-steps" aria-label="Lesson steps">${steps.map((s, i) => `<li><button type="button" data-act="goto" data-i="${i}" class="${i === l.step ? 'is-on' : i < l.step || l.status === 'completed' ? 'is-done' : ''}" ${i === l.step ? 'aria-current="step"' : ''}><span>${i + 1}</span>${esc(s.label)}</button></li>`).join('')}</ol>
       </header>
@@ -335,7 +340,7 @@ function lessonScreen(c, lessonId) {
         <button type="button" class="mt-btn" data-act="back" ${l.step === 0 ? 'disabled' : ''}>${icon('i-arrow', 'is-back')} Back</button>
         <span class="ac-actionbar__pos">${l.step + 1} / ${steps.length}</span>
         ${step.id === 'finish'
-          ? (nextId ? `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/l/${nextId}">Next chapter ${icon('i-arrow')}</a>` : `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/complete">See your results ${icon('i-arrow')}</a>`)
+          ? (nextId ? `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/l/${nextId}">Next ${u(c)} ${icon('i-arrow')}</a>` : `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/complete">See your results ${icon('i-arrow')}</a>`)
           : `<button type="button" class="mt-btn mt-btn--primary" data-act="next" ${nextBlocked(step) ? 'disabled' : ''}>${nextLabel(step)} ${icon('i-arrow')}</button>`}
       </nav>
     </div>`;
@@ -353,7 +358,7 @@ function lessonScreen(c, lessonId) {
   const nextLabel = step => {
     if (step.id === 'learn' && l.cardIndex < cardsOf().length - 1) return 'Next card';
     if (step.id === 'practise' && !P.practiceAttempted(lesson, l)) return 'Next question';
-    if (steps[l.step + 1]?.id === 'finish') return 'Finish chapter';
+    if (steps[l.step + 1]?.id === 'finish') return `Finish ${u(c)}`;
     return 'Next';
   };
   const cardsOf = () => [{ obj: true }, ...lesson.cards];
@@ -374,7 +379,7 @@ function lessonScreen(c, lessonId) {
     if (step.id === 'learn') {
       const cards = cardsOf(), i = Math.min(l.cardIndex, cards.length - 1);
       return `<div class="ac-deck" data-deck tabindex="-1" aria-roledescription="carousel" aria-label="Learning cards">
-        <div class="ac-deck__track" style="--i:${i}">${cards.map((cd, k) => `<div class="ac-deck__slide" aria-hidden="${k !== i}" ${k !== i ? 'inert' : ''}>${cd.obj ? objectivesCard(lesson.objectives, lesson.estMinutes) : cardHTML(cd)}</div>`).join('')}</div>
+        <div class="ac-deck__track" style="--i:${i}">${cards.map((cd, k) => `<div class="ac-deck__slide" aria-hidden="${k !== i}" ${k !== i ? 'inert' : ''}>${cd.obj ? objectivesCard(lesson.objectives, lesson.estMinutes, u(c)) : cardHTML(cd)}</div>`).join('')}</div>
         <div class="ac-deck__nav"><button type="button" class="ac-round" data-act="card" data-d="-1" aria-label="Previous card" ${i === 0 ? 'disabled' : ''}>${icon('i-arrow', 'is-back')}</button>
           <span class="ac-dots" aria-label="Card ${i + 1} of ${cards.length}">${cards.map((_, k) => `<i class="${k === i ? 'is-on' : k < i ? 'is-done' : ''}"></i>`).join('')}</span>
           <button type="button" class="ac-round" data-act="card" data-d="1" aria-label="Next card" ${i === cards.length - 1 ? 'disabled' : ''}>${icon('i-arrow')}</button></div>
@@ -405,14 +410,14 @@ function lessonScreen(c, lessonId) {
     }
     if (step.id === 'finish' && !P.practiceAttempted(lesson, l)) {
       const pi = steps.findIndex(s => s.id === 'practise');
-      return `<div class="ac-empty">${icon('i-learn')}<h2 class="ac-h2">One step left</h2><p class="ac-sub">Answer the practice questions to complete this chapter. Right or wrong, every answer counts.</p><button type="button" class="mt-btn mt-btn--primary" data-act="goto" data-i="${pi}">Go to Practise ${icon('i-arrow')}</button></div>`;
+      return `<div class="ac-empty">${icon('i-learn')}<h2 class="ac-h2">One step left</h2><p class="ac-sub">Answer the practice questions to complete this ${u(c)}. Right or wrong, every answer counts.</p><button type="button" class="mt-btn mt-btn--primary" data-act="goto" data-i="${pi}">Go to Practise ${icon('i-arrow')}</button></div>`;
     }
     if (step.id === 'finish') {
       const score = P.scoreOf(lesson, l), e = ui.earned;
       return `<div class="ac-done ${reduced ? 'is-in' : ''}">
         <div class="ac-done__burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg"></i>`).join('')}</div>
         <span class="ac-badge ac-badge--lg">${icon(e?.badges?.length ? badgeIcon(e.badges[e.badges.length - 1], c) : 'i-star')}</span>
-        <h2 class="ac-h2">Chapter ${lesson.number} complete</h2>
+        <h2 class="ac-h2">${U(c)} ${lesson.number} complete</h2>
         <dl class="ac-done__stats">${score !== null ? `<div><dt>Score</dt><dd>${score}%</dd></div>` : ''}<div><dt>XP earned</dt><dd>+${e ? e.xp : 0}</dd></div><div><dt>Total XP</dt><dd>${S.p.profile.xp}</dd></div></dl>
         ${e?.badges?.length ? `<p class="ac-sub">New badge${e.badges.length > 1 ? 's' : ''}: ${e.badges.map(b => esc(badgeName(b))).join(', ')}</p>` : ''}
         ${lesson.quiz.some(q => l.quiz[q.id] && !l.quiz[q.id].correct) || lesson.recall.some(r => l.recall[r.id] && !l.recall[r.id].correct) ? '<p class="ac-sub">The questions you missed are in your Review.</p>' : ''}
@@ -554,7 +559,7 @@ function completeScreen(c) {
   const st = P.courseStats(S.p, c), done = st.completed, n = c.completion.next;
   if (!done) {
     const t = P.continueTarget(S.p, c);
-    app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Results']])}<div class="ac-empty">${icon('i-learn')}<h1 class="ac-h2">Almost there</h1><p class="ac-sub">You've finished ${st.done} of ${st.total} chapters. Complete them all to earn the ${esc(c.badge?.name || '')} badge.</p>${t ? `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/l/${t}">Continue ${icon('i-arrow')}</a>` : ''}</div>`;
+    app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Results']])}<div class="ac-empty">${icon('i-learn')}<h1 class="ac-h2">Almost there</h1><p class="ac-sub">You've finished ${st.done} of ${st.total} ${u(c)}s. Complete them all to earn the ${esc(c.badge?.name || '')} badge.</p>${t ? `<a class="mt-btn mt-btn--primary" href="#/c/${c.id}/l/${t}">Continue ${icon('i-arrow')}</a>` : ''}</div>`;
     return;
   }
   app.innerHTML = `${crumbs([['Dashboard', '#/'], [c.title, '#/'], ['Program completed']])}
@@ -566,7 +571,7 @@ function completeScreen(c) {
       <h1 class="ac-h1">${esc(c.completion.title)}</h1>
       <p class="ac-sub">${esc(c.completion.lead)}</p>
       <dl class="ac-done__stats">
-        <div><dt>Chapters</dt><dd>${st.done}/${st.total}</dd></div>
+        <div><dt>${U(c)}s</dt><dd>${st.done}/${st.total}</dd></div>
         <div><dt>Learning time</dt><dd>${fmtTime(st.seconds)}</dd></div>
         <div><dt>Knowledge check</dt><dd>${st.score ?? 0}%</dd></div>
         <div><dt>XP</dt><dd>${S.p.profile.xp}</dd></div>
@@ -577,6 +582,8 @@ function completeScreen(c) {
       <div class="ac-share__side">
         <span class="ac-eyebrow">Your score card</span>
         <h2 class="ac-h2" id="ac-share-h">Share what you learned</h2>
+        ${c.nameField ? `<label class="ac-eyebrow" for="ac-kidname">Program completed by</label>
+        <div class="ac-recall"><input id="ac-kidname" class="mt-input ac-input" maxlength="40" autocomplete="off" placeholder="Enter kid's name here" /><button type="button" class="mt-btn" data-act="setname">Add to card</button></div>` : ''}
         <p class="ac-sub">Post your score card and invite friends to ${c.kind === 'paid' ? 'take the program too' : 'try it free'}.</p>
         <label class="ac-eyebrow" for="ac-caption">Caption</label>
         <textarea id="ac-caption" class="mt-input ac-caption" rows="5">${esc(caption(c))}</textarea>
@@ -599,17 +606,36 @@ function completeScreen(c) {
     <a class="mt-btn" href="#/">Back to dashboard</a>
   </section>`;
   const badges = S.p.profile.badges.filter(b => b === c.badge?.id || P.BADGES[b]).map(b => ({ id: b, name: badgeName(b), icon: badgeIcon(b, c) }));
-  const share = shareCard(document.getElementById('ac-card'), {
-    course: c, stats: st, xp: S.p.profile.xp, badges, name: S.user?.displayName || '',
+  // Kids programs: the card shows the name typed in "Program completed by" (redrawn when it changes).
+  const kidName = () => { try { return localStorage.getItem(`grit-kidname-${c.id}`) || ''; } catch { return ''; } };
+  const nameBox = document.getElementById('ac-kidname');
+  if (nameBox) nameBox.value = kidName();
+  let share = makeCard(c.nameField ? kidName() : S.user?.displayName || '');
+  function makeCard(name) {
+    const cv = document.getElementById('ac-card'), img = document.getElementById('ac-card-img');
+    cv.hidden = false; if (img) img.hidden = true;
+    const h = shareCard(cv, {
+    course: c, stats: st, xp: S.p.profile.xp, badges, name,
     beforeUpload: () => S.store.save(S.p),
     // Show the finished card as an image, so phones can also long-press to save it.
     onReady: s => {
+      if (share !== h) return; // a newer card (new name) replaced this one
       const img = document.getElementById('ac-card-img'), cv = document.getElementById('ac-card');
       if (s.href && img) { img.src = s.href; img.hidden = false; cv.hidden = true; }
-      if (share.canShareFile()) document.querySelector('.ac-share__native')?.removeAttribute('hidden');
+      if (h.canShareFile()) document.querySelector('.ac-share__native')?.removeAttribute('hidden');
     },
-  });
+    });
+    return h;
+  }
+  const setName = () => {
+    const v = (nameBox?.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    try { localStorage.setItem(`grit-kidname-${c.id}`, v); } catch { /* */ }
+    share = makeCard(v);
+    toast(v ? `Card updated for ${v}.` : 'Name removed from the card.');
+  };
+  nameBox?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setName(); } });
   S.on = (act, ds) => {
+    if (act === 'setname') return setName();
     const text = () => document.getElementById('ac-caption').value;
     if (act === 'download') return toast(share.download() ? 'Score card downloaded.' : 'Your card is still being prepared. Try again in a moment.');
     if (act === 'copycap') return toast(share.copy(text()) ? 'Caption copied.' : 'Select the caption and copy it.');
@@ -631,7 +657,7 @@ function nextCard(n, i = 0) {
       <div class="ac-next__body"><span class="ac-eyebrow">${esc(n.eyebrow)}</span>
       <p class="ac-next__hook">${esc(n.hook || n.text || '')}</p>
       <h2 class="ac-h2">${esc(free.title)}</h2><p class="ac-sub">${esc(free.subtitle || '')}</p>
-      <p class="ac-facts-line">${free.order.length} chapters · ${esc(free.estMinutes)} minutes · ${free.kind === 'paid' ? `$${free.price.toFixed(2)} one-time` : 'Free'}</p>
+      <p class="ac-facts-line">${free.order.length} ${u(free)}s · ${esc(free.estMinutes)} minutes · ${free.kind === 'paid' ? `$${free.price.toFixed(2)} one-time` : 'Free'}</p>
       <a class="mt-btn mt-btn--primary" href="${href}">${esc(st.completed ? 'See your results' : started ? 'Continue' : n.cta)} ${icon('i-arrow')}</a></div>
     </article>`;
   }
@@ -751,7 +777,7 @@ function glossaryScreen() {
   const ui = { q: '', mod: '', flipped: new Set() };
   const draw = () => {
     const list = all.filter(t => (!ui.mod || t.moduleId === ui.mod) && (!ui.q || (t.term + ' ' + t.definition).toLowerCase().includes(ui.q)));
-    document.getElementById('ac-gloss').innerHTML = list.length ? list.map((t, i) => `<li data-i="${all.indexOf(t)}">${flipHTML(t, ui.flipped.has(all.indexOf(t)))}<span class="ac-hint">Chapter ${t.course.byId[t.lessonId].number}</span></li>`).join('') : '<li class="ac-sub">No terms match that.</li>';
+    document.getElementById('ac-gloss').innerHTML = list.length ? list.map((t, i) => `<li data-i="${all.indexOf(t)}">${flipHTML(t, ui.flipped.has(all.indexOf(t)))}<span class="ac-hint">${U(t.course)} ${t.course.byId[t.lessonId].number}</span></li>`).join('') : '<li class="ac-sub">No terms match that.</li>';
   };
   app.innerHTML = `${crumbs([['Dashboard', '#/'], ['Glossary']])}
     <header class="ac-hero"><div><span class="ac-eyebrow">Glossary · ${all.length} terms</span><h1 class="ac-h1">Key terms</h1></div>

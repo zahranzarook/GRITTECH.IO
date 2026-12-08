@@ -6,6 +6,7 @@ const SOURCES = {
   'understanding-ai': () => import('./courses/understanding-ai.js'),
   'the-new-way-of-building': () => import('./courses/the-new-way-of-building.js'),
   'running-business-with-ai': () => import('./courses/running-business-with-ai.js'),
+  'the-ai-generation': () => import('./courses/the-ai-generation.js'),
 };
 
 export const COURSE_IDS = Object.keys(SOURCES);
@@ -77,7 +78,7 @@ export function validate(raw) {
       need(['sort', 'multi', 'tokens', 'compare', 'order', 'scenarios', 'write', 'pick'].includes(a.type), `${at}: unknown activity type ${a.type}`);
       need(a.id, `${at}: activity needs an id`);
       if (a.type === 'sort') need(a.items?.every(it => it.bucket >= 0 && it.bucket < a.buckets.length), `${at} ${a.id}: item bucket out of range`);
-      if (a.type === 'multi') need(a.options?.some(o => o.correct), `${at} ${a.id}: needs at least one correct option`);
+      if (a.type === 'multi' && !a.open) need(a.options?.some(o => o.correct), `${at} ${a.id}: needs at least one correct option`);
       if (a.type === 'scenarios') need(a.scenarios?.every(s => s.answer.every(x => a.choices.includes(x))), `${at} ${a.id}: scenario answer not in choices`);
       if (a.type === 'pick') need(a.options?.every(o => o.summary && o.steps?.length), `${at} ${a.id}: each option needs summary and steps`);
       if (a.type === 'write') need(a.example, `${at} ${a.id}: needs an example answer`);

@@ -24,14 +24,16 @@ export function cardHTML(c) {
   const links = c.links?.length ? `<p class="ac-links">${c.links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)} ${icon('i-arrow')}</a>`).join('')}</p>` : '';
   const compare = c.compare ? `<div class="ac-compare">${c.compare.map((x, i) => `<div class="ac-compare__side ${i ? 'is-good' : ''}"><span class="ac-eyebrow">${i ? 'Better' : 'Vague'}</span><p>${esc(x)}</p></div>`).join('')}</div>` : '';
   const takeaway = c.tone === 'takeaway';
-  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''} ${takeaway ? 'ac-card--take' : ''}">
+  // Optional illustration; hidden until the image file exists.
+  const img = c.image ? `<img class="ac-card__img" src="${esc(c.image)}" alt="${esc(c.imageAlt || '')}" loading="lazy" onerror="this.remove()">` : '';
+  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''} ${takeaway ? 'ac-card--take' : ''}">${img}
     ${c.tone === 'warning' ? `<span class="ac-eyebrow ac-warn">${icon('i-alert')} Watch out</span>` : ''}
-    ${takeaway ? `<span class="ac-eyebrow">${icon('i-star')} Chapter takeaway</span>` : c.title ? `<h3 class="ac-card__title">${esc(c.title)}</h3>` : ''}
+    ${takeaway ? `<span class="ac-eyebrow">${icon('i-star')} ${esc(c.label || 'Chapter takeaway')}</span>` : c.title ? `<h3 class="ac-card__title">${esc(c.title)}</h3>` : ''}
     <div class="ac-card__body">${paras(c.body)}${list}${cols}${table}${compare}${links}${paras(c.after)}</div>
   </article>`;
 }
-export const objectivesCard = (objs, mins) => `<article class="ac-card ac-card--obj">
-  <span class="ac-eyebrow">In this chapter · about ${mins} min</span>
+export const objectivesCard = (objs, mins, unit = 'chapter') => `<article class="ac-card ac-card--obj">
+  <span class="ac-eyebrow">In this ${unit} · about ${mins} min</span>
   <h3 class="ac-card__title">You will learn to…</h3>
   <ul class="ac-checks">${objs.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul>
 </article>`;
@@ -110,9 +112,9 @@ export function activityHTML(a, st = {}) {
     const picks = st.picks || [];
     return `<div class="ac-act" data-activity="${a.id}">${head}
       <div class="ac-chips">${a.options.map((o, i) => {
-        const on = picks.includes(i), cls = st.checked ? (o.correct ? 'is-right' : on ? 'is-wrong' : 'is-dim') : '';
+        const on = picks.includes(i), cls = st.checked ? (a.open ? (on ? 'is-right' : 'is-dim') : o.correct ? 'is-right' : on ? 'is-wrong' : 'is-dim') : '';
         return `<button type="button" class="ac-chip ${cls}" data-act="pick" data-i="${i}" aria-pressed="${on}" ${st.checked ? 'disabled' : ''}>${on ? icon('i-check') : ''}${esc(o.text)}</button>`; }).join('')}</div>
-      ${st.checked ? `${feedback(a.options.every((o, i) => o.correct === picks.includes(i)), a.explanation)}<button type="button" class="mt-btn mt-btn--sm" data-act="reset">Try again</button>`
+      ${st.checked ? `${a.open ? `<div class="ac-fb is-right" role="status">${icon('i-check')}<div><strong>${picks.length} feature${picks.length === 1 ? '' : 's'} selected.</strong> ${esc(a.explanation || '')}</div></div>` : feedback(a.options.every((o, i) => o.correct === picks.includes(i)), a.explanation)}<button type="button" class="mt-btn mt-btn--sm" data-act="reset">Try again</button>`
         : `<button type="button" class="mt-btn mt-btn--primary" data-act="check" ${picks.length ? '' : 'disabled'}>Check</button>`}
     </div>`;
   }
@@ -187,7 +189,7 @@ export function activityEvent(a, st, act, ds) {
     if (act === 'check') { st.checked = true; st.done = true; st.correct = a.items.every((it, i) => st.picks[i] === it.bucket); }
   } else if (a.type === 'multi') {
     if (act === 'pick') { const i = Number(ds.i), p = new Set(st.picks || []); p.has(i) ? p.delete(i) : p.add(i); st.picks = [...p]; }
-    if (act === 'check') { st.checked = true; st.done = true; st.correct = a.options.every((o, i) => o.correct === st.picks.includes(i)); }
+    if (act === 'check') { st.checked = true; st.done = true; st.correct = a.open ? true : a.options.every((o, i) => !!o.correct === st.picks.includes(i)); }
   } else if (a.type === 'tokens') {
     if (act === 'split') { st.split = true; st.done = true; st.correct = true; }
   } else if (a.type === 'compare') {
