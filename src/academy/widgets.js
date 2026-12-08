@@ -24,7 +24,9 @@ export function cardHTML(c) {
   const links = c.links?.length ? `<p class="ac-links">${c.links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)} ${icon('i-arrow')}</a>`).join('')}</p>` : '';
   const compare = c.compare ? `<div class="ac-compare">${c.compare.map((x, i) => `<div class="ac-compare__side ${i ? 'is-good' : ''}"><span class="ac-eyebrow">${i ? 'Better' : 'Vague'}</span><p>${esc(x)}</p></div>`).join('')}</div>` : '';
   const takeaway = c.tone === 'takeaway';
-  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''} ${takeaway ? 'ac-card--take' : ''}">
+  // Optional illustration; hidden until the image file exists.
+  const img = c.image ? `<img class="ac-card__img" src="${esc(c.image)}" alt="${esc(c.imageAlt || '')}" loading="lazy" onerror="this.remove()">` : '';
+  return `<article class="ac-card ${c.tone === 'warning' ? 'ac-card--warn' : ''} ${takeaway ? 'ac-card--take' : ''}">${img}
     ${c.tone === 'warning' ? `<span class="ac-eyebrow ac-warn">${icon('i-alert')} Watch out</span>` : ''}
     ${takeaway ? `<span class="ac-eyebrow">${icon('i-star')} ${esc(c.label || 'Chapter takeaway')}</span>` : c.title ? `<h3 class="ac-card__title">${esc(c.title)}</h3>` : ''}
     <div class="ac-card__body">${paras(c.body)}${list}${cols}${table}${compare}${links}${paras(c.after)}</div>

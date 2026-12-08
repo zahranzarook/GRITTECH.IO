@@ -357,3 +357,5 @@ ul.ac-list { list-style: square; } ol.ac-list { list-style: decimal; }
 .ac-kids :is(.ac-opt, .ac-chip, .ac-sort__row):nth-child(5n+5) { --k: var(--k-lemon); }
 .ac-kids .ac-opt__key { background: color-mix(in srgb, var(--k, var(--k-sky)) 35%, var(--mt-bg)); color: var(--mt-ink); border-radius: 10px; }
 .ac-kids .ac-opt:hover:not([disabled]) { transform: translateY(-2px) rotate(-.3deg); }
+
+.ac-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 1.1rem; background: var(--mt-bg-lo); }
