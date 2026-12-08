@@ -97,7 +97,7 @@ function drawWide(cv, d, cover) {
 }
 
 export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady, beforeUpload }) {
-  const d = { course: c, name, badges, boxes: [['SCORE', `${stats.score ?? 0}%`], ['XP EARNED', String(xp)], ['CHAPTERS', `${stats.done}/${stats.total}`]] };
+  const d = { course: c, name, badges, boxes: [['SCORE', `${stats.score ?? 0}%`], ['XP EARNED', String(xp)], [`${(c.unit || 'Chapter').toUpperCase()}S`, `${stats.done}/${stats.total}`]] };
   const fileName = `GRIT-${c.title.replace(/[^A-Za-z0-9]+/g, '-')}-score-card.png`;
   const st = { blob: null, file: null, href: null, shareUrl: null };
 
