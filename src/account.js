@@ -613,7 +613,9 @@ function renderDownloads() {
 // ---- My Academy ---------------------------------------------------------------
 // Programs come from the learning app's catalogue; progress, XP and badges from the member's saved progress.
 function renderAcademy() {
-  const progs = (state.programs || []).map(programInfo).sort((a, b) => (b.started && !b.st.completed) - (a.started && !a.st.completed) || b.st.done - a.st.done);
+  // Only programs this member has started (or finished). Others live in the learning app, not here.
+  const progs = (state.programs || []).map(programInfo).filter(p => p.started || p.st.completed)
+    .sort((a, b) => (b.started && !b.st.completed) - (a.started && !a.st.completed) || b.st.done - a.st.done);
   const pr = state.learning.profile;
   const badgeNames = { ...BADGES, ...Object.fromEntries((state.programs || []).filter(c => c.badge).map(c => [c.badge.id, c.badge.name])) };
   const badges = (pr.badges || []).filter(b => badgeNames[b]);
@@ -632,11 +634,11 @@ function renderAcademy() {
           <div class="flex flex-wrap items-center gap-2">${pill(c.kind === 'free' ? 'Free program' : 'Program', true)}${st.completed ? pill('Completed') : started ? pill('In progress') : ''}</div>
           <h3 class="font-display font-bold text-lg text-softWhite">${esc(c.title)}</h3>
           <p class="text-sm text-softWhite/70">${esc(c.subtitle || '')}</p>
-          <div class="flex items-center gap-3"><div class="flex-1 min-w-0">${meter(st.pct)}</div><span class="font-mono text-[11px] text-industrialSage shrink-0">${st.done}/${st.total} chapters</span></div>
-          ${st.completed ? `<p class="text-xs text-softWhite/60">Score ${st.score ?? 0}%${c.badge ? ` · ${esc(c.badge.name)} badge earned` : ''}</p>` : started && nextLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: Chapter ${nextLesson.number} · ${esc(nextLesson.title)}</p>` : `<p class="text-xs text-softWhite/60">${esc(String(c.estMinutes))} minutes · ${c.order.length} chapters</p>`}
+          <div class="flex items-center gap-3"><div class="flex-1 min-w-0">${meter(st.pct)}</div><span class="font-mono text-[11px] text-industrialSage shrink-0">${st.done}/${st.total} ${(c.unit || 'chapter').toLowerCase()}s</span></div>
+          ${st.completed ? `<p class="text-xs text-softWhite/60">Score ${st.score ?? 0}%${c.badge ? ` · ${esc(c.badge.name)} badge earned` : ''}</p>` : started && nextLesson ? `<p class="text-xs text-softWhite/60 truncate">Next: ${c.unit || 'Chapter'} ${nextLesson.number} · ${esc(nextLesson.title)}</p>` : `<p class="text-xs text-softWhite/60">${esc(String(c.estMinutes))} minutes · ${c.order.length} chapters</p>`}
           <a href="${href}" class="mt-btn ${st.completed ? '' : 'mt-btn--primary'} mt-btn--sm">${st.completed ? 'View your score card →' : started ? 'Continue →' : 'Start free →'}</a>
         </div>
-      </article>`).join('') || '<p class="text-sm text-softWhite/60">Programs are loading. Refresh if this stays empty.</p>'}
+      </article>`).join('') || emptyState('i-learn', 'No programs started yet', 'Programs you start show up here with your progress, so you can pick up where you stopped.', 'Browse free programs →', '/learn/')}
     </div>
     ${badges.length ? `<div class="mt-6">${label('Your badges')}<div class="flex flex-wrap gap-2">${badges.map(b => pill(badgeNames[b], true)).join('')}</div></div>` : ''}`;
 }
