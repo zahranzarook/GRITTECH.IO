@@ -13,13 +13,15 @@ function findPages(dir, out = {}) {
   return out;
 }
 
-// Root-level verification file, copied as-is to the site root.
-const ROOT_FILES = ['openai-business-profile-b8375dd3735b2edf4a4906503151f9d941002e7dd0abed0ed29fc0a1b156e019.html'];
+// OpenAI business-profile verification file (repo root). Copied into the build as a .htm file and served at
+// /openai-business-profile-b8375dd3735b2edf4a4906503151f9d941002e7dd0abed0ed29fc0a1b156e019.html by a rewrite in firebase.json:
+// a real .html file there would be redirected to the extension-less URL by cleanUrls, which the verifier rejects.
+const ROOT_FILES = [['openai-business-profile-b8375dd3735b2edf4a4906503151f9d941002e7dd0abed0ed29fc0a1b156e019.html', 'openai-verification.htm']];
 
 export default defineConfig({
   build: { target: 'es2022', rollupOptions: { input: findPages('.') } },
   plugins: [{
     name: 'copy-root-files',
-    closeBundle() { for (const f of ROOT_FILES) copyFileSync(f, join('dist', f)); },
+    closeBundle() { for (const [from, to] of ROOT_FILES) copyFileSync(from, join('dist', to)); },
   }],
 });
