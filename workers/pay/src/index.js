@@ -24,7 +24,7 @@
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS } from '../../../src/data.js';
 import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
-import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, staffRole, toFields } from './google.js';
+import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, verifyEmailLink, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
@@ -275,6 +275,23 @@ async function unlock(req, env) {
 }
 
 // Monthly plans: 'cancel' stops reminders (access stays until the paid date); 'resume' turns them back on.
+// Sends the "confirm your email" message through Brevo (branded, from hello@grittech.io) instead of
+// Firebase's default noreply@…firebaseapp.com, which often lands in spam. One email per minute per member.
+async function sendVerifyEmail(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return fail(req, 'Please sign in.', 401);
+  if (user.emailVerified) return json(req, { ok: true, verified: true });
+  const last = await getDoc(env, `verifySends/${user.uid}`);
+  if (last && Date.now() - +new Date(last.at) < 60e3) return fail(req, 'Please wait a minute before asking again.', 429);
+  await setDoc(env, `verifySends/${user.uid}`, { at: new Date(), email: user.email });
+  const link = await verifyEmailLink(env, user.email, `${env.SITE}/account/`);
+  await sendEmail(env, { to: user.email, name: user.name, subject: 'Confirm your email for your GRIT account', html: emailHtml({
+    title: 'Confirm your email',
+    lines: ['Welcome to GRIT. Please confirm this is your email address to finish setting up your account.', 'Once confirmed, you can start learning, download free resources and buy from the Market.', "Didn't create a GRIT account? You can ignore this email."],
+    button: 'Confirm my email', url: link }) });
+  return json(req, { ok: true });
+}
+
 async function planCancel(req, env) {
   const [user, denied] = await verifiedUser(req, env);
   if (denied) return denied;
@@ -583,6 +600,7 @@ export default {
       if (path === '/unlock' && req.method === 'POST') return await unlock(req, env);
       if (path === '/plan/cancel' && req.method === 'POST') return await planCancel(req, env);
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
+      if (path === '/auth/verify-email' && req.method === 'POST') return await sendVerifyEmail(req, env);
       if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
       if (path === '/share' && req.method === 'POST') return await saveShare(req, env, { json, fail });

@@ -165,7 +165,7 @@ async function handleAuthSubmit(e) {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
       await ensureProfile(cred.user, name);
-      sendEmailVerification(cred.user, VERIFY_LINK).catch(() => {});
+      sendVerify(cred.user).catch(() => {});
       // Marketing consent is saved once the email is verified (see flushConsent), so nobody can sign up someone else's address.
       try { localStorage.setItem(CONSENT_KEY, $('a-marketing').checked ? '1' : '0'); } catch { /* */ }
     } else {
@@ -183,6 +183,11 @@ async function handleAuthSubmit(e) {
 const VERIFY_LINK = { url: `${location.origin}/account/` };
 const CONSENT_KEY = 'grit-consent-pending';
 let verifyPoll = 0;
+// Branded email from hello@grittech.io via the GRIT server; Firebase's own email only if that fails.
+async function sendVerify(user) {
+  try { await payApi('/auth/verify-email', { method: 'POST', body: {} }); }
+  catch (e) { if (e.status === 429) throw e; await sendEmailVerification(user, VERIFY_LINK); }
+}
 function showVerify(user) {
   $('verify-email').textContent = user.email || 'your email';
   show('view-verify');
@@ -960,11 +965,11 @@ async function init() {
   $('link-btn').addEventListener('click', handleEmailLink);
   $('nav-signout').addEventListener('click', doSignOut);
   $('verify-resend').addEventListener('click', async () => {
-    try { if (!DEMO) await sendEmailVerification(auth.currentUser, VERIFY_LINK); toast('Verification email sent.'); }
+    try { if (!DEMO) await sendVerify(auth.currentUser); toast('Verification email sent.'); }
     catch { toast('Please wait a minute before asking again.'); }
   });
   $('verify-send').addEventListener('click', async () => {
-    try { await sendEmailVerification(auth.currentUser, VERIFY_LINK); toast('Verification email sent. Check your inbox.'); }
+    try { await sendVerify(auth.currentUser); toast('Verification email sent. Check your inbox.'); }
     catch { toast('Please wait a minute before asking again.'); }
   });
   $('verify-done').addEventListener('click', () => checkVerified(true));

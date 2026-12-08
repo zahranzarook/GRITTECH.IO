@@ -42,5 +42,6 @@ export async function userFromToken(env, req) {
   const m = (req.headers.get('authorization') || '').match(/^Bearer (.+)$/); if (!m) return null;
   const [uid, email] = m[1].split('|'); return { uid, email, emailVerified: !uid.endsWith('-unverified'), name: uid };
 }
+export async function verifyEmailLink(env, email) { return `https://verify.test/?email=${email}`; }
 export async function staffRole(env, user) { return /@grittech\.io$/.test(user?.email || '') ? 'owner' : ''; }
 export const toFields = o => o; export const fieldPath = (...p) => p.join('.');
