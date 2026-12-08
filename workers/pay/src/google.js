@@ -11,7 +11,7 @@ async function accessToken(env) {
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   const now = Math.floor(Date.now() / 1000);
   const head = b64urlStr(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const body = b64urlStr(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const body = b64urlStr(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${body}`));
@@ -113,6 +113,17 @@ export async function userFromToken(env, req) {
   if (!res.ok) return null;
   const u = (await res.json()).users?.[0];
   return u ? { uid: u.localId, email: (u.email || '').toLowerCase(), emailVerified: !!u.emailVerified, name: u.displayName || '' } : null;
+}
+
+// Email verification link for a member, created by Firebase but sent by us (branded, from hello@grittech.io).
+export async function verifyEmailLink(env, email, continueUrl) {
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:sendOobCode`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await accessToken(env)}` },
+    body: JSON.stringify({ requestType: 'VERIFY_EMAIL', email, returnOobLink: true, continueUrl }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!j.oobLink) throw new Error('verify link failed: ' + (j.error?.message || res.status));
+  return j.oobLink;
 }
 
 // Staff role: any verified @grittech.io account is the owner; others come from team/{email}.

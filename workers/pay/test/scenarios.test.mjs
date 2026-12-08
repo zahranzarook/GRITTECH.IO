@@ -321,3 +321,11 @@ test('unverified email: no checkout, downloads, unlocks, access or marketing sig
     assert.equal(r.status, 403, path); assert.equal(r.code, 'unverified', path);
   }
 });
+
+test('verification email: sent via Brevo for unverified members, once a minute', async () => {
+  const before = emails.length;
+  const r = await call('/auth/verify-email', { user: 'vic-unverified', body: {} });
+  assert.equal(r.status, 200); assert.equal(emails.length, before + 1);
+  assert.equal((await call('/auth/verify-email', { user: 'vic-unverified', body: {} })).status, 429);
+  assert.equal((await call('/auth/verify-email', { user: 'ana', body: {} })).verified, true);
+});
