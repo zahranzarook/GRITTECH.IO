@@ -105,6 +105,20 @@
       </div>
     </section>
 
+    <!-- VERIFY EMAIL (email + password accounts must confirm before anything else) -->
+    <section id="view-verify" class="hidden py-16 sm:py-24">
+      <div class="mt-plate p-6 sm:p-10 max-w-xl mx-auto text-center space-y-5">
+        <span class="mt-key !w-14 mx-auto text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
+        <h1 class="mt-h2 text-2xl sm:text-3xl text-softWhite">Verify your email to continue</h1>
+        <p class="text-sm sm:text-base text-softWhite/75">We sent a link to <b id="verify-email" class="text-softWhite font-semibold"></b>. Open it to confirm this email is yours. Purchases, downloads and lessons unlock once it's verified.</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button type="button" id="verify-done" class="mt-btn mt-btn--primary">I've verified my email</button>
+          <button type="button" id="verify-send" class="mt-btn">Resend email</button>
+        </div>
+        <p class="text-xs text-industrialSage">Can't find it? Check spam or promotions. Wrong email? <button type="button" id="verify-signout" class="underline hover:text-softWhite">Sign out</button> and create the account again.</p>
+      </div>
+    </section>
+
     <!-- SIGN IN / CREATE ACCOUNT -->
     <section id="view-auth" class="hidden py-6 sm:py-12">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

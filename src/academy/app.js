@@ -80,6 +80,7 @@ async function render() {
   if (r.courseId && !c) return go('#/');
   window.scrollTo({ top: 0, behavior: 'instant' });
   // Lessons, review, glossary and results need a free account; signed-out visitors see the descriptions only.
+  if (S.unverified && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return verifyScreen();
   if (!S.user && ['lesson', 'review', 'glossary', 'complete'].includes(r.view)) return gateScreen(c, r);
   // Paid programs: lessons open only for members enrolled in that program (one payment, lifetime access).
   if (c?.kind === 'paid' && ['lesson', 'module', 'complete'].includes(r.view) && !(await enrolled(c.id))) return buyScreen(c);
@@ -119,6 +120,17 @@ function gateScreen(c, r) {
     ${l ? `<header class="ac-hero"><div><span class="ac-eyebrow">Chapter ${l.number} · about ${l.estMinutes} min</span><h1 class="ac-h1">${esc(l.title)}</h1></div></header>
       <div class="ac-card ac-card--obj ac-gate__preview"><h3 class="ac-card__title">In this chapter you will learn to…</h3><ul class="ac-checks">${l.objectives.map(o => `<li>${icon('i-check')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
     ${gateBox(l ? 'Sign in to start this chapter' : 'Sign in to continue', 'Create a free GRIT account or sign in to open the lessons, track your progress and earn XP and badges.')}`;
+}
+
+// Signed in but the email isn't verified yet: nothing opens until it is.
+function verifyScreen() {
+  S.on = null; S.onKey = null; S.onSubmit = null;
+  app.innerHTML = `<div class="ac-gate mt-plate">
+    <span class="ac-badge ac-badge--lg">${icon('i-lock')}</span>
+    <h2 class="ac-h2">Verify your email to start learning</h2>
+    <p class="ac-sub">We sent a link to ${esc(S.unverified)}. Open it to confirm your account, then come back to this lesson.</p>
+    <div class="ac-gate__acts"><a class="mt-btn mt-btn--primary" href="${signinHref()}">I've verified · continue ${icon('i-arrow')}</a></div>
+  </div>`;
 }
 
 // ---- paid programs ------------------------------------------------------------------------------
@@ -774,6 +786,8 @@ else if (isConfigured && auth) {
     try { localStorage.setItem('grit-member', user ? '1' : '0'); } catch { /* */ }
     if (!first && (user?.uid === S.user?.uid)) return;
     first = false;
-    useStore(user ? new AccountStore(user.uid) : new LocalStore(), user);
+    // Unverified accounts learn nothing and save nothing until the email is confirmed.
+    S.unverified = user && !user.emailVerified ? (user.email || 'your email') : '';
+    useStore(user && user.emailVerified ? new AccountStore(user.uid) : new LocalStore(), user && user.emailVerified ? user : null);
   });
 } else useStore(new LocalStore(), null);

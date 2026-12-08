@@ -66,7 +66,7 @@ const initials = () => (state.profile?.name || state.user?.email || '?').split(/
 const isPro = () => state.profile?.plan === 'pro' || !!state.access?.plans?.['noob-to-nerd']?.paid;
 
 function show(view) {
-  ['view-loading', 'view-auth', 'view-dashboard', 'view-setup'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  ['view-loading', 'view-auth', 'view-dashboard', 'view-setup', 'view-verify'].forEach(v => $(v).classList.toggle('hidden', v !== view));
   $('nav-signout').classList.toggle('hidden', view !== 'view-dashboard');
 }
 
@@ -165,8 +165,9 @@ async function handleAuthSubmit(e) {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
       await ensureProfile(cred.user, name);
-      sendEmailVerification(cred.user).catch(() => {});
-      payApi('/marketing/consent', { method: 'POST', body: { consent: $('a-marketing').checked, source: 'signup' } }).catch(() => {});
+      sendEmailVerification(cred.user, VERIFY_LINK).catch(() => {});
+      // Marketing consent is saved once the email is verified (see flushConsent), so nobody can sign up someone else's address.
+      try { localStorage.setItem(CONSENT_KEY, $('a-marketing').checked ? '1' : '0'); } catch { /* */ }
     } else {
       markActive();
       await signInWithEmailAndPassword(auth, email, password);
@@ -176,6 +177,35 @@ async function handleAuthSubmit(e) {
   } finally {
     btn.disabled = false;
   }
+}
+
+// ---- Email verification gate ----------------------------------------------------
+const VERIFY_LINK = { url: `${location.origin}/account/` };
+const CONSENT_KEY = 'grit-consent-pending';
+let verifyPoll = 0;
+function showVerify(user) {
+  $('verify-email').textContent = user.email || 'your email';
+  show('view-verify');
+  clearInterval(verifyPoll);
+  // Opened the link in another tab? Carry on here automatically.
+  verifyPoll = setInterval(() => checkVerified(false), 5000);
+}
+async function checkVerified(manual) {
+  const u = auth.currentUser;
+  if (!u) { clearInterval(verifyPoll); return; }
+  await u.reload().catch(() => {});
+  if (!auth.currentUser?.emailVerified) { if (manual) toast('Not verified yet. Open the link in the email we sent, then try again.'); return; }
+  clearInterval(verifyPoll);
+  await auth.currentUser.getIdToken(true).catch(() => {}); // fresh token carries email_verified
+  location.reload();
+}
+// Sends the sign-up marketing choice once the email is verified.
+function flushConsent() {
+  let c = null;
+  try { c = localStorage.getItem(CONSENT_KEY); } catch { /* */ }
+  if (c === null) return;
+  payApi('/marketing/consent', { method: 'POST', body: { consent: c === '1', source: 'signup' } })
+    .then(() => { try { localStorage.removeItem(CONSENT_KEY); } catch { /* */ } }).catch(() => {});
 }
 
 async function handleGoogle() {
@@ -930,9 +960,15 @@ async function init() {
   $('link-btn').addEventListener('click', handleEmailLink);
   $('nav-signout').addEventListener('click', doSignOut);
   $('verify-resend').addEventListener('click', async () => {
-    try { if (!DEMO) await sendEmailVerification(auth.currentUser); toast('Verification email sent.'); }
+    try { if (!DEMO) await sendEmailVerification(auth.currentUser, VERIFY_LINK); toast('Verification email sent.'); }
     catch { toast('Please wait a minute before asking again.'); }
   });
+  $('verify-send').addEventListener('click', async () => {
+    try { await sendEmailVerification(auth.currentUser, VERIFY_LINK); toast('Verification email sent. Check your inbox.'); }
+    catch { toast('Please wait a minute before asking again.'); }
+  });
+  $('verify-done').addEventListener('click', () => checkVerified(true));
+  $('verify-signout').addEventListener('click', doSignOut);
   setAuthMode(authMode);
 
   if (DEMO) {
@@ -950,6 +986,11 @@ async function init() {
     try { user ? localStorage.setItem('grit-member', '1') : localStorage.removeItem('grit-member'); } catch { /* */ }
     if (!user) { state = EMPTY(); show('view-auth'); if (params.has('timeout')) showAuthError('You were signed out after 15 minutes without activity. Please sign in again.'); return; }
     show('view-loading');
+    // Email + password accounts must verify their email before anything else opens.
+    if (!user.emailVerified) await user.reload().catch(() => {});
+    if (!auth.currentUser?.emailVerified) { state = EMPTY(); showVerify(user); return; }
+    clearInterval(verifyPoll);
+    flushConsent();
     state.user = user;
     if (isAdmin() && !new URLSearchParams(location.search).has('member') && !DEMO) { location.replace('/admin/'); return; }
     // Signed in from GRIT Academy: go straight back to the lesson (same-site paths only).

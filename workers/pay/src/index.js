@@ -47,6 +47,14 @@ function cors(req) {
 }
 const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) } });
 const fail = (req, msg, status = 400) => json(req, { error: msg }, status);
+const UNVERIFIED = 'Please verify your email first. Open the link we emailed you, then try again.';
+// Signed-in AND email verified. Returns [user] or [null, errorResponse].
+async function verifiedUser(req, env) {
+  const user = await userFromToken(env, req);
+  if (!user) return [null, fail(req, 'Please sign in.', 401)];
+  if (!user.emailVerified) return [null, json(req, { error: UNVERIFIED, code: 'unverified' }, 403)];
+  return [user];
+}
 
 async function hmacHex(secret, text) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -139,8 +147,8 @@ async function fulfil(env, order, intent) {
 
 // Sign-up checkbox and account toggle. Consent is stored on the user; Brevo only hears about opted-in users.
 async function marketingConsent(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return json(req, { error: 'Sign in first.' }, 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const body = await req.json().catch(() => ({}));
   const consent = body.consent === true;
   await setDoc(env, `users/${user.uid}`, { marketing: { consent, at: new Date(), source: body.source === 'account' ? 'account' : 'signup' } }, { merge: true });
@@ -214,8 +222,8 @@ async function revokeOrder(env, order) {
 
 // What the signed-in member has, and the price they'd pay for every Market product.
 async function myAccess(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return fail(req, 'Please sign in.', 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const [cat, ent] = await Promise.all([catalog(env), entitlements(env, user.uid)]);
   const prices = {};
   for (const p of Object.values(cat)) {
@@ -238,8 +246,8 @@ async function myAccess(req, env) {
 // Noob to Nerd: unlock one product with this cycle's allowance. Counts unique products; atomic, so parallel
 // clicks or other browsers can't go over the limit.
 async function unlock(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return fail(req, 'Please sign in.', 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const { productId } = await req.json().catch(() => ({}));
   for (let attempt = 0; attempt < 10; attempt++) {
     if (attempt) await new Promise(r => setTimeout(r, 20 + Math.random() * 80 * attempt));
@@ -268,8 +276,8 @@ async function unlock(req, env) {
 
 // Monthly plans: 'cancel' stops reminders (access stays until the paid date); 'resume' turns them back on.
 async function planCancel(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return fail(req, 'Please sign in.', 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const { plan, resume } = await req.json().catch(() => ({}));
   const m = await getDoc(env, `memberships/${user.uid}__${plan}`);
   if (!m || m.kind !== 'monthly' || !isPaid(m)) return fail(req, 'No active plan to change.', 404);
@@ -304,8 +312,8 @@ async function renewals(env, now = Date.now()) {
 
 // ---------------------------------------------------------------- routes
 async function checkout(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return fail(req, 'Please sign in to check out.', 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const body = await req.json().catch(() => ({}));
   const ids = [...new Set((body.items || []).map(String))].slice(0, 30);
   if (!ids.length) return fail(req, 'Your cart is empty.');
@@ -384,8 +392,8 @@ async function webhook(req, env) {
 }
 
 async function downloadLink(req, env) {
-  const user = await userFromToken(env, req);
-  if (!user) return fail(req, 'Please sign in.', 401);
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
   const { productId } = await req.json().catch(() => ({}));
   const p = (await catalog(env))[productId];
   if (!p) return fail(req, 'Product not found.', 404);
