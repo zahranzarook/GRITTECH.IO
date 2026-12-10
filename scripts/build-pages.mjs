@@ -6,9 +6,9 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
-import { pricingBody, passStrip, passChoice } from './pricing-page.mjs';
+import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
-import { SKILL_LABEL, SKILL_SETS } from '../src/ai-skills.js';
+import { SKILL_LABEL, SKILL_SETS, SKILL_BUNDLE } from '../src/ai-skills.js';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -371,6 +371,9 @@ function related(p) {
 for (const p of PRODUCTS) {
   const c = catBy(p.cat);
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
+  // AI Skills collections: offer the complete collection instead of the Founder's Pass (which moves to the bottom).
+  const isAiSkillSet = p.id !== SKILL_BUNDLE.id && p.id.startsWith('ai-skills-');
+  const aiBundle = { id: SKILL_BUNDLE.id, price: SKILL_BUNDLE.price, wasPrice: SKILL_BUNDLE.was };
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
     : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.monthly ? 'Unlock the UI Bundle' : 'Buy now'} · ${priceText(p)}</button>
@@ -415,7 +418,7 @@ for (const p of PRODUCTS) {
           ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="mt-btn">Live Demo ↗</a>` : ''}
         </div>
         <div data-access-slot="${p.id}"></div>
-        ${p.price > 0 ? passChoice({ ico, product: p, noun: NOUN[p.cat] || 'product' }) : ''}
+        ${p.price > 0 ? (isAiSkillSet ? bundleChoice({ product: p, bundle: aiBundle }) : passChoice({ ico, product: p, noun: NOUN[p.cat] || 'product' })) : ''}
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
@@ -455,7 +458,8 @@ ${p.monthly ? faqFor(MONTHLY_FAQ) : faq}
           <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
         </a>`).join('')}
       </div>
-    </section>`;
+    </section>${isAiSkillSet ? `
+    <div class="pt-10">${passStrip({ ico })}</div>` : ''}`;
   const url = SITE + productHref(p);
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.about || p.summary, url,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
