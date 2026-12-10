@@ -148,7 +148,7 @@ export const STORE = [
     title: 'Stop chatting with AI. Start giving it skills.',
     tagline: '100+ specialised AI skills across 9 industries. Give Claude, ChatGPT and Gemini the playbook of a real expert.',
     card: '100+ specialised skills for Claude, ChatGPT and Gemini.',
-    perks: ['100+ ready-to-use skills', 'Claude, ChatGPT, Gemini & more', 'From $4.99 per industry', 'One payment, yours to keep'],
+    perks: ['100+ ready-to-use skills', 'Claude, ChatGPT, Gemini & more', 'Two industries FREE to download', 'From $4.99 per industry'],
   },
 ];
 

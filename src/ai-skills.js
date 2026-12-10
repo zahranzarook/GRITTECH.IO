@@ -1,9 +1,11 @@
-// AI Skills: industry collections of SKILL.md files, sold one by one ($4.99) or all together ($29.99).
+// AI Skills: industry collections of SKILL.md files, sold one by one ($4.99) or all together ($19.99, was $29.99).
+// FREE_SET_IDS are free to download (shown at the top, in this order). Every other collection stays paid.
 // Shared by the site build (scripts/build-pages.mjs) and the payments server (via src/data.js -> PRODUCTS).
 // Every collection starts as placeholder: true, so checkout refuses it until its zip is uploaded in Admin.
 // Covers are drawn in code by tools/ai-skill-covers.mjs (public/media/store/<id>-1.webp).
 export const SKILL_PRICE = 4.99;
-export const SKILL_BUNDLE = { id: 'ai-skills-complete', price: 29.99 };
+export const SKILL_BUNDLE = { id: 'ai-skills-complete', price: 19.99, was: 29.99 };
+export const FREE_SET_IDS = ['ai-skills-content-creation', 'ai-skills-ecommerce-retail'];
 
 // accent: one brand paint colour per collection, next to lime (see the Ad & Motion guidelines).
 // glyph: the line icon drawn on its cover.
@@ -55,14 +57,15 @@ const cover = id => [`/media/store/${id}-1.webp`];
 const common = { cat: 'prompts', placeholder: true, added: '2026-12-07', version: '1.0', formats: ['SKILL.md', 'Markdown'], compatibility: PLATFORMS };
 
 export const SKILL_PRODUCTS = [
-  { ...common, id: SKILL_BUNDLE.id, title: 'Complete AI Skills Collection', price: SKILL_BUNDLE.price, badge: 'Best value', pop: 99, media: cover(SKILL_BUNDLE.id),
+  { ...common, id: SKILL_BUNDLE.id, title: 'Complete AI Skills Collection', price: SKILL_BUNDLE.price, wasPrice: SKILL_BUNDLE.was, badge: 'Best value', pop: 98, media: cover(SKILL_BUNDLE.id),
     seo: `Complete AI Skills Collection: ${SKILL_LABEL} Specialised Skills for Claude, ChatGPT & Gemini`,
     summary: `${SKILL_LABEL} specialised AI skills across ${SKILL_SETS.length} industries. One payment, yours to keep.`,
     about: `Stop getting generic answers. This is every GRIT AI skill in one download: ${SKILL_LABEL} specialised skills across ${SKILL_SETS.map(s => s.name).join(', ')}. Each skill is a ready-to-use SKILL.md file that gives your AI the knowledge, the step-by-step workflow and the quality checks a specialist would use, so it works like an expert instead of a chatbot. Drop them into Claude as Skills, or paste them into a ChatGPT custom GPT, a Gemini Gem or any agent that reads Markdown instructions.`,
     tags: ['All industries', 'Claude', 'ChatGPT', 'Gemini', 'Best value'],
     features: [`${SKILL_LABEL} specialised skills, ${SKILL_SETS.length} industry collections`, 'Ready-to-use SKILL.md files', 'Workflows, frameworks and quality checks built in', 'Works with Claude, ChatGPT, Gemini, Codex and more', 'One-time payment, permanent access to the files', 'Setup guide for every platform'],
-    notes: ['Saves over 30% compared with buying all nine collections one by one', 'Includes every collection listed on the AI Skills page'] },
-  ...SKILL_SETS.map((s, i) => ({ ...common, id: s.id, title: `${s.name} AI Skills`, price: SKILL_PRICE, pop: 90 - i, media: cover(s.id),
+    notes: [`Save ${Math.round((1 - SKILL_BUNDLE.price / SKILL_BUNDLE.was) * 100)}% on the regular $${SKILL_BUNDLE.was} price`, 'Includes every collection listed on the AI Skills page'] },
+  ...SKILL_SETS.map((s, i) => ({ ...common, id: s.id, title: `${s.name} AI Skills`, pop: FREE_SET_IDS.includes(s.id) ? 100 - FREE_SET_IDS.indexOf(s.id) : 90 - i, media: cover(s.id),
+    ...(FREE_SET_IDS.includes(s.id) ? { price: 0, wasPrice: SKILL_PRICE } : { price: SKILL_PRICE }),
     seo: `${s.name} AI Skills: ${s.skills.length} Specialised Skills for Claude, ChatGPT & Gemini`,
     summary: `${s.skills.length} specialised skills. ${s.hook}`,
     about: `${s.hook} This collection gives your AI ${s.skills.length} specialised skills for ${s.name.toLowerCase()}: ${s.skills.join(', ')}. Each one is a ready-to-use SKILL.md file with the knowledge, workflow and quality checks a specialist would use. Use them in Claude as Skills, or paste them into a ChatGPT custom GPT, a Gemini Gem or any agent that reads Markdown instructions.`,
