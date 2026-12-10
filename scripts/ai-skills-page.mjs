@@ -71,11 +71,13 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
           ${['Research-backed', 'Professionally curated', 'Multi-platform', 'Ready to use'].map(tick).join('')}
         </ul>
-        <div class="mt-media relative max-w-xl" style="aspect-ratio:16/9"><img src="/media/store/${bundle.id}-1-800.webp" srcset="/media/store/${bundle.id}-1-800.webp 800w, /media/store/${bundle.id}-1.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw" alt="Complete AI Skills Collection: ${SKILL_LABEL} skills across ${SKILL_SETS.length} industries" class="w-full h-full object-cover" /></div>
       </div>
-      <div class="lg:col-span-5 space-y-4">
-        <a href="#collections" class="w-full mt-btn mt-btn--primary">Download 2 collections FREE →</a>
-        <p class="text-sm text-industrialSage">Content Creation and Ecommerce &amp; Retail are free. Every other industry is one payment, yours to keep.</p>
+      <div class="lg:col-span-5">
+  <div class="mt-media relative max-w-none" style="aspect-ratio:16/9"><img src="/media/store/${bundle.id}-1-800.webp" srcset="/media/store/${bundle.id}-1-800.webp 800w, /media/store/${bundle.id}-1.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw" alt="Complete AI Skills Collection: ${SKILL_LABEL} skills across ${SKILL_SETS.length} industries" class="w-full h-full object-cover" /></div>
+        <div class="mt-6 space-y-3">
+          <a href="#collections" class="w-full mt-btn mt-btn--primary">Download 2 collections FREE →</a>
+          <p class="text-sm text-industrialSage">Content Creation and Ecommerce &amp; Retail are free. Every other industry is one payment, yours to keep.</p>
+        </div>
       </div>
     </section>
 
