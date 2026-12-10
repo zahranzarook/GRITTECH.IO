@@ -73,7 +73,10 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         </ul>
         <div class="mt-media relative max-w-xl" style="aspect-ratio:16/9"><img src="/media/store/${bundle.id}-1-800.webp" srcset="/media/store/${bundle.id}-1-800.webp 800w, /media/store/${bundle.id}-1.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw" alt="Complete AI Skills Collection: ${SKILL_LABEL} skills across ${SKILL_SETS.length} industries" class="w-full h-full object-cover" /></div>
       </div>
-      <div class="lg:col-span-5">${buyBox(true)}</div>
+      <div class="lg:col-span-5 space-y-4">
+        <a href="#collections" class="w-full mt-btn mt-btn--primary">Download 2 collections FREE →</a>
+        <p class="text-sm text-industrialSage">Content Creation and Ecommerce &amp; Retail are free. Every other industry is one payment, yours to keep.</p>
+      </div>
     </section>
 
     <section class="py-16 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -117,15 +120,6 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
       </ol>
     </section>
 
-    <section class="py-16 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-5">
-        <span class="mt-label text-industrialLime block">One collection. 100+ capabilities.</span>
-        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Get everything.<br>Keep everything.</h2>
-        <ul class="space-y-2.5 text-softWhite/85">${[`${SKILL_LABEL} specialised AI skills`, `All ${SKILL_SETS.length} industry collections`, 'One-time payment', 'Permanent access to purchased files', 'Works with Claude, ChatGPT, Gemini and more'].map(tick).join('')}</ul>
-        <p class="text-sm text-industrialSage">The complete collection is ${money(SKILL_BUNDLE.price)}, down from ${money(SKILL_BUNDLE.was)}. You save ${saving}%.</p>
-      </div>
-      <div class="lg:col-span-5">${buyBox()}</div>
-    </section>
     <div class="pt-10">${passStrip({ ico })}</div>
 
     <section class="py-16 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -146,6 +140,16 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         <button type="button" data-buy="${bundle.id}" class="mt-btn mt-btn--primary">Unlock Complete Collection · ${money(bundle.price)} →</button>
         <a href="#collections" class="mt-btn">Explore collections</a>
       </div>
+    </section>
+
+    <section class="py-16 border-t border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <span class="mt-label text-industrialLime block">Want everything? Boost your business.</span>
+        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Get the best outcome from your AI agent.</h2>
+        <p class="text-lg text-softWhite/80">Download all ${SKILL_LABEL} skills across ${SKILL_SETS.length} industries for just ${money(SKILL_BUNDLE.price)}. Yours to keep forever.</p>
+        <ul class="space-y-2.5 text-softWhite/85">${[`${SKILL_LABEL} specialised AI skills`, `All ${SKILL_SETS.length} industry collections`, 'One-time payment', 'Permanent access to purchased files', 'Works with Claude, ChatGPT, Gemini and more'].map(tick).join('')}</ul>
+      </div>
+      <div class="lg:col-span-5">${buyBox(true)}</div>
     </section>
 
     <section class="pt-4">
