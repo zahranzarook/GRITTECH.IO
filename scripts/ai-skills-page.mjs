@@ -1,10 +1,11 @@
 // /market/ai-skills/: the AI Skills landing page (its own layout, like UI Elements).
 // Content comes from src/ai-skills.js; products and prices from src/data.js (live prices sync in src/page.js).
-import { SKILL_SETS, SKILL_BUNDLE, SKILL_PRICE, SKILL_LABEL } from '../src/ai-skills.js';
+import { SKILL_SETS, SKILL_BUNDLE, SKILL_PRICE, SKILL_LABEL, FREE_SET_IDS } from '../src/ai-skills.js';
 
 const money = n => `$${Number(n).toFixed(2)}`;
-const allSeparately = SKILL_SETS.length * SKILL_PRICE;
-const saving = Math.round((1 - SKILL_BUNDLE.price / allSeparately) * 100);
+const isFree = id => FREE_SET_IDS.includes(id);
+const freeSets = SKILL_SETS.filter(s => isFree(s.id));
+const saving = Math.round((1 - SKILL_BUNDLE.price / SKILL_BUNDLE.was) * 100);
 
 export const SKILLS_FAQ = [
   ['What is an AI skill?', 'A skill is a ready-made instruction file (SKILL.md) that teaches your AI how a specialist works: what to ask, which steps to follow, which frameworks to use and how to check the result. Instead of a generic answer, you get the work a professional would do.'],
@@ -34,8 +35,11 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         </div>
         <ul class="flex flex-wrap gap-1.5">${s.skills.slice(0, 3).map(k => `<li class="mt-tag !text-[10px]">${esc(k)}</li>`).join('')}<li class="mt-tag !text-[10px]">+${s.skills.length - 3} more</li></ul>
         <div class="mt-auto flex items-center justify-between gap-3 pt-1 relative z-[1]">
-          <a href="${href}" class="font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-softWhite">From <span data-price-of="${s.id}">${money(prod.price)}</span> · Explore collection →</a>
-          <button type="button" data-add="${s.id}" class="mt-btn mt-btn--sm shrink-0">Add to cart</button>
+          ${isFree(s.id)
+            ? `<a href="${href}" class="font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-softWhite"><s>${money(prod.wasPrice)}</s> <span class="text-industrialLime">FREE</span> · Explore collection →</a>
+          <a href="${href}" class="mt-btn mt-btn--sm shrink-0">Download FREE</a>`
+            : `<a href="${href}" class="font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-softWhite">From <span data-price-of="${s.id}">${money(prod.price)}</span> · Explore collection →</a>
+          <button type="button" data-add="${s.id}" class="mt-btn mt-btn--sm shrink-0">Add to cart</button>`}
         </div>
       </div>
     </article>`;
@@ -44,7 +48,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
   const buyBox = (big = false) => `
     <div class="mt-plate p-7 sm:p-8 space-y-5 border-industrialLime/40">
       <div class="flex items-center justify-between gap-3"><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Best value</span><span class="mt-label">Save ${saving}%</span></div>
-      <div class="flex items-baseline gap-3 flex-wrap"><span class="font-display font-bold ${big ? 'text-6xl' : 'text-5xl'} text-softWhite" data-price-of="${bundle.id}">${money(bundle.price)}</span><s class="font-mono text-sm text-industrialSage">${money(allSeparately)}</s><span class="mt-label">one-time</span></div>
+      <div class="flex items-baseline gap-3 flex-wrap"><span class="font-display font-bold ${big ? 'text-6xl' : 'text-5xl'} text-softWhite" data-price-of="${bundle.id}">${money(bundle.price)}</span><s class="font-mono text-sm text-industrialSage">${money(SKILL_BUNDLE.was)}</s><span class="mt-label">one-time</span></div>
       <p class="text-softWhite/80">100+ skills. All industries. One payment. Yours to keep.</p>
       <button type="button" data-buy="${bundle.id}" class="w-full mt-btn mt-btn--primary">Unlock all 100+ skills →</button>
       <a href="#collections" class="block text-center font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-softWhite">Or explore individual industry collections from ${money(SKILL_PRICE)}</a>
@@ -63,6 +67,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         <span class="mt-pill">${ico('i-prompt', 'ico text-industrialLime')}100+ specialised AI skills</span>
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Stop chatting with AI.<br><span class="text-industrialLime">Start giving it skills.</span></h1>
         <p class="text-lg sm:text-xl text-softWhite/75 max-w-xl">Unlock its full potential. Give your AI the knowledge, workflows and specialised capabilities of a real expert, so it does the work instead of just talking about it.</p>
+        <p class="text-base font-semibold text-industrialLime max-w-xl">${freeSets.map(s => esc(s.name)).join(' and ')}: download for FREE. Every other industry is one payment, yours to keep.</p>
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
           ${['Research-backed', 'Professionally curated', 'Multi-platform', 'Ready to use'].map(tick).join('')}
         </ul>
@@ -100,7 +105,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         </div>
         <span class="font-mono text-xs uppercase tracking-wider text-industrialSage">${SKILL_LABEL} skills · ${money(SKILL_PRICE)} each collection</span>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${SKILL_SETS.map(tile).join('')}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${[...freeSets, ...SKILL_SETS.filter(s => !isFree(s.id))].map(tile).join('')}</div>
     </section>
 
     <section class="py-16 border-b border-softWhite/10">
@@ -117,7 +122,7 @@ export function skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, produ
         <span class="mt-label text-industrialLime block">One collection. 100+ capabilities.</span>
         <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Get everything.<br>Keep everything.</h2>
         <ul class="space-y-2.5 text-softWhite/85">${[`${SKILL_LABEL} specialised AI skills`, `All ${SKILL_SETS.length} industry collections`, 'One-time payment', 'Permanent access to purchased files', 'Works with Claude, ChatGPT, Gemini and more'].map(tick).join('')}</ul>
-        <p class="text-sm text-industrialSage">Buying all ${SKILL_SETS.length} collections one by one costs ${money(allSeparately)}. The complete collection saves you ${saving}%.</p>
+        <p class="text-sm text-industrialSage">The complete collection is ${money(SKILL_BUNDLE.price)}, down from ${money(SKILL_BUNDLE.was)}. You save ${saving}%.</p>
       </div>
       <div class="lg:col-span-5">${buyBox()}</div>
     </section>
