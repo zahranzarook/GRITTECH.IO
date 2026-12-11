@@ -21,6 +21,8 @@
 //   DELETE /admin/file/:product      remove a product file      (owner, manager)
 //   POST /admin/grant                give a product to a member (owner, manager)
 //   POST /admin/summary              email the summary now      (owner, manager)
+//   POST /admin/licence              GRIT AI Office product keys: make, import, release, switch off/on, note, resend (owner, manager)
+//   POST /licence/activate|check|release   the GRIT AI Office app: one key = one computer (src/licence.js)
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS } from '../../../src/data.js';
 import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
@@ -28,6 +30,7 @@ import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, ver
 import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
+import * as licence from './licence.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
@@ -116,14 +119,30 @@ async function fulfil(env, order, intent) {
   writes.push(incW(env, `events/${day}`, inc));
   try { await commit(env, writes); }
   catch (e) { if (e.code === 'FAILED_PRECONDITION' || e.code === 'ABORTED') return { ...order, status: 'paid' }; throw e; } // already confirmed by the other path
+  // GRIT AI Office: one product key per licence bought, made only after the order is safely marked paid.
+  const keys = [];
+  for (const it of order.items.filter(i => i.kind === 'licence')) {
+    try {
+      const L = cat[it.id] || {};
+      const rec = await licence.issue(env, { edition: L.edition || 'standard', maxMajor: L.maxMajor || 1, source: order.kind === 'grant' ? 'grant' : 'purchase',
+        orderId: order.id, uid: order.uid || '', email: order.email || '', name: order.name || '' });
+      keys.push(rec);
+      if (order.uid) await setDoc(env, `users/${order.uid}/tools/${it.id}`, { name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Active',
+        plan: `Desktop licence · ${rec.edition}`, version: 'Latest', devices: [0, 1], licenceKey: rec.key, keyId: rec.keyId, orderId: order.id, purchasedAt: now }, { merge: true });
+    } catch (e) { console.error('licence issue failed', order.id, e.message); await notify(env, `Product key not made for order ${order.id}`, { Order: order.id, Error: e.message }).catch(() => {}); }
+  }
+  if (keys.length) await setDoc(env, `orders/${order.id}`, { licenceKeys: keys.map(k => k.keyId) }, { merge: true }).catch(() => {});
+  if (keys.length && order.kind === 'grant' && order.email) for (const k of keys) await sendKeyEmail(env, k).catch(e => console.warn('key email failed', e.message));
   if (order.uid && order.email && order.kind !== 'grant') {
     const has = k => order.items.some(i => (i.kind || 'product') === k);
     const lines = [`Thanks${order.name ? ', ' + order.name.split(' ')[0] : ''}! Your payment of $${(order.amount / 100).toFixed(2)} is confirmed (order ${order.id}).`,
       order.items.map(i => `• ${i.title}`).join('<br>'),
       ...(order.items.some(i => i.id === PASS) ? ['Your Founder\'s Pass is active: download anything in GRIT Market for the next 30 days, including everything we add while it\'s active. Files you download keep their commercial licence.'] : []),
       ...(order.items.some(i => i.kind === 'monthly' && i.id !== PASS && cat[i.id]?.cat) ? ['Your access is active for 30 days: download everything in it, including new additions, from My Purchases.'] : []),
-      ...(has('monthly') ? ['Access is paid 30 days at a time. We\'ll email you a few days before it ends so you can renew in one click.'] : [])];
-    await sendEmail(env, { to: order.email, name: order.name, subject: `Your GRIT order ${order.id}`, html: emailHtml({ title: 'Payment confirmed', lines, button: 'Open my account', url: `${env.SITE}/account/` }) }).catch(e => console.warn('receipt email failed', e.message));
+      ...(has('monthly') ? ['Access is paid 30 days at a time. We\'ll email you a few days before it ends so you can renew in one click.'] : []),
+      ...keys.flatMap(k => keyLines(k))];
+    await sendEmail(env, { to: order.email, name: order.name, subject: keys.length ? `Your GRIT AI Office product key (order ${order.id})` : `Your GRIT order ${order.id}`,
+      html: emailHtml({ title: keys.length ? 'Your product key is ready' : 'Payment confirmed', lines, button: keys.length ? 'Download GRIT AI Office' : 'Open my account', url: keys.length ? DOWNLOADS : `${env.SITE}/account/` }) }).catch(e => console.warn('receipt email failed', e.message));
   }
   // Marketing: only buyers who opted in are added to Brevo, to their Bought lists.
   if (order.uid && order.email) {
@@ -143,6 +162,20 @@ async function fulfil(env, order, intent) {
     });
   }
   return { ...order, status: 'paid', paidAt: now };
+}
+
+// GRIT AI Office: what the key email says.
+const DOWNLOADS = 'https://github.com/zahranzarook/grit-ai-office-releases/releases/latest';
+const keyLines = k => [
+  `<b>Your GRIT AI Office product key${k.edition !== 'Standard' ? ` (${esc(k.edition)}${k.expires ? `, works until ${esc(k.expires)}` : ''})` : ''}:</b>`,
+  `<span style="font-family:Menlo,Consolas,monospace;font-size:13px;word-break:break-all;color:#E9ECE7">${esc(k.key)}</span>`,
+  'To activate: open GRIT AI Office › Settings › Product key (or the screen that appears when the trial ends), paste the whole key and press Activate. Your computer needs to be online for that moment.',
+  'One key works on one computer. Moving to a new computer? Press "Release this computer" in Settings › Product key on the old one first.',
+  `Need the app? Download it for Mac or Windows: <a href="${DOWNLOADS}" style="color:#A6FF4D">${DOWNLOADS.replace('https://', '')}</a>`,
+];
+async function sendKeyEmail(env, k) {
+  return sendEmail(env, { to: k.email, name: k.name || '', subject: 'Your GRIT AI Office product key', html: emailHtml({
+    title: 'Your product key', lines: [`Hi${k.name ? ' ' + esc(k.name.split(' ')[0]) : ''}, here's your key for GRIT AI Office.`, ...keyLines(k)], button: 'Download GRIT AI Office', url: DOWNLOADS }) });
 }
 
 // Sign-up checkbox and account toggle. Consent is stored on the user; Brevo only hears about opted-in users.
@@ -191,6 +224,10 @@ const del = (env, path) => ({ delete: `projects/${env.FIREBASE_PROJECT_ID}/datab
 
 // Full refund: take back what this order gave. Only items that came from this order are removed.
 async function revokeOrder(env, order) {
+  if (order.licenceKeys?.length) {
+    await licence.revokeKeys(env, order.licenceKeys, `refund of ${order.id}`);
+    if (order.uid) await setDoc(env, `users/${order.uid}/tools/grit-ai-office`, { status: 'Refunded' }, { merge: true }).catch(() => {});
+  }
   if (!order.uid) return;
   const now = new Date(), writes = [];
   for (const it of order.items) {
@@ -572,6 +609,12 @@ async function admin(req, env, path) {
     return json(req, { ok: true, suspended: !!suspended });
   }
 
+  if (path === '/admin/licence' && req.method === 'POST') {
+    if (!can(['manager'])) return fail(req, 'Your role can\'t change product keys.', 403);
+    const r = await licence.adminAction(env, await req.json().catch(() => ({})), user.email, { sendKeyEmail });
+    return r.error ? fail(req, r.error, r.status) : json(req, r);
+  }
+
   if (path === '/admin/summary' && req.method === 'POST') {
     if (!can(['manager'])) return fail(req, 'Not allowed.', 403);
     const { period = 'daily' } = await req.json().catch(() => ({}));
@@ -619,6 +662,15 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
+      if (path === '/licence/offer' && req.method === 'GET') {
+        const c = (await catalog(env))['grit-ai-office'] || {};
+        return json(req, { id: 'grit-ai-office', title: c.title || 'GRIT AI Office', price: c.price, selling: !!c.title && !c.hidden });
+      }
+      const lm = path.match(/^\/licence\/(activate|check|release)$/);
+      if (lm && req.method === 'POST') {
+        const r = await licence[lm[1]](env, await req.json().catch(() => ({})));
+        return r.error ? json(req, { error: r.error, code: r.code }, r.status) : json(req, r);
+      }
       if (path === '/me/access' && req.method === 'GET') return await myAccess(req, env);
       if (path === '/unlock' && req.method === 'POST') return await unlock(req, env);
       if (path === '/plan/cancel' && req.method === 'POST') return await planCancel(req, env);
@@ -633,6 +685,7 @@ export default {
       return fail(req, 'Not found.', 404);
     } catch (e) {
       console.error(e);
+      if (e.status === 503) return fail(req, e.message, 503);
       return fail(req, 'Something went wrong. Please try again.', 500);
     }
   },

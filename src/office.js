@@ -3,7 +3,7 @@
 // Sign-ups are tagged "GRIT Office": saved to leads/ (Admin → Enquiries, email to hello@) and
 // added to the Brevo list "GRIT Office" by the payments server (workers/pay → POST /waitlist).
 import { saveLead } from './track.js';
-import { PAY_API } from './pay.js';
+import { PAY_API, startCheckout } from './pay.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTE = "Hi GRIT! Please let me know the moment GRIT AI Office launches. I'd love a desk in my own AI office.";
@@ -88,3 +88,19 @@ form?.addEventListener('submit', async e => {
   form.querySelector('[data-done-email]').textContent = email;
   form.querySelector('.ofc-form__done').hidden = false;
 });
+
+// Product key: the buy section shows only while GRIT AI Office is on sale (switched on in Admin → Products).
+const buy = document.querySelector('[data-office-buy]');
+if (buy) {
+  fetch(`${PAY_API}/licence/offer`).then(r => r.json()).then(o => {
+    if (!o?.selling) return;
+    buy.hidden = false;
+    buy.querySelectorAll('[data-buy-price]').forEach(e => { e.textContent = '$' + (Math.round(o.price * 100) / 100); });
+    if (location.hash === '#buy') buy.scrollIntoView();
+    buy.querySelector('[data-buy-office]').addEventListener('click', e => {
+      try { localStorage.setItem('grit-cart', JSON.stringify([{ id: o.id, title: o.title, price: o.price, categoryLabel: 'Desktop licence · product key' }])); } catch { /* */ }
+      const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
+      startCheckout(toast, e.currentTarget);
+    });
+  }).catch(() => {});
+}

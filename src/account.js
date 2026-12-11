@@ -667,8 +667,9 @@ function renderTools() {
           <button type="button" data-copy-text="${esc(t.licenceKey)}" class="mt-well p-3 text-left"><span class="mt-label block">Licence key ⧉</span><span class="font-mono text-xs text-softWhite">${esc(t.licenceKey)}</span></button>
         </div>
         <div class="flex flex-wrap gap-2">
+          ${t.id === 'grit-ai-office' ? `<a href="https://github.com/zahranzarook/grit-ai-office-releases/releases/latest" target="_blank" rel="noopener" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac or Windows</a>` : `
           <button type="button" data-download="${t.id}-mac" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac</button>
-          <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>
+          <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>`}
           <button type="button" data-devices class="mt-btn mt-btn--sm">Manage devices</button>
           <a href="/products/${t.id}/" class="mt-btn mt-btn--sm">Setup guide</a>
         </div>` : t.kind === 'subscription' ? `
@@ -948,7 +949,7 @@ document.addEventListener('click', async e => {
   else if ('lesson' in ds) toast('Opening your next lesson… Lessons play here once courses launch.');
   else if ('lessonFiles' in ds) toast('Project files for this module. ' + SIM);
   else if ('cert' in ds) toast('Certificate PDF. ' + SIM);
-  else if ('devices' in ds) toast('Device list: MacBook Pro (this device). You can deactivate a device to move your licence.');
+  else if ('devices' in ds) toast(DEMO ? 'Device list: MacBook Pro (this device). You can deactivate a device to move your licence.' : 'Your key works on one computer. To move it: GRIT AI Office › Settings › Product key › Release this computer, then activate on the new one. Old computer lost? Email hello@grittech.io.');
   else if ('openTool' in ds) toast('Opens the NYRA dashboard in a new tab. ' + SIM);
   else if ('plan' in ds || 'cancel' in ds || 'paymethod' in ds) toast(DEMO ? 'Opens the secure billing portal. ' + SIM : 'Your card is entered on Ziina\'s secure page each time you pay. We never store it.');
   else if ('billingDetails' in ds) toast('Edit company name, address and tax number for invoices. ' + SIM);

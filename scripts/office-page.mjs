@@ -181,6 +181,31 @@ export function officeBody({ esc, ico }) {
       </div>
     </section>
 
+    <section id="buy" class="ofc-launch" data-office-buy hidden>
+      <div class="ofc-launch__inner mt-plate">
+        <div class="ofc-launch__copy">
+          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Product key</span>
+          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Make the office yours.<br><span class="text-industrialLime">For good.</span></h2>
+          <p class="text-softWhite/75 text-lg">Loved the free week? Keep your whole team working. One payment, no subscription, and your key arrives by email in a minute.</p>
+          <ul class="ofc-perks">${[
+            ['Your whole office, unlocked', 'Departments, teams, every bot, and idea-to-video on your own computer.'],
+            ['Developer mode', 'Connect Claude Code, Codex or your favourite AI agent and reshape the office however you like.'],
+            ['Free updates', 'Every 1.x version, delivered inside the app.'],
+            ['Nothing lost', 'Activate and carry on exactly where your trial left off.'],
+          ].map(([h, p]) => `
+            <li>${ico('i-check', 'ico text-industrialLime shrink-0')}<span><b class="text-softWhite">${esc(h)}.</b> <span class="text-softWhite/70">${esc(p)}</span></span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="ofc-form mt-well">
+          <span class="mt-label text-industrialLime block">GRIT AI Office · Desktop licence</span>
+          <p class="font-display font-bold text-5xl text-softWhite"><span data-buy-price>$—</span> <span class="text-base font-normal text-industrialSage">one payment</span></p>
+          <p class="text-sm text-softWhite/70">Mac or Windows. One key for one computer, and you can move it any time.</p>
+          <button type="button" class="w-full mt-btn mt-btn--primary" data-buy-office>Get my product key →</button>
+          <p class="text-xs text-industrialSage">Secure card, Apple Pay or Google Pay checkout. Your key is emailed and saved in My Account › My Tools.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="notify" class="ofc-launch">
       <div class="ofc-launch__inner mt-plate">
         <div class="ofc-launch__copy">
