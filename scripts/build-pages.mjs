@@ -575,7 +575,8 @@ writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Y
 
 mkdirSync('pricing', { recursive: true });
 writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, free and paid Academy programs, and GRIT tools.', route: 'market',
-  body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />` }));
+  body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />`,
+  extra: '  <script type="module" src="/src/office.js"></script>' }));  // GRIT AI Office: the price and buy button when it's on sale
 
 mkdirSync('licence', { recursive: true });
 writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}

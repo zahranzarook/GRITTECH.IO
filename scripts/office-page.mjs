@@ -90,12 +90,12 @@ export function officeBody({ esc, ico }) {
       <div class="ofc-hero__text">
         <div class="flex flex-wrap items-center justify-center gap-2 ofc-in" style="--d:0ms">
           <span class="mt-pill">${ico('i-office', 'ico text-industrialLime')}GRIT Flagship</span>
-          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Coming very soon</span>
+          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Free download</span>
         </div>
         <h1 class="mt-h1 ofc-hero__title text-softWhite ofc-in" style="--d:80ms">Your own little AI office.<br><span class="text-industrialLime">Inside your laptop.</span></h1>
         <p class="ofc-hero__lede text-softWhite/75 ofc-in" style="--d:160ms">Meet GRIT AI Office: a team of AI bots that live on your computer, sit at their own desks and actually get your work done. Research, writing, video, email, reports. You just tell them what you need.</p>
         <div class="flex flex-wrap justify-center gap-3 ofc-in" style="--d:240ms">
-          <a href="#notify" class="mt-btn mt-btn--primary" data-office-notify>Notify me at launch →</a>
+          <a href="#trial" class="mt-btn mt-btn--primary">Download for free →</a>
           <a href="#tour" class="mt-btn">See it in action</a>
         </div>
       </div>
@@ -184,24 +184,24 @@ export function officeBody({ esc, ico }) {
     <section id="trial" class="ofc-launch" data-office-trial>
       <div class="ofc-launch__inner mt-plate">
         <div class="ofc-launch__copy">
-          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Free for 7 days</span>
-          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Try the whole office.<br><span class="text-industrialLime">Free for a week.</span></h2>
-          <p class="text-softWhite/75 text-lg">Download GRIT AI Office for Mac or Windows and use everything for 7 days. Your free trial key appears right here, and we email you a copy.</p>
+          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Free download</span>
+          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Download GRIT AI Office.<br><span class="text-industrialLime">For free.</span></h2>
+          <p class="text-softWhite/75 text-lg">Get your whole AI office on your Mac or Windows computer in minutes. Your key appears right here, and we email you a copy.</p>
           <ul class="ofc-perks">
-            <li><svg class="ico text-industrialLime shrink-0" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><b class="text-softWhite">No card needed.</b> <span class="text-softWhite/70">Just a free GRIT account.</span></span></li>
+            <li><svg class="ico text-industrialLime shrink-0" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><b class="text-softWhite">No card needed.</b> <span class="text-softWhite/70">Just a free GRIT account. Your first 7 days include everything.</span></span></li>
             <li><svg class="ico text-industrialLime shrink-0" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><b class="text-softWhite">Online once.</b> <span class="text-softWhite/70">Paste the key when the app first opens. After that it runs on your computer.</span></span></li>
           </ul>
         </div>
         <div class="ofc-form mt-well" data-trial-box>
-          <span class="mt-label text-industrialLime block">GRIT AI Office · Free trial</span>
+          <span class="mt-label text-industrialLime block">GRIT AI Office · Free download</span>
           <div data-trial-start class="space-y-3">
             <p class="text-sm text-softWhite/70">Mac (Apple chip or Intel) and Windows 10 or 11.</p>
-            <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-go>Download free trial →</button>
-            <p class="text-xs text-industrialSage">You'll sign in or create a free account first. One free trial per computer.</p>
+            <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-go>Download for free →</button>
+            <p class="text-xs text-industrialSage">You'll sign in or create a free account first.</p>
           </div>
           <div data-trial-key hidden class="space-y-3">
             <p class="text-sm text-softWhite/80">Your download has started in a new tab. Pick your Mac or Windows file there.</p>
-            <span class="mt-label block">Your free trial key</span>
+            <span class="mt-label block">Your key</span>
             <div class="mt-well p-3 font-mono text-xs text-softWhite break-all" data-trial-text></div>
             <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-copy>Copy my key</button>
             <p class="text-xs text-industrialSage" data-trial-note>Open GRIT AI Office, paste the key and press Start my free trial. We've emailed you a copy, and it's always in My Account › My Downloads.</p>
@@ -211,60 +211,5 @@ export function officeBody({ esc, ico }) {
       </div>
     </section>
 
-    <section id="buy" class="ofc-launch" data-office-buy hidden>
-      <div class="ofc-launch__inner mt-plate">
-        <div class="ofc-launch__copy">
-          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Product key</span>
-          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Make the office yours.<br><span class="text-industrialLime">For good.</span></h2>
-          <p class="text-softWhite/75 text-lg">Loved the free week? Keep your whole team working. One payment, no subscription, and your key arrives by email in a minute.</p>
-          <ul class="ofc-perks">${[
-            ['Your whole office, unlocked', 'Departments, teams, every bot, and idea-to-video on your own computer.'],
-            ['Developer mode', 'Connect Claude Code, Codex or your favourite AI agent and reshape the office however you like.'],
-            ['Free updates', 'Every 1.x version, delivered inside the app.'],
-            ['Nothing lost', 'Activate and carry on exactly where your trial left off.'],
-          ].map(([h, p]) => `
-            <li>${ico('i-check', 'ico text-industrialLime shrink-0')}<span><b class="text-softWhite">${esc(h)}.</b> <span class="text-softWhite/70">${esc(p)}</span></span></li>`).join('')}
-          </ul>
-        </div>
-        <div class="ofc-form mt-well">
-          <span class="mt-label text-industrialLime block">GRIT AI Office · Desktop licence</span>
-          <p class="font-display font-bold text-5xl text-softWhite"><span data-buy-price>$—</span> <span class="text-base font-normal text-industrialSage">one payment</span></p>
-          <p class="text-sm text-softWhite/70">Mac or Windows. One key for one computer, and you can move it any time.</p>
-          <button type="button" class="w-full mt-btn mt-btn--primary" data-buy-office>Get my product key →</button>
-          <p class="text-xs text-industrialSage">Secure card, Apple Pay or Google Pay checkout. Your key is emailed and saved in My Account › My Tools.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="notify" class="ofc-launch">
-      <div class="ofc-launch__inner mt-plate">
-        <div class="ofc-launch__copy">
-          <span class="mt-pill mt-pill--accent ofc-in"><span class="mt-pill__dot"></span>Coming very soon</span>
-          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite ofc-in" style="--d:80ms">The doors open soon.<br><span class="text-industrialLime">Want a desk?</span></h2>
-          <p class="text-softWhite/75 text-lg ofc-in" style="--d:140ms">We're putting the finishing touches on GRIT AI Office for Mac and Windows. Here's what you get on day one:</p>
-          <ul class="ofc-perks">${PERKS.map(([h, p], i) => `
-            <li class="ofc-in" style="--d:${i * 60}ms">${ico('i-check', 'ico text-industrialLime shrink-0')}<span><b class="text-softWhite">${esc(h)}.</b> <span class="text-softWhite/70">${esc(p)}</span></span></li>`).join('')}
-          </ul>
-        </div>
-        <form class="ofc-form mt-well" data-office-form data-tag="GRIT Office" novalidate>
-          <span class="mt-label text-industrialLime block">Get notified at launch</span>
-          <p class="text-sm text-softWhite/70">Leave your email and you'll be first to know. Early birds get the launch offer.</p>
-          <div class="mt-seg" role="radiogroup" aria-label="How would you like it?">
-            <button type="button" role="radio" aria-selected="true" data-way-pick="Download">Download</button>
-            <button type="button" role="radio" aria-selected="false" data-way-pick="Subscribe">Subscribe</button>
-          </div>
-          <label class="block"><span class="sr-only">Your name</span><input name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your name" class="mt-input" /></label>
-          <label class="block"><span class="sr-only">Email</span><input name="email" type="email" required autocomplete="email" maxlength="200" placeholder="you@email.com" class="mt-input" /></label>
-          <label class="block"><span class="sr-only">Message</span><textarea name="message" rows="3" maxlength="600" class="mt-input ofc-form__msg" placeholder="Anything you'd love your AI office to do?"></textarea></label>
-          <input name="website" type="text" tabindex="-1" autocomplete="off" class="ofc-hp" aria-hidden="true" />
-          <button type="submit" class="w-full mt-btn mt-btn--primary">Notify me when it launches →</button>
-          <p class="text-xs text-industrialSage">One email at launch, plus the occasional update. Unsubscribe anytime.</p>
-          <div class="ofc-form__done" hidden>
-            <span class="mt-key !w-12 text-industrialLime">${ico('i-check')}</span>
-            <h3 class="font-display font-bold text-xl text-softWhite">You've got a desk reserved.</h3>
-            <p class="text-sm text-softWhite/70">We'll email <b class="text-softWhite" data-done-email></b> the moment GRIT AI Office opens its doors.</p>
-          </div>
-        </form>
-      </div>
-    </section>`;
+`;
 }

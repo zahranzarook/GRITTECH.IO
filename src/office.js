@@ -95,8 +95,9 @@ if (buy) {
   fetch(`${PAY_API}/licence/offer`).then(r => r.json()).then(o => {
     if (!o?.selling) return;
     buy.hidden = false;
+    document.querySelectorAll('[data-office-soon]').forEach(e => { e.hidden = true; });
     buy.querySelectorAll('[data-buy-price]').forEach(e => { e.textContent = '$' + (Math.round(o.price * 100) / 100); });
-    if (location.hash === '#buy') buy.scrollIntoView();
+    if (location.hash === '#buy' || location.hash === '#office') buy.closest('[id]')?.scrollIntoView();
     buy.querySelector('[data-buy-office]').addEventListener('click', e => {
       try { localStorage.setItem('grit-cart', JSON.stringify([{ id: o.id, title: o.title, price: o.price, categoryLabel: 'Desktop licence · product key' }])); } catch { /* */ }
       const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
