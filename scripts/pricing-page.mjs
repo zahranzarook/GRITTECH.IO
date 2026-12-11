@@ -152,10 +152,15 @@ export function pricingBody({ esc, ico }) {
           <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite">$${studio.price}</span><span class="mt-label">per 30 days</span></div>
           ${list(studio.points)}
           ${planBtn(studio, `Subscribe · $${studio.price}`)}</div>
-        <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(office.name)}</span><span class="mt-label">Licence</span></div>
+        <div id="office" class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(office.name)}</span><span class="mt-label">Licence</span></div>
           <p class="text-softWhite/75 text-sm">${esc(office.tagline)}</p>
-          ${list(['One-time licence for your computer', 'Mac and Windows', 'Price announced at launch'])}
-          <a href="/products/grit-ai-office/#notify" class="w-full mt-btn">Notify me at launch →</a></div>
+          <div data-office-buy hidden class="space-y-5">
+            <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-buy-price>$—</span><span class="mt-label">one payment</span></div>
+            ${list(['Your whole office, every bot and idea-to-video', 'Developer mode: connect your own AI agent', 'Free 1.x updates · Mac and Windows', 'One key for one computer, move it any time'])}
+            <button type="button" class="w-full mt-btn mt-btn--primary" data-buy-office>Get the full licence →</button></div>
+          <div data-office-soon class="space-y-5">
+            ${list(['One-time licence for your computer', 'Mac and Windows', 'Free to download, 7 days included'])}
+            <a href="/products/grit-ai-office/#trial" class="w-full mt-btn">Download for free →</a></div></div>
         <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(nyra.name)}</span><span class="mt-label">Monthly</span></div>
           <p class="text-softWhite/75 text-sm">${esc(nyra.tagline)}</p>
           ${list(['Set up for your business', 'Priced to your call volume'])}
