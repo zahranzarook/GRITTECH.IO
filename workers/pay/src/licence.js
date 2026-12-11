@@ -10,14 +10,20 @@
 //     status: unused | active | released | revoked, orderId, uid, email, name, note,
 //     device: { id, name, os, app, activatedAt, lastSeen }, moves, history: [{ at, what, by }] }
 //
+// Free trial keys (edition Trial): one per GRIT account (trials/{uid} → keyId), and one free trial per computer:
+// trialDevices/{device id} remembers the first trial key a computer used, so a second account can't start another one.
+// The device id is the app's anonymous hash of the computer's hardware id (never the hardware id itself).
+// The trial's 7 days start when the key is first activated (rec.trialStart); the app then works offline until it ends.
+//
 // One key = one computer. The first computer that activates a key gets it; another computer is refused
 // until the key is released (from the app, or by GRIT in Admin). The app gets a signed "activation" that
 // lets it work offline for 30 days; it checks in every few days to renew it.
 import { getDoc, setDoc, commit, setW } from './google.js';
 
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Pro' };
-const EDITION_ID = { standard: 1, beta: 2, pro: 3 };
+export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Pro', 4: 'Trial' };
+const EDITION_ID = { standard: 1, beta: 2, pro: 3, trial: 4 };
+export const TRIAL_DAYS = 7;
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;
 const OFFLINE_DAYS = 30;
@@ -102,8 +108,10 @@ export async function parseKey(env, key) {
 
 // A signed note the app keeps: this key is active on this computer until `until` (works offline until then).
 async function activation(env, rec, deviceId, now = Date.now()) {
+  const trial = rec.edition === 'Trial' && rec.trialStart ? +new Date(rec.trialStart) : 0;
   const body = { v: 1, k: rec.keyId, d: deviceId, e: rec.edition, m: rec.maxMajor, x: rec.expires || '', i: new Date(now).toISOString(),
-    u: new Date(now + OFFLINE_DAYS * DAY).toISOString() };
+    u: new Date(trial ? trial + (TRIAL_DAYS + 1) * DAY : now + OFFLINE_DAYS * DAY).toISOString(),
+    ...(trial ? { t: new Date(trial).toISOString().slice(0, 10), n: TRIAL_DAYS } : {}) };
   const bytes = new TextEncoder().encode(JSON.stringify(body));
   return b64u(bytes) + '.' + b64u(await sign(env, bytes));
 }
@@ -164,11 +172,26 @@ export async function activate(env, body) {
   if (rec.status === 'active' && rec.device?.id && rec.device.id !== deviceId)
     return refuse(`This key is already in use on another computer${rec.device.name ? ` (${rec.device.name})` : ''}. Release it there first (Settings › Product key), or contact hello@grittech.io.`, 'in_use', 409);
   const now = new Date();
+  if (rec.edition === 'Trial') {  // one free trial per computer, whichever account the key came from
+    const seen = await getDoc(env, `trialDevices/${deviceId}`);
+    if (seen?.keyId && seen.keyId !== rec.keyId)
+      return refuse('This computer has already had its free trial. Buy a product key to keep using GRIT AI Office.', 'trial_used', 403);
+    if (rec.trialStart && +now > +new Date(rec.trialStart) + TRIAL_DAYS * DAY)
+      return refuse('Your 7-day free trial has ended. Buy a product key to keep using GRIT AI Office.', 'trial_over', 403);
+    if (!seen?.keyId) {
+      const claimed = await setDoc(env, `trialDevices/${deviceId}`, { keyId: rec.keyId, uid: rec.uid || '', at: now },
+        seen ? { merge: true, precondition: { updateTime: seen.updateTime } } : { precondition: { exists: false } }).then(() => true, () => false);
+      if (!claimed && (await getDoc(env, `trialDevices/${deviceId}`))?.keyId !== rec.keyId)  // two accounts at the same moment
+        return refuse('This computer has already had its free trial. Buy a product key to keep using GRIT AI Office.', 'trial_used', 403);
+    }
+    if (!rec.trialStart) rec.trialStart = now;
+  }
   const same = rec.status === 'active' && rec.device?.id === deviceId;
   const device = { id: deviceId, name: clean(body?.device?.name, 80), os: clean(body?.device?.os, 60), app: clean(body?.app, 20),
     activatedAt: same ? rec.device.activatedAt : now, lastSeen: now };
   const moved = !same && rec.status === 'released';
   await commit(env, [setW(env, docPath(rec.keyId), { status: 'active', device, ...(moved ? { moves: (rec.moves || 0) + 1 } : {}),
+    ...(rec.edition === 'Trial' ? { trialStart: rec.trialStart } : {}),
     ...(same ? {} : { history: hist(rec, `Activated on ${device.name || 'a computer'}`) }) }, { merge: true, precondition: { updateTime: rec.updateTime } })]);
   return { ok: true, edition: rec.edition, expires: rec.expires || '', maxMajor: rec.maxMajor, name: rec.name || '', email: rec.email || '',
     activation: await activation(env, rec, deviceId) };
@@ -183,6 +206,8 @@ export async function check(env, body) {
   if (rec.status === 'revoked') return refuse('This key has been switched off. Please contact hello@grittech.io.', 'revoked', 403);
   if (expired(rec)) return refuse(`This ${rec.edition} key ended on ${rec.expires}.`, 'expired', 403);
   if (rec.status !== 'active' || rec.device?.id !== deviceId) return refuse('This key isn\'t active on this computer any more.', 'moved', 409);
+  if (rec.edition === 'Trial' && rec.trialStart && Date.now() > +new Date(rec.trialStart) + TRIAL_DAYS * DAY)
+    return refuse('Your 7-day free trial has ended. Buy a product key to keep using GRIT AI Office.', 'trial_over', 403);
   await setDoc(env, docPath(rec.keyId), { device: { ...rec.device, lastSeen: new Date(), app: clean(body?.app, 20) || rec.device.app || '' } }, { merge: true });
   return { ok: true, edition: rec.edition, expires: rec.expires || '', maxMajor: rec.maxMajor, activation: await activation(env, rec, deviceId) };
 }
@@ -197,6 +222,34 @@ export async function release(env, body) {
   return { ok: true };
 }
 
+// ---------------------------------------------------------------- free trial keys
+// The account's trial key: made the first time it's asked for (and emailed then), the same key every time after.
+export async function trialKey(env, user, { sendTrialEmail } = {}) {
+  const have = await getDoc(env, `trials/${user.uid}`);
+  if (have?.keyId) {
+    const rec = await getDoc(env, docPath(have.keyId));
+    if (rec) return { rec, fresh: false };
+  }
+  const rec = await issue(env, { edition: 'trial', source: 'trial', uid: user.uid, email: user.email, name: user.name || '', note: 'Free trial key' });
+  try {
+    await setDoc(env, `trials/${user.uid}`, { keyId: rec.keyId, email: user.email, at: new Date() }, { precondition: { exists: false } });
+  } catch {  // asked twice at once: keep the first key
+    const first = await getDoc(env, `trials/${user.uid}`);
+    if (first?.keyId && first.keyId !== rec.keyId) {
+      await setDoc(env, docPath(rec.keyId), { status: 'revoked', revokedBy: 'duplicate trial key', history: hist(rec, 'Switched off (duplicate trial key)') }, { merge: true });
+      return { rec: await getDoc(env, docPath(first.keyId)), fresh: false };
+    }
+  }
+  if (sendTrialEmail) await sendTrialEmail(env, rec).catch(e => console.warn('trial email failed', e.message));
+  return { rec, fresh: true };
+}
+export const trialView = rec => {
+  const start = rec.trialStart ? new Date(rec.trialStart) : null;
+  const ends = start ? new Date(+start + TRIAL_DAYS * DAY) : null;
+  return { key: rec.key, keyId: rec.keyId, days: TRIAL_DAYS, keyStatus: rec.status, started: start ? start.toISOString().slice(0, 10) : '',
+    ends: ends ? ends.toISOString().slice(0, 10) : '', over: !!ends && Date.now() > +ends };
+};
+
 // ---------------------------------------------------------------- admin
 // { action: make | import | release | revoke | restore | note | resend, ... }
 export async function adminAction(env, body, by, { sendKeyEmail }) {
@@ -210,6 +263,14 @@ export async function adminAction(env, body, by, { sendKeyEmail }) {
     return { ok: true, keys: out.map(r => ({ keyId: r.keyId, key: r.key })) };
   }
   if (a === 'import') return { ok: true, ...(await importKeys(env, body.text, { note: body.note, by })) };
+  if (a === 'trial-reset') {  // a computer may start a free trial again (e.g. after a repair): forget which trial it used
+    const k = await getDoc(env, docPath(String(body?.keyId || '').toUpperCase()));
+    const dev = clean(body?.deviceId || k?.device?.id || k?.lastDevice?.id, 80);
+    if (!dev) return refuse('No computer found for this key.', 'missing', 404);
+    await setDoc(env, `trialDevices/${dev}`, { keyId: '', resetBy: by, resetAt: new Date() }, { merge: true });
+    if (k) await setDoc(env, docPath(k.keyId), { history: hist(k, 'This computer may start a trial again', by) }, { merge: true });
+    return { ok: true };
+  }
   const rec = await getDoc(env, docPath(String(body?.keyId || '').toUpperCase()));
   if (!rec) return refuse('Key not found.', 'missing', 404);
   const now = new Date();

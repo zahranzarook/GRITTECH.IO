@@ -583,8 +583,39 @@ function renderPurchases() {
 }
 
 // ---- My Downloads -------------------------------------------------------------
+// GRIT AI Office free trial key: one per account, shown in My Downloads with a Copy button (loaded after the tab renders).
+async function loadTrialKey() {
+  const slot = document.getElementById('trial-key-slot');
+  if (!slot) return;
+  const box = (inner) => `<div class="mt-plate p-4 sm:p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">${key('i-office')}<div class="flex-1 min-w-0 space-y-1">
+    <span class="mt-label block text-industrialLime">Your free trial key</span>${inner}</div></div>`;
+  try {
+    const r = DEMO ? { key: 'GRIT-DEMO0-TRIAL-KEY00-00000', started: '', ends: '', downloads: '#' } : await payApi('/licence/trial-key');
+    if (!document.getElementById('trial-key-slot')) return;
+    if (r.none) {
+      slot.innerHTML = box(`<h3 class="font-display font-bold text-sm text-softWhite">GRIT AI Office · 7 days free</h3>
+        <p class="text-xs text-industrialSage">Get your free trial key, download the app for Mac or Windows and paste the key when it opens.</p>
+        <div class="flex flex-wrap gap-2 pt-1"><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-trial-get>Get my free trial key</button></div>`);
+      slot.querySelector('[data-trial-get]').onclick = async (e) => {
+        e.currentTarget.disabled = true;
+        try { await payApi('/licence/trial-key', { method: 'POST', body: {} }); toast('Your trial key is ready. We emailed you a copy.'); loadTrialKey(); }
+        catch (err) { toast(err.message); e.currentTarget.disabled = false; }
+      };
+      return;
+    }
+    const when = r.over ? `Trial ended ${esc(r.ends)}` : r.started ? `Trial running · ends ${esc(r.ends)}` : '7 days from the moment you activate it';
+    slot.innerHTML = box(`<h3 class="font-display font-bold text-sm text-softWhite">GRIT AI Office</h3>
+      <button type="button" data-copy-text="${esc(r.key)}" class="mt-well p-3 text-left w-full"><span class="font-mono text-xs text-softWhite break-all">${esc(r.key)}</span></button>
+      <p class="text-xs text-industrialSage">${when}. Paste it in GRIT AI Office when it first opens. One free trial per computer.</p>
+      <div class="flex flex-wrap gap-2 pt-1"><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-copy-text="${esc(r.key)}">Copy</button>
+        <a href="${esc(r.downloads)}" target="_blank" rel="noopener" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac or Windows</a></div>`);
+  } catch { slot.innerHTML = ''; }
+}
+
 function renderDownloads() {
+  setTimeout(loadTrialKey, 0);
   return sectionHead('My Downloads', 'Free files from your account, plus a history of everything you\'ve downloaded.') + `
+    <div id="trial-key-slot"></div>
     ${label('Free with your account')}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
       ${FREE_DOWNLOADS.map(d => `
@@ -941,7 +972,7 @@ document.addEventListener('click', async e => {
   const ds = t.dataset;
   if (ds.tab && t.closest('#dash-nav')) selectTab(ds.tab);
   else if (ds.goto) selectTab(ds.goto);
-  else if ('copyText' in ds) { try { await navigator.clipboard.writeText(ds.copyText); toast('Licence key copied.'); } catch { toast(ds.copyText); } }
+  else if ('copyText' in ds) { try { await navigator.clipboard.writeText(ds.copyText); toast('Key copied.'); } catch { toast(ds.copyText); } }
   else if ('unsave' in ds) { state.saved = state.saved.filter(x => x.id !== ds.unsave); if (!DEMO) deleteDoc(doc(db, 'users', state.user.uid, 'saved', ds.unsave)).catch(() => {}); renderDashboard(); selectTab('saved'); toast('Removed from Saved.'); }
   else if ('download' in ds) DEMO ? toast(`Downloading ${ds.file || 'your file'}… (${SIM})`) : download(ds.download, t);
   else if ('free' in ds) DEMO ? toast(`Downloading… (${SIM})`) : ds.free === 'starter-prompts' ? download(ds.free, t) : toast('This download is being finished. We\'ll email you when it\'s ready.');
@@ -1003,7 +1034,7 @@ async function init() {
     if (isAdmin() && !new URLSearchParams(location.search).has('member') && !DEMO) { location.replace('/admin/'); return; }
     // Signed in from GRIT Academy: go straight back to the lesson (same-site paths only).
     const back = params.get('next') || '';
-    if (back.startsWith('/learn/') && !DEMO) { location.replace(back); return; }
+    if ((back.startsWith('/learn/') || back.startsWith('/products/grit-ai-office/')) && !DEMO) { location.replace(back); return; }
     try {
       await loadMemberData(user);
     } catch {
