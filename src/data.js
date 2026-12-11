@@ -315,6 +315,14 @@ export const PLANS = [
     points: ['Background remover', 'Captions and subtitles', 'One-click campaigns', 'Export in every format'] },
 ];
 
+// Software licences: one payment, a product key by email (made by workers/pay/src/licence.js).
+// soon: true = not sold until "Selling" is switched on in Admin → Products (catalog/{id}.live); the price is set there too.
+export const LICENCES = [
+  { id: 'grit-ai-office', kind: 'licence', area: 'tools', title: 'GRIT AI Office', price: 49, edition: 'standard', maxMajor: 1, soon: true,
+    line: 'Your own AI office on your computer. One payment, one product key.',
+    points: ['The full office: departments, teams and every agent', 'Idea to finished video, on your computer', 'Developer mode: connect your own AI coding agent', 'Free updates for every 1.x version', 'One key for one computer (move it any time)'] },
+];
+
 // Paid Academy courses (one payment, lifetime access). Empty until the first course launches.
 // { id, title, price, lessons, blurb }
 export const COURSES = [

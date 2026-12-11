@@ -1,5 +1,5 @@
 // GRIT Admin: the sections next to Overview (src/admin.js).
-// Orders · Enquiries · Customers · Support · Products · Marketing · Site health · Settings.
+// Orders · Enquiries · Customers · Support · Products · Product keys · Marketing · Site health · Settings.
 // Reads Firestore with the signed-in staff account (firestore.rules decide what each role sees);
 // anything that needs a secret (refunds, payment links, file uploads, emails) goes through the
 // payments server (src/pay.js -> pay.grittech.io).
@@ -7,7 +7,7 @@ import { db } from './firebase.js';
 import {
   collection, collectionGroup, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, documentId, serverTimestamp, arrayUnion,
 } from 'firebase/firestore/lite';
-import { PRODUCTS, STORE, PLANS } from './data.js';
+import { PRODUCTS, STORE, PLANS, LICENCES } from './data.js';
 import { payApi, PAY_API } from './pay.js';
 import { dayKey } from './track.js';
 
@@ -50,10 +50,10 @@ const mailto = (to, subject, body = '') => `mailto:${encodeURIComponent(to)}?sub
 const ACCESS = {
   owner: null, manager: null, // null = everything
   sales: ['overview', 'orders', 'enquiries', 'customers', 'marketing'],
-  support: ['overview', 'orders', 'customers', 'support'],
+  support: ['overview', 'orders', 'customers', 'support', 'keys'],
   viewer: ['overview', 'marketing', 'health'],
 };
-const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', tickets: 'Open', cq: '', customer: null, payFor: null, refund: null, links: null } };
+const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', tickets: 'Open', cq: '', customer: null, payFor: null, refund: null, links: null, kq: '', kst: 'all', made: null } };
 const can = (...roles) => S.role === 'owner' || roles.includes(S.role);
 const range = () => window.gritAdmin?.range || 30;
 const toast = m => window.gritAdmin?.toast(m);
@@ -69,10 +69,11 @@ const LOAD = {
   catalog: async () => Object.fromEntries((await getDocs(collection(db, 'catalog'))).docs.map(d => [d.id, d.data()])),
   config: async () => { const [a, p] = await Promise.all(['alerts', 'payments'].map(n => getDoc(doc(db, 'config', n)).then(s => s.data() || {}).catch(() => ({})))); return { alerts: { newOrder: true, daily: true, weekly: true, ...a }, payments: { live: false, ...p } }; },
   team: async () => (await getDocs(collection(db, 'team'))).docs.map(d => ({ id: d.id, ...d.data() })),
+  licences: async () => (await getDocs(collection(db, 'licences'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toD(b.issuedAt) || 0) - (toD(a.issuedAt) || 0)),
 };
 const NEEDS = {
   orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'],
-  products: ['catalog', 'events', 'orders', 'memberships'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
+  products: ['catalog', 'events', 'orders', 'memberships'], keys: ['licences'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
 };
 async function need(names, fresh = false) {
   await Promise.all(names.map(async n => {
@@ -285,8 +286,61 @@ function plansPlate(cat, edit) {
       <td><label class="ad-check"><input type="checkbox" data-f="selling" ${selling ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Selling</label></td>
       <td class="font-mono text-softWhite">${fmt(active)}</td><td>${edit ? btn('save-plan', 'Save', 'mt-btn--primary', `data-id="${pl.id}"`) : ''}</td></tr>`;
   });
+  const lrows = LICENCES.map(pl => {
+    const o = cat[pl.id] || {};
+    return `<tr data-plrow="${pl.id}"><td class="wrap"><b class="text-softWhite">${esc(pl.title)}</b><span class="block text-industrialSage">One payment · product key by email</span></td>
+      <td><input class="mt-input ad-mini ad-num" type="number" min="2" step="0.01" data-f="price" value="${o.price ?? pl.price}" ${edit ? '' : 'disabled'} aria-label="Price" /></td>
+      <td><label class="ad-check"><input type="checkbox" data-f="selling" ${o.live ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Selling</label></td>
+      <td><a href="#keys" data-tab="keys" class="text-industrialLime">Product keys →</a></td><td>${edit ? btn('save-plan', 'Save', 'mt-btn--primary', `data-id="${pl.id}"`) : ''}</td></tr>`;
+  });
   return plate('Plans', 'Founder\'s Pass: new passes include every product ticked "Pass" and not hidden; pass holders pay $4.99 for "Pass" products released after their purchase. Monthly plans are paid 30 days at a time; members get a renewal email 3 days before the end.',
-    table(['Plan', 'Price $', 'On sale', 'Active', ''], rows));
+    table(['Plan', 'Price $', 'On sale', 'Active', ''], rows))
+    + plate('Software licences', 'Paid once. After Ziina confirms the payment, the buyer gets a product key by email and in My Tools. Switch on "Selling" when you\'re ready to sell.',
+      table(['Licence', 'Price $', 'On sale', '', ''], lrows));
+}
+
+// ---------------------------------------------------------------- Product keys (GRIT AI Office)
+const KEY_ST = { unused: 'Not used yet', active: 'In use', released: 'Free to move', revoked: 'Switched off' };
+function keysView() {
+  const all = S.data.licences || [], edit = can('manager');
+  const n = st => all.filter(k => k.status === st).length;
+  const q = S.ui.kq.toLowerCase();
+  const list = all.filter(k => (S.ui.kst === 'all' || k.status === S.ui.kst)
+    && (!q || [k.keyId, k.key, k.email, k.name, k.note, k.orderId, k.device?.name, k.lastDevice?.name].join(' ').toLowerCase().includes(q)));
+  const rows = list.slice(0, 600).map(k => {
+    const d = k.device || {};
+    const status = `${st(k.status === 'active' ? 'paid' : k.status === 'revoked' ? 'refunded' : 'pending', KEY_ST[k.status] || k.status)}${k.status === 'active' ? `<span class="block text-industrialSage">${esc(d.name || 'A computer')}${d.os ? ' · ' + esc(d.os) : ''}<br>Last seen ${when(d.lastSeen)}${d.app ? ' · v' + esc(d.app) : ''}</span>` : ''}`;
+    const acts = edit ? [
+      k.status === 'active' ? btn('lic', 'Free computer', '', `data-id="${k.keyId}" data-val="release"`) : '',
+      k.status === 'revoked' ? btn('lic', 'Switch on', '', `data-id="${k.keyId}" data-val="restore"`) : btn('lic', 'Switch off', '', `data-id="${k.keyId}" data-val="revoke"`),
+      btn('lic', 'Email key', '', `data-id="${k.keyId}" data-val="resend"`),
+    ].join('') : '';
+    return `<tr><td>${when(k.issuedAt)}</td><td><span class="font-mono text-softWhite">${esc(k.keyId)}</span>${btn('copy', 'Copy key', '', `data-text="${esc(k.key)}"`)}</td>
+      <td>${esc(k.edition)}${k.expires ? `<span class="block text-industrialSage">until ${esc(k.expires)}</span>` : ''}</td>
+      <td class="wrap">${esc(k.name || '')}<span class="block text-industrialSage">${esc(k.email || '—')}${k.orderId ? ' · ' + esc(k.orderId) : ''}</span>${k.note ? `<span class="block text-industrialSage">${esc(k.note)}</span>` : ''}</td>
+      <td>${status}</td><td class="text-right whitespace-nowrap">${acts}</td></tr>`;
+  });
+  const made = S.ui.made ? `<div class="mt-well p-3 mt-3 space-y-2"><span class="mt-label block">${S.ui.made.length} new key${S.ui.made.length === 1 ? '' : 's'}</span>${S.ui.made.map(k => `<div class="flex flex-wrap items-center gap-2"><code class="text-xs break-all text-softWhite/85">${esc(k.key)}</code>${btn('copy', 'Copy', '', `data-text="${esc(k.key)}"`)}</div>`).join('')}${S.ui.made.length > 1 ? btn('copy', 'Copy all', 'mt-btn--primary', `data-text="${esc(S.ui.made.map(k => k.key).join('\n'))}"`) : ''}</div>` : '';
+  const forms = edit ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    ${plate('Make keys', 'For beta testers, giveaways or someone who paid another way. Paid orders get their key automatically.', `<form id="lic-make" class="space-y-3">
+      <div class="grid grid-cols-3 gap-2"><label class="block"><span class="mt-label block mb-1">Type</span><select name="edition" class="mt-input !py-2 !text-sm"><option value="standard">Standard</option><option value="beta">Beta</option><option value="pro">Pro</option></select></label>
+        <label class="block"><span class="mt-label block mb-1">Works for (days)</span><input name="days" type="number" min="0" value="0" class="mt-input !py-2 !text-sm" title="0 = forever" /></label>
+        <label class="block"><span class="mt-label block mb-1">How many</span><input name="count" type="number" min="1" max="100" value="1" class="mt-input !py-2 !text-sm" /></label></div>
+      <div class="grid grid-cols-2 gap-2"><input name="name" placeholder="Name (optional)" class="mt-input !py-2 !text-sm" /><input name="email" type="email" placeholder="Email (optional)" class="mt-input !py-2 !text-sm" /></div>
+      <input name="note" placeholder="Note, e.g. beta testers December" class="mt-input !py-2 !text-sm" />
+      <label class="ad-check"><input type="checkbox" name="send" checked /> Email the key to them (one key with an email)</label>
+      <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Make keys</button></form>${made}`)}
+    ${plate('Add keys you already made', 'Paste keys or the whole issued-keys.csv from your Desktop. Keys you send out are also added the first time someone uses them.', `<form id="lic-import" class="space-y-3">
+      <textarea name="text" rows="5" class="mt-input !text-xs font-mono" placeholder="GRIT-XXXXX-XXXXX-…"></textarea>
+      <input name="note" placeholder="Note, e.g. beta batch 1" class="mt-input !py-2 !text-sm" />
+      <button type="submit" class="mt-btn mt-btn--sm">Add keys</button></form>`)}</div>` : '';
+  return head('Product keys', 'GRIT AI Office · one key, one computer', btn('reload', 'Refresh') + btn('xlsx-keys', 'Export to Excel', 'mt-btn--primary'))
+    + `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${[['All keys', all.length], ['In use', n('active')], ['Not used yet', n('unused') + n('released')], ['Switched off', n('revoked')]].map(([l, v]) => `<div class="mt-plate p-4 sm:p-5"><span class="mt-label block mb-2">${l}</span><b class="ad-kpi">${fmt(v)}</b></div>`).join('')}</div>`
+    + forms
+    + plate('Every key', 'Search by name, email, order, key or computer. "Free computer" lets the key move to a new computer; "Switch off" stops it at its next check (refunds switch keys off by themselves).', `<div class="flex flex-wrap items-center gap-2 mb-3">
+        <input id="ops-kq" data-input="kq" type="search" value="${esc(S.ui.kq)}" placeholder="Search keys" class="mt-input !py-2 !text-sm max-w-[260px]" />
+        ${seg('kst', S.ui.kst, [['all', 'All'], ['active', 'In use'], ['unused', 'Not used'], ['released', 'Free to move'], ['revoked', 'Switched off']])}</div>`
+      + table(['Made', 'Key', 'Type', 'For', 'Status', ''], rows, all.length ? 'No keys match.' : 'No keys yet. Paid orders, keys you make here and keys used for the first time appear here.'));
 }
 
 // ---------------------------------------------------------------- Marketing
@@ -405,7 +459,7 @@ function settingsView() {
         <button class="mt-btn mt-btn--sm mt-btn--primary" type="submit">Add</button></form>` : '<p class="text-xs text-industrialSage mt-3">Only the owner (@grittech.io) can change the team.</p>'}`);
 }
 
-const VIEW = { orders: ordersView, enquiries: enquiriesView, customers: customersView, support: supportView, products: productsView, marketing: marketingView, health: healthView, settings: settingsView };
+const VIEW = { orders: ordersView, enquiries: enquiriesView, customers: customersView, support: supportView, products: productsView, keys: keysView, marketing: marketingView, health: healthView, settings: settingsView };
 
 // ---------------------------------------------------------------- Excel
 async function excel(name, sheets) {
@@ -419,6 +473,8 @@ async function excel(name, sheets) {
 const xd = t => { const d = toD(t); return d ? { value: new Date(d.getTime() + 4 * 3600e3), type: Date, format: 'dd mmm yyyy hh:mm' } : null; };
 const xm = c => ({ value: (c || 0) / 100, format: '$#,##0.00' });
 const EXPORT = {
+  keys: () => excel('GRIT AI Office product keys', [{ sheet: 'Keys', cols: [18, 12, 10, 12, 22, 30, 18, 14, 24, 18, 30, 70], head: ['Made', 'Key ID', 'Type', 'Until', 'Name', 'Email', 'Order', 'Status', 'Computer', 'Last seen', 'Note', 'Product key'],
+    rows: (S.data.licences || []).map(k => [xd(k.issuedAt), k.keyId, k.edition, k.expires || null, k.name || null, k.email || null, k.orderId || null, KEY_ST[k.status] || k.status, k.device?.name || null, xd(k.device?.lastSeen), k.note || null, k.key]) }]),
   orders: () => excel('GRIT orders', [{ sheet: 'Orders', cols: [18, 18, 22, 30, 44, 10, 10, 11, 9, 9, 16], head: ['Date', 'Order', 'Name', 'Email', 'Items', 'Amount', 'Refunded', 'Status', 'Type', 'Test', 'Paid at'],
     rows: (S.data.orders || []).map(o => [xd(o.createdAt), o.id, o.name || null, o.email || null, (o.items || []).map(i => i.title).join(', '), xm(o.amount), o.refunded ? xm(o.refunded) : null, o.status, o.kind || 'store', o.test ? 'Yes' : 'No', xd(o.paidAt)]) }]),
   leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 18, 10, 60, 40], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Timeline', 'Status', 'Message', 'Notes'],
@@ -483,7 +539,7 @@ async function act(a, el) {
     return;
   }
   if (a === 'save-plan') {
-    const row = document.querySelector(`[data-plrow="${id}"]`), pl = PLANS.find(x => x.id === id);
+    const row = document.querySelector(`[data-plrow="${id}"]`), pl = PLANS.find(x => x.id === id) || LICENCES.find(x => x.id === id);
     const price = +row.querySelector('[data-f=price]').value, selling = row.querySelector('[data-f=selling]').checked;
     if (!(price >= 2)) { toast('Plans start at $2.'); return; }
     const data = { price, ...(pl.soon ? { live: selling } : { hidden: !selling }), updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
@@ -504,6 +560,18 @@ async function act(a, el) {
     try { const r = S.demo ? { files: [] } : await payApi(`/admin/file/${id}?key=${encodeURIComponent(el.dataset.key)}`, { method: 'DELETE' }); S.data.catalog[id] = { ...(S.data.catalog[id] || {}), files: r.files }; toast('File removed.'); render(); }
     catch (e) { toast(e.message); }
     return;
+  }
+  if (a === 'lic') {
+    const v = el.dataset.val, k = (S.data.licences || []).find(x => x.keyId === id);
+    if ((v === 'revoke' || v === 'release') && !confirmTwice(el, v === 'revoke' ? 'Confirm switch off' : 'Confirm free')) return;
+    let email;
+    if (v === 'resend') { email = prompt('Email the key to:', k?.email || ''); if (!email) return; }
+    el.disabled = true;
+    try {
+      if (!S.demo) await payApi('/admin/licence', { method: 'POST', body: { action: v, keyId: id, email } });
+      toast({ release: 'Freed. The key can be activated on another computer now.', revoke: 'Switched off. It stops working at its next check.', restore: 'Switched back on.', resend: `Key emailed to ${email}.` }[v]);
+      S.data.licences = await LOAD.licences().catch(() => S.data.licences); return render();
+    } catch (e) { toast(e.message); el.disabled = false; return; }
   }
   if (a === 'check-links') return checkLinks();
   if (a === 'mode') {
@@ -579,6 +647,19 @@ export function initOps({ user, role, toast: _t, demo = false }) {
       } catch (err) { out.textContent = err.message; }
       b.disabled = false;
     }
+    if (f.id === 'lic-make' || f.id === 'lic-import') {
+      const b = f.querySelector('[type=submit]'); b.disabled = true;
+      try {
+        const body = f.id === 'lic-make'
+          ? { action: 'make', edition: f.elements.edition.value, days: f.elements.days.value, count: f.elements.count.value, name: f.elements.name.value, email: f.elements.email.value, note: f.elements.note.value, send: f.elements.send.checked }
+          : { action: 'import', text: f.elements.text.value, note: f.elements.note.value };
+        const r = S.demo ? { keys: [] } : await payApi('/admin/licence', { method: 'POST', body });
+        if (f.id === 'lic-make') { S.ui.made = r.keys; toast(`${r.keys.length} key${r.keys.length === 1 ? '' : 's'} made${body.email && body.send && r.keys.length === 1 ? ` and emailed to ${body.email}` : ''}.`); }
+        else toast(`${r.added} added${r.known ? `, ${r.known} already here` : ''}${r.bad ? `, ${r.bad} not valid` : ''}.`);
+        S.data.licences = await LOAD.licences().catch(() => S.data.licences); render();
+      } catch (err) { toast(err.message); b.disabled = false; }
+      return;
+    }
     if (f.id === 'team-form') {
       const email = f.elements.email.value.trim().toLowerCase(), data = { role: f.elements.role.value, name: f.elements.name.value.trim(), addedAt: serverTimestamp(), addedBy: S.user?.email || '' };
       if (/@grittech\.io$/.test(email)) { toast('@grittech.io accounts are already owners.'); return; }
@@ -634,6 +715,11 @@ const DEMO = (() => {
     catalog: () => ({ 'grit-ui-bundle': { files: [{ key: 'products/grit-ui-bundle/grit-ui-bundle-v1.zip', name: 'grit-ui-bundle-v1.zip', size: '48.2 MB' }] }, 'ember-restaurant': { salePrice: 7.99, files: [{ key: 'k', name: 'ember-salt-theme.zip', size: '12.4 MB' }] } }),
     config: () => ({ alerts: { newOrder: true, daily: true, weekly: true }, payments: { live: false } }),
     team: () => [{ id: 'sales@example.com', name: 'Sales helper', role: 'sales', addedAt: ago(3) }],
+    licences: () => [
+      { keyId: '8872CDE7', key: 'GRIT-04102-0AR06-S8GWP-DEMO1', edition: 'Standard', status: 'active', email: 'sara@example.com', name: 'Sara Khan', orderId: 'G261210-7QX2M4KD', issuedAt: ago(1), device: { name: 'Sara’s MacBook Air', os: 'macOS 15', app: '0.9.3', lastSeen: ago(0.1) } },
+      { keyId: '2DEC9982', key: 'GRIT-04102-0AR06-S2VV4-DEMO2', edition: 'Beta', expires: '2027-03-11', status: 'unused', note: 'beta testers', issuedAt: ago(2) },
+      { keyId: 'F8781946', key: 'GRIT-041G2-0AR00-0FGY0-DEMO3', edition: 'Standard', status: 'revoked', email: 'refund@example.com', name: 'Omar Ali', orderId: 'G261208-AB12CD34', issuedAt: ago(4) },
+    ],
     member: n => n === 'purchases' ? [{ title: 'GRIT UI Bundle', price: 19, purchasedAt: ago(3) }] : n === 'downloads' ? [{ file: 'grit-ui-bundle-v1.zip', downloadedAt: ago(2) }] : [],
   };
 })();

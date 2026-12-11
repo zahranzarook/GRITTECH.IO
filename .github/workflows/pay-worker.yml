@@ -6,6 +6,8 @@
 #   ZIINA_API_KEY             Ziina API key (Ziina dashboard -> Developers)
 #   BREVO_API_KEY            Brevo v3 API key (Brevo -> SSO & API keys). Optional: marketing sync is skipped without it
 #   FIREBASE_SERVICE_ACCOUNT  already there (used for hosting); needs the "Cloud Datastore User" role in Google Cloud IAM
+#   LICENCE_SIGNING_KEY       GRIT AI Office signing key: the "private_key" value (64 characters) from signing-key.json.
+#                             Optional: without it, product keys can't be made or activated.
 # Skips quietly until CLOUDFLARE_API_TOKEN is added.
 name: Deploy payments server
 on:
@@ -47,6 +49,7 @@ jobs:
           ZIINA_API_KEY: ${{ secrets.ZIINA_API_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          LICENCE_SIGNING_KEY: ${{ secrets.LICENCE_SIGNING_KEY }}
         run: |
           set -e
           WEBHOOK_SECRET=$(openssl rand -hex 32)
@@ -60,6 +63,7 @@ jobs:
           node -e '
             const s = { ZIINA_API_KEY: process.env.ZIINA_API_KEY, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT, DOWNLOAD_SECRET: process.argv[1] };
             if (process.env.BREVO_API_KEY) s.BREVO_API_KEY = process.env.BREVO_API_KEY;
+            if (process.env.LICENCE_SIGNING_KEY) s.LICENCE_SIGNING_KEY = process.env.LICENCE_SIGNING_KEY.trim();
             if (process.argv[2]) s.ZIINA_WEBHOOK_SECRET = process.argv[2];
             require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(s));' "$DOWNLOAD_SECRET" "$WEBHOOK_SECRET"
           npx wrangler secret bulk /tmp/secrets.json

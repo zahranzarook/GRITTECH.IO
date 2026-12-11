@@ -21,7 +21,7 @@
 //     A cycle counts unique products: downloading again is free. Unused unlocks don't roll over.
 //     Unlocked products stay available while the membership is paid; they are not owned after it ends.
 //   Monthly plans are paid 30 days at a time. Paying again before the end adds 30 days.
-import { PRODUCTS, STORE, PLANS, COURSES } from '../../../src/data.js';
+import { PRODUCTS, STORE, PLANS, COURSES, LICENCES } from '../../../src/data.js';
 import { getDoc, listDocs, query } from './google.js';
 
 export const DAY = 864e5;
@@ -62,6 +62,10 @@ export async function catalog(env) {
     const o = over[pl.id] || {};
     map[pl.id] = { ...pl, kind: pl.kind, category: pl.area === 'market' ? 'Founder\'s Pass' : pl.area === 'academy' ? 'Academy membership' : 'Tool subscription',
       price: o.price ?? pl.price, regular: o.price ?? pl.price, hidden: !!o.hidden || (!!pl.soon && !o.live), files: [] };
+  }
+  for (const l of LICENCES) {
+    const o = over[l.id] || {};
+    map[l.id] = { ...l, kind: 'licence', category: 'Software licence', price: o.price ?? l.price, regular: o.price ?? l.price, hidden: !!o.hidden || (!!l.soon && !o.live), files: [] };
   }
   for (const c of COURSES) {
     const o = over[c.id] || {};

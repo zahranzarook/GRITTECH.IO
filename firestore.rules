@@ -155,6 +155,8 @@ service cloud.firestore {
 
     // Orders: written only by the payments server. Staff read them.
     match /orders/{id} { allow read: if staff(['manager', 'sales', 'support']); allow write: if false; }
+    // GRIT AI Office product keys: written only by the payments server, read by GRIT staff in Admin.
+    match /licences/{id} { allow read: if staff(['manager', 'sales', 'support']); allow write: if false; }
 
     // Founder's Pass and monthly plans, one doc per member and plan ({uid}__{plan}). Server-written only.
     match /memberships/{id} { allow read: if (request.auth != null && resource.data.uid == request.auth.uid) || staff(['manager', 'sales', 'support']); allow write: if false; }
