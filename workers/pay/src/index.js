@@ -173,6 +173,31 @@ const keyLines = k => [
   'One key works on one computer. Moving to a new computer? Press "Release this computer" in Settings › Product key on the old one first.',
   `Need the app? Download it for Mac or Windows: <a href="${DOWNLOADS}" style="color:#A6FF4D">${DOWNLOADS.replace('https://', '')}</a>`,
 ];
+async function sendTrialEmail(env, k) {
+  return sendEmail(env, { to: k.email, name: k.name || '', subject: 'Your GRIT AI Office free trial key', html: emailHtml({
+    title: 'Your free trial key', lines: [`Hi${k.name ? ' ' + esc(k.name.split(' ')[0]) : ''}, here's your free trial key for GRIT AI Office.`,
+      `<span style="font-family:Menlo,Consolas,monospace;font-size:13px;word-break:break-all;color:#E9ECE7">${esc(k.key)}</span>`,
+      'Open GRIT AI Office, paste the key and press Start my free trial. Your computer needs to be online for that moment only; after that everything runs on your computer.',
+      'The trial lasts 7 days from the moment you activate it. One free trial per computer.',
+      `You'll always find this key in your account: <a href="${SITE_DOWNLOADS}" style="color:#A6FF4D">My Account › My Downloads</a>.`],
+    button: 'Download GRIT AI Office', url: DOWNLOADS }) });
+}
+const SITE_DOWNLOADS = 'https://grittech.io/account/?tab=downloads';
+
+// /licence/trial-key (signed-in, verified): GET shows this account's free trial key if it has one;
+// POST makes it the first time (and emails it), then returns the same key every time.
+async function myTrialKey(req, env) {
+  const [user, denied] = await verifiedUser(req, env);
+  if (denied) return denied;
+  if (req.method === 'GET') {
+    const have = await getDoc(env, `trials/${user.uid}`);
+    const rec = have?.keyId && await getDoc(env, licence.docPath(have.keyId));
+    return json(req, rec ? { ...licence.trialView(rec), downloads: DOWNLOADS } : { none: true, downloads: DOWNLOADS });
+  }
+  const { rec, fresh } = await licence.trialKey(env, user, { sendTrialEmail });
+  return json(req, { ...licence.trialView(rec), fresh, downloads: DOWNLOADS });
+}
+
 async function sendKeyEmail(env, k) {
   return sendEmail(env, { to: k.email, name: k.name || '', subject: 'Your GRIT AI Office product key', html: emailHtml({
     title: 'Your product key', lines: [`Hi${k.name ? ' ' + esc(k.name.split(' ')[0]) : ''}, here's your key for GRIT AI Office.`, ...keyLines(k)], button: 'Download GRIT AI Office', url: DOWNLOADS }) });
@@ -666,6 +691,7 @@ export default {
         const c = (await catalog(env))['grit-ai-office'] || {};
         return json(req, { id: 'grit-ai-office', title: c.title || 'GRIT AI Office', price: c.price, selling: !!c.title && !c.hidden });
       }
+      if (path === '/licence/trial-key' && (req.method === 'GET' || req.method === 'POST')) return await myTrialKey(req, env);
       const lm = path.match(/^\/licence\/(activate|check|release)$/);
       if (lm && req.method === 'POST') {
         const r = await licence[lm[1]](env, await req.json().catch(() => ({})));

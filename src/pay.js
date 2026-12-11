@@ -10,7 +10,7 @@ const PENDING = 'grit-checkout-pending';
 const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* */ } };
 
-async function currentUser() {
+export async function currentUser() {
   const { auth } = await import('./firebase.js');
   if (!auth) return null;
   await auth.authStateReady();

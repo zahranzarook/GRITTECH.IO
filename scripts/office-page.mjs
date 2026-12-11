@@ -181,6 +181,36 @@ export function officeBody({ esc, ico }) {
       </div>
     </section>
 
+    <section id="trial" class="ofc-launch" data-office-trial>
+      <div class="ofc-launch__inner mt-plate">
+        <div class="ofc-launch__copy">
+          <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Free for 7 days</span>
+          <h2 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Try the whole office.<br><span class="text-industrialLime">Free for a week.</span></h2>
+          <p class="text-softWhite/75 text-lg">Download GRIT AI Office for Mac or Windows and use everything for 7 days. Your free trial key appears right here, and we email you a copy.</p>
+          <ul class="ofc-perks">
+            <li><svg class="ico text-industrialLime shrink-0" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><b class="text-softWhite">No card needed.</b> <span class="text-softWhite/70">Just a free GRIT account.</span></span></li>
+            <li><svg class="ico text-industrialLime shrink-0" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><b class="text-softWhite">Online once.</b> <span class="text-softWhite/70">Paste the key when the app first opens. After that it runs on your computer.</span></span></li>
+          </ul>
+        </div>
+        <div class="ofc-form mt-well" data-trial-box>
+          <span class="mt-label text-industrialLime block">GRIT AI Office · Free trial</span>
+          <div data-trial-start class="space-y-3">
+            <p class="text-sm text-softWhite/70">Mac (Apple chip or Intel) and Windows 10 or 11.</p>
+            <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-go>Download free trial →</button>
+            <p class="text-xs text-industrialSage">You'll sign in or create a free account first. One free trial per computer.</p>
+          </div>
+          <div data-trial-key hidden class="space-y-3">
+            <p class="text-sm text-softWhite/80">Your download has started in a new tab. Pick your Mac or Windows file there.</p>
+            <span class="mt-label block">Your free trial key</span>
+            <div class="mt-well p-3 font-mono text-xs text-softWhite break-all" data-trial-text></div>
+            <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-copy>Copy my key</button>
+            <p class="text-xs text-industrialSage" data-trial-note>Open GRIT AI Office, paste the key and press Start my free trial. We've emailed you a copy, and it's always in My Account › My Downloads.</p>
+            <a class="mt-btn mt-btn--sm" data-trial-dl target="_blank" rel="noopener" href="https://github.com/zahranzarook/grit-ai-office-releases/releases/latest">Open the downloads again</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="buy" class="ofc-launch" data-office-buy hidden>
       <div class="ofc-launch__inner mt-plate">
         <div class="ofc-launch__copy">

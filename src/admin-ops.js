@@ -314,9 +314,10 @@ function keysView() {
       k.status === 'active' ? btn('lic', 'Free computer', '', `data-id="${k.keyId}" data-val="release"`) : '',
       k.status === 'revoked' ? btn('lic', 'Switch on', '', `data-id="${k.keyId}" data-val="restore"`) : btn('lic', 'Switch off', '', `data-id="${k.keyId}" data-val="revoke"`),
       btn('lic', 'Email key', '', `data-id="${k.keyId}" data-val="resend"`),
+      k.edition === 'Trial' && (k.device?.id || k.lastDevice?.id) ? btn('lic', 'Allow another trial', '', `data-id="${k.keyId}" data-val="trial-reset"`) : '',
     ].join('') : '';
     return `<tr><td>${when(k.issuedAt)}</td><td><span class="font-mono text-softWhite">${esc(k.keyId)}</span>${btn('copy', 'Copy key', '', `data-text="${esc(k.key)}"`)}</td>
-      <td>${esc(k.edition)}${k.expires ? `<span class="block text-industrialSage">until ${esc(k.expires)}</span>` : ''}</td>
+      <td>${esc(k.edition)}${k.expires ? `<span class="block text-industrialSage">until ${esc(k.expires)}</span>` : ''}${k.edition === 'Trial' && k.trialStart ? `<span class="block text-industrialSage">trial from ${when(k.trialStart)}</span>` : ''}</td>
       <td class="wrap">${esc(k.name || '')}<span class="block text-industrialSage">${esc(k.email || '—')}${k.orderId ? ' · ' + esc(k.orderId) : ''}</span>${k.note ? `<span class="block text-industrialSage">${esc(k.note)}</span>` : ''}</td>
       <td>${status}</td><td class="text-right whitespace-nowrap">${acts}</td></tr>`;
   });
@@ -563,13 +564,13 @@ async function act(a, el) {
   }
   if (a === 'lic') {
     const v = el.dataset.val, k = (S.data.licences || []).find(x => x.keyId === id);
-    if ((v === 'revoke' || v === 'release') && !confirmTwice(el, v === 'revoke' ? 'Confirm switch off' : 'Confirm free')) return;
+    if ((v === 'revoke' || v === 'release' || v === 'trial-reset') && !confirmTwice(el, v === 'revoke' ? 'Confirm switch off' : v === 'trial-reset' ? 'Confirm: allow another trial' : 'Confirm free')) return;
     let email;
     if (v === 'resend') { email = prompt('Email the key to:', k?.email || ''); if (!email) return; }
     el.disabled = true;
     try {
       if (!S.demo) await payApi('/admin/licence', { method: 'POST', body: { action: v, keyId: id, email } });
-      toast({ release: 'Freed. The key can be activated on another computer now.', revoke: 'Switched off. It stops working at its next check.', restore: 'Switched back on.', resend: `Key emailed to ${email}.` }[v]);
+      toast({ release: 'Freed. The key can be activated on another computer now.', revoke: 'Switched off. It stops working at its next check.', restore: 'Switched back on.', resend: `Key emailed to ${email}.`, 'trial-reset': 'That computer can start a free trial again with a new account\'s key.' }[v]);
       S.data.licences = await LOAD.licences().catch(() => S.data.licences); return render();
     } catch (e) { toast(e.message); el.disabled = false; return; }
   }

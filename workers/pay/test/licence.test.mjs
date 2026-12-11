@@ -108,3 +108,47 @@ test('ended beta keys and refunds stop working', async () => {
   assert.equal(r.status, 200);
   assert.equal((await call('/licence/check', { body: { key: rec.key, device: dev('f') } })).code, 'revoked');
 });
+
+test('free trial key: one per account, emailed once, 7 days from activation, one trial per computer', async () => {
+  assert.equal((await call('/licence/trial-key', { user: 'ana' })).none, true);  // GET: nothing made until asked
+  const a = await call('/licence/trial-key', { user: 'ana', body: {} });
+  assert.equal(a.status, 200); assert.match(a.key, /^GRIT-/); assert.equal(a.fresh, true); assert.equal(a.days, 7); assert.equal(a.started, '');
+  assert.equal(emails.filter(e => /free trial key/.test(e.subject)).length, 1);
+  const again = await call('/licence/trial-key', { user: 'ana', body: {} });
+  assert.equal(again.key, a.key); assert.equal(again.fresh, false);
+  assert.equal((await call('/licence/trial-key', { user: 'ana' })).key, a.key);
+  assert.equal(emails.filter(e => /free trial key/.test(e.subject)).length, 1);  // not emailed twice
+  assert.equal((await call('/licence/trial-key', { user: 'bob-unverified', body: {} })).status, 403);  // verified accounts only
+  assert.equal((await call('/licence/trial-key')).status, 401);
+  assert.equal((await L.parseKey(env, a.key)).edition, 'Trial');
+
+  const mac = dev('a', 'Ana MacBook');
+  const r = await call('/licence/activate', { body: { key: a.key, device: mac, app: '0.9.4' } });
+  assert.equal(r.status, 200, JSON.stringify(r)); assert.equal(r.edition, 'Trial');
+  const act = JSON.parse(Buffer.from(r.activation.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString());
+  assert.equal(act.t, new Date().toISOString().slice(0, 10)); assert.equal(act.n, 7);
+  assert.ok(new Date(act.u) - Date.now() > 7 * 864e5);  // works offline until the trial ends
+  assert.equal((await call('/licence/trial-key', { user: 'ana' })).started, act.t);
+  // same computer again (reinstall): same trial, same start
+  const re = await call('/licence/activate', { body: { key: a.key, device: mac } });
+  assert.equal(re.status, 200);
+  // a second account on the same computer: refused
+  const b = await call('/licence/trial-key', { user: 'bob', body: {} });
+  const second = await call('/licence/activate', { body: { key: b.key, device: mac } });
+  assert.equal(second.status, 403); assert.equal(second.code, 'trial_used');
+  // ... but fine on bob's own computer
+  assert.equal((await call('/licence/activate', { body: { key: b.key, device: dev('c', 'Bob PC') } })).status, 200);
+  // Admin can let a computer start a trial again (repairs)
+  assert.equal((await admin({ action: 'trial-reset', keyId: a.keyId })).ok, true);
+  const c = await call('/licence/trial-key', { user: 'cy', body: {} });
+  assert.equal((await call('/licence/activate', { body: { key: c.key, device: mac } })).status, 200);
+  // after 7 days the trial key stops activating
+  const rec = await fs.getDoc(env, `licences/${b.keyId}`);
+  fs.put(`licences/${b.keyId}`, { ...rec, trialStart: new Date(Date.now() - 8 * 864e5) });
+  const over = await call('/licence/check', { body: { key: b.key, device: dev('c', 'Bob PC') } });
+  assert.equal(over.status, 403); assert.equal(over.code, 'trial_over');
+  // a paid key still works on a computer that used its trial
+  const paid = await buyOffice('ana');
+  const pk = (await fs.getDoc(env, `licences/${paid.licenceKeys[0]}`)).key;
+  assert.equal((await call('/licence/activate', { body: { key: pk, device: mac } })).status, 200);
+});
