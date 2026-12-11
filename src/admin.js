@@ -88,7 +88,7 @@ function render() {
   trend(cur);
 
   const countries = toCountries(a.zones);
-  bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors');
+  bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors', Infinity);
   bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views');
   bars('sources', a.sources, s => s === 'direct' ? 'Direct / typed in' : s, 'visitors');
   bars('devices', a.devices, d => d[0].toUpperCase() + d.slice(1), 'visitors');
@@ -102,15 +102,15 @@ function render() {
 
 const empty = m => `<p class="mt-well px-4 py-6 text-center text-sm text-industrialSage">${m}</p>`;
 
-function bars(id, obj, label, unit) {
+function bars(id, obj, label, unit, limit = 8) {
   const rows = Object.entries(obj).sort((x, y) => y[1] - x[1]);
   const total = rows.reduce((s, r) => s + r[1], 0);
   if (!total) { $(id).innerHTML = empty('No data in this period yet.'); return; }
-  const top = rows.slice(0, 8), rest = rows.slice(8).reduce((s, r) => s + r[1], 0);
+  const top = rows.slice(0, limit), rest = rows.slice(limit).reduce((s, r) => s + r[1], 0);
   if (rest) top.push(['__other', rest]);
   const max = top[0][1];
   $(id).innerHTML = `<ul class="ad-bars">${top.map(([k, n]) => {
-    const name = k === '__other' ? `Other (${rows.length - 8})` : label(k);
+    const name = k === '__other' ? `Other (${rows.length - limit})` : label(k);
     const pct = Math.round(n / total * 100);
     return `<li tabindex="0" data-tip="${esc(name)}|${fmt(n)} ${unit} · ${pct}%"><span class="ad-bars__name">${esc(name)}</span><span class="ad-bars__track"><i style="width:${Math.max(2, n / max * 100)}%"></i></span><b>${fmt(n)}</b></li>`;
   }).join('')}</ul>`;
