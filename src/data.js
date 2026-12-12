@@ -320,10 +320,14 @@ export const PLANS = [
 
 // Software licences: one payment, a product key by email (made by workers/pay/src/licence.js).
 // soon: true = not sold until "Selling" is switched on in Admin → Products (catalog/{id}.live); the price is set there too.
+// Two licences after the free trial: Standard (the whole office) and Developer (adds developer mode, so your own AI agent can change the office).
 export const LICENCES = [
-  { id: 'grit-ai-office', kind: 'licence', area: 'tools', title: 'GRIT AI Office', price: 49, edition: 'standard', maxMajor: 1, soon: true,
+  { id: 'grit-ai-office', kind: 'licence', area: 'tools', title: 'GRIT AI Office', plan: 'Standard', price: 39.99, edition: 'standard', maxMajor: 1, soon: true,
     line: 'Your own AI office on your computer. One payment, one product key.',
-    points: ['The full office: departments, teams and every agent', 'Idea to finished video, on your computer', 'Developer mode: connect your own AI coding agent', 'Free updates for every 1.x version', 'One key for one computer (move it any time)'] },
+    points: ['The full office: departments, teams and every agent', 'Idea to finished video, on your computer', 'Free updates for every 1.x version', 'One key for one computer (move it any time)'] },
+  { id: 'grit-ai-office-developer', kind: 'licence', area: 'tools', title: 'GRIT AI Office Developer', plan: 'Developer', price: 149.99, edition: 'developer', maxMajor: 1, soon: true,
+    line: 'Everything in Standard, plus developer mode: your own AI coding agent can change the office.',
+    points: ['Everything in Standard', 'Developer mode: connect your own AI coding agent', 'Your office\'s code to change, on your computer', 'Free updates for every 1.x version', 'One key for one computer (move it any time)'] },
 ];
 
 // Paid Academy courses (one payment, lifetime access). Empty until the first course launches.

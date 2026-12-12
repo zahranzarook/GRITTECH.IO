@@ -24,8 +24,8 @@ const call = (path, { user, body } = {}) => worker.fetch(new Request('https://pa
   body: body ? JSON.stringify(body) : undefined }), env).then(async r => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
 const admin = body => worker.fetch(new Request('https://pay.grittech.io/admin/licence', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer boss|hello@grittech.io' }, body: JSON.stringify(body) }), env).then(async r => ({ status: r.status, ...(await r.json()) }));
 const dev = (id, name) => ({ id: id.repeat(16).slice(0, 32), name, os: 'macOS' });
-async function buyOffice(user) {
-  const r = await call('/checkout', { user, body: { items: ['grit-ai-office'] } });
+async function buyOffice(user, id = 'grit-ai-office') {
+  const r = await call('/checkout', { user, body: { items: [id] } });
   assert.ok(r.order, JSON.stringify(r));
   const o = await fs.getDoc(env, `orders/${r.order}`);
   intents.get(o.intentId).status = 'completed';
@@ -151,4 +151,94 @@ test('free trial key: one per account, emailed once, 7 days from activation, one
   const paid = await buyOffice('ana');
   const pk = (await fs.getDoc(env, `licences/${paid.licenceKeys[0]}`)).key;
   assert.equal((await call('/licence/activate', { body: { key: pk, device: mac } })).status, 200);
+});
+
+// ---------------------------------------------------------------- Standard and Developer licences
+const zipStore = new Map(); const ghCalls = [];
+const srcEnv = { ...env, OFFICE_SOURCE_TOKEN: 'ro-token', FILES: {
+  get: async k => zipStore.has(k) ? { body: zipStore.get(k), size: zipStore.get(k).byteLength } : null,
+  put: async (k, v) => { zipStore.set(k, v); },
+} };
+const source = body => worker.fetch(new Request('https://pay.grittech.io/licence/source', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), srcEnv);
+
+test('the offer lists Standard and Developer; old apps still read the Standard price at the top', async () => {
+  let o = await call('/licence/offer');
+  assert.equal(o.selling, true); assert.equal(o.price, 59); assert.equal(o.id, 'grit-ai-office');
+  assert.deepEqual(o.options.map(x => [x.id, x.edition, x.selling]), [['grit-ai-office', 'Standard', true], ['grit-ai-office-developer', 'Developer', false]]);
+  fs.put('catalog/grit-ai-office-developer', { live: true, price: 149.99 }); clearCatalog();
+  o = await call('/licence/offer');
+  assert.deepEqual(o.options.map(x => [x.edition, x.price, x.selling]), [['Standard', 59, true], ['Developer', 149.99, true]]);
+  fs.put('catalog/grit-ai-office', { live: false }); clearCatalog();
+  o = await call('/licence/offer');
+  assert.equal(o.selling, false, 'old apps see nothing on sale when Standard is off');
+  assert.equal(o.options[1].selling, true);
+});
+
+test('the default prices are $39.99 and $149.99', async () => {
+  fs.put('catalog/grit-ai-office', { live: true }); fs.put('catalog/grit-ai-office-developer', { live: true }); clearCatalog();
+  const o = await call('/licence/offer');
+  assert.deepEqual(o.options.map(x => x.price), [39.99, 149.99]);
+});
+
+test('buying Developer makes a Developer key, in My Tools, and a refund switches it off', async () => {
+  fs.put('catalog/grit-ai-office-developer', { live: true, price: 149.99 }); clearCatalog();
+  const order = await buyOffice('ana', 'grit-ai-office-developer');
+  assert.equal(order.amount, 14999);
+  const rec = await fs.getDoc(env, `licences/${order.licenceKeys[0]}`);
+  assert.equal(rec.edition, 'Developer');
+  assert.equal((await L.parseKey(env, rec.key)).editionId, 3, 'the app reads edition 3 as Developer');
+  const tool = await fs.getDoc(env, 'users/ana/tools/grit-ai-office-developer');
+  assert.equal(tool.licenceKey, rec.key); assert.equal(tool.name, 'GRIT AI Office Developer'); assert.match(tool.plan, /Developer/);
+  assert.match(emails[0].htmlContent, /Developer/);
+  await worker.fetch(new Request('https://pay.grittech.io/admin/refund', { method: 'POST', headers: { authorization: 'Bearer boss|hello@grittech.io' }, body: JSON.stringify({ order: order.id }) }), env);
+  assert.equal((await fs.getDoc(env, 'users/ana/tools/grit-ai-office-developer')).status, 'Refunded');
+  assert.equal((await fs.getDoc(env, `licences/${rec.keyId}`)).status, 'revoked');
+});
+
+test('Admin can make Developer keys; old Pro keys read as Developer', async () => {
+  const { key } = (await admin({ action: 'make', edition: 'developer' })).keys[0];
+  assert.equal((await L.parseKey(env, key)).edition, 'Developer');
+  assert.equal((await L.parseKey(env, (await L.makeKey(env, { edition: 'pro' })).key)).edition, 'Developer');
+});
+
+test('the readable code: only for a Developer key active on this computer', async () => {
+  zipStore.clear(); ghCalls.length = 0;
+  const zip = new TextEncoder().encode('PK-fake-zip').buffer;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    url = String(url);
+    if (url.startsWith('https://api.github.com/repos/zahranzarook/GRIT-AI-Office/releases/tags/')) {
+      ghCalls.push(['release', init.headers?.authorization]);
+      return url.endsWith('/v0.9.7') ? new Response(JSON.stringify({ assets: [{ name: 'GRIT-AI-Office-0.9.7-developer-source.zip', size: 11, url: 'https://api.github.com/repos/x/releases/assets/1' }] })) : new Response('{}', { status: 404 });
+    }
+    if (url === 'https://api.github.com/repos/x/releases/assets/1') { ghCalls.push(['asset', init.headers?.authorization]); return new Response(null, { status: 302, headers: { location: 'https://objects.example/zip?sig=1' } }); }
+    if (url.startsWith('https://objects.example/')) { ghCalls.push(['file', init.headers?.authorization]); return new Response(zip); }
+    return real(url, init);
+  };
+  try {
+    const std = (await admin({ action: 'make', edition: 'standard' })).keys[0].key;
+    const devKey = (await admin({ action: 'make', edition: 'developer' })).keys[0].key;
+    await call('/licence/activate', { body: { key: std, device: dev('1') } });
+    let r = await source({ key: std, device: dev('1'), app: '0.9.7' });
+    assert.equal(r.status, 403); assert.equal((await r.json()).code, 'not_developer');
+    r = await source({ key: devKey, device: dev('2'), app: '0.9.7' });
+    assert.equal(r.status, 409, 'not activated yet');
+    await call('/licence/activate', { body: { key: devKey, device: dev('2') } });
+    r = await source({ key: devKey, device: dev('3'), app: '0.9.7' });
+    assert.equal(r.status, 409, 'another computer');
+    r = await source({ key: devKey, device: dev('2'), app: '../x' });
+    assert.equal(r.status, 400);
+    r = await source({ key: devKey, device: dev('2'), app: '0.9.7' });
+    assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'application/zip');
+    assert.equal(new TextDecoder().decode(await r.arrayBuffer()), 'PK-fake-zip');
+    assert.deepEqual(ghCalls, [['release', 'Bearer ro-token'], ['asset', 'Bearer ro-token'], ['file', undefined]], 'the token never goes to the storage link');
+    assert.ok(zipStore.has('_office/source/0.9.7.zip'));
+    r = await source({ key: devKey, device: dev('2'), app: '0.9.7' });
+    assert.equal(r.status, 200); assert.equal(ghCalls.length, 3, 'served from the files bucket the second time');
+    r = await source({ key: devKey, device: dev('2'), app: '0.9.8' });
+    assert.equal(r.status, 503); assert.equal((await r.json()).code, 'unavailable');
+    const { keyId } = await L.parseKey(env, devKey);
+    await admin({ action: 'revoke', keyId, reason: 'test' });
+    assert.equal((await source({ key: devKey, device: dev('2'), app: '0.9.7' })).status, 403);
+  } finally { globalThis.fetch = real; }
 });

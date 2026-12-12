@@ -24,7 +24,7 @@
 //   POST /admin/licence              GRIT AI Office product keys: make, import, release, switch off/on, note, resend (owner, manager)
 //   POST /licence/activate|check|release   the GRIT AI Office app: one key = one computer (src/licence.js)
 //   cron                             daily / weekly summary email
-import { PRODUCTS, STORE, PLANS } from '../../../src/data.js';
+import { PRODUCTS, STORE, PLANS, LICENCES } from '../../../src/data.js';
 import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, verifyEmailLink, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
@@ -127,7 +127,7 @@ async function fulfil(env, order, intent) {
       const rec = await licence.issue(env, { edition: L.edition || 'standard', maxMajor: L.maxMajor || 1, source: order.kind === 'grant' ? 'grant' : 'purchase',
         orderId: order.id, uid: order.uid || '', email: order.email || '', name: order.name || '' });
       keys.push(rec);
-      if (order.uid) await setDoc(env, `users/${order.uid}/tools/${it.id}`, { name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Active',
+      if (order.uid) await setDoc(env, `users/${order.uid}/tools/${it.id}`, { name: L.title || 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Active',
         plan: `Desktop licence · ${rec.edition}`, version: 'Latest', devices: [0, 1], licenceKey: rec.key, keyId: rec.keyId, orderId: order.id, purchasedAt: now }, { merge: true });
     } catch (e) { console.error('licence issue failed', order.id, e.message); await notify(env, `Product key not made for order ${order.id}`, { Order: order.id, Error: e.message }).catch(() => {}); }
   }
@@ -226,6 +226,60 @@ async function releaseFromPage() {
     }
     return { tag, source: 'page', assets };
   } catch (e) { console.warn('github page failed', e.message); return null; }
+}
+
+// GET /licence/offer: the GRIT AI Office licences on sale. The top-level fields are the Standard licence
+// (what app 0.9.6 and older read); options lists Standard and Developer for the app's buy screen and the site.
+async function officeOffer(env) {
+  const cat = await catalog(env);
+  const options = LICENCES.filter(l => l.id.startsWith('grit-ai-office')).map(l => {
+    const c = cat[l.id] || {};
+    return { id: l.id, edition: l.plan || 'Standard', title: c.title || l.title, price: c.price, selling: !!c.title && !c.hidden && c.price > 0 };
+  });
+  const std = options.find(o => o.id === 'grit-ai-office') || {};
+  return { id: 'grit-ai-office', title: std.title || 'GRIT AI Office', price: std.price, selling: !!std.selling, options };
+}
+
+// POST /licence/source: the readable code of the app version the computer runs, for a Developer key active on it.
+// The installers ship the office as machine code; Developer mode needs the code your own AI agent can change.
+// It is the private release asset GRIT-AI-Office-<version>-developer-source.zip on zahranzarook/GRIT-AI-Office
+// (built by that repo's CI), kept in the private files bucket at _office/source/<version>.zip after the first fetch.
+// A zip put there by hand is served too. Needs the secret OFFICE_SOURCE_TOKEN (read-only access to that repo).
+const SOURCE_REPO = 'zahranzarook/GRIT-AI-Office';
+const SOURCE_LIMIT = 50 * 1024 * 1024;
+async function officeSource(req, env) {
+  const ok = await licence.sourceAllowed(env, await req.json().catch(() => ({})));
+  if (ok.error) return json(req, { error: ok.error, code: ok.code }, ok.status);
+  const key = `_office/source/${ok.version}.zip`;
+  let obj = await env.FILES?.get(key).catch(() => null);
+  if (!obj) {
+    const zip = await sourceFromGitHub(env, ok.version);
+    if (!zip) return json(req, { error: 'Your code isn\'t ready to download yet. Please try again later or contact hello@grittech.io.', code: 'unavailable' }, 503);
+    await env.FILES?.put(key, zip, { httpMetadata: { contentType: 'application/zip' } }).catch(e => console.warn('source not saved', e.message));
+    obj = { body: zip, size: zip.byteLength };
+  }
+  console.log('developer source sent', ok.keyId, ok.version);
+  return new Response(obj.body, { status: 200, headers: { 'content-type': 'application/zip', 'content-length': String(obj.size), 'cache-control': 'no-store',
+    'content-disposition': `attachment; filename="GRIT-AI-Office-${ok.version}-developer-source.zip"`, ...cors(req) } });
+}
+async function sourceFromGitHub(env, version) {
+  const token = env.OFFICE_SOURCE_TOKEN || env.GITHUB_TOKEN;
+  if (!token) { console.warn('developer source: no OFFICE_SOURCE_TOKEN'); return null; }
+  const headers = { 'user-agent': 'grit-pay', accept: 'application/vnd.github+json', authorization: `Bearer ${token}` };
+  try {
+    const r = await fetch(`https://api.github.com/repos/${SOURCE_REPO}/releases/tags/v${version}`, { headers });
+    if (!r.ok) { console.warn('developer source release', version, r.status); return null; }
+    const name = `GRIT-AI-Office-${version}-developer-source.zip`;
+    const asset = ((await r.json()).assets || []).find(a => a.name === name);
+    if (!asset || asset.size > SOURCE_LIMIT) { console.warn('developer source asset missing', version); return null; }
+    // The asset API answers with a redirect to a signed storage link, which must be opened without the token.
+    let f = await fetch(asset.url, { headers: { ...headers, accept: 'application/octet-stream' }, redirect: 'manual' });
+    const to = f.status >= 300 && f.status < 400 && f.headers.get('location');
+    if (to) f = await fetch(to, { headers: { 'user-agent': 'grit-pay' } });
+    if (!f.ok) { console.warn('developer source download', version, f.status); return null; }
+    const buf = await f.arrayBuffer();
+    return buf.byteLength && buf.byteLength <= SOURCE_LIMIT ? buf : null;
+  } catch (e) { console.warn('developer source failed', e.message); return null; }
 }
 
 // GET /get/office/{mac-arm64|mac-x86_64|windows}: the latest installer, served as a normal file download.
@@ -337,7 +391,8 @@ const del = (env, path) => ({ delete: `projects/${env.FIREBASE_PROJECT_ID}/datab
 async function revokeOrder(env, order) {
   if (order.licenceKeys?.length) {
     await licence.revokeKeys(env, order.licenceKeys, `refund of ${order.id}`);
-    if (order.uid) await setDoc(env, `users/${order.uid}/tools/grit-ai-office`, { status: 'Refunded' }, { merge: true }).catch(() => {});
+    if (order.uid) for (const it of order.items.filter(i => i.kind === 'licence'))
+      await setDoc(env, `users/${order.uid}/tools/${it.id}`, { status: 'Refunded' }, { merge: true }).catch(() => {});
   }
   if (!order.uid) return;
   const now = new Date(), writes = [];
@@ -774,10 +829,8 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
-      if (path === '/licence/offer' && req.method === 'GET') {
-        const c = (await catalog(env))['grit-ai-office'] || {};
-        return json(req, { id: 'grit-ai-office', title: c.title || 'GRIT AI Office', price: c.price, selling: !!c.title && !c.hidden });
-      }
+      if (path === '/licence/offer' && req.method === 'GET') return json(req, await officeOffer(env));
+      if (path === '/licence/source' && req.method === 'POST') return await officeSource(req, env);
       if (path === '/licence/trial-key' && (req.method === 'GET' || req.method === 'POST')) return await myTrialKey(req, env);
       const lm = path.match(/^\/licence\/(activate|check|release)$/);
       if (lm && req.method === 'POST') {
