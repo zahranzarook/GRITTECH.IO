@@ -12,6 +12,7 @@ routes = [{ pattern = "pay.grittech.io", custom_domain = true }]
 SITE = "https://grittech.io"
 OWNER_EMAIL = "hello@grittech.io"
 FIREBASE_PROJECT_ID = "grittech-io"
+LICENCE_PUBLIC_KEY = "32247c0383a679f443c32f7b6f775a90c5055c62c23dc73ec7cd04b6688427d2" # GRIT AI Office public key (built into the app)
 FIREBASE_API_KEY = "AIzaSyBElOmxhETMvumsSqQeFpzAfdli7l5x0WQ" # public web key (same as the site)
 
 # Private bucket for product files (not the public media bucket).
