@@ -76,6 +76,8 @@ export function pricingBody({ esc, ico }) {
     ['Does the Founder\'s Pass include Academy programs or Tools?', 'No. Academy programs, software and services are priced separately.'],
     ['What if a product is removed from the Market?', 'Anything you own stays in My Purchases and can be downloaded again.'],
     ['Refunds?', 'If you are refunded, the access that order gave is removed. Anything you bought separately stays yours.'],
+    ['GRIT AI Office: Standard or Developer?', 'Standard gives you the whole office: every department, the video creator, new hires and free 1.x updates. Developer adds developer mode, so your own AI agent can change the code, add tools and put your own name and look on your copy.'],
+    ['Can I rebrand GRIT AI Office and sell it?', 'No. A Developer licence lets you change and rebrand your own copy for you and your own business. Selling, sharing or giving away the app, changed or not, isn\'t allowed with either licence.'],
   ];
   return `
     <section class="ofc-hero !pt-4 !text-left">
@@ -147,21 +149,34 @@ export function pricingBody({ esc, ico }) {
 
     <section id="tools" class="py-14 border-t border-softWhite/10">
       ${head('03', 'GRIT Tools', 'Software, priced on its own.', 'Tools are never part of the Founder\'s Pass or Academy programs.')}
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div id="office" class="mt-plate p-6 sm:p-8 mb-4 space-y-7">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="mt-label text-industrialLime block mb-3">GRIT AI Office · Desktop licence</span>
+            <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">Own your AI office. Pay once.</h3>
+            <p class="text-softWhite/70 mt-3">${esc(office.tagline)} Try it free for 7 days, then choose the licence that fits how you work. No subscription, no per-video fees, Mac and Windows.</p>
+          </div>
+          <a href="/products/grit-ai-office/#trial" class="mt-btn shrink-0">Start the 7-day free trial →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-office-buy>
+          ${LICENCES.map((l, i) => `<div id="office-${(l.plan || 'standard').toLowerCase()}" data-office-opt="${l.id}" class="mt-well p-6 sm:p-7 space-y-5 flex flex-col${i ? ' border border-industrialLime/40' : ''}">
+            <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">${esc(l.plan || l.title)}</span>${i ? '<span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Full control</span>' : '<span class="mt-label">For creators &amp; businesses</span>'}</div>
+            <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-buy-price>$${l.price}</span><span class="mt-label">one payment</span></div>
+            <p class="text-sm text-softWhite/75">${i ? 'Make it yours. Hand the code to your own AI agent, describe what you want in plain English and watch it rebuild the office around the way you work.' : 'Everything you need to run your AI office every day. Open it, give your team the work, collect the results.'}</p>
+            ${list(i ? ['Everything in Standard', 'Developer mode: connect Claude Code, Codex, Gemini, Cursor or your own agent', 'Change anything: new tools, workflows and departments', 'Your own name, logo and look on your copy', 'For you and your own business'] : ['The full office: every department, team and specialist', 'Hire new AI teammates in plain English', 'The video creator: idea to finished video, every look', 'Runs on your computer with your own local AI model', 'Free updates for every 1.x version', 'One key for one computer, move it any time'])}
+            <div class="mt-auto space-y-3 pt-2">
+              <button type="button" class="w-full mt-btn mt-btn--primary hidden" data-buy-office="${l.id}">Get ${esc(l.plan || l.title)} →</button>
+              <a href="/products/grit-ai-office/#trial" class="w-full mt-btn" data-office-soon>Try it free first →</a>
+              <p class="text-xs text-industrialSage">${i ? 'Your changes are for you and your own business. Reselling or giving the app away, changed or not, isn\'t allowed. <a href="/terms/#grit-ai-office-licences" class="text-industrialLime">Licence terms</a>' : 'Runs the official app as it ships. Changing the code or the branding needs Developer.'}</p>
+            </div></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="mt-plate p-7 space-y-5" data-plan-card="grit-studio"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">GRIT Studio</span><span class="mt-label">Monthly</span></div>
           <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite">$${studio.price}</span><span class="mt-label">per 30 days</span></div>
           ${list(studio.points)}
           ${planBtn(studio, `Subscribe · $${studio.price}`)}</div>
-        <div id="office" class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(office.name)}</span><span class="mt-label">Licence</span></div>
-          <p class="text-softWhite/75 text-sm">${esc(office.tagline)}</p>
-          <div data-office-buy hidden class="space-y-4">
-            ${LICENCES.map((l, i) => `<div id="office-${(l.plan || 'standard').toLowerCase()}" data-office-opt="${l.id}" hidden class="mt-well p-4 space-y-3">
-              <div class="flex items-baseline justify-between gap-2"><span class="font-display font-bold text-lg text-softWhite">${esc(l.plan || l.title)}</span><span class="flex items-baseline gap-1.5"><span class="font-display font-bold text-3xl text-softWhite" data-buy-price>$—</span><span class="mt-label">one payment</span></span></div>
-              ${list(i ? ['Everything in Standard', 'Developer mode: your own AI coding agent can change the office'] : ['Your whole office, every bot and idea-to-video', 'Free 1.x updates · Mac and Windows', 'One key for one computer, move it any time'])}
-              <button type="button" class="w-full mt-btn${i ? '' : ' mt-btn--primary'}" data-buy-office="${l.id}">Get ${esc(l.plan || l.title)} →</button></div>`).join('')}</div>
-          <div data-office-soon class="space-y-5">
-            ${list(['One-time licence for your computer', 'Mac and Windows', 'Free to download, 7 days included'])}
-            <a href="/products/grit-ai-office/#trial" class="w-full mt-btn">Download for free →</a></div></div>
         <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(nyra.name)}</span><span class="mt-label">Monthly</span></div>
           <p class="text-softWhite/75 text-sm">${esc(nyra.tagline)}</p>
           ${list(['Set up for your business', 'Priced to your call volume'])}
