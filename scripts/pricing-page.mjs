@@ -1,6 +1,6 @@
 // /pricing/: one page for all three price systems (Market, Academy, Tools), plus the Founder's Pass strip
 // used on Market pages. Buy buttons add the plan to the cart; src/page.js swaps them for the customer's status.
-import { PLANS, TOOLS, PRODUCTS } from '../src/data.js';
+import { PLANS, TOOLS, PRODUCTS, LICENCES } from '../src/data.js';
 
 const plan = id => PLANS.find(p => p.id === id);
 const bundle = () => PRODUCTS.find(p => p.id === 'grit-ui-bundle');
@@ -154,10 +154,11 @@ export function pricingBody({ esc, ico }) {
           ${planBtn(studio, `Subscribe · $${studio.price}`)}</div>
         <div id="office" class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(office.name)}</span><span class="mt-label">Licence</span></div>
           <p class="text-softWhite/75 text-sm">${esc(office.tagline)}</p>
-          <div data-office-buy hidden class="space-y-5">
-            <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-buy-price>$—</span><span class="mt-label">one payment</span></div>
-            ${list(['Your whole office, every bot and idea-to-video', 'Developer mode: connect your own AI agent', 'Free 1.x updates · Mac and Windows', 'One key for one computer, move it any time'])}
-            <button type="button" class="w-full mt-btn mt-btn--primary" data-buy-office>Get the full licence →</button></div>
+          <div data-office-buy hidden class="space-y-4">
+            ${LICENCES.map((l, i) => `<div id="office-${(l.plan || 'standard').toLowerCase()}" data-office-opt="${l.id}" hidden class="mt-well p-4 space-y-3">
+              <div class="flex items-baseline justify-between gap-2"><span class="font-display font-bold text-lg text-softWhite">${esc(l.plan || l.title)}</span><span class="flex items-baseline gap-1.5"><span class="font-display font-bold text-3xl text-softWhite" data-buy-price>$—</span><span class="mt-label">one payment</span></span></div>
+              ${list(i ? ['Everything in Standard', 'Developer mode: your own AI coding agent can change the office'] : ['Your whole office, every bot and idea-to-video', 'Free 1.x updates · Mac and Windows', 'One key for one computer, move it any time'])}
+              <button type="button" class="w-full mt-btn${i ? '' : ' mt-btn--primary'}" data-buy-office="${l.id}">Get ${esc(l.plan || l.title)} →</button></div>`).join('')}</div>
           <div data-office-soon class="space-y-5">
             ${list(['One-time licence for your computer', 'Mac and Windows', 'Free to download, 7 days included'])}
             <a href="/products/grit-ai-office/#trial" class="w-full mt-btn">Download for free →</a></div></div>

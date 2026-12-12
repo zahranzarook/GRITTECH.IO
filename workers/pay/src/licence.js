@@ -21,8 +21,10 @@
 import { getDoc, setDoc, commit, setW } from './google.js';
 
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Pro', 4: 'Trial' };
-const EDITION_ID = { standard: 1, beta: 2, pro: 3, trial: 4 };
+// Two paid licences: Standard (the whole office) and Developer (adds developer mode and the readable code). 3 was called Pro before.
+export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Developer', 4: 'Trial' };
+const EDITION_ID = { standard: 1, beta: 2, developer: 3, pro: 3, trial: 4 };
+export const DEVELOPER = 3;
 export const TRIAL_DAYS = 7;
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;
@@ -216,6 +218,21 @@ export async function check(env, body) {
     return refuse('Your 7-day free trial has ended. Buy a product key to keep using GRIT AI Office.', 'trial_over', 403);
   await setDoc(env, docPath(rec.keyId), { device: { ...rec.device, lastSeen: new Date(), app: clean(body?.app, 20) || rec.device.app || '' } }, { merge: true });
   return { ok: true, edition: rec.edition, expires: rec.expires || '', maxMajor: rec.maxMajor, activation: await activation(env, rec, deviceId) };
+}
+
+// POST /licence/source { key, device: { id }, app }: may this computer download the readable code (Developer licence only)?
+// Only a Developer key that is active on this computer, not switched off or ended. Returns { ok, version } or a refusal.
+export async function sourceAllowed(env, body) {
+  const deviceId = clean(body?.device?.id, 80);
+  let k; try { k = await parseKey(env, body?.key); } catch (e) { if (e.status) throw e; return refuse(e.message, 'invalid', 400); }
+  if (k.editionId !== DEVELOPER) return refuse('Developer mode comes with the GRIT AI Office Developer licence.', 'not_developer', 403);
+  const version = clean(body?.app, 20);
+  if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version)) return refuse('Please update GRIT AI Office.', 'version', 400);
+  const rec = await getDoc(env, docPath(k.keyId));
+  if (rec?.status === 'revoked') return refuse('This key has been switched off. Please contact hello@grittech.io.', 'revoked', 403);
+  if (rec && expired(rec)) return refuse(`This ${rec.edition} key ended on ${rec.expires}.`, 'expired', 403);
+  if (!rec || rec.status !== 'active' || !deviceId || rec.device?.id !== deviceId) return refuse('Activate your Developer key on this computer first (Settings › Product key).', 'moved', 409);
+  return { ok: true, version, keyId: rec.keyId };
 }
 
 // POST /licence/release { key, device: { id } }: frees the key so it can move to another computer.

@@ -706,11 +706,11 @@ function renderTools() {
           <button type="button" data-copy-text="${esc(t.licenceKey)}" class="mt-well p-3 text-left"><span class="mt-label block">Licence key ⧉</span><span class="font-mono text-xs text-softWhite">${esc(t.licenceKey)}</span></button>
         </div>
         <div class="flex flex-wrap gap-2">
-          ${t.id === 'grit-ai-office' ? officeButtons() : `
+          ${t.id.startsWith('grit-ai-office') ? officeButtons() : `
           <button type="button" data-download="${t.id}-mac" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac</button>
           <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>`}
           <button type="button" data-devices class="mt-btn mt-btn--sm">Manage devices</button>
-          <a href="/products/${t.id}/" class="mt-btn mt-btn--sm">Setup guide</a>
+          <a href="/products/${t.id.startsWith('grit-ai-office') ? 'grit-ai-office' : t.id}/" class="mt-btn mt-btn--sm">Setup guide</a>
         </div>` : t.kind === 'subscription' ? `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="mt-well p-3"><span class="mt-label block">Renews</span><span class="text-sm text-softWhite">${fmtDate(t.renewsAt)} · ${money(t.price)}</span></div>
