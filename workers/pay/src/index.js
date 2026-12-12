@@ -165,13 +165,44 @@ async function fulfil(env, order, intent) {
 }
 
 // GRIT AI Office: what the key email says.
-const DOWNLOADS = 'https://github.com/zahranzarook/grit-ai-office-releases/releases/latest';
+// The app downloads from grittech.io: the account page and the product page show Mac and Windows buttons
+// that start the file from pay.grittech.io/get/office/... (streamed from the release store, never a GitHub page).
+const DOWNLOADS = 'https://grittech.io/account/?tab=downloads';
+const RELEASES_API = 'https://api.github.com/repos/zahranzarook/grit-ai-office-releases/releases/latest';
+const OFFICE_FILES = { 'mac-arm64': 'mac-arm64.dmg', 'mac-x86_64': 'mac-x86_64.dmg', windows: 'windows-setup.exe' };
+
+// GET /get/office/{mac-arm64|mac-x86_64|windows}: the latest installer, served as a normal file download.
+async function officeDownload(req, platform) {
+  const suffix = OFFICE_FILES[platform];
+  if (!suffix) return new Response('Unknown download.', { status: 404 });
+  // latest release list, cached for 10 minutes so busy days don't hit GitHub's rate limit
+  const cache = caches.default, ck = new Request('https://pay.grittech.io/_cache/office-release');
+  let rel = await cache.match(ck);
+  if (!rel) {
+    const r = await fetch(RELEASES_API, { headers: { 'user-agent': 'grit-pay', accept: 'application/vnd.github+json' } });
+    if (!r.ok) return new Response('Downloads are busy. Please try again in a minute.', { status: 503 });
+    rel = new Response(await r.text(), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } });
+    await cache.put(ck, rel.clone());
+  }
+  const asset = ((await rel.json()).assets || []).find(a => a.name.endsWith(suffix));
+  if (!asset) return new Response('This download isn\'t ready yet. Please try again shortly.', { status: 404 });
+  const file = await fetch(asset.browser_download_url, { redirect: 'follow' });
+  if (!file.ok || !file.body) return new Response('Download failed. Please try again.', { status: 502 });
+  const h = new Headers({
+    'content-type': 'application/octet-stream',
+    'content-disposition': `attachment; filename="${asset.name}"`,
+    'cache-control': 'no-store',
+  });
+  const len = file.headers.get('content-length') || asset.size;
+  if (len) h.set('content-length', String(len));
+  return new Response(file.body, { status: 200, headers: h });
+}
 const keyLines = k => [
   `<b>Your GRIT AI Office product key${k.edition !== 'Standard' ? ` (${esc(k.edition)}${k.expires ? `, works until ${esc(k.expires)}` : ''})` : ''}:</b>`,
   `<span style="font-family:Menlo,Consolas,monospace;font-size:13px;word-break:break-all;color:#E9ECE7">${esc(k.key)}</span>`,
   'To activate: open GRIT AI Office › Settings › Product key (or the screen that appears when the trial ends), paste the whole key and press Activate. Your computer needs to be online for that moment.',
   'One key works on one computer. Moving to a new computer? Press "Release this computer" in Settings › Product key on the old one first.',
-  `Need the app? Download it for Mac or Windows: <a href="${DOWNLOADS}" style="color:#A6FF4D">${DOWNLOADS.replace('https://', '')}</a>`,
+  `Need the app? Download it for Mac or Windows from <a href="${DOWNLOADS}" style="color:#A6FF4D">My Account › My Downloads</a>.`,
 ];
 async function sendTrialEmail(env, k) {
   return sendEmail(env, { to: k.email, name: k.name || '', subject: 'Your GRIT AI Office free trial key', html: emailHtml({
@@ -683,6 +714,7 @@ export default {
     const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
     try {
       if (path === '/health') return health(req, env);
+      if (path.startsWith('/get/office/') && (req.method === 'GET' || req.method === 'HEAD')) return await officeDownload(req, path.slice(12));
       if (path === '/checkout' && req.method === 'POST') return await checkout(req, env);
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);

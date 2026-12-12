@@ -4,6 +4,7 @@
 // added to the Brevo list "GRIT Office" by the payments server (workers/pay → POST /waitlist).
 import { saveLead } from './track.js';
 import { PAY_API, startCheckout, payApi, currentUser } from './pay.js';
+import { officePlatform, startOfficeDownload } from './office-dl.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTE = "Hi GRIT! Please let me know the moment GRIT AI Office launches. I'd love a desk in my own AI office.";
@@ -111,34 +112,33 @@ const trial = document.querySelector('[data-office-trial]');
 if (trial) {
   const q = s => trial.querySelector(s);
   const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
-  const go = async (openDownloads) => {
+  const go = async () => {
     const btn = q('[data-trial-go]'); const label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Getting your trial key…';
-    // the new tab opens straight from the click, before anything slow (browsers block late pop-ups)
-    const tab = openDownloads ? window.open('about:blank', '_blank') : null;
     try {
       const user = await currentUser();
       if (!user || !user.emailVerified) {
-        tab?.close();
         try { sessionStorage.setItem('grit-trial-pending', '1'); } catch { /* */ }
         location.href = `/account/?${user ? '' : 'mode=signup&'}next=${encodeURIComponent('/products/grit-ai-office/#trial')}`;
         return;
       }
       const r = await payApi('/licence/trial-key', { method: 'POST', body: {} });
-      if (tab) tab.location.href = r.downloads; else window.open(r.downloads, '_blank', 'noopener');
+      const pf = officePlatform();
+      if (pf) startOfficeDownload(pf);
+      q('[data-trial-dlnote]').textContent = pf ? 'Your download has started. Wrong computer? Pick yours below.' : 'Pick your computer below to download.';
+      trial.querySelectorAll('[data-office-dl]').forEach(a => a.classList.toggle('mt-btn--primary', a.dataset.officeDl === pf));
       q('[data-trial-text]').textContent = r.key;
-      q('[data-trial-dl]').href = r.downloads;
       if (r.over) q('[data-trial-note]').textContent = 'Your free week with this key has ended. Get a product key below to keep your office working.';
       q('[data-trial-start]').hidden = true; q('[data-trial-key]').hidden = false;
       q('[data-trial-copy]').onclick = async () => { try { await navigator.clipboard.writeText(r.key); toast('Trial key copied.'); } catch { toast(r.key); } };
       try { sessionStorage.removeItem('grit-trial-pending'); } catch { /* */ }
     } catch (e) {
-      tab?.close(); toast(e.message || 'Something went wrong. Please try again.');
+      toast(e.message || 'Something went wrong. Please try again.');
       btn.disabled = false; btn.textContent = label;
     }
   };
-  q('[data-trial-go]').addEventListener('click', () => go(true));
+  q('[data-trial-go]').addEventListener('click', () => go());
   let pending = false;
   try { pending = sessionStorage.getItem('grit-trial-pending') === '1'; } catch { /* */ }
-  if (pending && location.hash === '#trial') { trial.scrollIntoView(); go(false); }  // back from signing in: show the key (the downloads open from its button)
+  if (pending && location.hash === '#trial') { trial.scrollIntoView(); go(); }  // back from signing in: show the key and start the download
 }

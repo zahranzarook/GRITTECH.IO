@@ -253,12 +253,17 @@ export function officeBody({ esc, ico }) {
             <p class="text-xs text-industrialSage">You'll sign in or create a free account first.</p>
           </div>
           <div data-trial-key hidden class="space-y-3">
-            <p class="text-sm text-softWhite/80">Your download has started in a new tab. Pick your Mac or Windows file there.</p>
+            <p class="text-sm text-softWhite/80" data-trial-dlnote>Your download has started.</p>
             <span class="mt-label block">Your key</span>
             <div class="mt-well p-3 font-mono text-xs text-softWhite break-all" data-trial-text></div>
             <button type="button" class="w-full mt-btn mt-btn--primary" data-trial-copy>Copy my key</button>
             <p class="text-xs text-industrialSage" data-trial-note>Open GRIT AI Office, paste the key and press Start my free trial. We've emailed you a copy, and it's always in My Account › My Downloads.</p>
-            <a class="mt-btn mt-btn--sm" data-trial-dl target="_blank" rel="noopener" href="https://github.com/zahranzarook/grit-ai-office-releases/releases/latest">Open the downloads again</a>
+            <span class="mt-label block pt-1">Download again</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <a class="mt-btn mt-btn--sm" href="https://pay.grittech.io/get/office/mac-arm64" data-office-dl="mac-arm64">Mac · Apple chip</a>
+              <a class="mt-btn mt-btn--sm" href="https://pay.grittech.io/get/office/mac-x86_64" data-office-dl="mac-x86_64">Mac · Intel</a>
+              <a class="mt-btn mt-btn--sm" href="https://pay.grittech.io/get/office/windows" data-office-dl="windows">Windows</a>
+            </div>
           </div>
         </div>
       </div>
