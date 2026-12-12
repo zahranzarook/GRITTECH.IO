@@ -87,21 +87,24 @@ const region = (name, html) => {
 };
 region('services', tiles(SERVICES, '/services', 'Cover soon'));
 region('market', tiles(STORE, '/market', 'Preview soon'));
-// GRIT Tools: compact product cards; the whole card opens the product page.
+// GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
 region('tools', TOOLS.map(t => `
-          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship' : ''}">
-            <div class="flex items-center gap-3">
-              <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(t.icon)}</span>
-              <div class="min-w-0">
-                <span class="mt-label text-industrialLime block">${esc(t.label)}</span>
-                <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/${t.slug}/" class="mt-tile__link">${esc(t.name)}</a></h3>
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship' : ''} p-1.5">
+            ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(t.icon)}</span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">${esc(t.label)}</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/${t.slug}/" class="mt-tile__link">${esc(t.name)}</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
-            </div>
-            <p class="text-sm text-softWhite/70">${esc(t.line)}</p>
-            <div class="mt-tool__ways mt-auto">
-              ${t.ways.map(w => `<span class="mt-tag">${w === 'Download' ? 'Download' : 'Subscribe'}</span>`).join('')}
-              <span class="mt-tag mt-tag--accent">${esc(t.status)}</span>
+              <p class="text-sm text-softWhite/70">${esc(t.line)}</p>
+              <div class="mt-tool__ways mt-auto">
+                ${t.ways.map(w => `<span class="mt-tag">${w === 'Download' ? 'Download' : 'Subscribe'}</span>`).join('')}
+                <span class="mt-tag mt-tag--accent">${esc(t.status)}</span>
+              </div>
             </div>
           </article>`).join(''));
 writeFileSync(HOME, home);
