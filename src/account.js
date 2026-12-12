@@ -7,6 +7,7 @@ import { auth, db, isConfigured } from './firebase.js';
 import { notify, saveLead } from './track.js';
 import { startCheckout, checkoutPending, payApi } from './pay.js';
 import { markActive } from './idle.js';
+import { OFFICE_DL, officePlatform } from './office-dl.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
@@ -583,6 +584,13 @@ function renderPurchases() {
 }
 
 // ---- My Downloads -------------------------------------------------------------
+// GRIT AI Office download buttons (files come from pay.grittech.io); this computer's one is highlighted.
+function officeButtons(highlight = true) {
+  const pf = officePlatform();
+  return [['mac-arm64', 'Mac · Apple chip'], ['mac-x86_64', 'Mac · Intel'], ['windows', 'Windows']].map(([id, label]) =>
+    `<a href="${OFFICE_DL}${id}" class="mt-btn mt-btn--sm${highlight && id === pf ? ' mt-btn--primary' : ''}">${icon('i-down', 'ico !w-3 !h-3')}${label}</a>`).join('');
+}
+
 // GRIT AI Office free trial key: one per account, shown in My Downloads with a Copy button (loaded after the tab renders).
 async function loadTrialKey() {
   const slot = document.getElementById('trial-key-slot');
@@ -608,7 +616,7 @@ async function loadTrialKey() {
       <button type="button" data-copy-text="${esc(r.key)}" class="mt-well p-3 text-left w-full"><span class="font-mono text-xs text-softWhite break-all">${esc(r.key)}</span></button>
       <p class="text-xs text-industrialSage">${when}. Paste it in GRIT AI Office when it first opens. One free trial per computer.</p>
       <div class="flex flex-wrap gap-2 pt-1"><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-copy-text="${esc(r.key)}">Copy</button>
-        <a href="${esc(r.downloads)}" target="_blank" rel="noopener" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac or Windows</a></div>`);
+        ${officeButtons(false)}</div>`);
   } catch { slot.innerHTML = ''; }
 }
 
@@ -698,7 +706,7 @@ function renderTools() {
           <button type="button" data-copy-text="${esc(t.licenceKey)}" class="mt-well p-3 text-left"><span class="mt-label block">Licence key ⧉</span><span class="font-mono text-xs text-softWhite">${esc(t.licenceKey)}</span></button>
         </div>
         <div class="flex flex-wrap gap-2">
-          ${t.id === 'grit-ai-office' ? `<a href="https://github.com/zahranzarook/grit-ai-office-releases/releases/latest" target="_blank" rel="noopener" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac or Windows</a>` : `
+          ${t.id === 'grit-ai-office' ? officeButtons() : `
           <button type="button" data-download="${t.id}-mac" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac</button>
           <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>`}
           <button type="button" data-devices class="mt-btn mt-btn--sm">Manage devices</button>
