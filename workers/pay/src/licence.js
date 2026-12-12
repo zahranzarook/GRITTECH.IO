@@ -62,7 +62,10 @@ const dayOf = n => new Date(EPOCH + n * DAY).toISOString().slice(0, 10);
 let keys = null;
 async function signingKeys(env) {
   if (keys?.src === env.LICENCE_SIGNING_KEY) return keys;
-  const seed = String(env.LICENCE_SIGNING_KEY || '').trim().toLowerCase();
+  // Accept the 64-character private_key value however it was pasted: bare, in quotes, as
+  // "private_key": "...", or the whole signing-key.json file.
+  const raw = String(env.LICENCE_SIGNING_KEY || '');
+  const seed = (raw.match(/"private_key"\s*:\s*"([0-9a-fA-F]{64})"/)?.[1] || raw.replace(/["'\s]/g, '')).toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(seed)) throw Object.assign(new Error('Product keys aren\'t set up yet (LICENCE_SIGNING_KEY).'), { status: 503 });
   // PKCS#8 wrapper for a raw Ed25519 private key
   const pkcs8 = unhex('302e020100300506032b657004220420' + seed);
@@ -70,6 +73,9 @@ async function signingKeys(env) {
   const jwk = await crypto.subtle.exportKey('jwk', priv);
   const pubRaw = Uint8Array.from(atob(jwk.x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const pub = await crypto.subtle.importKey('raw', pubRaw, { name: 'Ed25519' }, true, ['verify']);
+  // The app only trusts keys made with GRIT's private key; refuse to hand out keys it would reject.
+  if (env.LICENCE_PUBLIC_KEY && hex(pubRaw) !== env.LICENCE_PUBLIC_KEY.toLowerCase())
+    throw Object.assign(new Error('LICENCE_SIGNING_KEY doesn\'t match the app. Use the "private_key" value from signing-key.json.'), { status: 503 });
   keys = { src: env.LICENCE_SIGNING_KEY, priv, pub, pubHex: hex(pubRaw) };
   return keys;
 }
