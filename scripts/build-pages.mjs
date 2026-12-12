@@ -599,7 +599,7 @@ writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', des
 // --- Privacy & Terms: plain-language legal pages linked from the footer ------
 const LEGAL_CONTACT = `<a href="mailto:hello@grittech.io" class="hover:text-softWhite">hello@grittech.io</a>`;
 const legalSection = (h, paras) => `
-      <section class="space-y-3">
+      <section class="space-y-3"${h === 'GRIT AI Office software licences' ? ' id="grit-ai-office-licences"' : ''}>
         <h2 class="font-display font-bold text-xl text-softWhite">${esc(h)}</h2>
         ${paras.map(x => `<p class="text-softWhite/80 leading-relaxed">${x}</p>`).join('')}
       </section>`;
@@ -661,7 +661,7 @@ legalPage({
 legalPage({
   slug: 'terms',
   title: 'Terms & Conditions',
-  updated: LEGAL_UPDATED,
+  updated: '12 December 2026',
   intro: 'These terms govern your use of grittech.io and the products, licences and services sold by GRIT Technologies FZE LLC.',
   sections: [
     ['Who we are', [
@@ -672,8 +672,17 @@ legalPage({
       'Anyone, anywhere in the world, can create an account and buy from grittech.io. You must be able to form a binding contract under the law where you live.',
     ]],
     ['Licence to use products', [
+      'This section covers Market products such as themes, templates, UI elements and assets. GRIT AI Office has its own licence terms below.',
       'When you buy a product, you receive a licence for personal and commercial use. You may use the product in your own projects and for your clients.',
       'You may not resell, redistribute, or list the product, its files or any copy of it on another marketplace or platform, whether modified or not.',
+    ]],
+    ['GRIT AI Office software licences', [
+      'GRIT AI Office is designed, developed and owned by GRIT Technologies FZE LLC, United Arab Emirates. It is licensed to you, not sold. Each licence comes with one product key that works on one computer at a time. You can move it to another computer by releasing it first. The free trial lasts 7 days, with one trial per account and one per computer.',
+      'Standard licence: you may install and use the official GRIT AI Office app for your personal work and for your own business, including commercial work and videos you make with it. You may not change, decompile or reverse-engineer the app or its code; remove, hide or replace the GRIT AI Office name, logo or GRIT Technologies credits; or present the app as your own product.',
+      'Developer licence: everything in the Standard licence, plus developer mode. You may change the app\'s code, features and look, including putting your own name and branding on your copy, for use by you and your own business on the computer the key is active on. Changed copies don\'t receive official updates, and we can\'t support problems caused by your changes.',
+      'With either licence, you may not sell, resell, sublicense, rent, share, give away or distribute the app, its installers, its code or any copy of it, changed or not, or offer it to others as your own product or service under any name. You may not get around the trial, product key or licence checks, or share your product key.',
+      'The work you create with GRIT AI Office, such as documents, scripts and videos, belongs to you.',
+      'If these licence terms are broken, we may switch off the product key without a refund.',
     ]],
     ['Courses and learning materials', [
       'Courses, lesson plans and learning materials are for self-study to build practical knowledge. We do not issue certificates for them.',
