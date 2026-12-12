@@ -1,75 +1,86 @@
 // GRIT AI Office launch page (/products/grit-ai-office/): a long, scroll-told product story.
-// Screens are real (from our own office, cropped to the app). Behaviour lives in src/office.js, styles under .ofc- in src/main.css.
+// Screens are real (a demo office with neutral sample data, cropped to the app; the looks strip is real renders). Behaviour lives in src/office.js, styles under .ofc- in src/main.css.
 const M = '/media/products/grit-ai-office';
+const V = '?v=2';  // bump when the screenshots change, so browsers fetch the new ones
 const shot = (name, alt, cls = '') =>
-  `<img src="${M}/${name}.webp" srcset="${M}/${name}-800.webp 800w, ${M}/${name}.webp 1480w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${alt}" loading="lazy" decoding="async" class="${cls}" />`;
+  `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} 1480w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${alt}" loading="lazy" decoding="async" class="${cls}" />`;
 
 const CHAPTERS = [
-  ['talk', '01', 'Say "Hey GRIT".',
-    'Your office has a front desk. Talk or type to your assistant like you would to a colleague: "research this", "write that", "summarise my email". It answers out loud, and it knows what the whole team is up to.',
-    ['Voice in, voice out', 'Wake word', 'Knows your brands'],
+  ['talk', '01', 'Just ask.',
+    'Your office has a front desk. Talk or type to your assistant like you would to a colleague: "research this", "write that", "make a video about it". It answers out loud and knows what the whole team is working on.',
+    ['Voice in, voice out', 'Knows your brands', 'Works offline'],
     'Your assistant, ready when you are.'],
-  ['office', '02', 'Watch your team work.',
-    'This is the fun part. Your bots sit at real desks in a little 3D office. They type, grab a coffee, walk to the meeting table. Tap anyone to give them a job. Throw a pizza party when they\'ve earned it.',
-    ['3D isometric office', 'Tap to run', 'Pizza party (yes, really)'],
-    'The office, live. Every desk is a bot.'],
-  ['team', '03', 'One job each. Then they pass it on.',
-    'Every bot does one thing well: research, write, polish, check, edit video, read your inbox. Chain them with "hand off to" and they work like a relay team. Put them on a schedule and the work is waiting for you at 5 pm.',
-    ['Hand-offs', 'Schedules', 'Run one or the whole team'],
-    'A team chain: research → polish → review → video.'],
-  ['hire', '04', 'Hire anyone. In plain English.',
-    'Need a new team member? Tap Hire, give them a name, pick a look and choose a job, or just describe it: "check my competitors\' prices every Monday and send me a short report". They work it out step by step, with web search and real files. No code, no setup.',
-    ['Pick an avatar', 'Ready-made jobs', 'Or describe your own'],
-    'New hire: name, avatar, job. That\'s it.'],
-  ['meeting', '05', 'Call a team meeting.',
-    'Ask one question and everyone answers in turn, each from their own job. Want just one opinion? Start with @name. It\'s the stand-up you never have to sit through.',
-    ['Everyone replies in turn', '@mention one bot'],
-    'Team meeting mode. Everyone gets a say.'],
-  ['engine', '06', 'Runs on your computer.',
-    'No cloud office, no per-message bill. The AI runs locally on your own machine, and your files stay there too. On first launch the app checks your computer and sets up the best free AI model for it. Want more speed? Add your own free Gemini or Groq key. Totally optional.',
+  ['video', '02', 'One sentence. One finished video.',
+    'Type "make a stick figure video about how to keep bread fresh" and your video editor does the rest: research, script, voice-over, scenes and captions. A minute or two later the finished video is in your folder.',
+    ['Prompt to video', 'AI voice-over included', 'Vertical, horizontal or square'],
+    'Asked in plain English. Saved as a finished video.'],
+  ['team', '03', 'A team from idea to video.',
+    'Your researcher finds the topic, the writer scripts it, the brief writer plans every scene, the manager checks it and the editor makes the video. Run the whole team with one tap, or put it on a schedule.',
+    ['Idea to video', 'Hand-offs', 'Daily schedules'],
+    'Research → script → brief → review → video.'],
+  ['looks', '04', '14 looks. Or design your own.',
+    'Stick figures, clay 3D, whiteboard, kinetic type, text-message stories, cartoons, clean motion graphics and more. Pick a look per brand or per video, or build your own on top of any of them.',
+    ['14 ready-made looks', 'Your own looks', 'A look per brand'],
+    'Pick a look for each brand. Change it any time.'],
+  ['office', '05', 'Watch your team work.',
+    'Your AI staff sit at real desks in a little 3D office. They type, grab a coffee and walk to the meeting table. Tap anyone to give them a job.',
+    ['3D office', 'Departments', 'Tap to run'],
+    'The office, live. Every desk is an AI teammate.'],
+  ['hire', '06', 'Hire anyone. In plain English.',
+    'Need a new team member? Describe the job: "every Monday, find 5 trending topics and turn the best one into a video". Your assistant designs the role; you press Hire. No code, no setup.',
+    ['Describe the job', 'Ready-made ideas', 'Schedules'],
+    'New hire: describe the job, press Hire.'],
+  ['meeting', '07', 'Call a team meeting.',
+    'Ask one question and everyone answers from their own job. Want one opinion? Start with @name. Tap "Do it" and they get to work.',
+    ['Everyone replies', '@mention one person', 'One tap to start'],
+    'Team meeting. Everyone gets a say.'],
+  ['engine', '08', 'Runs on your computer.',
+    'No cloud office and no per-video bill. The AI runs on your own computer and your files stay in your folders. On first launch it checks your machine and sets up the best free AI model for it.',
     ['Local AI model', 'Private by default', 'Optional free boost keys'],
-    'Status check: local model running, everything installed.'],
-  ['voice', '07', 'Make it yours.',
-    'Name your office. Name your bots. Pick a look (Matte, Glass or Light), choose a voice and give every hire their own 3D avatar. It\'s your company. Run it your way.',
-    ['3 themes', 'Your names', 'Avatars for every hire'],
-    'Themes and voice, a click away.'],
+    'Status check: AI running, everything installed.'],
+  ['voice', '09', 'Make it yours.',
+    'Name your office and your team. Pick Dark, Light or Midnight with any accent colour, choose your assistant\'s look and a narrator voice.',
+    ['Themes and colours', 'Your names', 'Narrator voices'],
+    'Themes, assistant and voice, a click away.'],
 ];
 
 const DAY = [
-  ['09:00', 'Researcher', 'Finds what\'s new in your industry and writes up the 5 things that matter.'],
-  ['10:30', 'Writer', 'Turns that into a post, a newsletter and three captions, in your brand voice.'],
-  ['12:00', 'Inbox Assistant', 'Reads your email and flags the two that actually need you.'],
-  ['14:00', 'Video Editor', 'Cuts a short video from the script, with scenes and captions.'],
-  ['16:00', 'Data & Sheets', 'Updates the tracker and saves a clean Excel report.'],
-  ['17:00', 'Manager', 'Checks everyone\'s work, fixes the weak bits and tells you what\'s done.'],
+  ['09:00', 'Researcher', 'Finds what people in your market are talking about this week.'],
+  ['10:00', 'Writer', 'Turns the best idea into a punchy 45-second script in your brand voice.'],
+  ['11:00', 'Video brief writer', 'Plans every scene, caption and on-screen word.'],
+  ['12:00', 'Video editor', 'Makes the finished video: vertical for Reels and Shorts, square for the feed.'],
+  ['14:00', 'Lead researcher', 'Finds new businesses that could buy from you and adds them to a sheet.'],
+  ['17:00', 'Manager', 'Checks everyone\'s work and tells you what\'s ready to post.'],
 ];
 
 const STAFF = [
-  ['i-user', 'Manager', 'Hands out work, checks quality, runs the meetings.'],
+  ['i-user', 'Office manager', 'Hands out work, checks quality, runs the meetings.'],
   ['i-globe', 'Researcher', 'Searches the web and brings back sources.'],
-  ['i-file', 'Writer', 'Posts, articles, scripts, emails, proposals.'],
-  ['i-grid', 'Planner', 'Content calendars and to-do lists.'],
-  ['i-mail', 'Inbox Assistant', 'A daily summary of your email.'],
-  ['i-theme', 'Data & Sheets', 'Excel files, tables and simple reports.'],
-  ['i-shape', 'Creative Director', 'Ideas, briefs, captions and image prompts.'],
-  ['i-film', 'Video Editor', 'Turns a script into a finished video.'],
-  ['i-voice', 'Customer Support', 'Drafts replies and FAQs from your own docs.'],
+  ['i-file', 'Content writer', 'Scripts, posts, articles and captions.'],
+  ['i-shape', 'Video brief writer', 'Plans every scene, caption and title.'],
+  ['i-film', 'Video editor', 'Turns an idea, a script or a folder into a finished video.'],
+  ['i-grid', 'Lead researcher', 'Finds new customers and keeps the list.'],
+  ['i-mail', 'Email writer', 'Personal outreach emails, saved as drafts.'],
+  ['i-theme', 'Note taker', 'Clean notes with decisions and action items.'],
+  ['i-voice', 'Customer support', 'Friendly replies and FAQs.'],
 ];
 
 const PERKS = [
-  ['One-click install', 'Download, open, done. No terminal, no setup weekend.'],
-  ['AI bots that get work done', 'Real files in your folders, not just chat replies.'],
-  ['Hire new bots anytime', 'Describe the job in plain English. A new bot moves in.'],
-  ['A little AI office on your laptop', 'Mac or Windows. It lives on your computer.'],
-  ['Automate the boring stuff', 'Schedules, hand-offs, daily reports, inbox summaries.'],
-  ['Get hours back', 'Every single week. Spend them on the work only you can do.'],
+  ['Unlimited videos', 'No per-video fees. Make as many as you like on your own computer.'],
+  ['A team, not a chat box', 'Real files in your folders, not just replies.'],
+  ['14 looks, plus your own', 'Stick figures, clay 3D, whiteboard, kinetic type and more.'],
+  ['Any size', 'Vertical, horizontal, square or 4:5.'],
 ];
 
 const FAQ = [
+  ['Is it really unlimited?', 'Yes. Videos are made on your own computer, so there are no per-video or per-message fees. How fast they render depends on your computer.'],
+  ['Do I need pictures or a microphone?', 'No. Five of the looks are fully drawn, and the AI narrator reads the script. Have your own photos, clips or voice-over? Put them in a folder and the editor uses them.'],
+  ['Can I make my own video style?', 'Yes. Start from any of the 14 looks, pick your colours and font, describe the feel in your own words and save it as your own look.'],
   ['Do I need to know how to code?', 'No. You talk to it, tap buttons and describe jobs in plain English.'],
   ['Will my computer handle it?', 'It checks your machine on first launch and picks an AI model that fits. 16 GB of memory is the sweet spot; smaller computers get a lighter model.'],
-  ['Is my data private?', 'The AI runs on your computer and your files stay in your folders. Online extras like web search or boost keys only work if you switch them on.'],
-  ['Mac or Windows?', 'Both. You download it straight from grittech.io.'],
+  ['Is my data private?', 'The AI runs on your computer and your files stay in your folders. Online extras like web search only work if you switch them on.'],
+  ['Mac or Windows?', 'Both: Mac with Apple chip or Intel, and Windows 10 or 11.'],
+  ['What sizes can it make?', 'Vertical 9:16 for Reels, Shorts and TikTok, horizontal 16:9 for YouTube, square 1:1 and 4:5. Just say which one you want.'],
 ];
 
 export function officeBody({ esc, ico }) {
@@ -92,8 +103,8 @@ export function officeBody({ esc, ico }) {
           <span class="mt-pill">${ico('i-office', 'ico text-industrialLime')}GRIT Flagship</span>
           <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Free download</span>
         </div>
-        <h1 class="mt-h1 ofc-hero__title text-softWhite ofc-in" style="--d:80ms">Your own little AI office.<br><span class="text-industrialLime">Inside your laptop.</span></h1>
-        <p class="ofc-hero__lede text-softWhite/75 ofc-in" style="--d:160ms">Meet GRIT AI Office: a team of AI bots that live on your computer, sit at their own desks and actually get your work done. Research, writing, video, email, reports. You just tell them what you need.</p>
+        <h1 class="mt-h1 ofc-hero__title text-softWhite ofc-in" style="--d:80ms">Unlimited videos.<br><span class="text-industrialLime">Made by your own AI team.</span></h1>
+        <p class="ofc-hero__lede text-softWhite/75 ofc-in" style="--d:160ms">GRIT AI Office is a team of AI agents that lives on your computer. Give them an idea and they research it, write it and turn it into a finished video in the style you pick. No editing skills, no per-video fees.</p>
         <div class="flex flex-wrap justify-center gap-3 ofc-in" style="--d:240ms">
           <a href="#trial" class="mt-btn mt-btn--primary">Download for free →</a>
           <a href="#tour" class="mt-btn">See it in action</a>
@@ -102,26 +113,41 @@ export function officeBody({ esc, ico }) {
       <div class="ofc-hero__stage" data-hero-stage>
         <div class="mt-window ofc-hero__window">
           <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">GRIT AI Office · The office</span></div>
-          <img src="${M}/office.webp" srcset="${M}/office-800.webp 800w, ${M}/office.webp 1480w" sizes="(min-width: 1024px) 70vw, 100vw" alt="GRIT AI Office: a 3D isometric office where each AI bot works at its own desk" fetchpriority="high" decoding="async" />
+          <img src="${M}/office.webp${V}" srcset="${M}/office-800.webp${V} 800w, ${M}/office.webp${V} 1480w" sizes="(min-width: 1024px) 70vw, 100vw" alt="GRIT AI Office: a 3D office where each AI teammate works at its own desk" fetchpriority="high" decoding="async" />
         </div>
       </div>
     </section>
 
     <section class="ofc-stats">
-      ${[['9', 'AI staff from day one'], ['1', 'click to install'], ['0', 'per-message fees'], ['100%', 'on your computer']].map(([n, t], i) => `
+      ${[['∞', 'videos, no per-video fees'], ['14', 'video looks, plus your own'], ['9', 'AI teammates from day one'], ['100%', 'on your computer']].map(([n, t], i) => `
       <div class="ofc-stat mt-well ofc-in" style="--d:${i * 80}ms"><span class="ofc-stat__n font-display text-softWhite">${n}</span><span class="text-sm text-softWhite/65">${t}</span></div>`).join('')}
     </section>
 
     <section class="ofc-intro ofc-in">
       <span class="mt-label text-industrialLime block mb-4">The idea</span>
-      <p class="ofc-big font-display text-softWhite">Most AI tools are a chat box. You ask, it answers, and <span class="text-softWhite/45">you still do the rest.</span> GRIT AI Office is different: it's a whole team. <span class="text-industrialLime">They take the job, pass it along and hand you finished files.</span></p>
+      <p class="ofc-big font-display text-softWhite">Most AI tools are a chat box. You ask, it answers, and <span class="text-softWhite/45">you still do the rest.</span> GRIT AI Office is a whole team. <span class="text-industrialLime">From the idea to the finished video, they do the work and hand you the files.</span></p>
+    </section>
+
+    <section id="looks" class="ofc-tour">
+      <div class="ofc-tour__head ofc-in">
+        <span class="mt-label text-industrialLime block mb-3">Create unlimited videos</span>
+        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">One idea. Any style. As many videos as you like.</h2>
+        <p class="text-softWhite/70 mt-4 max-w-2xl">Pick from 14 ready-made looks or design your own. No pictures, microphone or editing skills needed: the team draws, narrates and captions every scene.</p>
+      </div>
+      <figure class="mt-window ofc-in mt-6">
+        <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">One script, five looks: Stick Figure · Clay 3D · Whiteboard · Kinetic Type · Text Message</span></div>
+        ${shot('styles', 'The same video script made in five looks: stick figure, clay 3D, whiteboard, kinetic type and text message story', 'w-full')}
+      </figure>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">${PERKS.map(([h, p], i) => `
+        <li class="mt-row ofc-in" style="--d:${i * 70}ms">${ico('i-check', 'ico text-industrialLime shrink-0')}<span><span class="font-display font-bold text-softWhite block">${esc(h)}</span><span class="text-xs text-softWhite/65">${esc(p)}</span></span></li>`).join('')}
+      </ul>
     </section>
 
     <section id="tour" class="ofc-tour">
       <div class="ofc-tour__head ofc-in">
         <span class="mt-label text-industrialLime block mb-3">A quick tour</span>
         <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Take a walk around the office.</h2>
-        <p class="text-sm text-industrialSage mt-3">Real screens from our own office at GRIT. Your bots get your names.</p>
+        <p class="text-sm text-industrialSage mt-3">Real screens from GRIT AI Office with a sample bakery brand. Your team gets your names and your brands.</p>
       </div>
       <div class="ofc-tour__grid">
         <div class="ofc-tour__chapters">${chapters}
@@ -142,7 +168,7 @@ export function officeBody({ esc, ico }) {
     <section class="ofc-day">
       <div class="ofc-in max-w-2xl">
         <span class="mt-label text-industrialLime block mb-3">A day at your AI office</span>
-        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">You grab a coffee. They clock in.</h2>
+        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">You grab a coffee. They make today's video.</h2>
         <p class="text-softWhite/70 mt-4">Set it up once. Here's what an ordinary Tuesday could look like.</p>
       </div>
       <ol class="ofc-day__line">${DAY.map(([t, who, what], i) => `
@@ -151,15 +177,15 @@ export function officeBody({ esc, ico }) {
           <div class="mt-plate ofc-day__card"><span class="font-display font-bold text-softWhite">${esc(who)}</span><p class="text-sm text-softWhite/70">${esc(what)}</p></div>
         </li>`).join('')}
       </ol>
-      <p class="ofc-in text-softWhite/80 mt-8 text-lg">And at 5:01 pm you open one folder and it's all there. <span class="text-industrialLime">That's the job.</span></p>
+      <p class="ofc-in text-softWhite/80 mt-8 text-lg">At 5:01 pm you open one folder: today's video, the script and the captions. <span class="text-industrialLime">Ready to post.</span></p>
     </section>
 
     <section class="ofc-staff">
       <div class="ofc-in flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div class="max-w-2xl">
           <span class="mt-label text-industrialLime block mb-3">Your starter team</span>
-          <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Nine bots, hired on day one.</h2>
-          <p class="text-softWhite/70 mt-4">They come pre-installed and ready to work. Rename them, give them a new look, change what they do.</p>
+          <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Nine AI teammates, hired on day one.</h2>
+          <p class="text-softWhite/70 mt-4">They come ready to work, with a full idea-to-video team built in. Rename them, give them a new look, change what they do.</p>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${STAFF.map(([ic, role, what], i) => `
@@ -169,7 +195,7 @@ export function officeBody({ esc, ico }) {
         </div>`).join('')}
         <div class="mt-row ofc-hire ofc-in sm:col-span-2 lg:col-span-3" style="--d:120ms">
           <span class="mt-key !w-11 shrink-0 text-industrialLime font-display text-xl">+</span>
-          <span><span class="font-display font-bold text-softWhite block">New hire: any job you can describe</span><span class="text-xs text-softWhite/65">"Find 20 local cafés that need a website and draft an intro email for each." Done. You just hired someone.</span></span>
+          <span><span class="font-display font-bold text-softWhite block">New hire: any job you can describe</span><span class="text-xs text-softWhite/65">"Every Monday, find 5 trending topics in my niche and turn the best one into a video." Done. You just hired someone.</span></span>
         </div>
       </div>
     </section>
