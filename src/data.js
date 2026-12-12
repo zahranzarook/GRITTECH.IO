@@ -254,7 +254,8 @@ export const PRODUCTS = [
 // GRIT Tools: our own software (GRIT Ventures). Each gets a page at /products/{slug}/.
 // ways = how people get it: 'Download' (runs on your computer) and/or 'Subscribe' (we host it).
 export const TOOLS = [
-  { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Early access',
+  { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Free 7-day trial',
+    shots: ['office', 'team', 'video', 'talk'].map(n => `/media/products/grit-ai-office/${n}.webp`),
     line: 'Your own AI office, fully staffed.',
     title: 'Your own AI office. Running on your computer.',
     tagline: 'A virtual office of specialist AI teammates on your computer: research, writing, videos, leads, inbox and more. Hire new ones by describing the job.',
@@ -270,6 +271,7 @@ export const TOOLS = [
     ],
     idealFor: 'Creators, founders and small teams who want content, research and admin done every day without paying per message.' },
   { slug: 'nyra', icon: 'i-voice', name: 'NYRA', label: 'AI receptionist', status: 'Pilot', media: '/media/products/nyra/overview.webp',
+    shots: ['overview', 'live', 'bookings', 'whatsapp'].map(n => `/media/products/nyra/${n}.webp`),
     line: 'Answers calls and books appointments, 24/7.',
     title: 'NYRA answers when you can\'t.',
     tagline: 'An AI receptionist that answers calls and WhatsApp messages, books appointments and passes on the important ones, day and night.',
@@ -283,6 +285,7 @@ export const TOOLS = [
     ],
     idealFor: 'Clinics, salons, agencies, hotels and busy service businesses.' },
   { slug: 'grit-studio', icon: 'i-studio', name: 'GRIT Studio', label: 'Creator toolkit', status: 'Coming soon', media: '/media/products/grit-studio/overview.webp',
+    shots: ['overview', 'captions', 'campaign', 'remover'].map(n => `/media/products/grit-studio/${n}.webp`),
     line: 'Remove backgrounds, add captions and build a full campaign in one click.',
     title: 'GRIT Studio: the creator toolkit.',
     tagline: 'The small jobs every creator does daily, in one place: background removal, captions, one-click campaigns and export.',

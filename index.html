@@ -331,61 +331,70 @@
     <!-- =========================================================
          TOOLS — our own software: download it or subscribe. Cards are built from TOOLS in src/data.js (@tiles:tools)
     ========================================================== -->
-    <section id="tools" data-nav="tools" class="py-10 sm:py-12 bg-deepMatte border-b border-softWhite/10">
+    <section id="tools" data-nav="tools" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div class="space-y-3">
             <span class="mt-label text-industrialLime block">03 // GRIT Tools</span>
-            <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">Software you can<br class="hidden sm:block"/> subscribe to or download.</h2>
+            <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Software you can<br class="hidden sm:block"/> subscribe to or download.</h2>
           </div>
           <p class="text-sm text-softWhite/70 max-w-sm">Built and used at GRIT every day. Join early and get first access.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           <!-- @tiles:tools -->
-          <article class="mt-tile mt-plate mt-lift mt-tool mt-tool--flagship">
-            <div class="flex items-center gap-3">
-              <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-office"/></svg></span>
-              <div class="min-w-0">
-                <span class="mt-label text-industrialLime block">Flagship</span>
-                <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/grit-ai-office/" class="mt-tile__link">GRIT AI Office</a></h3>
+          <article class="mt-tile mt-plate mt-lift mt-tool mt-tool--flagship p-1.5">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/products/grit-ai-office/office.webp" srcset="/media/products/grit-ai-office/office-800.webp 800w, /media/products/grit-ai-office/office.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/team.webp" srcset="/media/products/grit-ai-office/team-800.webp 800w, /media/products/grit-ai-office/team.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/video.webp" srcset="/media/products/grit-ai-office/video-800.webp 800w, /media/products/grit-ai-office/video.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/talk.webp" srcset="/media/products/grit-ai-office/talk-800.webp 800w, /media/products/grit-ai-office/talk.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-office"/></svg></span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">Flagship</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/grit-ai-office/" class="mt-tile__link">GRIT AI Office</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
-            </div>
-            <p class="text-sm text-softWhite/70">Your own AI office, fully staffed.</p>
-            <div class="mt-tool__ways mt-auto">
-              <span class="mt-tag">Download</span><span class="mt-tag">Subscribe</span>
-              <span class="mt-tag mt-tag--accent">Early access</span>
+              <p class="text-sm text-softWhite/70">Your own AI office, fully staffed.</p>
+              <div class="mt-tool__ways mt-auto">
+                <span class="mt-tag">Download</span><span class="mt-tag">Subscribe</span>
+                <span class="mt-tag mt-tag--accent">Free 7-day trial</span>
+              </div>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift mt-tool">
-            <div class="flex items-center gap-3">
-              <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-voice"/></svg></span>
-              <div class="min-w-0">
-                <span class="mt-label text-industrialLime block">AI receptionist</span>
-                <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/nyra/" class="mt-tile__link">NYRA</a></h3>
+          <article class="mt-tile mt-plate mt-lift mt-tool p-1.5">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/products/nyra/overview.webp" srcset="/media/products/nyra/overview-800.webp 800w, /media/products/nyra/overview.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="NYRA Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/nyra/live.webp" srcset="/media/products/nyra/live-800.webp 800w, /media/products/nyra/live.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="NYRA Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/nyra/bookings.webp" srcset="/media/products/nyra/bookings-800.webp 800w, /media/products/nyra/bookings.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="NYRA Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/nyra/whatsapp.webp" srcset="/media/products/nyra/whatsapp-800.webp 800w, /media/products/nyra/whatsapp.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="NYRA How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-voice"/></svg></span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">AI receptionist</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/nyra/" class="mt-tile__link">NYRA</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
-            </div>
-            <p class="text-sm text-softWhite/70">Answers calls and books appointments, 24/7.</p>
-            <div class="mt-tool__ways mt-auto">
-              <span class="mt-tag">Subscribe</span>
-              <span class="mt-tag mt-tag--accent">Pilot</span>
+              <p class="text-sm text-softWhite/70">Answers calls and books appointments, 24/7.</p>
+              <div class="mt-tool__ways mt-auto">
+                <span class="mt-tag">Subscribe</span>
+                <span class="mt-tag mt-tag--accent">Pilot</span>
+              </div>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift mt-tool">
-            <div class="flex items-center gap-3">
-              <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-studio"/></svg></span>
-              <div class="min-w-0">
-                <span class="mt-label text-industrialLime block">Creator toolkit</span>
-                <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/grit-studio/" class="mt-tile__link">GRIT Studio</a></h3>
+          <article class="mt-tile mt-plate mt-lift mt-tool p-1.5">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/products/grit-studio/overview.webp" srcset="/media/products/grit-studio/overview-800.webp 800w, /media/products/grit-studio/overview.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT Studio Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-studio/captions.webp" srcset="/media/products/grit-studio/captions-800.webp 800w, /media/products/grit-studio/captions.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT Studio Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-studio/campaign.webp" srcset="/media/products/grit-studio/campaign-800.webp 800w, /media/products/grit-studio/campaign.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT Studio Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-studio/remover.webp" srcset="/media/products/grit-studio/remover-800.webp 800w, /media/products/grit-studio/remover.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT Studio How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-studio"/></svg></span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">Creator toolkit</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/grit-studio/" class="mt-tile__link">GRIT Studio</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
               </div>
-              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
-            </div>
-            <p class="text-sm text-softWhite/70">Remove backgrounds, add captions and build a full campaign in one click.</p>
-            <div class="mt-tool__ways mt-auto">
-              <span class="mt-tag">Download</span><span class="mt-tag">Subscribe</span>
-              <span class="mt-tag mt-tag--accent">Coming soon</span>
+              <p class="text-sm text-softWhite/70">Remove backgrounds, add captions and build a full campaign in one click.</p>
+              <div class="mt-tool__ways mt-auto">
+                <span class="mt-tag">Download</span><span class="mt-tag">Subscribe</span>
+                <span class="mt-tag mt-tag--accent">Coming soon</span>
+              </div>
             </div>
           </article>
           <!-- /@tiles:tools -->

@@ -1339,7 +1339,7 @@ a.mt-tag:hover { color: var(--mt-accent-hi); border-color: rgb(var(--c-lime) / 0
 .mt-tile__price { font: 600 15px var(--mt-display); color: var(--mt-ink); white-space: nowrap; }
 
 /* ===== GRIT TOOLS: three compact product cards ===== */
-.mt-tool { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.mt-tool { display: flex; flex-direction: column; gap: 8px; padding: 6px; }
 .mt-tool--flagship { border-color: rgb(var(--c-lime) / 0.35) !important; }
 .mt-tool__ways { display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-tag--accent { color: var(--mt-accent); }
