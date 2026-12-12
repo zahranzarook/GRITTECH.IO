@@ -255,9 +255,9 @@ export const PRODUCTS = [
 // ways = how people get it: 'Download' (runs on your computer) and/or 'Subscribe' (we host it).
 export const TOOLS = [
   { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Early access',
-    line: 'Unlimited videos, made by your own AI team.',
+    line: 'Your own AI office, fully staffed.',
     title: 'Your own AI office. Running on your computer.',
-    tagline: 'A team of AI agents on your computer that turns an idea into a finished video, in 14 looks or your own. They research, write and file your other work too.',
+    tagline: 'A virtual office of specialist AI teammates on your computer: research, writing, videos, leads, inbox and more. Hire new ones by describing the job.',
     ways: ['Download', 'Subscribe'],
     waysNote: 'Download it to run privately on your own computer, or subscribe to the cloud version if your computer isn\'t powerful enough.',
     features: [
