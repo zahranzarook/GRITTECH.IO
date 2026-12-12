@@ -168,25 +168,80 @@ async function fulfil(env, order, intent) {
 // The app downloads from grittech.io: the account page and the product page show Mac and Windows buttons
 // that start the file from pay.grittech.io/get/office/... (streamed from the release store, never a GitHub page).
 const DOWNLOADS = 'https://grittech.io/account/?tab=downloads';
-const RELEASES_API = 'https://api.github.com/repos/zahranzarook/grit-ai-office-releases/releases/latest';
+const RELEASES_REPO = 'zahranzarook/grit-ai-office-releases';
+const RELEASES_API = `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`;
 const OFFICE_FILES = { 'mac-arm64': 'mac-arm64.dmg', 'mac-x86_64': 'mac-x86_64.dmg', windows: 'windows-setup.exe' };
+const RELEASE_KEY = '_office/latest-release.json'; // last good release list, in the private files bucket
+const RELEASE_FRESH = 10 * 60 * 1000;
+let releaseMemo = null;
+
+// The newest release's installers: { tag, fetchedAt, assets: [{ name, size, url }] }, or null.
+// GitHub lets a server ask its API only 60 times an hour without a token, and Cloudflare's servers share
+// their addresses with many other sites, so that allowance is often already used up by someone else
+// (that is what showed testers "Downloads are busy"). So:
+//   1. one shared copy in R2 for every Cloudflare data center, refreshed at most every 10 minutes
+//      (and kept warm by the 15-minute cron), so visitors almost never wait on GitHub;
+//   2. if the API says no, the release page on github.com is read instead (not under the API limit);
+//   3. if both fail, the last good copy is used, however old.
+// Optional secret GITHUB_TOKEN (read-only, public repos) lifts the API limit to 5,000 an hour.
+async function officeRelease(env, { force = false } = {}) {
+  const fresh = r => r?.assets?.length && Date.now() - (r.fetchedAt || 0) < RELEASE_FRESH;
+  if (!force && fresh(releaseMemo)) return releaseMemo;
+  let saved = null;
+  try { const o = await env.FILES?.get(RELEASE_KEY); if (o) saved = JSON.parse(await o.text()); } catch (e) { console.warn('saved release unreadable', e.message); }
+  if (!force && fresh(saved)) return (releaseMemo = saved);
+  const rel = await releaseFromApi(env) || await releaseFromPage();
+  if (rel?.assets?.length) {
+    rel.fetchedAt = Date.now();
+    await env.FILES?.put(RELEASE_KEY, JSON.stringify(rel), { httpMetadata: { contentType: 'application/json' } }).catch(e => console.warn('release not saved', e.message));
+    return (releaseMemo = rel);
+  }
+  if (saved?.assets?.length) console.warn('github unreachable: serving saved release', saved.tag);
+  return saved?.assets?.length ? (releaseMemo = saved) : null;
+}
+async function releaseFromApi(env) {
+  try {
+    const headers = { 'user-agent': 'grit-pay', accept: 'application/vnd.github+json' };
+    if (env.GITHUB_TOKEN) headers.authorization = `Bearer ${env.GITHUB_TOKEN}`;
+    const r = await fetch(RELEASES_API, { headers });
+    if (!r.ok) { console.warn('github api', r.status, 'remaining', r.headers.get('x-ratelimit-remaining')); return null; }
+    const j = await r.json();
+    return { tag: j.tag_name, source: 'api', assets: (j.assets || []).map(a => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+  } catch (e) { console.warn('github api failed', e.message); return null; }
+}
+// github.com/<repo>/releases/latest redirects to the newest tag; its asset list is a plain HTML fragment.
+async function releaseFromPage() {
+  try {
+    const head = { 'user-agent': 'grit-pay' };
+    const r = await fetch(`https://github.com/${RELEASES_REPO}/releases/latest`, { headers: head, redirect: 'manual' });
+    const tag = decodeURIComponent((r.headers.get('location') || '').match(/\/releases\/tag\/([^/?#]+)/)?.[1] || '');
+    if (!tag) { console.warn('github page: no latest tag', r.status); return null; }
+    const page = await fetch(`https://github.com/${RELEASES_REPO}/releases/expanded_assets/${encodeURIComponent(tag)}`, { headers: head });
+    if (!page.ok) { console.warn('github assets page', page.status); return null; }
+    const html = await page.text(), seen = new Set(), assets = [];
+    const re = new RegExp(`href="(/${RELEASES_REPO}/releases/download/[^"]+)"`, 'g');
+    for (const [, href] of html.matchAll(re)) {
+      if (seen.has(href)) continue; seen.add(href);
+      assets.push({ name: decodeURIComponent(href.split('/').pop()), size: null, url: 'https://github.com' + href });
+    }
+    return { tag, source: 'page', assets };
+  } catch (e) { console.warn('github page failed', e.message); return null; }
+}
 
 // GET /get/office/{mac-arm64|mac-x86_64|windows}: the latest installer, served as a normal file download.
-async function officeDownload(req, platform) {
+async function officeDownload(req, env, platform) {
   const suffix = OFFICE_FILES[platform];
   if (!suffix) return new Response('Unknown download.', { status: 404 });
-  // latest release list, cached for 10 minutes so busy days don't hit GitHub's rate limit
-  const cache = caches.default, ck = new Request('https://pay.grittech.io/_cache/office-release');
-  let rel = await cache.match(ck);
-  if (!rel) {
-    const r = await fetch(RELEASES_API, { headers: { 'user-agent': 'grit-pay', accept: 'application/vnd.github+json' } });
-    if (!r.ok) return new Response('Downloads are busy. Please try again in a minute.', { status: 503 });
-    rel = new Response(await r.text(), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } });
-    await cache.put(ck, rel.clone());
-  }
-  const asset = ((await rel.json()).assets || []).find(a => a.name.endsWith(suffix));
+  const pick = rel => (rel?.assets || []).find(a => a.name.endsWith(suffix));
+  const rel = await officeRelease(env);
+  if (!rel) return new Response('Downloads are busy. Please try again in a minute.', { status: 503, headers: { 'retry-after': '60' } });
+  let asset = pick(rel);
   if (!asset) return new Response('This download isn\'t ready yet. Please try again shortly.', { status: 404 });
-  const file = await fetch(asset.browser_download_url, { redirect: 'follow' });
+  let file = await fetch(asset.url, { redirect: 'follow' });
+  if (!file.ok) { // the saved list may point at a release that was replaced: look again once
+    const again = pick(await officeRelease(env, { force: true }));
+    if (again && again.url !== asset.url) { asset = again; file = await fetch(asset.url, { redirect: 'follow' }); }
+  }
   if (!file.ok || !file.body) return new Response('Download failed. Please try again.', { status: 502 });
   const h = new Headers({
     'content-type': 'application/octet-stream',
@@ -706,7 +761,7 @@ async function health(req, env) {
   return json(req, out);
 }
 
-export const _test = { fulfil, revokeOrder, renewals };
+export const _test = { fulfil, revokeOrder, renewals, resetRelease: () => { releaseMemo = null; } };
 
 export default {
   async fetch(req, env) {
@@ -714,7 +769,7 @@ export default {
     const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
     try {
       if (path === '/health') return health(req, env);
-      if (path.startsWith('/get/office/') && (req.method === 'GET' || req.method === 'HEAD')) return await officeDownload(req, path.slice(12));
+      if (path.startsWith('/get/office/') && (req.method === 'GET' || req.method === 'HEAD')) return await officeDownload(req, env, path.slice(12));
       if (path === '/checkout' && req.method === 'POST') return await checkout(req, env);
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
@@ -748,7 +803,11 @@ export default {
     }
   },
   async scheduled(event, env, ctx) {
-    if (event.cron === '*/15 * * * *') { ctx.waitUntil(newAccountAlerts(env).catch(e => console.error('new account alerts', e))); return; }
+    if (event.cron === '*/15 * * * *') {
+      ctx.waitUntil(newAccountAlerts(env).catch(e => console.error('new account alerts', e)));
+      ctx.waitUntil(officeRelease(env).catch(e => console.error('office release refresh', e))); // keeps the saved installer list warm
+      return;
+    }
     const alerts = await config(env, 'alerts', { daily: true, weekly: true });
     const monday = new Date().getUTCDay() === 1;
     ctx.waitUntil(renewals(env).catch(e => console.error('renewals', e)));
