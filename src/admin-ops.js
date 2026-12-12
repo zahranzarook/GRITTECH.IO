@@ -19,7 +19,7 @@ const toD = t => t?.toDate ? t.toDate() : t?.seconds ? new Date(t.seconds * 1000
 const when = t => { const d = toD(t); return d ? d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) : '—'; };
 const day = t => { const d = toD(t); return d ? dayKey(d) : ''; };
 const days = (n, end = new Date()) => { const out = []; for (let i = n - 1; i >= 0; i--) out.push(dayKey(new Date(end.getTime() - i * 864e5))); return out; };
-const catName = c => STORE.find(x => x.cat === c)?.name || c;
+const catName = c => STORE.find(x => x.cat === c)?.name || (c === 'studio' ? 'Grit Studio' : c);
 const prod = id => PRODUCTS.find(p => p.id === id);
 const keyName = k => String(k).replace(/_/g, ' ');
 const pageName = p => p === 'home' ? 'Homepage' : '/' + String(p).replace(/~/g, '/') + '/';
@@ -258,13 +258,13 @@ function productsView() {
   const rows = PRODUCTS.map(p => {
     const o = cat[p.id] || {};
     const files = o.files || [];
-    return `<tr data-prow="${p.id}"><td class="wrap"><b class="text-softWhite">${esc(p.title)}</b><span class="block text-industrialSage">${esc(catName(p.cat))}${p.placeholder ? ' · not built yet' : ''}</span></td>
+    return `<tr data-prow="${p.id}"><td class="wrap"><b class="text-softWhite">${esc(p.title)}</b><span class="block text-industrialSage">${esc(catName(p.cat))}${p.id === 'grit-studio-complete' ? ' · goes on sale when every app has files' : p.placeholder ? ' · not built yet' : ''}</span></td>
       <td><input class="mt-input ad-mini ad-num" type="number" min="0" step="0.01" data-f="price" value="${o.price ?? p.price}" ${edit ? '' : 'disabled'} aria-label="Price" /></td>
       <td><input class="mt-input ad-mini ad-num" type="number" min="0" step="0.01" data-f="salePrice" value="${o.salePrice ?? ''}" placeholder="—" ${edit ? '' : 'disabled'} aria-label="Sale price" /></td>
       <td><label class="ad-check"><input type="checkbox" data-f="hidden" ${o.hidden ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Hidden</label></td>
-      <td><label class="ad-check" title="Included in new Founder's Passes and $4.99 for pass holders when released later"><input type="checkbox" data-f="pass" ${o.pass !== false ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Pass</label></td>
+      <td><label class="ad-check" title="Included in new Founder's Passes and $4.99 for pass holders when released later"><input type="checkbox" data-f="pass" ${(o.pass ?? p.pass) !== false ? 'checked' : ''} ${edit ? '' : 'disabled'} /> Pass</label></td>
       <td class="wrap">${files.map(f => `<span class="flex items-center gap-2"><span class="text-softWhite/85">${esc(f.name)}</span><span class="text-industrialSage">${esc(f.size)}</span>${edit ? `<button type="button" class="text-industrialSage hover:text-softWhite" data-act="del-file" data-id="${p.id}" data-key="${esc(f.key)}" aria-label="Remove ${esc(f.name)}">✕</button>` : ''}</span>`).join('') || (p.price > 0 || p.id === 'starter-prompts' ? '<span style="color:var(--ad-down)">No file yet</span>' : '—')}
-        ${edit ? `<label class="mt-btn mt-btn--sm mt-1 cursor-pointer">Upload<input type="file" class="hidden" data-upload="${p.id}" /></label>` : ''}</td>
+        ${edit && p.id !== 'grit-studio-complete' ? `<label class="mt-btn mt-btn--sm mt-1 cursor-pointer">Upload<input type="file" class="hidden" data-upload="${p.id}" /></label>${p.cat === 'studio' ? ` <button type="button" class="mt-btn mt-btn--sm mt-1" data-act="link-file" data-id="${p.id}" title="For installers over 95 MB: put the file in the downloads bucket at products/${p.id}/ first">Link big file</button>` : ''}` : ''}</td>
       <td class="font-mono">${fmt(views[p.id])}</td><td class="font-mono">${fmt(carts[p.id])}</td><td class="font-mono">${fmt(sold[p.id])}</td><td class="font-mono text-softWhite">${usd(earned[p.id])}</td>
       <td>${edit ? btn('save-product', 'Save', 'mt-btn--primary', `data-id="${p.id}"`) : ''}</td></tr>`;
   });
@@ -555,6 +555,13 @@ async function act(a, el) {
       const u = S.data.users.find(m => m.id === uid); if (u && a === 'suspend') u.suspended = x === 'on';
       delete S.data['member_' + uid]; S.data.memberships = await LOAD.memberships().catch(() => S.data.memberships); return openCustomer(uid);
     } catch (e) { toast(e.message); el.disabled = false; return; }
+  }
+  if (a === 'link-file') {
+    const name = prompt(`File name in the downloads bucket, under products/${id}/ (upload it there first with wrangler r2 object put):`);
+    if (!name) return;
+    try { const r = S.demo ? { files: [{ key: 'x', name, size: '—' }] } : await payApi(`/admin/file/${id}`, { method: 'POST', body: { name } }); S.data.catalog[id] = { ...(S.data.catalog[id] || {}), files: r.files }; toast(`${name} linked. Buyers can download it now.`); render(); }
+    catch (e) { toast(e.message); }
+    return;
   }
   if (a === 'del-file') {
     if (!confirmTwice(el, 'Confirm remove')) return;

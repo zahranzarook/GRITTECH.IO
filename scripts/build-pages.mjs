@@ -9,6 +9,8 @@ import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
 import { SKILL_LABEL, SKILL_SETS, SKILL_BUNDLE } from '../src/ai-skills.js';
+import { STUDIO_APPS, STUDIO_BUNDLE, STUDIO_PRICE } from '../src/grit-studio.js';
+import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from './studio-page.mjs';
 
 const HOME = 'index.html';
 let home = readFileSync(HOME, 'utf8');
@@ -369,9 +371,10 @@ ${faq}
 const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/?${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
 function related(p) {
   const score = q => (q.cat === p.cat ? 2 : 0) + (q.tags || []).filter(t => (p.tags || []).includes(t)).length;
-  return PRODUCTS.filter(q => q.id !== p.id).sort((a, b) => score(b) - score(a)).slice(0, 3);
+  return PRODUCTS.filter(q => q.id !== p.id && q.cat !== 'studio').sort((a, b) => score(b) - score(a)).slice(0, 3);
 }
 for (const p of PRODUCTS) {
+  if (p.cat === 'studio') continue; // Grit Studio apps have their own pages (built below)
   const c = catBy(p.cat);
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   // AI Skills collections: offer the complete collection instead of the Founder's Pass (which moves to the bottom).
@@ -478,6 +481,7 @@ ${p.monthly ? faqFor(MONTHLY_FAQ) : faq}
 
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
 for (const t of TOOLS) {
+  if (t.slug === 'grit-studio') continue; // built below from scripts/studio-page.mjs
   const others = TOOLS.filter(x => x.slug !== t.slug);
   const body = `${crumb('Tools', '/#tools', t.name)}
 
@@ -553,6 +557,34 @@ for (const t of TOOLS) {
     body: story ? `${crumb('Tools', '/#tools', t.name)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
     head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
+}
+
+// --- Grit Studio: the sales page and one page per app ----------------------------
+{
+  const ogFor = (title, desc, url, img) => [['og:type', 'product'], ['og:title', title], ['og:description', desc], ['og:url', url], ['og:image', img]]
+    .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n') + '\n  <meta name="twitter:card" content="summary_large_image" />';
+  const url = `${SITE}/products/grit-studio/`;
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
+    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
+      offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
+      ...STUDIO_APPS.map(a => ({ '@type': 'SoftwareApplication', name: a.name, url: SITE + studioHref(a.gid) }))] };
+  mkdirSync('products/grit-studio', { recursive: true });
+  writeFileSync('products/grit-studio/index.html', page({ title: `${STUDIO_TITLE} — GRIT`, desc: STUDIO_DESC, route: 'tools',
+    body: studioBody({ esc, ico, crumb }), extra: '  <script type="module" src="/src/studio.js"></script>',
+    head: `  <link rel="canonical" href="${url}" />\n${ogFor(STUDIO_TITLE, STUDIO_DESC, url, `${SITE}/media/products/grit-studio/studio-all.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+  for (const a of STUDIO_APPS) {
+    const u = SITE + studioHref(a.gid);
+    const title = `${a.name}: ${a.what}. An alternative to ${a.alt}`;
+    const desc = `${a.pitch} $${STUDIO_PRICE} once, yours forever. Part of Grit Studio.`;
+    const ald = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, description: a.pitch, url: u,
+      applicationCategory: 'DesignApplication', operatingSystem: 'macOS, Windows, Linux', image: `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`,
+      publisher: { '@type': 'Organization', name: 'GRIT Technologies' },
+      offers: { '@type': 'Offer', price: String(STUDIO_PRICE), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url: u } };
+    mkdirSync(`products/grit-studio/${a.gid}`, { recursive: true });
+    writeFileSync(`products/grit-studio/${a.gid}/index.html`, page({ title: `${title} — Grit Studio`, desc, route: 'tools',
+      body: studioAppBody(a, { esc, ico, crumb }), extra: '  <script type="module" src="/src/studio.js"></script>',
+      head: `  <link rel="canonical" href="${u}" />\n${ogFor(title, desc, u, `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ald)}</script>` }));
+  }
 }
 
 // --- Licence page ---------------------------------------------------------

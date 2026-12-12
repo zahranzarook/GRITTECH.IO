@@ -29,7 +29,7 @@ const CART_KEY = 'grit-cart';
 const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } };
 const PASS_ID = 'founders-pass';
 // Paid Market products the Founder's Pass includes.
-const inPass = id => { const x = PRODUCTS.find(q => q.id === id); return !!x && x.price > 0; };
+const inPass = id => { const x = PRODUCTS.find(q => q.id === id); return !!x && x.price > 0 && x.pass !== false && !x.passOff; };
 const writeCart = items => { try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
 
 function updateCartUI() {
@@ -69,6 +69,7 @@ function addToCart(id, quiet = false) {
   const p = PRODUCTS.find(x => x.id === id) || PLANS.find(x => x.id === id);
   if (!p) return;
   if (p.hidden || p.soon) { toast(`${p.title} is not available right now.`); return; }
+  if (p.comingSoon) { toast(`${p.title} is coming soon. Tap Notify me and we'll email you the day it's ready.`); return; }
   let cart = readCart();
   if (cart.some(x => x.id === id)) { if (!quiet) toast(`${p.title} is already in your cart.`); return; }
   // The Founder's Pass covers every paid Market product: it replaces them in the cart, and they aren't added next to it.
@@ -80,7 +81,7 @@ function addToCart(id, quiet = false) {
       if (!quiet) { quiet = true; toast(`Founder's Pass added. It includes ${covered.length > 1 ? `the ${covered.length} products` : covered[0].title} you had in your cart, so we took ${covered.length > 1 ? 'them' : 'it'} out.`); }
     }
   }
-  const label = p.kind === 'monthly' || p.monthly ? `${p.id === 'founders-pass' ? 'Founder\'s Pass' : p.monthly ? 'Monthly access' : 'Plan'} · 30 days` : catOf(p.cat)?.name || '';
+  const label = p.kind === 'monthly' || p.monthly ? `${p.id === 'founders-pass' ? 'Founder\'s Pass' : p.monthly ? 'Monthly access' : 'Plan'} · 30 days` : catOf(p.cat)?.name || (p.cat === 'studio' ? 'Grit Studio' : '');
   cart.push({ id: p.id, title: p.title, price: p.customerPrice ?? p.price, categoryLabel: label });
   writeCart(cart);
   updateCartUI();
@@ -107,7 +108,7 @@ document.addEventListener('submit', e => {
 // ---- Market grid ----------------------------------------------------------
 const grid = $('product-grid');
 const priceLabel = p => (p.price === 0 ? 'Free' : `$${p.price}`);
-const productUrl = p => `/market/${catOf(p.cat)?.slug}/${p.id}/`;
+const productUrl = p => (p.cat === 'studio' ? `/products/grit-studio/${p.id === 'grit-studio-complete' ? '' : p.id + '/'}` : `/market/${catOf(p.cat)?.slug}/${p.id}/`);
 const badgeOf = p => p.badge || (p.price === 0 ? 'Free' : '');
 
 // Filters live in the URL (?tag=WebGL&format=HTML&price=free) so tag links on product pages land pre-filtered.
@@ -258,6 +259,18 @@ async function applyCatalog() {
   } catch { return; }
   const num = v => v && ('integerValue' in v || 'doubleValue' in v) ? Number(v.integerValue ?? v.doubleValue) : undefined;
   let changed = false;
+  const files = new Set(), live = new Set();
+  for (const d of docs) {
+    const id = d.name.split('/').pop(), f = d.fields || {};
+    if (f.files?.arrayValue?.values?.length) files.add(id);
+    if (f.live?.booleanValue) live.add(id);
+  }
+  // Products not built yet (placeholder) can't be bought until their files are uploaded; Grit Studio's all-apps
+  // bundle waits for every app (or is switched on in Admin). Same rule as the payments server.
+  const studioApps = PRODUCTS.filter(x => x.cat === 'studio' && x.id !== 'grit-studio-complete');
+  for (const p of PRODUCTS.filter(x => x.placeholder)) {
+    p.comingSoon = p.id === 'grit-studio-complete' ? !live.has(p.id) && !studioApps.every(x => files.has(x.id)) : !files.has(p.id);
+  }
   for (const d of docs) {
     const p = PRODUCTS.find(x => x.id === d.name.split('/').pop()); if (!p) continue;
     const f = d.fields || {};
@@ -280,10 +293,28 @@ async function applyCatalog() {
 // Founder's Pass: how many products a pass bought now would include (same rule as the payments server:
 // paid, not hidden in Admin, "Pass" ticked). Coming-soon products count too.
 function updatePassCount() {
-  const n = PRODUCTS.filter(p => p.price > 0 && !p.hidden && !p.passOff).length;
+  const n = PRODUCTS.filter(p => p.price > 0 && !p.hidden && !p.passOff && p.pass !== false).length;
   document.querySelectorAll('[data-pass-count]').forEach(el => { el.textContent = n; });
 }
-applyCatalog().then(() => applyAccess({ toast, rerender: () => grid && renderProducts(), cart: { read: readCart, write: writeCart, update: updateCartUI } }));
+// Grit Studio apps whose installers aren't uploaded yet: the buy buttons become "Notify me" (not for apps they already own).
+function markComingSoon() {
+  for (const p of PRODUCTS.filter(x => x.comingSoon && x.cat === 'studio' && !x.owned && !x.included)) {
+    document.querySelectorAll(`[data-buy="${p.id}"],[data-add="${p.id}"]`).forEach(b => {
+      // Next to its Buy button, Add to cart is not needed: one Notify me is enough.
+      if (b.dataset.add && b.parentElement?.querySelector(`[data-buy="${p.id}"],[data-notify]`)) { b.remove(); return; }
+      b.removeAttribute('data-buy'); b.removeAttribute('data-add');
+      b.dataset.notify = `Grit Studio: ${p.title}`;
+      b.textContent = b.classList.contains('mt-btn--sm') ? 'Notify me' : `${p.id === 'grit-studio-complete' ? 'Launching soon' : 'Coming soon'} · Notify me`;
+    });
+    document.querySelectorAll(`[data-soon-of="${p.id}"]`).forEach(el => el.classList.remove('hidden'));
+  }
+  const cart = readCart(), fresh = cart.filter(c => !PRODUCTS.find(x => x.id === c.id)?.comingSoon);
+  if (fresh.length !== cart.length) { writeCart(fresh); updateCartUI(); }
+  document.dispatchEvent(new CustomEvent('grit:catalog'));
+}
+applyCatalog()
+  .then(() => applyAccess({ toast, rerender: () => grid && renderProducts(), cart: { read: readCart, write: writeCart, update: updateCartUI } }))
+  .finally(markComingSoon);
 // Renewal emails link to /pricing/?renew=<plan>: put the plan in the cart and open it.
 const renew = new URLSearchParams(location.search).get('renew');
 if (renew && [...PLANS, ...PRODUCTS.filter(x => x.monthly)].some(x => x.id === renew)) { addToCart(renew, true); $('cart-drawer')?.classList.remove('hidden'); }

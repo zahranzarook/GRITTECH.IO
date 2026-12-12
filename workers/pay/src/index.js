@@ -18,6 +18,8 @@
 //   POST /admin/refund               refund an order            (owner, manager)
 //   POST /admin/payment-link         Ziina link for a service   (owner, manager, sales)
 //   PUT  /admin/file/:product        upload a product file      (owner, manager)
+//   POST /admin/file/:product        list a file already in R2 at products/:product/<name> (installers over the
+//                                    ~100 MB Worker upload limit, put there with `wrangler r2 object put`) (owner, manager)
 //   DELETE /admin/file/:product      remove a product file      (owner, manager)
 //   POST /admin/grant                give a product to a member (owner, manager)
 //   POST /admin/summary              email the summary now      (owner, manager)
@@ -25,6 +27,7 @@
 //   POST /licence/activate|check|release   the GRIT AI Office app: one key = one computer (src/licence.js)
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS, LICENCES } from '../../../src/data.js';
+import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
 import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, verifyEmailLink, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
@@ -41,7 +44,8 @@ const dayKey = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 
 const rand = (n, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => abc[b % abc.length]).join('');
 const orderId = () => `G${dayKey().slice(2).replace(/-/g, '')}-${rand(8)}`;
 const licenceKey = () => `GRIT-${rand(4)}-${rand(4)}-${rand(4)}-${rand(4)}`;
-const catName = cat => STORE.find(c => c.cat === cat)?.name || 'Product';
+const catName = cat => (cat === 'studio' ? 'Grit Studio' : STORE.find(c => c.cat === cat)?.name || 'Product');
+const sizeText = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const cents = usd => Math.round(Number(usd) * 100);
 
 function cors(req) {
@@ -647,6 +651,12 @@ async function downloadLink(req, env) {
     : ent.plans[PASS]?.kind === 'monthly' && inPass(p) ? 'Your Founder\'s Pass has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.'
     : p.kind === 'monthly' && ent.plans[productId] ? `Your ${p.title} access has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.`
     : 'You don\'t own this product yet.', 403);
+  // Grit Studio, all 45 apps: each app downloads on its own, so send the list of apps.
+  if (p.id === STUDIO_BUNDLE.id) {
+    const all = await catalog(env);
+    return json(req, { apps: Object.values(all).filter(x => x.cat === 'studio' && x.id !== STUDIO_BUNDLE.id && !x.removed)
+      .map(x => ({ id: x.id, title: x.title, version: x.version, ready: x.files.length > 0 })) });
+  }
   if (!p.files.length) return fail(req, 'The files for this product are being prepared. We\'ll email you when they\'re ready.', 404);
   const exp = Date.now() + 15 * 60e3;
   const links = await Promise.all(p.files.map(async f => ({ name: f.name, size: f.size,
@@ -721,7 +731,13 @@ async function admin(req, env, path) {
       const key = `products/${pid}/${name}`;
       const obj = await env.FILES.put(key, req.body, { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } });
       const mb = obj.size / 1048576;
-      files = [...files.filter(f => f.key !== key), { key, name, size: mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(obj.size / 1024))} KB`, uploadedAt: new Date().toISOString() }];
+      files = [...files.filter(f => f.key !== key), { key, name, size: sizeText(obj.size), uploadedAt: new Date().toISOString() }];
+    } else if (req.method === 'POST') {
+      const name = String((await req.json().catch(() => ({}))).name || '').replace(/[^\w.\- ()]+/g, '_').slice(0, 120);
+      const key = `products/${pid}/${name}`;
+      const obj = name && await env.FILES.head(key);
+      if (!obj) return fail(req, `No file at ${key} in the downloads bucket. Upload it there first.`, 404);
+      files = [...files.filter(f => f.key !== key), { key, name, size: sizeText(obj.size), uploadedAt: new Date().toISOString() }];
     } else if (req.method === 'DELETE') {
       const key = new URL(req.url).searchParams.get('key');
       await env.FILES.delete(key);

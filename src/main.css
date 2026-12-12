@@ -1588,3 +1588,27 @@ html[data-skin="light"] :is(.mt-pill.mt-pill--accent.mt-pill--accent, .mt-tag.mt
 
 /* ===== SOCIAL LINKS ===== */
 .soc-row { display: flex; align-items: center; gap: 8px; }
+
+/* ===== GRIT STUDIO (app tiles, icon wall, app hero) ===== */
+.gs-art {
+  position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden;
+  border-radius: var(--mt-r-md); border: 1px solid rgb(var(--c-hl) / 0.05); box-shadow: var(--mt-well-sm);
+  background: radial-gradient(120% 90% at 50% 38%, rgb(var(--c-lime) / 0.16) 0%, rgb(var(--c-lime) / 0.03) 45%, transparent 70%), var(--mt-bg-lo);
+}
+.gs-art img { width: 46%; max-width: 128px; height: auto; filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.45)); transition: transform var(--mt-med) var(--mt-ease); }
+.gs-tile:hover .gs-art img { transform: translateY(-4px) scale(1.04); }
+.gs-alt {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 600 10px var(--mt-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mt-accent);
+  padding: 5px 9px; border-radius: var(--mt-r-pill); background: rgb(var(--c-obsidian) / 0.7); border: 1px solid rgb(var(--c-lime) / 0.22);
+}
+.gs-tile.is-hidden { display: none; }
+.gs-wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.gs-wall img { width: 100%; height: auto; filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.4)); }
+.gs-hero {
+  aspect-ratio: 1 / 1; display: grid; place-items: center;
+  background: radial-gradient(90% 80% at 50% 40%, rgb(var(--c-lime) / 0.18) 0%, transparent 65%), var(--mt-bg-lo);
+}
+.gs-hero img { width: 54%; height: auto; filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.5)); }
+.gs-mini { width: 44px; height: 44px; flex: none; border-radius: 10px; }
+[data-skin="light"] .gs-alt { background: rgb(255 255 255 / 0.9); color: #3E5A1F; border-color: rgb(62 90 31 / 0.2); }

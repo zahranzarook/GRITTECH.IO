@@ -235,13 +235,23 @@ test('suspended accounts cannot check out, download or unlock', async () => {
   assert.equal((await dl('ana', 'ember-restaurant')).status, 403);
 });
 
-test('GRIT Studio is not sold until switched on in Admin; separate from the pass', async () => {
+test('Grit Studio apps: not sold before files, $7.99 each, not in the pass, all 45 unlocks every app', async () => {
   await buy('ana', ['founders-pass']);
-  assert.equal((await call('/checkout', { user: 'ana', body: { items: ['grit-studio'] } })).status, 400);
-  fs.put('catalog/grit-studio', { live: true }); clearCatalog();
-  const r = await buy('ana', ['grit-studio']);
-  assert.equal(r.amount, 500, 'the pass does not discount tools');
-  assert.ok(await fs.getDoc(env, 'users/ana/tools/grit-studio'));
+  assert.equal((await call('/checkout', { user: 'ana', body: { items: ['gritphoto'] } })).status, 400, 'no installers yet');
+  assert.equal((await call('/checkout', { user: 'ana', body: { items: ['grit-studio-complete'] } })).status, 400, 'bundle waits for every app');
+  fs.put('catalog/gritphoto', { files: [{ key: 'products/gritphoto/GritPhoto.dmg', name: 'GritPhoto.dmg' }] }); clearCatalog();
+  const r = await buy('ana', ['gritphoto']);
+  assert.equal(r.amount, 799, 'the pass does not cover Grit Studio');
+  assert.equal((await dl('ana', 'gritphoto')).status, 200);
+  assert.equal((await dl('ana', 'gritraw')).status, 403);
+  fs.put('catalog/grit-studio-complete', { live: true }); clearCatalog();
+  const all = await buy('ben', ['grit-studio-complete']);
+  assert.equal(all.amount, 14999);
+  const list = await dl('ben', 'grit-studio-complete');
+  assert.equal(list.apps.length, 45);
+  assert.equal(list.apps.find(x => x.id === 'gritphoto').ready, true);
+  assert.equal((await dl('ben', 'gritphoto')).status, 200, 'the bundle owns each app');
+  assert.equal((await dl('ben', 'gritraw')).status, 404, 'owned, files still being prepared');
 });
 
 test('renewal reminder is emailed once, 3 days before the end', async () => {

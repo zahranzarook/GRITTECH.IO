@@ -22,13 +22,14 @@
 //     Unlocked products stay available while the membership is paid; they are not owned after it ends.
 //   Monthly plans are paid 30 days at a time. Paying again before the end adds 30 days.
 import { PRODUCTS, STORE, PLANS, COURSES, LICENCES } from '../../../src/data.js';
+import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
 import { getDoc, listDocs, query } from './google.js';
 
 export const DAY = 864e5;
 export const PASS = 'founders-pass';
 export const NOOB = 'noob-to-nerd';
 export const ALLOWANCE_NAMES = { themes: 'website themes', ui: 'UI kits and design assets' };
-const catName = cat => STORE.find(c => c.cat === cat)?.name || 'Product';
+const catName = cat => (cat === 'studio' ? 'Grit Studio' : STORE.find(c => c.cat === cat)?.name || 'Product');
 // Which allowance a Market category uses (none = not included in Noob to Nerd).
 export const allowanceOf = cat => (cat === 'themes' ? 'themes' : cat === 'ui' || cat === 'assets' ? 'ui' : '');
 
@@ -49,8 +50,16 @@ export async function catalog(env) {
     // A placeholder with no files yet is listed but can't be bought.
     const comingSoon = !!p.placeholder && !o.files?.length && price > 0;
     map[p.id] = { id: p.id, kind: p.monthly ? 'monthly' : 'product', area: 'market', days: p.days || 30, title: p.title, cat: p.cat, category: catName(p.cat), price, regular,
-      unpublished, hidden: unpublished || comingSoon, comingSoon, pass: price > 0 && (o.pass ?? true), allowance: allowanceOf(p.cat),
+      unpublished, hidden: unpublished || comingSoon, comingSoon, pass: price > 0 && (o.pass ?? p.pass ?? true), allowance: allowanceOf(p.cat),
       version: o.version || p.version || '1.0', files: o.files || [], added: p.added || '' };
+  }
+  // Grit Studio, all 45 apps: its download is every app's own files, so it goes on sale once every app has its
+  // installers uploaded (or when switched on in Admin with catalog/{id}.live).
+  const bundle = map[STUDIO_BUNDLE.id];
+  if (bundle) {
+    const apps = Object.values(map).filter(x => x.cat === 'studio' && x.id !== STUDIO_BUNDLE.id);
+    const ready = !!over[STUDIO_BUNDLE.id]?.live || (apps.length > 0 && apps.every(x => x.files.length));
+    Object.assign(bundle, { comingSoon: !ready && bundle.price > 0, hidden: bundle.unpublished || (!ready && bundle.price > 0) });
   }
   // Products taken out of src/data.js but with files still stored: owners keep downloading them.
   for (const [id, o] of Object.entries(over)) {
@@ -114,11 +123,14 @@ export async function entitlements(env, uid, now = Date.now()) {
   };
 }
 
+// Owning Grit Studio (all 45 apps) owns every app in it.
+export const ownsViaStudio = (item, ent) => item.cat === 'studio' && item.id !== STUDIO_BUNDLE.id && ent.owned.has(STUDIO_BUNDLE.id);
+
 // The price this member pays for one catalogue item, 'owned' when it's theirs, or 'included' when an
 // active Founder's Pass covers it.
 export function priceFor(item, ent) {
   if (item.kind === 'product') {
-    if (ent.owned.has(item.id)) return 'owned';
+    if (ent.owned.has(item.id) || ownsViaStudio(item, ent)) return 'owned';
     if (ent.pass && inPass(item)) return 'included';
     return item.price;
   }
@@ -131,7 +143,7 @@ export function priceFor(item, ent) {
 export function canDownload(item, ent) {
   if (!item) return false;
   if (item.price === 0 && !item.removed) return true;
-  if (ent.owned.has(item.id)) return true;
+  if (ent.owned.has(item.id) || ownsViaStudio(item, ent)) return true;
   if (ent.pass && inPass(item)) return true;
   if (item.kind === 'monthly' && ent.subs.has(item.id)) return true;
   return ent.unlocked.has(item.id) && !!ent.noob;

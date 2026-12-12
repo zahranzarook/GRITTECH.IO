@@ -17,6 +17,7 @@ import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp,
 } from 'firebase/firestore/lite';
 import { PLANS, PRODUCTS } from './data.js';
+import { STUDIO_APPS, STUDIO_BUNDLE, STUDIO_ICON } from './grit-studio.js';
 import { COURSE_IDS, loadCourse } from './academy/data.js';
 import { courseStats, continueTarget, emptyProgress, BADGES } from './academy/progress.js';
 
@@ -308,7 +309,6 @@ function loadDemoData() {
   state.tools = [
     { id: 'grit-ai-office', name: 'GRIT AI Office', icon: 'i-office', kind: 'download', status: 'Early access', plan: 'Desktop licence', version: '0.9 beta', devices: [1, 2], licenceKey: 'GRIT-OFC-4D7T-QM8Z' },
     { id: 'nyra', name: 'NYRA', icon: 'i-voice', kind: 'subscription', status: 'Active', plan: 'Starter · monthly', price: 49, renewsAt: d('2026-12-28'), usage: { used: 312, limit: 500, unit: 'call minutes' } },
-    { id: 'grit-studio', name: 'GRIT Studio', icon: 'i-studio', kind: 'waitlist', status: 'On the waitlist', plan: 'We email you at launch' },
   ];
   state.subscriptions = [
     { id: 'founders-pass', name: 'GRIT Founder\'s Pass', plan: 'Monthly', price: 49, period: '30 days', renewsAt: new Date(Date.now() + 19 * 864e5), status: 'Active' },
@@ -500,7 +500,7 @@ function passCard() {
 function includedList() {
   const pass = paidPlan('founders-pass'), ui = paidPlan('grit-ui-bundle');
   const owned = new Set(state.purchases.map(p => p.id));
-  const list = PRODUCTS.filter(p => !owned.has(p.id) && (pass ? p.price > 0 && !p.placeholder : ui && p.id === 'grit-ui-bundle'));
+  const list = PRODUCTS.filter(p => !owned.has(p.id) && (pass ? p.price > 0 && !p.placeholder && p.pass !== false : ui && p.id === 'grit-ui-bundle'));
   if (!list.length) return '';
   return `<div class="mb-6">${label(pass ? 'Included with your Founder\'s Pass' : 'Included with your access')}
     <p class="text-xs text-industrialSage mb-3">Download anything while your access is active. Files you download keep their commercial licence.</p>
@@ -543,6 +543,17 @@ function unlockedList() {
 }
 
 // ---- My Purchases -------------------------------------------------------------
+// Grit Studio, all apps: one row per app, each with its own installers.
+function studioList() {
+  return `<div class="mt-well p-3">
+    <p class="text-xs text-industrialSage px-1 pb-2">All ${STUDIO_APPS.length} apps are yours. Download the ones you need, whenever you need them.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">${STUDIO_APPS.map(a => `
+      <div class="acc-line"><img src="${STUDIO_ICON(a.gid).replace(/\.webp$/, '-256.webp')}" alt="" width="28" height="28" class="rounded-md shrink-0" loading="lazy" />
+        <span class="flex-1 min-w-0"><b class="font-semibold text-softWhite">${esc(a.name)}</b><span class="block text-xs text-industrialSage truncate">${esc(a.what)}</span></span>
+        <button type="button" data-download="${a.gid}" class="mt-btn mt-btn--sm shrink-0">${icon('i-down', 'ico !w-3 !h-3')}Download</button></div>`).join('')}
+    </div></div>`;
+}
+
 function renderPurchases() {
   if (!state.purchases.length) {
     return sectionHead('My Purchases', 'Themes, UI kits and files you buy live here, with their licence and every update.') + passCard() +
@@ -565,14 +576,14 @@ function renderPurchases() {
             </div>
             <div class="flex flex-wrap gap-1.5">${pill(`${p.licence || 'Commercial'} licence`)}${update ? pill(`Update v${p.latestVersion}`, true) : ''}</div>
           </div>
-          <div class="mt-well p-3 space-y-1.5">
+          ${p.id === STUDIO_BUNDLE.id ? studioList() : `<div class="mt-well p-3 space-y-1.5">
             ${!p.files ? `<div class="flex items-center justify-between gap-3 text-sm"><span class="text-softWhite/85">All files for ${esc(p.title)}</span><button type="button" data-download="${esc(p.id)}" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download</button></div>` : ''}
             ${(p.files || []).map(([f, size]) => `
               <div class="flex items-center justify-between gap-3 text-sm">
                 <span class="flex items-center gap-2 min-w-0">${icon('i-file', 'ico text-industrialSage')}<span class="truncate text-softWhite/85">${esc(f)}</span></span>
                 <span class="flex items-center gap-3 shrink-0"><span class="font-mono text-[11px] text-industrialSage">${esc(size)}</span><button type="button" data-download="${esc(p.id)}" data-file="${esc(f)}" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download</button></span>
               </div>`).join('')}
-          </div>
+          </div>`}
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-wider">
             ${p.licenceKey ? `<button type="button" data-copy-text="${esc(p.licenceKey)}" class="text-industrialSage hover:text-softWhite">Licence key: <span class="text-softWhite">${esc(p.licenceKey)}</span> ⧉</button>` : ''}
             ${p.invoiceId ? `<button type="button" data-invoice="${esc(p.invoiceId)}" class="text-industrialSage hover:text-softWhite">Invoice ${esc(p.invoiceId)}</button>` : ''}
@@ -686,9 +697,9 @@ function renderAcademy() {
 function renderTools() {
   if (!state.tools.length) {
     return sectionHead('My Tools', 'GRIT software you\'ve downloaded or subscribed to.') +
-      emptyState('i-office', 'No tools yet', 'GRIT AI Office, NYRA and GRIT Studio show up here once you download or subscribe.', 'See GRIT Tools →', '/#tools');
+      emptyState('i-office', 'No tools yet', 'GRIT AI Office and NYRA show up here once you download or subscribe. Grit Studio apps are in My Purchases.', 'See GRIT Tools →', '/#tools');
   }
-  return sectionHead('My Tools', 'Downloads, licences and subscriptions for GRIT software.') + planCard('grit-studio') + `
+  return sectionHead('My Tools', 'Downloads, licences and subscriptions for GRIT software.') + `
     <div class="space-y-4">
       ${state.tools.map(t => `
       <article class="mt-plate p-5 space-y-4">
@@ -818,7 +829,7 @@ function renderSupport() {
       <form id="ticket-form" class="mt-plate p-5 space-y-4">
         ${label('New request')}
         <div><label for="t-topic" class="mt-label block mb-2">About</label>
-          <select id="t-topic" class="mt-input"><option>A Market purchase</option><option>GRIT AI Office / NYRA / GRIT Studio</option><option>Academy & courses</option><option>My project</option><option>Billing</option><option>Something else</option></select></div>
+          <select id="t-topic" class="mt-input"><option>A Market purchase</option><option>GRIT AI Office / NYRA / Grit Studio</option><option>Academy & courses</option><option>My project</option><option>Billing</option><option>Something else</option></select></div>
         <div><label for="t-msg" class="mt-label block mb-2">Message</label><textarea id="t-msg" rows="4" required class="mt-input" placeholder="What do you need help with?"></textarea></div>
         <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Send request →</button>
       </form>
@@ -929,10 +940,27 @@ async function download(productId, btn) {
   if (btn) btn.disabled = true;
   try {
     const { files } = await payApi('/download', { method: 'POST', body: { productId } });
+    if (files.length > 1 && PRODUCTS.find(x => x.id === productId)?.cat === 'studio') { pickFile(productId, files); return; }
     files.forEach((f, i) => setTimeout(() => { const a = Object.assign(document.createElement('a'), { href: f.url, download: f.name, rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); }, i * 600));
     toast(files.length > 1 ? `Downloading ${files.length} files…` : `Downloading ${files[0].name}…`);
   } catch (e) { toast(e.message); }
   finally { if (btn) btn.disabled = false; }
+}
+// Grit Studio downloads: installers for each computer plus the source code, so the member picks which one.
+function pickFile(productId, files) {
+  const p = PRODUCTS.find(x => x.id === productId);
+  const box = document.createElement('div');
+  box.className = 'mt-modal';
+  box.innerHTML = `<div class="mt-plate p-6 w-full max-w-md space-y-4" role="dialog" aria-modal="true" aria-label="Download ${esc(p?.title || '')}">
+    <div class="flex items-center justify-between gap-3"><h3 class="font-display font-bold text-lg text-softWhite">Download ${esc(p?.title || '')}</h3>
+      <button type="button" data-pick-close class="text-industrialSage hover:text-softWhite" aria-label="Close">${icon('i-close', 'ico')}</button></div>
+    <p class="text-xs text-industrialSage">Links work for 15 minutes. Come back here any time for fresh ones.</p>
+    <div class="space-y-2">${files.map(f => `<a href="${esc(f.url)}" download="${esc(f.name)}" rel="noopener" class="acc-line">${icon('i-down', 'ico text-industrialLime')}<span class="flex-1 min-w-0 truncate">${esc(f.name)}</span><span class="font-mono text-[11px] text-industrialSage">${esc(f.size || '')}</span></a>`).join('')}</div>
+  </div>`;
+  const close = () => box.remove();
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-pick-close]')) close(); });
+  document.addEventListener('keydown', function esc_(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc_); } });
+  document.body.append(box);
 }
 // Printable receipt for an invoice (opens in a new tab; use the browser's Print / Save as PDF).
 function receipt(id) {

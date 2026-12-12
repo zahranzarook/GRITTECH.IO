@@ -1,6 +1,7 @@
 // /pricing/: one page for all three price systems (Market, Academy, Tools), plus the Founder's Pass strip
 // used on Market pages. Buy buttons add the plan to the cart; src/page.js swaps them for the customer's status.
 import { PLANS, TOOLS, PRODUCTS, LICENCES } from '../src/data.js';
+import { STUDIO_APPS, STUDIO_BUNDLE, STUDIO_PRICE, STUDIO_SAVE } from '../src/grit-studio.js';
 
 const plan = id => PLANS.find(p => p.id === id);
 const bundle = () => PRODUCTS.find(p => p.id === 'grit-ui-bundle');
@@ -56,7 +57,7 @@ export function bundleChoice({ product, bundle }) {
 }
 
 export function pricingBody({ esc, ico }) {
-  const pass = plan('founders-pass'), studio = plan('grit-studio');
+  const pass = plan('founders-pass');
   const office = TOOLS.find(t => t.slug === 'grit-ai-office'), nyra = TOOLS.find(t => t.slug === 'nyra');
   const list = pts => `<ul class="space-y-2.5 text-sm text-softWhite/85">${pts.map(x => `<li class="flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}<span>${esc(x)}</span></li>`).join('')}</ul>`;
   const planBtn = (p, label) => p.soon
@@ -173,10 +174,10 @@ export function pricingBody({ esc, ico }) {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="mt-plate p-7 space-y-5" data-plan-card="grit-studio"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">GRIT Studio</span><span class="mt-label">Monthly</span></div>
-          <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite">$${studio.price}</span><span class="mt-label">per 30 days</span></div>
-          ${list(studio.points)}
-          ${planBtn(studio, `Subscribe · $${studio.price}`)}</div>
+        <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">Grit Studio</span><span class="mt-label">Pay once</span></div>
+          <div class="flex items-baseline gap-2 flex-wrap"><span class="font-display font-bold text-5xl text-softWhite" data-price-of="${STUDIO_BUNDLE.id}">$${STUDIO_BUNDLE.price}</span><span class="mt-label">all ${STUDIO_APPS.length} apps · once</span></div>
+          ${list([`${STUDIO_APPS.length} desktop apps for photo, video, 3D, office and AI`, `Or any single app for $${STUDIO_PRICE}`, `Save ${STUDIO_SAVE}% with all ${STUDIO_APPS.length}`, 'No subscription. Yours forever', 'Installers and source code in your account'])}
+          <a href="/products/grit-studio/" class="mt-btn mt-btn--primary">See all ${STUDIO_APPS.length} apps →</a></div>
         <div class="mt-plate p-7 space-y-5"><div class="flex items-baseline justify-between"><span class="font-display font-bold text-2xl text-softWhite">${esc(nyra.name)}</span><span class="mt-label">Monthly</span></div>
           <p class="text-softWhite/75 text-sm">${esc(nyra.tagline)}</p>
           ${list(['Set up for your business', 'Priced to your call volume'])}

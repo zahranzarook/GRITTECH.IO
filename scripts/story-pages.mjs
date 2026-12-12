@@ -51,52 +51,6 @@ export const STORIES = {
     },
     og: 'nyra',
   },
-
-  'grit-studio': {
-    slug: 'grit-studio',
-    tag: 'GRIT Studio',
-    note: "Hi GRIT! Please let me know when GRIT Studio is out. I'd love to try the creator tools.",
-    heroIcon: 'i-studio',
-    heroPill: 'GRIT Studio · Creator toolkit',
-    statusPill: 'Coming soon',
-    title: 'Your creator toolkit.<br><span class="text-industrialLime">Cut the busywork.</span>',
-    lede: 'GRIT Studio puts the small jobs every creator does daily in one place: remove backgrounds, add styled captions, build a full campaign from one brief and export every size you need.',
-    cta: { label: 'Notify me at launch →', href: '#notify' },
-    stats: [['1 click', 'to build a full campaign'], ['3', 'caption styles'], ['9:16 · 1:1 · 16:9', 'every format'], ['PNG', 'clean cut-outs']],
-    idea: 'Creators lose hours to the work around the work: cutting out the subject, typing captions, resizing for every platform, writing the ads. GRIT Studio does those jobs in a few clicks, so the time goes on the idea.',
-    tour: { title: 'Four jobs, one studio.', lead: 'Real GRIT Studio screens. Pick a job and it\'s done.' },
-    chapters: [
-      { img: 'remover', n: '01', h: 'Remove the background in one go.', p: 'Drop in a photo, check the edges with the refine slider and get a clean cut-out, ready for a product shot, a thumbnail or an ad.', tags: ['Clean cut-outs', 'Edge refine', 'Photos to PNG'], cap: 'Background remover: original next to the cut-out.' },
-      { img: 'captions', n: '02', h: 'Captions that look like they belong.', p: 'Pick a style, Bold, Clean or Pop, and your captions land on the video, lined up on the timeline and ready to post.', tags: ['3 caption styles', 'Timeline sync', 'Subtitle files'], cap: 'Captions: a 9:16 video with bold captions on the timeline.' },
-      { img: 'campaign', n: '03', h: 'One brief. A full campaign.', p: 'Tell it the product, the goal and the tone. GRIT Studio builds a set of ads in square, portrait and banner sizes, each with a headline and a call to action.', tags: ['One click', 'Square, portrait, banner', 'Headlines and CTAs'], cap: 'One-click campaign: the brief on the left, generated ads on the right.' },
-      { img: 'export', n: '04', h: 'Export everything, in every size.', p: 'Your ad set, caption files and cut-outs in one download. Choose 9:16, 1:1 or 16:9 and go.', tags: ['Every format', 'Caption files', 'Download all'], cap: 'Export: finished assets and the format picker.' },
-    ],
-    flow: { label: 'How it works', title: 'From raw clip to finished campaign.', steps: [
-      ['Drop it in', 'A photo or video, straight from your phone or your folder.'],
-      ['Clean it up', 'Remove the background and add captions in a few clicks.'],
-      ['Build the campaign', 'One brief becomes a full set of ads.'],
-      ['Export', 'Every format and every file, in one download.'],
-    ] },
-    faq: [
-      ['Is it a desktop app or a browser tool?', 'Both. Download the desktop app, or subscribe to use it in your browser.'],
-      ['Who is it for?', 'YouTubers, reel makers, podcasters and social media teams.'],
-      ['How does the campaign builder work?', 'Give it the product, the goal and the tone. It builds the ad set around them, in every format you need.'],
-      ['When does it launch?', 'It\'s coming soon. Tap notify and you\'ll hear first.'],
-    ],
-    launch: {
-      pill: 'Coming soon',
-      title: 'Make it <span class="text-industrialLime">your studio.</span>',
-      lede: 'GRIT Studio is coming soon. Get notified at launch and tell us which job you\'d use first.',
-      perks: [
-        ['Background remover', 'Clean cut-outs from any photo.'],
-        ['Captions and subtitles', 'Styled captions, ready to post.'],
-        ['One-click campaigns', 'Ads in every format from one brief.'],
-        ['Download or subscribe', 'The desktop app or your browser.'],
-      ],
-      form: { label: 'Get notified at launch', lede: 'We\'ll email you first, with the launch offer.', placeholder: 'Which job would you use first?', submit: 'Notify me when it launches →', doneTitle: 'You\'re on the list.', doneText: 'We\'ll email <b class="text-softWhite" data-done-email></b> the moment GRIT Studio opens.', ways: ['Download', 'Subscribe'] },
-    },
-    og: 'grit-studio',
-  },
 };
 
 export function storyBody(c, { esc, ico }) {

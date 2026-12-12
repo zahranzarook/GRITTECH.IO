@@ -3,6 +3,7 @@
 // `media` = cover slides (16:9) in /public/media/: <slug>-1..4.webp plus an <slug>-N-800.webp for small screens.
 // Order: 1 hero, 2 features, 3 examples, 4 process. An .mp4 path also works for a looping video slide.
 import { SKILL_PRODUCTS } from './ai-skills.js';
+import { STUDIO_PRODUCTS } from './grit-studio.js';
 const slides = slug => [1, 2, 3, 4].map(n => `/media/${slug}-${n}.webp`);
 
 export const SERVICES = [
@@ -249,6 +250,7 @@ export const PRODUCTS = [
     tags: ['Image', 'Video', 'Copywriting', 'Beginner'], formats: ['PDF', 'Text'],
     features: ['Copy-paste prompts', 'Image, video and copy', 'Examples included', 'Free with a GRIT account'] },
   ...SKILL_PRODUCTS,
+  ...STUDIO_PRODUCTS,
 ];
 
 // GRIT Tools: our own software (GRIT Ventures). Each gets a page at /products/{slug}/.
@@ -284,20 +286,15 @@ export const TOOLS = [
       ['i-mail', 'Hands over the rest', 'Sends you a summary of anything that needs a person.'],
     ],
     idealFor: 'Clinics, salons, agencies, hotels and busy service businesses.' },
-  { slug: 'grit-studio', icon: 'i-studio', name: 'GRIT Studio', label: 'Creator toolkit', status: 'Coming soon', media: '/media/products/grit-studio/overview.webp',
-    shots: ['overview', 'captions', 'campaign', 'remover'].map(n => `/media/products/grit-studio/${n}.webp`),
-    line: 'Remove backgrounds, add captions and build a full campaign in one click.',
-    title: 'GRIT Studio: the creator toolkit.',
-    tagline: 'The small jobs every creator does daily, in one place: background removal, captions, one-click campaigns and export.',
-    ways: ['Download', 'Subscribe'],
-    waysNote: 'Download the desktop app, or subscribe to use it in your browser.',
-    features: [
-      ['i-shape', 'Background remover', 'Clean cut-outs from any photo.'],
-      ['i-film', 'Captions', 'Styled captions and subtitle files, ready to post.'],
-      ['i-prompt', 'One-click campaigns', 'One brief builds ads in every format.'],
-      ['i-file', 'Export everything', 'Ad sets, caption files and cut-outs in one download.'],
-    ],
-    idealFor: 'YouTubers, reel makers, podcasters and social media teams.' },
+  { slug: 'grit-studio', icon: 'i-studio', name: 'Grit Studio', label: '45 desktop apps', status: 'Pay once, own forever', media: '/media/products/grit-studio/studio-all.webp',
+    shots: ['/media/products/grit-studio/studio-all.webp'],
+    line: '45 pro desktop apps. $7.99 each, or all 45 for $149.99.',
+    title: 'Grit Studio: 45 pro apps you own.',
+    tagline: 'Photo, video, 3D, office and AI apps for your computer. Pay once, keep them forever. No subscriptions.',
+    ways: ['Download'],
+    waysNote: 'Desktop installers, downloaded from your GRIT account.',
+    features: [],
+    idealFor: 'Creators, freelancers, studios and small businesses tired of paying rent on their tools.' },
 ];
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
@@ -313,9 +310,6 @@ export const PLANS = [
   { id: 'noob-to-nerd', kind: 'monthly', area: 'academy', title: 'Noob to Nerd membership', price: 15, days: 30, allowance: { themes: 5, ui: 5 }, soon: true,
     line: 'Learn, build and grow with GRIT.',
     points: ['The full Noob to Nerd programme', 'All free Academy lessons', 'Progress tracking and student resources', '5 website themes + 5 UI kits to unlock every month'] },
-  { id: 'grit-studio', kind: 'monthly', area: 'tools', title: 'GRIT Studio', price: 5, days: 30, soon: true,
-    line: 'The creator toolkit, in your browser.',
-    points: ['Background remover', 'Captions and subtitles', 'One-click campaigns', 'Export in every format'] },
 ];
 
 // Software licences: one payment, a product key by email (made by workers/pay/src/licence.js).
