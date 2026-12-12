@@ -1,4 +1,5 @@
 // Shared behaviour for the service, market and tool pages: nav, cart, product grid and details.
+import './stale-reload.js';
 import { PRODUCTS, STORE, PLANS } from './data.js';
 import { applyAccess } from './access-ui.js';
 import './slides.js';
