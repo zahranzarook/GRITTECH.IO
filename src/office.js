@@ -90,20 +90,27 @@ form?.addEventListener('submit', async e => {
   form.querySelector('.ofc-form__done').hidden = false;
 });
 
-// Product key: the buy section shows only while GRIT AI Office is on sale (switched on in Admin → Products).
-const buy = document.querySelector('[data-office-buy]');
-if (buy) {
+// Licences on the pricing page: Standard and Developer. Prices come from Admin → Products; each buy button
+// shows only while that licence is on sale ("Selling" switched on), otherwise the free trial link stays.
+const licences = document.querySelector('[data-office-licences]');
+if (licences) {
   fetch(`${PAY_API}/licence/offer`).then(r => r.json()).then(o => {
-    if (!o?.selling) return;
-    buy.hidden = false;
-    document.querySelectorAll('[data-office-soon]').forEach(e => { e.hidden = true; });
-    buy.querySelectorAll('[data-buy-price]').forEach(e => { e.textContent = '$' + (Math.round(o.price * 100) / 100); });
-    if (location.hash === '#buy' || location.hash === '#office') buy.closest('[id]')?.scrollIntoView();
-    buy.querySelector('[data-buy-office]').addEventListener('click', e => {
-      try { localStorage.setItem('grit-cart', JSON.stringify([{ id: o.id, title: o.title, price: o.price, categoryLabel: 'Desktop licence · product key' }])); } catch { /* */ }
-      const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
-      startCheckout(toast, e.currentTarget);
-    });
+    const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
+    for (const l of [o, o?.developer].filter(Boolean)) {
+      const card = licences.querySelector(`[data-licence-card="${l.id}"]`);
+      if (!card) continue;
+      if (typeof l.price === 'number' && l.price > 0) card.querySelectorAll('[data-licence-price]').forEach(e => { e.textContent = '$' + (Math.round(l.price * 100) / 100); });
+      if (!l.selling) continue;
+      const btn = card.querySelector('[data-buy-licence]');
+      btn.classList.remove('hidden'); card.querySelector('[data-licence-soon]').classList.add('hidden');
+      btn.textContent = `${btn.textContent.replace(' →', '')} · $${Math.round(l.price * 100) / 100} →`;
+      btn.addEventListener('click', e => {
+        try { localStorage.setItem('grit-cart', JSON.stringify([{ id: l.id, title: l.title, price: l.price, categoryLabel: 'Desktop licence · product key' }])); } catch { /* */ }
+        startCheckout(toast, e.currentTarget);
+      });
+    }
+    const target = location.hash === '#office-developer' ? '#office-developer' : (location.hash === '#buy' || location.hash === '#office') ? '#office' : '';
+    if (target) document.querySelector(target)?.scrollIntoView();
   }).catch(() => {});
 }
 

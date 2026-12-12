@@ -92,6 +92,7 @@ const FAQ = [
   ['Will my computer handle it?', 'It checks your machine on first launch and picks an AI model that fits. 16 GB of memory is the sweet spot; smaller computers get a lighter model.'],
   ['Is my data private?', 'The AI runs on your computer and your files stay in your folders. Online extras like web search only work if you switch them on.'],
   ['Mac or Windows?', 'Both: Mac with Apple chip or Intel, and Windows 10 or 11.'],
+  ['Can I change the code or put my own brand on it?', 'Yes, with the Developer licence. Developer mode lets your own AI agent change the code, add tools and put your own name and look on your copy, for you and your own business. The Standard licence runs the official app as it ships.'],
   ['What sizes can it make?', 'Vertical 9:16 for Reels, Shorts and TikTok, horizontal 16:9 for YouTube, square 1:1 and 4:5. Just say which one you want.'],
 ];
 
@@ -225,6 +226,27 @@ export function officeBody({ esc, ico }) {
           <span><span class="font-display font-bold text-softWhite block">New hire: any job you can describe</span><span class="text-xs text-softWhite/65">"Every Monday, check my competitors' prices and send me a one-page summary." Done. You just hired someone.</span></span>
         </div>
       </div>
+    </section>
+
+    <section id="licences" class="ofc-staff">
+      <div class="ofc-in max-w-2xl mb-8">
+        <span class="mt-label text-industrialLime block mb-3">After your free week</span>
+        <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Two ways to own it. Both forever.</h2>
+        <p class="text-softWhite/70 mt-4">One payment, one product key, no subscription. Pick the licence that fits how you work.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="mt-plate p-6 space-y-4 ofc-in">
+          <span class="font-display font-bold text-2xl text-softWhite block">Standard</span>
+          <p class="text-sm text-softWhite/75">For creators and businesses who want the office working for them every day.</p>
+          <ul class="space-y-2.5 text-sm text-softWhite/85">${['The full office and every specialist', 'The video creator, every look, any size', 'Hire new teammates in plain English', 'Free updates for every 1.x version'].map(x => `<li class="flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}<span>${esc(x)}</span></li>`).join('')}</ul>
+        </div>
+        <div class="mt-plate p-6 space-y-4 ofc-in border border-industrialLime/40" style="--d:80ms">
+          <span class="font-display font-bold text-2xl text-softWhite block">Developer</span>
+          <p class="text-sm text-softWhite/75">For builders who want to make it their own. Everything in Standard, plus developer mode.</p>
+          <ul class="space-y-2.5 text-sm text-softWhite/85">${['Connect Claude Code, Codex, Gemini or Cursor', 'Change anything: tools, workflows, departments', 'Your own name, logo and look on your copy', 'Restore points, one click back to official'].map(x => `<li class="flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}<span>${esc(x)}</span></li>`).join('')}</ul>
+        </div>
+      </div>
+      <a href="/pricing/#office" class="mt-btn mt-6 ofc-in">Compare licences on Pricing →</a>
     </section>
 
     <section class="ofc-faq">

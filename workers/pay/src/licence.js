@@ -21,8 +21,8 @@
 import { getDoc, setDoc, commit, setW } from './google.js';
 
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Pro', 4: 'Trial' };
-const EDITION_ID = { standard: 1, beta: 2, pro: 3, trial: 4 };
+export const EDITIONS = { 1: 'Standard', 2: 'Beta', 3: 'Pro', 4: 'Trial', 5: 'Developer' };
+const EDITION_ID = { standard: 1, beta: 2, pro: 3, trial: 4, developer: 5 };
 export const TRIAL_DAYS = 7;
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;

@@ -337,7 +337,8 @@ const del = (env, path) => ({ delete: `projects/${env.FIREBASE_PROJECT_ID}/datab
 async function revokeOrder(env, order) {
   if (order.licenceKeys?.length) {
     await licence.revokeKeys(env, order.licenceKeys, `refund of ${order.id}`);
-    if (order.uid) await setDoc(env, `users/${order.uid}/tools/grit-ai-office`, { status: 'Refunded' }, { merge: true }).catch(() => {});
+    if (order.uid) for (const it of order.items.filter(i => i.kind === 'licence'))
+      await setDoc(env, `users/${order.uid}/tools/${it.id}`, { status: 'Refunded' }, { merge: true }).catch(() => {});
   }
   if (!order.uid) return;
   const now = new Date(), writes = [];
@@ -775,8 +776,9 @@ export default {
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
       if (path === '/licence/offer' && req.method === 'GET') {
-        const c = (await catalog(env))['grit-ai-office'] || {};
-        return json(req, { id: 'grit-ai-office', title: c.title || 'GRIT AI Office', price: c.price, selling: !!c.title && !c.hidden });
+        const cat = await catalog(env), c = cat['grit-ai-office'] || {}, d = cat['grit-ai-office-developer'] || {};
+        return json(req, { id: 'grit-ai-office', title: c.title || 'GRIT AI Office', price: c.price, selling: !!c.title && !c.hidden,
+          developer: { id: 'grit-ai-office-developer', title: d.title || 'GRIT AI Office · Developer', price: d.price, selling: !!d.title && !d.hidden } });
       }
       if (path === '/licence/trial-key' && (req.method === 'GET' || req.method === 'POST')) return await myTrialKey(req, env);
       const lm = path.match(/^\/licence\/(activate|check|release)$/);

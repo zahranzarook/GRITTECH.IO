@@ -706,7 +706,7 @@ function renderTools() {
           <button type="button" data-copy-text="${esc(t.licenceKey)}" class="mt-well p-3 text-left"><span class="mt-label block">Licence key ⧉</span><span class="font-mono text-xs text-softWhite">${esc(t.licenceKey)}</span></button>
         </div>
         <div class="flex flex-wrap gap-2">
-          ${t.id === 'grit-ai-office' ? officeButtons() : `
+          ${t.id.startsWith('grit-ai-office') ? officeButtons() : `
           <button type="button" data-download="${t.id}-mac" class="mt-btn mt-btn--primary mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Download for Mac</button>
           <button type="button" data-download="${t.id}-win" class="mt-btn mt-btn--sm">${icon('i-down', 'ico !w-3 !h-3')}Windows</button>`}
           <button type="button" data-devices class="mt-btn mt-btn--sm">Manage devices</button>
