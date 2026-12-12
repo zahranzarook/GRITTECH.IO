@@ -2,6 +2,7 @@
 // prices, creates the order and sends the buyer to Ziina's secure payment page. Buyers sign in first,
 // so their files and licence land in My Purchases. The Firebase SDK loads only when checkout starts.
 import { trackEvent } from './track.js';
+import './stale-reload.js';
 import './idle.js'; // 15-minute idle sign-out on every page that can be signed in
 
 export const PAY_API = 'https://pay.grittech.io';
