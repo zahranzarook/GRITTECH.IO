@@ -35,7 +35,7 @@ const DISCLAIMER = 'Grit Studio is built and sold by GRIT Technologies FZE LLC. 
 
 const tick = (ico, esc) => t => `<li class="flex items-center gap-2">${ico('i-check', 'ico text-industrialLime')}${esc(t)}</li>`;
 
-// One tile: the app icon, what it is, what it replaces, price and add to cart. The whole tile opens the app page.
+// One tile: the app icon, what it is and what it replaces; no price, so people open the app page and see the screenshots first.
 function tile(a, { esc }) {
   const href = studioHref(a.gid);
   return `<article class="gs-tile mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-gs-app="${a.gid}" data-gs-group="${a.group}" data-gs-text="${esc([a.name, a.what, a.alt, groupOf(a.group).name].join(' ').toLowerCase())}">
@@ -44,15 +44,12 @@ function tile(a, { esc }) {
         <span class="gs-alt">Alternative to ${esc(a.alt)}</span>
       </div>
       <div class="px-2 pt-1 space-y-1 flex-1">
-        <div class="flex items-start justify-between gap-3">
-          <h3 class="font-display font-bold text-base leading-snug text-softWhite"><a href="${href}" class="mt-tile__link">${esc(a.name)}</a></h3>
-          <span class="mt-tile__price font-mono text-sm font-bold text-softWhite" data-price-of="${a.gid}">${money(STUDIO_PRICE)}</span>
-        </div>
+        <h3 class="font-display font-bold text-base leading-snug text-softWhite"><a href="${href}" class="mt-tile__link">${esc(a.name)}</a></h3>
         <p class="text-[13px] text-softWhite/70">${esc(a.what)}</p>
       </div>
       <div class="px-2 pb-2 flex items-center justify-between gap-3 relative z-[2]">
         <span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage">${esc(groupOf(a.group).name)}</span>
-        <button type="button" data-add="${a.gid}" class="mt-btn mt-btn--sm shrink-0">Add to cart</button>
+        <a href="${href}" class="mt-btn mt-btn--sm shrink-0">Download</a>
       </div>
     </article>`;
 }
@@ -64,7 +61,7 @@ function bundleBox({ esc, ico }, big = false) {
       <div class="flex items-baseline gap-3 flex-wrap"><span class="font-display font-bold ${big ? 'text-6xl' : 'text-5xl'} text-softWhite" data-price-of="${STUDIO_BUNDLE.id}">${money(STUDIO_BUNDLE.price)}</span><s class="font-mono text-sm text-industrialSage">${money(WAS)}</s><span class="mt-label">one-time</span></div>
       <p class="text-softWhite/80">All ${N} apps. Photo, video, 3D, office and AI. One payment. Yours forever.</p>
       <ul class="space-y-2 text-sm text-softWhite/80">${['No subscription, ever', 'Installers and full source code', 'Downloads from your GRIT account', 'Commercial use included'].map(tick(ico, esc)).join('')}</ul>
-      <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--primary">Get all ${N} apps · ${money(STUDIO_BUNDLE.price)}</button>
+      <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--primary">Get all ${N} apps</button>
       <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">Or pick single apps below for ${money(STUDIO_PRICE)} each</p>
     </div>`;
 }
@@ -96,8 +93,8 @@ export function studioBody({ esc, ico, crumb }) {
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Stop renting your tools. Own them.</h1>
         <p class="text-lg sm:text-xl text-softWhite/75 max-w-2xl">${N} pro desktop apps for photo, video, 3D, office and AI. Pay once, keep them forever, and unleash your creative freedom without another monthly bill.</p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--primary">Get all ${N} apps · ${money(STUDIO_BUNDLE.price)}</button>
-          <a href="#apps" class="mt-btn">Browse the apps · ${money(STUDIO_PRICE)} each</a>
+          <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--primary">Get all ${N} apps</button>
+          <a href="#apps" class="mt-btn">Browse the apps</a>
         </div>
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage">
           ${['Pay once', 'Yours forever', 'No subscription', 'Source code included'].map(t).join('')}
@@ -118,24 +115,23 @@ export function studioBody({ esc, ico, crumb }) {
       </div>
     </section>
 
-    <section class="py-14 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-5">
+    <section class="py-14 border-b border-softWhite/10">
+      <div class="space-y-5">
         <span class="mt-label text-industrialLime block">The subscription stack, replaced</span>
         <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">Everything you rent today has a Grit app you can own.</h2>
         <p class="text-softWhite/75 text-lg">Photoshop, Premiere Pro, Word, Excel, Notion, ChatGPT Desktop, Cursor and more. Every month the bills come in, and the day you stop paying, your tools stop working. Grit Studio flips that: pay once, keep the app, and keep creating on your terms.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           ${STUDIO_GROUPS.map(g => `
           <a href="#apps" data-gs-jump="${g.key}" class="mt-row mt-lift"><span><span class="font-display font-bold text-softWhite block">${esc(g.name)}</span><span class="text-xs text-softWhite/65">${STUDIO_APPS.filter(a => a.group === g.key).length} apps · ${esc(g.line)}</span></span><span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span></a>`).join('')}
         </div>
       </div>
-      <div class="lg:col-span-5">${bundleBox({ esc, ico }, true)}</div>
     </section>
 
     <section id="apps" class="py-14 border-b border-softWhite/10">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div class="space-y-3 max-w-2xl">
           <span class="mt-label text-industrialLime block">The apps</span>
-          <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">${N} apps. ${money(STUDIO_PRICE)} each. Yours forever.</h2>
+          <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">${N} apps. Pay once. Yours forever.</h2>
           <p class="text-softWhite/70">Every tile tells you what the app does and which paid app it stands in for. Open one to see everything it can do.</p>
         </div>
         <div class="flex flex-col gap-3 lg:items-end">
@@ -235,20 +231,7 @@ export function studioAppBody(a, { esc, ico, crumb, media }) {
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(a.name)}</h1>
         <p class="font-display font-semibold text-xl text-softWhite/90">${esc(a.what)}.</p>
         <p class="text-lg text-softWhite/75">${esc(a.pitch)}</p>
-        <div class="flex items-baseline gap-3">
-          <span data-price-of="${a.gid}" class="font-display font-bold text-4xl text-softWhite">${money(STUDIO_PRICE)}</span>
-          <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">one-time · USD · yours forever</span>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" data-buy="${a.gid}" class="mt-btn mt-btn--primary">Buy ${esc(a.name)} · ${money(STUDIO_PRICE)}</button>
-          <button type="button" data-add="${a.gid}" class="mt-btn">Add to cart</button>
-        </div>
-        <div data-access-slot="${a.gid}"></div>
-        <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
-          <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Get ${esc(a.name)} and all ${N - 1} other apps.</h3>
-            <p class="text-sm text-softWhite/70">The whole Grit Studio is ${money(STUDIO_BUNDLE.price)} once. Save ${STUDIO_SAVE}% on buying apps one by one.</p></div>
-          <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--sm shrink-0">All ${N} · ${money(STUDIO_BUNDLE.price)}</button>
-        </div>
+        <a href="#buy" class="mt-btn mt-btn--primary self-start inline-flex">Download ${esc(a.name)}</a>
       </div>
     </section>
 
@@ -269,13 +252,35 @@ export function studioAppBody(a, { esc, ico, crumb, media }) {
       </div>
     </section>
 
+    <section id="buy" class="py-14 border-b border-softWhite/10 scroll-mt-24">
+      <div class="mt-plate p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="mt-label text-industrialLime block">Get ${esc(a.name)}</span>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span data-price-of="${a.gid}" class="font-display font-bold text-4xl text-softWhite">${money(STUDIO_PRICE)}</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">one-time · USD · yours forever</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" data-buy="${a.gid}" class="mt-btn mt-btn--primary">Buy ${esc(a.name)}</button>
+            <button type="button" data-add="${a.gid}" class="mt-btn">Add to cart</button>
+          </div>
+          <div data-access-slot="${a.gid}"></div>
+        </div>
+        <div class="lg:col-span-5 mt-row !items-start flex-col gap-4 border-industrialLime/30">
+          <div><h3 class="font-display font-bold text-softWhite text-base">Get ${esc(a.name)} and all ${N - 1} other apps.</h3>
+            <p class="text-sm text-softWhite/70">The whole Grit Studio is ${money(STUDIO_BUNDLE.price)} once. Save ${STUDIO_SAVE}% on buying apps one by one.</p></div>
+          <button type="button" data-buy="${STUDIO_BUNDLE.id}" class="mt-btn mt-btn--sm">Get all ${N} apps</button>
+        </div>
+      </div>
+    </section>
+
     <section class="py-12 border-b border-softWhite/10">
       <span class="mt-label block mb-4">More in ${esc(g.name.toLowerCase())}</span>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         ${more.map(x => `
         <a href="${studioHref(x.gid)}" class="mt-row mt-lift">
           <img src="${icon256(x.gid)}" alt="" width="44" height="44" class="gs-mini" loading="lazy" decoding="async" />
-          <span><span class="font-display font-bold text-softWhite block">${esc(x.name)}</span><span class="font-mono text-[11px] text-industrialSage">${money(STUDIO_PRICE)} · Alt to ${esc(x.alt)}</span></span>
+          <span><span class="font-display font-bold text-softWhite block">${esc(x.name)}</span><span class="font-mono text-[11px] text-industrialSage">Alternative to ${esc(x.alt)}</span></span>
           <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
         </a>`).join('')}
       </div>
