@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grit Prompter</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grit Prompter">
+<meta name="claude:search" content="A camera teleprompter that shows a live webcam or phone camera preview with your script scrolling over it. Pick any camera, paste a script, and adjust scroll speed, text size, spacing, width, colour, overlay darkness, mirroring and a reading line. Dark studio look with a slim control bar, keyboard shortcuts and full screen.">
+<style>
+/* LOOK: dark soft-touch app. Charcoal surfaces that look pressed out of one material,
+   raised round buttons, inset tracks, one violet accent with a soft glow, red only for recording.
+   LAYOUT: full-bleed camera; floating top pill; floating transport pill; bottom tab bar with a big
+   record button in the middle; side sheets made of rounded cards. */
+:root{color-scheme:dark;--bg:#15151a;--surf:#1c1c23;--surf2:#22222a;--ink:#f4f4f6;--dim:#9a9aa8;
+  --vi:#8b5cf6;--vi2:#b39dff;--glow:0 0 18px rgba(139,92,246,.55);--red:#ff3b30;
+  --up:7px 7px 16px rgba(0,0,0,.55),-5px -5px 14px rgba(255,255,255,.035);
+  --up2:4px 4px 10px rgba(0,0,0,.5),-3px -3px 8px rgba(255,255,255,.035);
+  --in:inset 4px 4px 9px rgba(0,0,0,.6),inset -3px -3px 7px rgba(255,255,255,.035);
+  --edge:1px solid rgba(255,255,255,.05);
+  --size:44px;--lh:1.5;--w:80%;--col:#fff;--shade:.35;--g:30%;--band:200px;--align:center}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;
+  font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam.mir{transform:scaleX(-1)}
+#cam.fit{object-fit:contain}
+#nocam{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2;width:min(440px,92%);
+  text-align:center;padding:18px;border-radius:24px;background:var(--surf);border:var(--edge);box-shadow:var(--up)}
+#nocam[hidden]{display:none}#nocam p{margin:0 0 12px;color:var(--ink)}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:pointer}
+#shade{position:absolute;inset:0;background:#000;opacity:var(--shade)}
+#track{position:absolute;top:0;bottom:0;left:50%;width:var(--w);transform:translateX(-50%)}
+#track.mir{transform:translateX(-50%) scaleX(-1)}
+#track.flip #text{scale:1 -1}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700;font-size:var(--size);line-height:var(--lh);
+  color:var(--col);text-align:var(--align);text-shadow:0 2px 10px rgba(0,0,0,.65);will-change:transform}
+#guide{position:absolute;left:0;right:0;top:var(--g);height:0;border-top:2px solid rgba(255,59,48,.85);pointer-events:none}
+#guide::before,#guide::after{content:"";position:absolute;top:-9px;border:8px solid transparent}
+#guide::before{left:6px;border-left-color:var(--red)}#guide::after{right:6px;border-right-color:var(--red)}
+#guide.off{display:none}
+/* Look at lens: text kept in a narrow band right under the camera */
+body.lens #track{-webkit-mask-image:linear-gradient(#000,#000 calc(var(--g) + var(--band)),transparent calc(var(--g) + var(--band) + 70px));
+  mask-image:linear-gradient(#000,#000 calc(var(--g) + var(--band)),transparent calc(var(--g) + var(--band) + 70px))}
+body.lens #recInd{top:auto;bottom:calc(196px + env(safe-area-inset-bottom))}
+/* Voice follow: the word being said, and the words already read */
+#text .w{border-radius:.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:opacity .3s,background-color .15s,box-shadow .15s}
+#text .w.done{opacity:.5}
+#text .w.cur{background:rgba(139,92,246,.62);box-shadow:0 0 0 .08em rgba(139,92,246,.62),0 0 22px rgba(139,92,246,.55);color:#fff;opacity:1}
+#vst{display:none;align-items:center;gap:7px;min-width:110px;justify-content:center;padding:0 12px;height:44px;border-radius:22px;
+  background:var(--bg);box-shadow:var(--in);color:var(--dim);font-size:13px;font-weight:600;white-space:nowrap}
+#vst svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.voice #vst{display:flex}body.voice #slower,body.voice #faster,body.voice #spd{display:none}
+body.listening #vst{color:var(--vi2)}body.listening #vst svg{filter:drop-shadow(0 0 6px rgba(139,92,246,.9));animation:pulse 1.4s ease-in-out infinite}
+#count{position:fixed;inset:0;display:none;place-items:center;font-size:clamp(90px,28vw,220px);font-weight:800;
+  color:#fff;text-shadow:0 0 40px rgba(139,92,246,.8),0 4px 30px rgba(0,0,0,.7);pointer-events:none}
+
+/* floating bars */
+.bar{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:3;
+  width:calc(100% - 24px);max-width:640px;padding:8px;border-radius:26px;
+  background:rgba(28,28,35,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:var(--edge);box-shadow:var(--up);transition:opacity .3s}
+#top{top:max(10px,env(safe-area-inset-top));padding-left:14px}
+#trans{bottom:calc(120px + env(safe-area-inset-bottom));width:auto;justify-content:center;padding:6px}
+#tabs{bottom:max(10px,env(safe-area-inset-bottom));justify-content:space-around;padding:8px 6px;border-radius:30px}
+body.run.idle .bar,body.panel #top,body.panel #trans{opacity:0;pointer-events:none}
+body.run.idle #stage{cursor:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#55555f;flex:none}
+body.live .dot{background:#34d399;box-shadow:0 0 10px #34d399}
+#camSel{flex:1;max-width:300px;height:40px;border-radius:20px;border:0;background:var(--bg);box-shadow:var(--in);padding:0 14px;font-size:15px;appearance:none;-webkit-appearance:none}
+#camSel option{background:#1c1c23}
+#qual{font-size:12px;font-weight:700;color:var(--vi2);font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:5px 10px;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)}
+#qual:empty{display:none}
+.sp{flex:1}
+
+/* buttons */
+.b{height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:var(--edge);background:var(--surf2);box-shadow:var(--up2);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:box-shadow .15s,background .15s}
+.b:active{box-shadow:var(--in)}
+.b:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--vi2);outline-offset:2px}
+.b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rnd{padding:0;width:44px;border-radius:50%}
+#play{min-width:92px;font-weight:700;color:#fff;border:0;background:linear-gradient(145deg,#9d74ff,#7046ec);box-shadow:var(--glow),var(--up2)}
+#spd{font-variant-numeric:tabular-nums;min-width:64px;text-align:center;color:var(--dim);font-size:13px;line-height:1.1}
+#spd b{display:block;color:var(--ink);font-size:18px}
+
+/* tab bar */
+.tab{flex:1;max-width:84px;height:56px;border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;cursor:pointer;border-radius:18px;position:relative}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--vi2)}
+.tab.on::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--vi2);box-shadow:var(--glow)}
+.tab .n{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--vi);color:#fff;font-size:11px;font-weight:700;line-height:18px}
+.tab .n:empty{display:none}
+#recB{flex:none;width:66px;height:66px;transform:translateY(-16px);border-radius:50%;border:var(--edge);background:var(--surf2);box-shadow:var(--up);
+  display:grid;place-items:center;cursor:pointer;position:relative}
+#recB::before{content:"";position:absolute;inset:7px;border-radius:50%;box-shadow:var(--in)}
+#recB .rdot{width:30px;height:30px;border-radius:50%;background:var(--red);box-shadow:0 0 16px rgba(255,59,48,.6);position:relative;transition:border-radius .2s,width .2s,height .2s}
+body.rec #recB .rdot{width:24px;height:24px;border-radius:6px;animation:pulse 1s ease-in-out infinite}
+#recL{position:absolute;bottom:-17px;font-size:11px;color:var(--dim)}
+@keyframes pulse{50%{opacity:.4}}
+#recInd{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;background:rgba(28,28,35,.85);border:var(--edge);box-shadow:var(--up2);font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+#recInd .rdot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1s ease-in-out infinite}
+.hint[hidden],#recInd[hidden],.b[hidden],.tog[hidden],.tab[hidden],#recB[hidden],.card[hidden]{display:none}
+
+/* sheets */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);overflow-y:auto;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(110px,calc(100px + env(safe-area-inset-bottom)));display:flex;flex-direction:column;gap:14px;
+  transform:translateX(105%);transition:transform .28s ease;box-shadow:-10px 0 30px rgba(0,0,0,.5);z-index:2}
+.sheet.open{transform:none}
+.sheet h2{margin:4px 4px 2px;font-size:26px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between}
+.sheet h2 .b{font-size:15px;font-weight:600;letter-spacing:0}
+.card{background:var(--surf);border-radius:24px;padding:14px 16px;border:var(--edge);box-shadow:var(--up);display:flex;flex-direction:column;gap:12px}
+.card h3,#ctl h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+textarea{flex:1;min-height:260px;resize:none;border-radius:20px;border:0;background:var(--bg);box-shadow:var(--in);padding:16px;font-size:16px;line-height:1.55}
+.hint{color:var(--dim);font-size:13px;margin:0 4px}
+.card .hint{margin:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.row label{font-size:14px}.row output{color:var(--vi2);font-weight:600;font-variant-numeric:tabular-nums;font-size:13px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;min-height:40px}
+
+/* sliders: inset track, violet fill, glowing knob */
+input[type=range]{grid-column:1/-1;width:100%;height:28px;margin:0;background:none;appearance:none;-webkit-appearance:none;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;box-shadow:var(--in);
+  background:linear-gradient(90deg,var(--vi) 0,var(--vi2) var(--p),#101015 var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#101015;box-shadow:var(--in)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--vi),var(--vi2))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#e9e3ff;border:3px solid var(--vi);box-shadow:var(--glow)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#e9e3ff;border:3px solid var(--vi);box-shadow:var(--glow)}
+
+/* switches */
+.tog input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:#101015;box-shadow:var(--in);position:relative;cursor:pointer;transition:background .2s}
+.tog input[type=checkbox]::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#55555f;transition:transform .2s,background .2s}
+.tog input[type=checkbox]:checked{background:rgba(139,92,246,.28)}
+.tog input[type=checkbox]:checked::after{transform:translateX(22px);background:#e9e3ff;box-shadow:var(--glow)}
+.tog input:disabled,.tog select:disabled,input[type=range]:disabled{opacity:.45}
+
+/* pickers */
+.tog select{height:38px;max-width:60%;border-radius:19px;border:0;background:var(--bg);box-shadow:var(--in);padding:0 14px;font-size:14px;appearance:none;-webkit-appearance:none}
+.tog select option{background:#1c1c23}
+.tog input[type=color]{width:52px;height:34px;padding:3px;border-radius:17px;border:0;background:var(--bg);box-shadow:var(--in)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:20px;background:var(--bg);box-shadow:var(--in)}
+.seg button{flex:1;height:32px;padding:0 12px;border:0;border-radius:16px;background:none;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button.on{background:linear-gradient(145deg,#9d74ff,#7046ec);color:#fff;box-shadow:var(--glow)}
+.seg button:disabled{opacity:.3}
+.segrow{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.segrow select{display:none}
+hr{border:0;border-top:1px solid rgba(255,255,255,.06);margin:2px 0;width:100%}
+kbd{border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:0 5px;font-size:12px}
+
+/* takes */
+.take{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:24px;background:var(--surf);border:var(--edge);box-shadow:var(--up)}
+.take video{width:100%;max-height:260px;border-radius:16px;background:#000}
+.take p{margin:0}.take .acts{display:flex;gap:8px;flex-wrap:wrap}.take .acts .b{flex:1}
+.take .save{color:#fff;font-weight:700;border:0;background:linear-gradient(145deg,#9d74ff,#7046ec);box-shadow:var(--glow),var(--up2)}
+
+@media(max-width:420px){.b{padding:0 13px}#play{min-width:80px}.bar{gap:7px}}
+/* landscape: keep bars and sheets clear of a notch or camera hole on the side */
+.bar{width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));margin-left:calc((env(safe-area-inset-left) - env(safe-area-inset-right))/2)}
+#trans{width:auto}
+.sheet{padding-right:max(16px,env(safe-area-inset-right))}
+/* very narrow screens, such as a foldable's cover screen */
+@media(max-width:340px){
+  .bar{gap:5px;padding:6px}#top{padding-left:10px}
+  #trans .b{height:40px;min-width:40px}#trans .rnd{width:40px}#play{min-width:62px;padding:0 10px}#spd{min-width:44px}#spd b{font-size:16px}
+  .tab{font-size:9.5px;letter-spacing:-.01em}.tab svg{width:20px;height:20px}#recB{width:58px;height:58px}
+  #qual{padding:4px 7px;font-size:11px}#camSel{min-width:70px;padding:0 10px}}
+/* short screens: phone on its side, split screen, small windows */
+@media(max-height:500px){
+  #top{top:max(6px,env(safe-area-inset-top));padding-top:5px;padding-bottom:5px}#camSel{height:34px}#top .b{height:36px;min-width:36px;width:36px}
+  #trans{bottom:calc(76px + env(safe-area-inset-bottom));padding:4px}#trans .b{height:38px;min-width:38px}#trans .rnd{width:38px}#vst{height:38px}
+  #tabs{bottom:max(6px,env(safe-area-inset-bottom));padding:4px 6px}.tab{height:46px;gap:1px}.tab svg{width:20px;height:20px}
+  #recB{width:54px;height:54px;transform:translateY(-6px)}#recB .rdot{width:24px;height:24px}#recL{display:none}
+  #recInd{top:calc(56px + env(safe-area-inset-top))}body.lens #recInd{bottom:calc(132px + env(safe-area-inset-bottom))}
+  .sheet{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(80px,calc(72px + env(safe-area-inset-bottom)))}}
+@media(prefers-reduced-motion:reduce){.sheet,.bar{transition:none}}
+</style>
+</head>
+<body>
+<video id="cam" playsinline autoplay muted></video>
+<div id="nocam" hidden><div><p id="camMsg">Starting camera…</p><button class="b" id="retry">Try camera again</button></div></div>
+<div id="stage"><div id="shade"></div><div id="track"><div id="text"></div></div><div id="guide"></div></div>
+<div id="count"></div>
+<div id="recInd" hidden><span class="rdot"></span>REC <span id="recT">00:00</span></div>
+
+<div class="bar" id="top">
+  <span class="dot" title="Camera live"></span>
+  <select id="camSel" aria-label="Camera"><option value="">Finding cameras…</option></select>
+  <span id="qual" title="What the camera is giving now"></span>
+  <span class="sp"></span>
+  <button class="b rnd" id="fs" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<div class="bar" id="trans">
+  <button class="b rnd" id="reset" title="Back to start (R)" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button class="b rnd" id="slower" title="Slower (↓)" aria-label="Slower"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <span id="spd"><b id="spdV">10</b>speed</span>
+  <button class="b rnd" id="faster" title="Faster (↑)" aria-label="Faster"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <span id="vst" title="Voice follow"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="vstT">Voice</span></span>
+  <button class="b" id="play" title="Play / pause (Space)">Start</button>
+</div>
+
+<nav class="bar" id="tabs">
+  <button class="tab" id="editB" title="Edit script (E)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Script</button>
+  <button class="tab" id="setB" title="Settings (S)"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+  <button id="recB" title="Record (V)" aria-label="Record"><span class="rdot"></span><span id="recL">Record</span></button>
+  <button class="tab" id="camB" title="Camera and recording (C)"><svg viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+  <button class="tab" id="takesB" title="Your takes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>Takes<span class="n" id="takesN"></span></button>
+</nav>
+
+<aside class="sheet" id="editor" aria-label="Script">
+  <h2>Your script <button class="b" data-close>Done</button></h2>
+  <textarea id="script" spellcheck="true" placeholder="Type or paste your script here"></textarea>
+  <p class="hint">Saved on this device as you type. Blank lines become pauses between paragraphs.</p>
+  <button class="b" id="clear">Clear script</button>
+</aside>
+
+<aside class="sheet" id="settings" aria-label="Settings">
+  <h2>Settings <button class="b" data-close>Done</button></h2>
+  <div class="card">
+    <h3>Text</h3>
+    <div class="row"><label for="s-speed">Scroll speed</label><output id="o-speed"></output><input type="range" id="s-speed" data-k="speed" min="1" max="60" step="1"></div>
+    <div class="row"><label for="s-size">Text size</label><output id="o-size"></output><input type="range" id="s-size" data-k="size" min="18" max="120" step="1"></div>
+    <div class="row"><label for="s-lh">Line spacing</label><output id="o-lh"></output><input type="range" id="s-lh" data-k="lh" min="1" max="2.4" step="0.05"></div>
+    <div class="row"><label for="s-width">Text width</label><output id="o-width"></output><input type="range" id="s-width" data-k="width" min="30" max="100" step="1"></div>
+    <label class="tog">Text colour <input type="color" data-k="color"></label>
+    <div class="segrow"><span>Alignment</span><select data-k="align"><option value="left">Left</option><option value="center">Centre</option></select><div class="seg"></div></div>
+  </div>
+  <div class="card">
+    <h3>Voice</h3>
+    <label class="tog">Follow my voice (scrolls as you speak and highlights the word you're on) <input type="checkbox" data-k="voice"></label>
+    <p class="hint">Your speech is worked out on this phone and never uploaded. The first time you turn this on, the app downloads a free English speech model (about 40 MB) once, then it works offline. English scripts only for now. Drag the text to jump to another line and it follows from there.</p>
+    <p class="hint" id="voiceSt" hidden></p>
+  </div>
+  <div class="card">
+    <h3>Screen</h3>
+    <div class="row"><label for="s-shade">Darken camera behind text</label><output id="o-shade"></output><input type="range" id="s-shade" data-k="shade" min="0" max="1" step="0.05"></div>
+    <label class="tog">Look at lens (keeps the text just under the camera) <input type="checkbox" data-k="lens"></label>
+    <p class="hint">Turn this on so you seem to look into the camera. Hold the phone upright, at arm's length if you can. Reading line position is set for you while it's on.</p>
+    <div class="row"><label for="s-gpos">Reading line position</label><output id="o-gpos"></output><input type="range" id="s-gpos" data-k="gpos" min="10" max="70" step="1"></div>
+    <div class="segrow"><span>Countdown before start</span><select data-k="countdown"><option value="0">Off</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select><div class="seg"></div></div>
+    <label class="tog">Show reading line <input type="checkbox" data-k="guide"></label>
+    <label class="tog">Mirror camera (selfie view) <input type="checkbox" data-k="mirV"></label>
+    <label class="tog">Mirror text (for prompter glass) <input type="checkbox" data-k="mirT"></label>
+    <label class="tog">Flip text upside down <input type="checkbox" data-k="flipT"></label>
+  </div>
+  <p class="hint"><kbd>Space</kbd> play or pause · <kbd>V</kbd> record · <kbd>↑</kbd><kbd>↓</kbd> speed · <kbd>R</kbd> back to start · <kbd>F</kbd> full screen · <kbd>E</kbd> script · <kbd>S</kbd> settings · <kbd>C</kbd> camera · <kbd>M</kbd> mirror text. Tap the picture to play or pause, and drag or scroll it to move the text.</p>
+  <button class="b" id="defaults">Reset settings</button>
+</aside>
+
+<aside class="sheet" id="camera" aria-label="Camera and recording">
+  <h2>Camera <button class="b" data-close>Done</button></h2>
+  <p class="hint" id="camInfo">Starting camera…</p>
+  <div class="card">
+    <h3>Video</h3>
+    <div class="segrow"><span>Resolution</span><select id="c-res" data-k="res"><option value="2160">4K</option><option value="1080">1080p</option><option value="720">720p</option></select><div class="seg"></div></div>
+    <div class="segrow"><span>Frame rate</span><select id="c-fps" data-k="fps"><option value="24">24</option><option value="30">30</option><option value="60">60</option></select><div class="seg"></div></div>
+    <label class="tog">Video quality <select data-k="quality"><option value="high">High</option><option value="max">Maximum</option></select></label>
+    <label class="tog">File format <select id="c-fmt" data-k="fmt"><option value="auto">Best available</option></select></label>
+  </div>
+  <div class="card">
+    <h3>Sound</h3>
+    <label class="tog">Record sound <input type="checkbox" data-k="audio"></label>
+    <label class="tog" id="micRow">Microphone <select id="micSel"><option value="">Default microphone</option></select></label>
+    <label class="tog" id="cleanRow">Phone voice clean-up (can make volume go up and down) <input type="checkbox" data-k="clean"></label>
+    <p class="hint">Wireless mic: connect it, then pick it under Microphone, or leave Default and the app switches to it. If it disconnects, the app goes back to the phone's own mic.</p>
+  </div>
+  <div class="card">
+    <h3>Recording</h3>
+    <label class="tog">Scroll the script when recording starts <input type="checkbox" data-k="recScroll"></label>
+    <label class="tog">Mirror the saved video <input type="checkbox" data-k="mirRec"></label>
+    <label class="tog">Show the whole camera frame <input type="checkbox" data-k="fit"></label>
+  </div>
+  <div class="card" id="ctl"></div>
+  <p class="hint">Takes are recorded and kept on this phone only. Nothing is uploaded. The countdown in Settings also plays before each recording.</p>
+  <p class="hint">A web app can't use your phone's own camera modes, such as Cinematic, Portrait, Night, HDR or stabilisation.</p>
+</aside>
+
+<aside class="sheet" id="takes" aria-label="Takes">
+  <h2>Takes <button class="b" data-close>Done</button></h2>
+  <p class="hint">Takes stay here until you close the app. Save the ones you want to your phone.</p>
+  <div id="takeList" style="display:flex;flex-direction:column;gap:14px"></div>
+</aside>
+
+<script src="voice.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='tp.v1';
+const GV=window.GritVoice;
+const SAMPLE="Welcome to Grit Prompter.\n\nOpen Script to paste your own words. Press Start, or the space bar, and read along the red line.\n\nUse the up and down arrows to change the speed while you read. Tap the picture to pause, and drag it to jump back a line.\n\nGood luck with the take.";
+const DEF={speed:10,size:44,lh:1.5,width:80,shade:.35,gpos:30,color:'#ffffff',align:'center',countdown:3,guide:true,mirV:true,mirT:false,flipT:false,lens:false,voice:false,
+  res:2160,fps:30,quality:'high',fmt:'auto',audio:true,clean:false,recScroll:true,mirRec:false,fit:false};
+let S={...DEF,text:SAMPLE,cam:'',mic:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...S,...s};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let pos=0,playing=false,last=0,maxPos=0,counting=null,lock=null,rec=null,recWait=false;
+
+const root=document.documentElement,stage=$('stage'),text=$('text'),track=$('track'),cam=$('cam'),sel=$('camSel');
+const NUM=new Set(['countdown','res','fps']);
+const fmt={speed:v=>v,size:v=>v+'px',lh:v=>(+v).toFixed(2),width:v=>v+'%',shade:v=>Math.round(v*100)+'%',gpos:v=>v+'% from top'};
+
+/* slider fill, segmented pickers and the active tab */
+function fills(){for(const r of document.querySelectorAll('input[type=range]'))r.style.setProperty('--p',((r.value-r.min)/((r.max-r.min)||1)*100)+'%');}
+document.addEventListener('input',e=>{if(e.target.type==='range')fills();});
+const segs=[...document.querySelectorAll('.segrow')].map(row=>{
+  const s=row.querySelector('select'),box=row.querySelector('.seg');
+  for(const o of s.options){const b=document.createElement('button');b.type='button';b.textContent=o.textContent;
+    b.onclick=()=>{if(s.disabled||o.disabled)return;s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));segSync();};box.appendChild(b);}
+  return{s,box};});
+function segSync(){for(const {s,box} of segs)[...s.options].forEach((o,i)=>{const b=box.children[i];b.classList.toggle('on',o.value===String(s.value));b.disabled=s.disabled||o.disabled;});}
+const TABS={editor:'editB',settings:'setB',camera:'camB',takes:'takesB'};
+function tabSync(){let any=false;for(const p in TABS){const o=$(p).classList.contains('open');any||=o;$(TABS[p]).classList.toggle('on',o);}document.body.classList.toggle('panel',any);}
+function apply(){
+  root.style.setProperty('--size',S.size+'px');root.style.setProperty('--lh',S.lh);
+  root.style.setProperty('--w',(S.lens?Math.min(S.width,55):S.width)+'%');root.style.setProperty('--col',S.color);
+  root.style.setProperty('--shade',S.shade);root.style.setProperty('--align',S.align);
+  $('guide').classList.toggle('off',!S.guide);document.body.classList.toggle('lens',!!S.lens);$('s-gpos').disabled=!!S.lens;cam.classList.toggle('mir',!!S.mirV);
+  cam.classList.toggle('fit',!!S.fit);$('micRow').hidden=$('cleanRow').hidden=!S.audio;
+  track.classList.toggle('mir',!!S.mirT);track.classList.toggle('flip',!!S.flipT);
+  $('spdV').textContent=S.speed;vUI();
+  for(const el of document.querySelectorAll('[data-k]')){
+    const k=el.dataset.k;
+    if(el.type==='checkbox')el.checked=!!S[k];else if(document.activeElement!==el)el.value=S[k];
+    const o=$('o-'+k);if(o)o.textContent=fmt[k](S[k]);
+  }
+  if(S.lens)$('o-gpos').textContent='Under the camera';
+  fills();segSync();pad();
+}
+for(const el of document.querySelectorAll('[data-k]')){
+  el.addEventListener('input',()=>{const k=el.dataset.k;
+    S[k]=el.type==='checkbox'?el.checked:(el.type==='range'||NUM.has(k))?+el.value:el.value;
+    apply();save();
+    if(k==='voice'){setText();if(S.voice){vWarm();vEnsure();if(playing)vListen();}else vHush();vUI();}
+    if(k==='res'||k==='fps'||k==='audio'||k==='clean')startCam(S.cam);});
+}
+
+/* script text */
+const ta=$('script');
+let spans=[],vtoks=[],matcher=null,vCur=-1,vDone=0,vBack=false,gTop=0;
+function setText(){
+  const t=S.text.trim()?S.text:'Your script is empty. Open Script to add one.';
+  spans=[];vtoks=[];matcher=null;vCur=-1;vDone=0;vBack=false;
+  if(S.voice&&GV){
+    const {parts,toks}=GV.splitWords(t),f=document.createDocumentFragment();
+    for(const p of parts){if(!p)continue;
+      if(/^\s+$/.test(p))f.appendChild(document.createTextNode(p));
+      else{const w=document.createElement('span');w.className='w';w.textContent=p;spans.push(w);f.appendChild(w);}}
+    text.textContent='';text.appendChild(f);vtoks=toks;matcher=new GV.Matcher(toks);
+  }else text.textContent=t;
+  pad();
+  if(matcher&&pos>0)vResync();
+  if(vRec){vHush();vListen();}
+}
+ta.value=S.text;setText();
+ta.addEventListener('input',()=>{S.text=ta.value;setText();save();});
+$('clear').onclick=()=>{ta.value='';S.text='';setText();save();ta.focus();};
+
+/* scrolling */
+function pad(){
+  const oldMax=maxPos;
+  const H=stage.clientHeight,top=S.lens?Math.round(Math.min(110,Math.max(72,H*.1))):H*S.gpos/100;
+  gTop=top;root.style.setProperty('--g',top+'px');root.style.setProperty('--band',Math.round(S.size*S.lh*2.2)+'px');
+  text.style.paddingTop=top+'px';text.style.paddingBottom=(H-top)+'px';
+  maxPos=Math.max(0,text.scrollHeight-H);
+  /* the lines re-wrap when the screen changes size (folding, unfolding, turning the phone):
+     stay at the same place in the script instead of jumping to another line */
+  if(oldMax>0&&maxPos!==oldMax)pos=pos/oldMax*maxPos;
+  pos=Math.min(pos,maxPos);draw();
+}
+function draw(){text.style.transform=`translateY(${-pos}px)`;}
+function tick(t){
+  if(playing){const dt=Math.min(.1,(t-last)/1000);
+    if(vOn()){
+      /* follow the voice: glide the line with the current word up to the reading line, never back unless re-reading */
+      const w=spans[vCur];
+      if(w){const target=Math.max(0,Math.min(maxPos,w.offsetTop-gTop));
+        if(target>pos||vBack){pos+=(target-pos)*(1-Math.exp(-dt*6));if(Math.abs(target-pos)<.5){pos=target;vBack=false;}draw();}}
+    }else{pos+=S.speed*3*dt;
+      if(pos>=maxPos){pos=maxPos;stop();}draw();}}
+  last=t;requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+new ResizeObserver(pad).observe(stage);
+
+function setPlayUI(){$('play').textContent=(playing||counting)&&!recWait?'Pause':(pos>0&&pos<maxPos?'Resume':'Start');
+  document.body.classList.toggle('run',playing);
+  $('recL').textContent=rec?'Stop':recWait?'Cancel':'Record';}
+function countdown(done){
+  let n=S.countdown;const c=$('count');c.style.display='grid';c.textContent=n;
+  counting=setInterval(()=>{n--;if(n<=0){clearInterval(counting);counting=null;c.style.display='none';done();}else c.textContent=n;},1000);
+  setPlayUI();
+}
+async function go(){
+  vWarm();
+  if(pos>=maxPos||(vOn()&&matcher&&matcher.cur>=vtoks.length-1)){pos=0;vClear();}
+  if(S.countdown>0&&pos===0&&!rec)return countdown(start);
+  start();
+}
+/* keep the screen awake while scrolling or recording */
+async function lockSync(){
+  const want=playing||!!rec;
+  if(want&&!lock){try{const l=await navigator.wakeLock?.request('screen');
+      /* the phone drops the lock when the app goes to the background; ask again when it comes back */
+      if(l){lock=l;l.addEventListener?.('release',()=>{if(lock===l)lock=null;});if(!(playing||rec))lockSync();}}catch(e){}}
+  else if(!want&&lock){try{lock.release();}catch(e){}lock=null;}
+}
+function start(){playing=true;setPlayUI();idleSoon();lockSync();if(S.voice){vEnsure();vListen();}}
+function stop(){playing=false;vHush();if(counting){clearInterval(counting);counting=null;$('count').style.display='none';recWait=false;}
+  setPlayUI();lockSync();}
+const toggle=()=>playing||counting?stop():go();
+const reset=()=>{stop();pos=0;vClear();draw();setPlayUI();};
+const speed=d=>{S.speed=Math.max(1,Math.min(60,S.speed+d));apply();save();};
+
+$('play').onclick=toggle;$('reset').onclick=reset;
+$('slower').onclick=()=>speed(-1);$('faster').onclick=()=>speed(1);
+
+/* tap, drag and wheel on the picture */
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={y:e.clientY,p:pos,moved:false};stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-drag.y;
+  if(Math.abs(dy)>6)drag.moved=true;
+  if(drag.moved){pos=Math.max(0,Math.min(maxPos,drag.p-dy*(S.flipT?-1:1)));draw();setPlayUI();}});
+stage.addEventListener('pointerup',()=>{if(drag&&!drag.moved){if(closePanels())return;toggle();}else if(drag)vResync();drag=null;});
+stage.addEventListener('wheel',e=>{e.preventDefault();pos=Math.max(0,Math.min(maxPos,pos+e.deltaY));draw();setPlayUI();vResync();},{passive:false});
+
+/* panels */
+function closePanels(){let was=false;for(const p of document.querySelectorAll('.sheet.open')){p.classList.remove('open');was=true;}tabSync();return was;}
+function openPanel(id){const p=$(id),on=p.classList.contains('open');closePanels();if(!on){stop();p.classList.add('open');tabSync();if(id==='editor')setTimeout(()=>ta.focus(),260);}}
+$('editB').onclick=()=>openPanel('editor');$('setB').onclick=()=>openPanel('settings');
+$('camB').onclick=()=>openPanel('camera');$('takesB').onclick=()=>openPanel('takes');
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=closePanels;
+$('defaults').onclick=()=>{const v=S.voice;S={...S,...DEF};apply();save();if(v!==S.voice){setText();vHush();}};
+
+/* hide controls while reading */
+let idleT=null;
+function idleSoon(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2200);}
+addEventListener('pointermove',idleSoon);addEventListener('pointerdown',idleSoon);addEventListener('keydown',idleSoon);
+
+/* full screen */
+function fullscreen(){
+  const d=document;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+  const r=root.requestFullscreen||root.webkitRequestFullscreen;
+  if(r)Promise.resolve(r.call(root)).catch(()=>{});
+}
+$('fs').onclick=fullscreen;
+if(!(root.requestFullscreen||root.webkitRequestFullscreen))$('fs').hidden=true;
+
+/* keyboard */
+addEventListener('keydown',e=>{
+  const t=e.target;if(t.matches?.('textarea,input,select'))return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();toggle();}
+  else if(k==='arrowup'||k==='arrowright'){e.preventDefault();speed(1);}
+  else if(k==='arrowdown'||k==='arrowleft'){e.preventDefault();speed(-1);}
+  else if(k==='r')reset();else if(k==='f')fullscreen();
+  else if(k==='e'){e.preventDefault();openPanel('editor');}else if(k==='s')openPanel('settings');
+  else if(k==='c')openPanel('camera');else if(k==='v')recToggle();
+  else if(k==='m'){S.mirT=!S.mirT;apply();save();}
+  else if(k==='escape')closePanels();
+});
+
+/* camera */
+let stream=null,micFail=false,micKey='',camAfterRec=false;
+const md=navigator.mediaDevices;
+const SIZES={720:[1280,720],1080:[1920,1080],2160:[3840,2160]};
+function camFail(msg){document.body.classList.remove('live');$('nocam').hidden=false;$('camMsg').textContent=msg;$('qual').textContent='';}
+function opt(box,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;box.appendChild(o);}
+async function listCams(){
+  if(!md?.enumerateDevices)return;
+  const all=await md.enumerateDevices(),ds=all.filter(d=>d.kind==='videoinput'),ms=all.filter(d=>d.kind==='audioinput');
+  sel.innerHTML='';
+  if(!ds.length)opt(sel,'','No camera found');
+  else{
+    /* Android names cameras like "camera2 1, facing front": show Front camera, Back camera, Back camera 2 */
+    const side=d=>/front|user|selfie/i.test(d.label)?'Front':/back|rear|environment/i.test(d.label)?'Back':'';
+    const seen={};
+    ds.forEach((d,i)=>{const s=side(d);let name=d.label||('Camera '+(i+1));
+      if(s&&/^camera\d*\s*\d+,?\s*facing/i.test(d.label)){seen[s]=(seen[s]||0)+1;name=s+' camera'+(seen[s]>1?' '+seen[s]:'');}
+      opt(sel,d.deviceId,name);});
+  }
+  const cur=stream?.getVideoTracks()[0]?.getSettings().deviceId;
+  if(cur&&ds.some(d=>d.deviceId===cur))sel.value=cur;
+  const mic=$('micSel');mic.innerHTML='';opt(mic,'','Default microphone');
+  ms.filter(d=>d.deviceId&&d.deviceId!=='default').forEach((d,i)=>opt(mic,d.deviceId,d.label||('Microphone '+(i+1))));
+  mic.value=ms.some(d=>d.deviceId===S.mic)?S.mic:'';
+  micKey=ms.map(d=>d.deviceId).join('|');
+}
+function vCons(id){
+  const [w,h]=SIZES[S.res]||SIZES[2160];
+  const v={width:{ideal:w},height:{ideal:h},frameRate:{ideal:S.fps}};
+  const sc=md?.getSupportedConstraints?.()||{};if(sc.zoom&&sc.pan)v.zoom=true;
+  /* first time, start on the selfie camera: on many Android phones the first camera in the list is a back one */
+  if(id)v.deviceId={exact:id};else v.facingMode={ideal:'user'};
+  return v;
+}
+async function getStream(id){
+  /* raw microphone by default: the phone's call-style processing pumps the volume up and down and can crackle */
+  const raw=S.clean?{}:{echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  const base={...raw,sampleRate:{ideal:48000},channelCount:{ideal:1}};
+  const a=S.audio?(S.mic?{...base,deviceId:{exact:S.mic}}:base):false;
+  const tries=[[vCons(id),a]];
+  if(a)tries.push([vCons(id),raw],[vCons(id),true],[vCons(id),false]);
+  tries.push([id?{deviceId:{exact:id}}:true,a?raw:false]);
+  /* with a saved camera, don't fall back to any camera at low quality with no sound here:
+     startCam1 tries again properly (without the saved camera, or after a short wait if it's busy) */
+  if(!id)tries.push([true,false]);
+  let err;
+  for(const [v,au] of tries){
+    try{const s=await md.getUserMedia({video:v,audio:au});micFail=!!a&&!s.getAudioTracks().length;return s;}
+    catch(e){err=e;if(e?.name==='NotAllowedError'&&!au)break;}
+  }
+  throw err;
+}
+/* one camera start at a time: many Android phones can't open the camera again while it is still opening */
+let camQ=Promise.resolve(),camRetry=0;
+function startCam(id){camQ=camQ.then(()=>startCam1(id)).catch(()=>{});return camQ;}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function startCam1(id){
+  if(rec)return;
+  if(!md?.getUserMedia)return camFail(window.isSecureContext===false
+    ?'The camera only works when this page is opened from an https address or as a file in Chrome, Edge or Firefox.'
+    :'This browser does not allow camera access.');
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+  let s=null,err=null;
+  for(let i=0;i<3&&!s;i++){
+    try{s=await getStream(id);}
+    catch(e){err=e;
+      /* the saved camera is gone (new phone, app data moved): use the selfie camera instead */
+      if(id&&(e?.name==='OverconstrainedError'||e?.name==='NotFoundError')){id='';continue;}
+      /* the camera is still being let go by the last stream or another app: wait a moment and try again */
+      if(e?.name==='NotReadableError'||e?.name==='AbortError'){if(i===1)id='';await pause(600);continue;}
+      break;}
+  }
+  if(!s)return camFail(why(err));
+  stream=s;
+  cam.srcObject=stream;cam.play?.().catch(()=>{});
+  $('nocam').hidden=true;document.body.classList.add('live');
+  const vt=stream.getVideoTracks()[0];
+  const got=vt?.getSettings().deviceId;
+  if(got){S.cam=got;save();}
+  vt?.addEventListener('ended',()=>{
+    if(stream?.getVideoTracks()[0]!==vt)return;
+    if(rec)stopRec();
+    /* phones can drop the camera when folded or unfolded, in split screen, or when another app takes it: try to get it back once */
+    if(camRetry++<1&&!document.hidden){setTimeout(()=>startCam(S.cam),500);return;}
+    camFail('The camera was disconnected. Pick another camera or try again.');});
+  /* a wireless or plug-in mic that drops out: go back to the phone's own mic */
+  stream.getAudioTracks()[0]?.addEventListener('ended',()=>{if(rec)camAfterRec=true;else startCam(S.cam);});
+  if(vRec){vHush();vListen();}
+  await listCams();
+  showInfo();buildCtl(vt);
+  cam.addEventListener('loadedmetadata',showInfo,{once:true});
+  setTimeout(()=>{if(stream?.getVideoTracks()[0]===vt&&vt.readyState==='live')camRetry=0;},3000);
+}
+/* the picture turns or changes size (phone turned, folded or unfolded): update what the camera is giving */
+cam.addEventListener('resize',()=>showInfo());
+/* back from the background: some phones hand back a dead or frozen camera, so start it again */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  lockSync();
+  setTimeout(()=>{
+    const vt=stream?.getVideoTracks()[0];
+    if(!document.hidden&&!rec&&!recWait&&vt&&(vt.readyState==='ended'||vt.muted)&&$('nocam').hidden)startCam(S.cam);
+  },1000);
+});
+function why(e){
+  const n=e&&e.name;
+  if(n==='NotAllowedError')return'Camera access was blocked. Allow the camera for this page in your browser, then try again.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return'No camera was found. Plug one in or pick another, then try again.';
+  if(n==='NotReadableError')return'The camera is busy in another app. Close that app, then try again.';
+  return'The camera could not start. You can still use the prompter without it.';
+}
+sel.onchange=()=>startCam(sel.value);
+$('micSel').onchange=e=>{S.mic=e.target.value;save();startCam(S.cam);};
+$('retry').onclick=()=>startCam(S.cam);
+/* a mic connected or removed: list it, and switch to it when Default is picked */
+md?.addEventListener?.('devicechange',async()=>{
+  if(rec){camAfterRec=true;return;}
+  const before=micKey;await listCams();
+  if(S.audio&&stream&&micKey!==before)startCam(S.cam);
+});
+
+/* what the camera is giving now */
+const resName=(w,h)=>{const l=Math.max(w,h),s=Math.min(w,h);return l>=3840?'4K':l>=2560?'1440p':l>=1920?'1080p':l>=1280?'720p':s+'p';};
+function showInfo(){
+  const vt=stream?.getVideoTracks()[0];if(!vt)return;
+  const st=vt.getSettings();
+  const w=st.width||cam.videoWidth,h=st.height||cam.videoHeight,f=st.frameRate?Math.round(st.frameRate):0;
+  $('qual').textContent=w?resName(w,h)+(f?' · '+f+' fps':''):'';
+  const m=pickMime();
+  let t=w?`Your camera is giving ${w}×${h}${f?' at '+f+' fps':''}. `:'';
+  t+=m?`Takes save as ${m.ext.toUpperCase()}.`:'This browser can\'t record video.';
+  const want=SIZES[S.res]||SIZES[2160];
+  if(w&&Math.max(w,h)<want[0])t+=` That's the most this camera gives the browser, below the ${resName(want[0],want[1])} you picked.`;
+  if(micFail)t+=' The microphone is blocked, so takes will have no sound. Allow the microphone for this app to record sound.';
+  else{const at=stream.getAudioTracks()[0];if(at)t+=` Sound comes from: ${at.label||'your microphone'}.`;}
+  $('camInfo').textContent=t;
+  /* grey out sizes and frame rates the camera can't do */
+  const caps=vt.getCapabilities?.()||{};
+  const longMax=caps.width?.max?Math.max(caps.width.max,caps.height?.max||0):0;
+  for(const o of $('c-res').options)o.disabled=!!longMax&&SIZES[o.value][0]>longMax&&+o.value!==S.res;
+  const fMax=caps.frameRate?.max||0;
+  for(const o of $('c-fps').options)o.disabled=!!fMax&&+o.value>fMax+1&&+o.value!==S.fps;
+  segSync();
+}
+
+/* zoom, exposure and light, only where the camera reports them */
+function buildCtl(vt){
+  const box=$('ctl');box.innerHTML='';box.hidden=!vt;
+  if(!vt)return;
+  const caps=vt.getCapabilities?.()||{},st=vt.getSettings?.()||{};
+  const set=c=>vt.applyConstraints({advanced:[c]}).catch(()=>{});
+  const head=()=>{if(!box.firstChild){const h=document.createElement('h3');h.textContent='Camera controls';box.appendChild(h);}};
+  const range=(label,key,show)=>{
+    const c=caps[key];if(!c||typeof c.max!=='number'||!(c.max>c.min))return;
+    head();
+    const row=document.createElement('div');row.className='row';
+    const l=document.createElement('label'),o=document.createElement('output'),i=document.createElement('input');
+    l.textContent=label;i.type='range';i.min=c.min;i.max=c.max;i.step=c.step||((c.max-c.min)/100);
+    i.value=st[key]??c.min;o.textContent=show(+i.value);
+    i.oninput=()=>{o.textContent=show(+i.value);set({[key]:+i.value});};
+    row.append(l,o,i);box.appendChild(row);
+  };
+  range('Zoom','zoom',v=>v.toFixed(1)+'×');
+  range('Brightness (exposure)','exposureCompensation',v=>(v>0?'+':'')+v.toFixed(1));
+  if(caps.torch===true||(Array.isArray(caps.torch)&&caps.torch.includes(true))){
+    head();
+    const l=document.createElement('label');l.className='tog';l.textContent='Light (torch) ';
+    const i=document.createElement('input');i.type='checkbox';i.checked=!!st.torch;
+    i.onchange=()=>set({torch:i.checked});l.appendChild(i);box.appendChild(l);
+  }
+  fills();
+  if(!box.firstChild){const p=document.createElement('p');p.className='hint';
+    p.textContent='This camera doesn\'t let the app change zoom, brightness or the light. iPhone browsers don\'t allow these.';box.appendChild(p);}
+}
+
+/* recording */
+const MIMES=[['video/mp4;codecs=avc1.640033,mp4a.40.2','mp4'],['video/mp4;codecs=avc1.640028,mp4a.40.2','mp4'],['video/mp4;codecs=avc1,mp4a','mp4'],['video/mp4','mp4'],
+  ['video/webm;codecs=vp9,opus','webm'],['video/webm;codecs=vp8,opus','webm'],['video/webm','webm']];
+const can=t=>{try{return!!window.MediaRecorder&&MediaRecorder.isTypeSupported(t);}catch(e){return false;}};
+function pickMime(){
+  if(!window.MediaRecorder)return null;
+  for(const [t,ext] of MIMES)if((S.fmt==='auto'||S.fmt===ext)&&can(t))return{t,ext};
+  for(const [t,ext] of MIMES)if(can(t))return{t,ext};
+  return{t:'',ext:'mp4'};
+}
+{const f=$('c-fmt');
+  if(MIMES.some(([t,e])=>e==='mp4'&&can(t)))opt(f,'mp4','MP4');
+  if(MIMES.some(([t,e])=>e==='webm'&&can(t)))opt(f,'webm','WebM');
+  if(![...f.options].some(o=>o.value===S.fmt))S.fmt='auto';}
+if(!window.MediaRecorder)$('recB').hidden=true;
+
+let recStream=null,chunks=[],recT0=0,recTick=null,drawLoop=null,recMeta=null;
+const takes=[];
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function lockRecUI(on){for(const id of['camSel','micSel','c-res','c-fps','c-fmt'])$(id).disabled=on;
+  for(const k of['quality','audio','clean','mirRec'])document.querySelector(`#camera [data-k="${k}"]`).disabled=on;segSync();}
+function recToggle(){
+  if(rec)return stopRec();
+  if(recWait)return stop();
+  if(!stream?.getVideoTracks()[0]||stream.getVideoTracks()[0].readyState!=='live'){$('nocam').hidden=false;$('camMsg').textContent='Start the camera first, then press Record.';return;}
+  closePanels();stop();vWarm();
+  if(S.countdown>0){recWait=true;countdown(()=>{recWait=false;startRec();});}
+  else startRec();
+}
+function startRec(){
+  const vt=stream?.getVideoTracks()[0];if(!vt||vt.readyState!=='live')return setPlayUI();
+  const st=vt.getSettings();
+  let vtrack=vt;
+  if(S.mirRec){
+    const cv=document.createElement('canvas');cv.width=cam.videoWidth||st.width||1920;cv.height=cam.videoHeight||st.height||1080;
+    const cx=cv.getContext('2d');cx.setTransform(-1,0,0,1,cv.width,0);
+    const draw=()=>{cx.drawImage(cam,0,0,cv.width,cv.height);drawLoop=requestAnimationFrame(draw);};draw();
+    vtrack=cv.captureStream(st.frameRate||30).getVideoTracks()[0];
+  }
+  recStream=new MediaStream([vtrack,...stream.getAudioTracks()]);
+  const w=st.width||cam.videoWidth||1920,h=st.height||cam.videoHeight||1080,f=st.frameRate||30;
+  /* formats to try in order: the one picked, then anything else this phone says it can record */
+  const first=pickMime(),cands=[];
+  if(first?.t)cands.push(first);
+  for(const [t,ext] of MIMES)if(can(t)&&!cands.some(c=>c.t===t))cands.push({t,ext});
+  cands.push({t:'',ext:'mp4'});
+  recMeta={w,h,f:Math.round(f),mime:'',sound:stream.getAudioTracks().some(a=>a.readyState==='live')};
+  if(!makeRec(cands,0,w*h*f)){endDraw();recStream=null;$('camInfo').textContent='This browser could not start recording.';return setPlayUI();}
+  /* keep the picture the same way up for the whole take, where the phone allows it */
+  try{screen.orientation?.lock?.(screen.orientation.type)?.catch?.(()=>{});}catch(e){}
+  $('recT').textContent='00:00';$('recInd').hidden=false;document.body.classList.add('rec');lockRecUI(true);
+  recTick=setInterval(()=>{$('recT').textContent=mmss((performance.now()-recT0)/1000);},250);
+  if(S.recScroll){if(pos>=maxPos){pos=0;vClear();}start();}
+  setPlayUI();lockSync();
+}
+/* Some phones' video chips refuse a format or a high bitrate (often at 4K) and stop at once.
+   If that happens in the first seconds, quietly start again with the next format and a lower bitrate. */
+function makeRec(cands,i,pxps){
+  for(;i<cands.length;i++){
+    const m=cands[i],bps=Math.min(i?40e6:120e6,Math.round(pxps*(i?0.12:S.quality==='max'?0.35:0.2)));
+    const o={videoBitsPerSecond:bps,audioBitsPerSecond:192000};if(m.t)o.mimeType=m.t;
+    let r;try{r=new MediaRecorder(recStream,o);}catch(e){continue;}
+    const born=performance.now(),idx=i;
+    chunks=[];
+    r.ondataavailable=e=>{if(rec===r&&e.data&&e.data.size)chunks.push(e.data);};
+    r.onstop=()=>{if(rec===r)finishRec();};
+    r.onerror=()=>{
+      if(rec!==r)return;
+      if(performance.now()-born<4000&&idx<cands.length-1){
+        r.ondataavailable=r.onstop=r.onerror=null;try{r.stop();}catch(e){}
+        rec=null;if(makeRec(cands,idx+1,pxps))return;
+        rec=r;finishRec();return;}
+      stopRec();};
+    rec=r;
+    try{r.start();}catch(e){rec=null;continue;} /* one piece at the end: split recordings can lose sound or length on phones */
+    recT0=born;recMeta.mime=r.mimeType||m.t||'';
+    return true;
+  }
+  return false;
+}
+function endDraw(){if(drawLoop)cancelAnimationFrame(drawLoop);drawLoop=null;
+  recStream?.getVideoTracks().forEach(t=>{if(!stream?.getTracks().includes(t))t.stop();});}
+function stopRec(){
+  if(!rec)return;
+  stop();
+  if(rec.state!=='inactive'){try{rec.stop();}catch(e){finishRec();}}
+  else finishRec();
+}
+/* Some phones write a wrong length into MP4 takes. Put the real length into the file's header boxes. */
+function fixMp4(buf,secs){
+  const v=new DataView(buf),n=buf.byteLength;let movieTs=0,done=false;
+  const kids=(s,e,f)=>{let o=s;while(o+8<=e){let sz=v.getUint32(o),hd=8;const ty=String.fromCharCode(v.getUint8(o+4),v.getUint8(o+5),v.getUint8(o+6),v.getUint8(o+7));
+    if(sz===1){if(o+16>e)return;sz=Number(v.getBigUint64(o+8));hd=16;}else if(sz===0)sz=e-o;
+    if(sz<hd||o+sz>e)return;f(ty,o+hd,o+sz);o+=sz;}};
+  const put=(at,ver,val)=>{if(ver===1)v.setBigUint64(at,BigInt(val));else if(val<2**32)v.setUint32(at,val);};
+  const grow=(at,ver,val)=>{const cur=ver===1?Number(v.getBigUint64(at)):v.getUint32(at);if(cur<val*0.8){put(at,ver,val);done=true;}};
+  kids(0,n,(ty,s,e)=>{if(ty!=='moov')return;
+    kids(s,e,(t1,s1,e1)=>{
+      if(t1==='mvhd'){const ver=v.getUint8(s1),b=s1+4+(ver?16:8);movieTs=v.getUint32(b);if(movieTs)grow(b+4,ver,Math.round(secs*movieTs));}
+    });
+    if(!movieTs)return;
+    kids(s,e,(t1,s1,e1)=>{
+      if(t1==='trak')kids(s1,e1,(t2,s2,e2)=>{
+        if(t2==='tkhd'){const ver=v.getUint8(s2);grow(s2+4+(ver?24:16),ver,Math.round(secs*movieTs));}
+        if(t2==='mdia')kids(s2,e2,(t3,s3)=>{if(t3!=='mdhd')return;const ver=v.getUint8(s3),b=s3+4+(ver?16:8),ts=v.getUint32(b);if(ts)grow(b+4,ver,Math.round(secs*ts));});
+      });
+      if(t1==='mvex')kids(s1,e1,(t2,s2)=>{if(t2==='mehd'){const ver=v.getUint8(s2);grow(s2+4,ver,Math.round(secs*movieTs));}});
+    });
+  });
+  return done;
+}
+/* Fix the length without loading the whole take into memory: a long 4K take can be over 1 GB,
+   which would crash the app on phones with little memory. Only the small header box is read. */
+async function fixMp4Blob(blob,secs){
+  const n=blob.size;let o=0;
+  while(o+8<=n){
+    const h=new DataView(await blob.slice(o,o+16).arrayBuffer());
+    let sz=h.getUint32(0),hd=8;const ty=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+    if(sz===1){if(h.byteLength<16)return null;sz=Number(h.getBigUint64(8));hd=16;}else if(sz===0)sz=n-o;
+    if(sz<hd||o+sz>n)return null;
+    if(ty==='moov'){
+      if(sz>64*1048576)return null;
+      const buf=await blob.slice(o,o+sz).arrayBuffer();
+      return fixMp4(buf,secs)?new Blob([blob.slice(0,o),buf,blob.slice(o+sz)],{type:blob.type}):null;
+    }
+    o+=sz;
+  }
+  return null;
+}
+async function finishRec(){
+  const r=rec;if(!r)return;rec=null;
+  const dur=(performance.now()-recT0)/1000;
+  if(camAfterRec){camAfterRec=false;setTimeout(()=>startCam(S.cam),0);}
+  try{screen.orientation?.unlock?.();}catch(e){}
+  clearInterval(recTick);endDraw();recStream=null;
+  $('recInd').hidden=true;document.body.classList.remove('rec');lockRecUI(false);setPlayUI();lockSync();
+  const type=((r.mimeType||recMeta.mime||'video/mp4').split(';')[0])||'video/mp4';
+  const ext=type.includes('webm')?'webm':type.includes('quicktime')?'mov':'mp4';
+  let blob=new Blob(chunks,{type});chunks=[];
+  if(!blob.size){$('camInfo').textContent='That take came out empty. Try recording again.';return;}
+  if(ext==='mp4'){try{const fixed=await fixMp4Blob(blob,dur);if(fixed)blob=fixed;}catch(e){}}
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name=`grit-take-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+  takes.unshift({blob,type,name,dur,url:URL.createObjectURL(blob),saved:false,...recMeta});
+  renderTakes();closePanels();$('takes').classList.add('open');tabSync();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopRec();});
+$('recB').onclick=recToggle;
+
+/* takes */
+const shareOK=(()=>{try{return!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.mp4',{type:'video/mp4'})]});}catch(e){return false;}})();
+function download(t){const a=document.createElement('a');a.href=t.url;a.download=t.name;document.body.appendChild(a);a.click();a.remove();t.saved=true;renderTakes();}
+async function saveTake(t){
+  const file=new File([t.blob],t.name,{type:t.type});
+  if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],title:t.name});t.saved=true;renderTakes();return;}
+    catch(e){if(e?.name==='AbortError')return;}
+  }
+  download(t);
+}
+function btn(label,cls,fn){const b=document.createElement('button');b.className='b'+(cls?' '+cls:'');b.textContent=label;b.onclick=fn;return b;}
+function renderTakes(){
+  const L=$('takeList');L.innerHTML='';
+  $('takesN').textContent=takes.length||'';
+  if(!takes.length){const p=document.createElement('p');p.className='hint';p.textContent='No takes yet. Press Record to film one.';L.appendChild(p);return;}
+  for(const t of takes){
+    const box=document.createElement('div');box.className='take';
+    const v=document.createElement('video');v.src=t.url;v.controls=true;v.playsInline=true;v.preload='metadata';
+    const m=document.createElement('p');m.className='hint';
+    m.textContent=`${mmss(t.dur)} · ${resName(t.w,t.h)} ${t.w}×${t.h} · ${t.f} fps · ${(t.blob.size/1048576).toFixed(1)} MB · ${t.name.split('.').pop().toUpperCase()} · ${t.sound?'with sound':'no sound'}${t.saved?' · saved':''}`;
+    const acts=document.createElement('div');acts.className='acts';
+    if(shareOK)acts.appendChild(btn('Save to phone','save',()=>saveTake(t)));
+    acts.appendChild(btn('Download',shareOK?'':'save',()=>download(t)));
+    acts.appendChild(btn('Delete','',()=>{
+      if(!t.saved&&!confirm('Delete this take? It isn\'t saved to your phone yet.'))return;
+      URL.revokeObjectURL(t.url);takes.splice(takes.indexOf(t),1);renderTakes();}));
+    box.append(v,m,acts);L.appendChild(box);
+  }
+}
+addEventListener('beforeunload',e=>{if(rec||takes.some(t=>!t.saved)){e.preventDefault();e.returnValue='';}});
+window.gpBusy=()=>!!rec||recWait||takes.some(t=>!t.saved);
+renderTakes();
+
+/* voice follow: listens to the same microphone as the camera, works the words out on the phone (voice.js) */
+var vState='off',vModel=null,vRec=null,vCtx=null,vSrc=null,vProc=null,vMic=null,vMsg='';
+const vOn=()=>!!(S.voice&&GV&&matcher&&vState!=='failed');
+function vUI(){
+  const on=!!(S.voice&&GV&&vState!=='failed');
+  document.body.classList.toggle('voice',on);
+  document.body.classList.toggle('listening',on&&!!vRec);
+  $('vstT').textContent=!on?'':vRec?'Listening':vState==='loading'?'Getting ready':vState==='ready'?'Voice':'Voice';
+  const st=$('voiceSt');st.textContent=S.voice?vMsg:'';st.hidden=!st.textContent;
+}
+function vSay(m){vMsg=m;vUI();}
+function vPaint(done,cur){
+  if(vCur>=0&&spans[vCur])spans[vCur].classList.remove('cur');
+  done=Math.max(0,Math.min(spans.length,done));
+  if(done>vDone)for(let i=vDone;i<done;i++)spans[i].classList.add('done');
+  else for(let i=done;i<vDone;i++)spans[i].classList.remove('done');
+  vDone=done;vCur=cur>=0&&spans[cur]?cur:-1;
+  if(vCur>=0)spans[vCur].classList.add('cur');
+}
+function vClear(){if(matcher)matcher.reset(-1);vBack=false;vPaint(0,-1);}
+/* after dragging: carry on from the first word at the reading line */
+function vResync(){
+  if(!matcher||!spans.length)return;
+  const y=pos+gTop-2;let si=spans.length-1;
+  for(let i=0;i<spans.length;i++)if(spans[i].offsetTop>=y){si=i;break;}
+  let ti=vtoks.findIndex(t=>t.wi>=si);if(ti<0)ti=vtoks.length;
+  matcher.reset(ti-1);vBack=false;vPaint(si,-1);
+}
+function vHeard(txt,final){
+  if(!matcher)return;
+  const ws=String(txt||'').split(/\s+/).filter(Boolean);
+  if(!ws.length&&!final)return;
+  const before=matcher.cur,c=matcher.update(ws,final);
+  if(c===before)return;
+  if(c<before)vBack=true;
+  const si=vtoks[c]?vtoks[c].wi:-1;
+  vPaint(si,si);
+}
+function vWarm(){
+  if(!S.voice||!GV)return;
+  try{if(!vCtx)vCtx=new(window.AudioContext||window.webkitAudioContext)();if(vCtx.state!=='running')vCtx.resume().catch(()=>{});}catch(e){}
+}
+const MB=n=>(n/1048576).toFixed(0);
+function vEnsure(){
+  if(!S.voice||!GV||vModel||vState==='loading')return;
+  vState='loading';vSay('Getting voice follow ready…');
+  GV.prepare((s,a,b)=>{
+    if(s==='download')vSay(`Downloading the speech model, one time only: ${MB(a||0)} of ${b?MB(b):'about 40'} MB…`);
+    else if(s==='unpack')vSay('Unpacking the speech model…');
+    else if(s==='install')vSay('Setting up the speech model on this phone. This can take a minute the first time…');
+    else if(s==='download2')vSay('The first download didn\'t work, so the app is trying another copy of the model…');
+  }).then(m=>{vModel=m;vState='ready';vSay('Voice follow is ready. Press Start and read.');if(playing)vListen();})
+  .catch(()=>{vState='failed';vSay('Voice follow couldn\'t start. The first time it needs an internet connection to download the speech model. Scrolling uses your set speed for now. Turn the switch off and on to try again.');vUI();});
+}
+async function vListen(){
+  if(vRec||!vModel||!playing||!S.voice||!matcher)return;
+  vWarm();if(!vCtx)return vSay('This browser can\'t listen to the microphone for voice follow.');
+  let track=stream?.getAudioTracks().find(t=>t.readyState==='live');
+  if(!track){
+    try{vMic=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});track=vMic.getAudioTracks()[0];}
+    catch(e){vSay('Voice follow needs the microphone. Allow the microphone for this app, then try again.');return;}
+    if(!playing||vRec){vMic.getTracks().forEach(t=>t.stop());vMic=null;return;}
+  }
+  try{
+    vRec=new vModel.KaldiRecognizer(vCtx.sampleRate,GV.grammar(vtoks));
+    vRec.on('partialresult',m=>vHeard(m?.result?.partial,false));
+    vRec.on('result',m=>vHeard(m?.result?.text,true));
+    vSrc=vCtx.createMediaStreamSource(new MediaStream([track]));
+    vProc=vCtx.createScriptProcessor(4096,1,1);
+    const rec=vRec;vProc.onaudioprocess=e=>{if(vRec===rec)try{rec.acceptWaveform(e.inputBuffer);}catch(err){}};
+    vSrc.connect(vProc);vProc.connect(vCtx.destination);
+    vSay('Listening. The script moves as you read.');
+  }catch(e){vHush();vSay('Voice follow couldn\'t listen to the microphone.');}
+  vUI();
+}
+function vHush(){
+  if(vProc){vProc.onaudioprocess=null;try{vProc.disconnect();}catch(e){}}
+  if(vSrc)try{vSrc.disconnect();}catch(e){}
+  vProc=vSrc=null;
+  if(vRec){try{vRec.remove();}catch(e){}vRec=null;if(vModel)vSay('Voice follow is ready. Press Start and read.');}
+  if(vMic){vMic.getTracks().forEach(t=>t.stop());vMic=null;}
+  if(matcher)matcher.base=matcher.cur;
+  vUI();
+}
+
+apply();setPlayUI();startCam(S.cam);
+if(S.voice)vEnsure();
+}
+</script>
+<script>
+/* offline support; pick up new versions when the app is opened or brought back to the front */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{
+  const sw=navigator.serviceWorker;let had=!!sw.controller;
+  sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
+  }).catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(!had){had=true;return;}if(window.gpBusy?.())return;location.reload();});
+});
+</script>
+</body>
+</html>
