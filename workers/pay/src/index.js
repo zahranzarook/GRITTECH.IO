@@ -21,6 +21,8 @@
 //   POST /admin/file/:product        list a file already in R2 at products/:product/<name> (installers over the
 //                                    ~100 MB Worker upload limit, put there with `wrangler r2 object put`) (owner, manager)
 //   DELETE /admin/file/:product      remove a product file      (owner, manager)
+//   GET  dl.grittech.io/<path>       free public files the Grit Studio apps fetch (helper programs, catalogue files),
+//   GET  /dl/<path>                  from R2 public/<path>; same answer on both addresses. Paid files are never here.
 //   POST /release/sync               Grit Studio release workflow: list each app's files in R2 and put them on sale
 //                                    (Authorization: Bearer RELEASE_TOKEN, a Worker secret)
 //   POST /admin/grant                give a product to a member (owner, manager)
@@ -858,11 +860,29 @@ async function health(req, env) {
 
 export const _test = { fulfil, revokeOrder, renewals, resetRelease: () => { releaseMemo = null; } };
 
+// Free files under R2 public/ for dl.grittech.io and /dl/. Keys are plain relative paths; anything that could step
+// outside public/ is refused, and only GET and HEAD answer.
+const PUBLIC_TYPES = { json: 'application/json', txt: 'text/plain; charset=utf-8', md: 'text/markdown; charset=utf-8', zip: 'application/zip', gz: 'application/gzip', xz: 'application/x-xz' };
+export async function publicFile(req, env, rel) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+  let key;
+  try { key = decodeURIComponent(rel); } catch { return new Response('not found', { status: 404 }); }
+  if (!key || key.length > 512 || key.split('/').some(p => !p || p === '.' || p === '..') || /[\\\0]/.test(key)) return new Response('not found', { status: 404 });
+  const obj = req.method === 'HEAD' ? await env.FILES.head(`public/${key}`) : await env.FILES.get(`public/${key}`);
+  if (!obj) return new Response('not found', { status: 404 });
+  const ext = key.split('.').pop().toLowerCase();
+  const headers = new Headers({ 'content-type': PUBLIC_TYPES[ext] || 'application/octet-stream', 'content-length': String(obj.size), etag: obj.httpEtag, 'cache-control': ext === 'json' ? 'public, max-age=300' : 'public, max-age=86400', 'access-control-allow-origin': '*' });
+  return new Response(req.method === 'HEAD' ? null : obj.body, { headers });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
-    const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
     try {
+      if (url.hostname === 'dl.grittech.io') return await publicFile(req, env, url.pathname.slice(1));
+      if (path.startsWith('/dl/')) return await publicFile(req, env, url.pathname.slice(4));
       if (path === '/health') return health(req, env);
       if (path.startsWith('/get/office/') && (req.method === 'GET' || req.method === 'HEAD')) return await officeDownload(req, env, path.slice(12));
       if (path === '/checkout' && req.method === 'POST') return await checkout(req, env);

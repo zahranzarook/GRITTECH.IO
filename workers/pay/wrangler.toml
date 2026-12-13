@@ -6,7 +6,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
 workers_dev = false
-routes = [{ pattern = "pay.grittech.io", custom_domain = true }]
+routes = [{ pattern = "pay.grittech.io", custom_domain = true }, { pattern = "dl.grittech.io", custom_domain = true }]
 
 [vars]
 SITE = "https://grittech.io"

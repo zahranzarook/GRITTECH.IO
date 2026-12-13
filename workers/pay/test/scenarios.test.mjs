@@ -357,3 +357,19 @@ test('verification email: sent via Brevo for unverified members, once a minute',
   assert.equal((await call('/auth/verify-email', { user: 'vic-unverified', body: {} })).status, 429);
   assert.equal((await call('/auth/verify-email', { user: 'ana', body: {} })).verified, true);
 });
+
+test('public downloads: dl.grittech.io and /dl/ serve only R2 public/ files', async () => {
+  const store = new Map([['public/binaries/releases/download/ffmpeg-7/ff.tar.gz', 'BIN'], ['products/gritcut/GritCut-Source.zip', 'PAID'], ['public/studio/raw/gritslides/addins/index.json', '{}']]);
+  const obj = k => store.has(k) && { body: store.get(k), size: store.get(k).length, httpEtag: '"e"' };
+  env.FILES.get = async k => obj(k); env.FILES.head = async k => obj(k);
+  const get = (u, method = 'GET') => worker.fetch(new Request(u, { method }), env);
+  let r = await get('https://dl.grittech.io/binaries/releases/download/ffmpeg-7/ff.tar.gz');
+  assert.equal(r.status, 200); assert.equal(await r.text(), 'BIN'); assert.equal(r.headers.get('content-type'), 'application/gzip');
+  r = await get('https://pay.grittech.io/dl/studio/raw/gritslides/addins/index.json');
+  assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'application/json');
+  assert.equal((await get('https://dl.grittech.io/../products/gritcut/GritCut-Source.zip')).status, 404);
+  assert.equal((await get('https://dl.grittech.io/%2e%2e/products/gritcut/GritCut-Source.zip')).status, 404);
+  assert.equal((await get('https://pay.grittech.io/dl/products/gritcut/GritCut-Source.zip')).status, 404);
+  assert.equal((await get('https://dl.grittech.io/binaries/releases/download/ffmpeg-7/ff.tar.gz', 'POST')).status, 405);
+  delete env.FILES.get; delete env.FILES.head;
+});

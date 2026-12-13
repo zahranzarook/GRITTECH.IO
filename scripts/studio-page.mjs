@@ -11,13 +11,18 @@ const money = n => `$${Number(n).toFixed(2)}`;
 const N = STUDIO_APPS.length;
 const WAS = +(N * STUDIO_PRICE).toFixed(2);
 const groupOf = key => STUDIO_GROUPS.find(g => g.key === key);
+// Apps with no desktop window: they ship as source with their install scripts instead of an installer.
+const SOURCE_ONLY = {
+  gritbridge: { runs: 'Inside ComfyUI, on macOS, Windows and Linux', download: 'The full node pack (source code) with install steps for ComfyUI' },
+  gritmemory: { runs: 'macOS, Windows and Linux (command line and background service)', download: 'The full source code with one-step install scripts' },
+};
 export const studioHref = gid => `/products/grit-studio/${gid}/`;
 const icon256 = gid => STUDIO_ICON(gid).replace(/\.webp$/, '-256.webp');
 
 export const STUDIO_FAQ = [
   ['Is it really a one-time payment?', `Yes. ${money(STUDIO_PRICE)} for one app, or ${money(STUDIO_BUNDLE.price)} for all ${N}. No subscription, no renewals, no account check to keep an app working. You buy it, it is yours.`],
   ['Where do I download the apps?', 'Right here on grittech.io. After checkout, every app you own is in My Purchases in your GRIT account with its installers. Download as often as you like.'],
-  ['Which computers does it run on?', 'Grit Studio apps are desktop apps for macOS, Windows and Linux. Each app page lists the installers in its download.'],
+  ['Which computers does it run on?', 'Grit Studio apps are desktop apps for macOS, Windows and Linux, with an installer for each. Two are different: GritBridge is a node pack that runs inside ComfyUI, and GritMemory is a command-line tool and background service; both come as source with their install scripts. Each app page says what is in its download.'],
   ['Do I get the source code?', 'Yes. Every download includes the full source code next to the installer, so you can see how it works, change it and build it yourself.'],
   ['Do the AI apps need a subscription?', 'No subscription from us. The AI features run on the provider you choose: bring your own key for a cloud model, or point the app at a model running on your own computer.'],
   ['Do I get updates?', 'You get the version you buy, and it is yours forever. Grit Studio does not need updates to keep working, and nothing switches off when you stop paying, because you never start paying monthly.'],
@@ -199,8 +204,8 @@ export function studioAppBody(a, { esc, ico, crumb, media }) {
   const meta = [
     ['Alternative to', esc(a.alt)],
     ['Category', `<a href="/products/grit-studio/#apps" class="hover:text-industrialLime">${esc(g.name)}</a>`],
-    ['Runs on', 'macOS, Windows and Linux'],
-    ['In the download', 'Desktop installer and full source code'],
+    ['Runs on', SOURCE_ONLY[a.gid]?.runs || 'macOS, Windows and Linux'],
+    ['In the download', SOURCE_ONLY[a.gid]?.download || 'Desktop installers for macOS, Windows and Linux, and the full source code'],
     ['Payment', 'One-time. No subscription'],
     ['Made by', 'GRIT Technologies'],
   ];
