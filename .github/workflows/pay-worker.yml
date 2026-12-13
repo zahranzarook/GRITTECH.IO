@@ -53,6 +53,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           LICENCE_SIGNING_KEY: ${{ secrets.LICENCE_SIGNING_KEY }}
           OFFICE_SOURCE_TOKEN: ${{ secrets.OFFICE_SOURCE_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.GRIT_RELEASE_TOKEN }}
         run: |
           set -e
           WEBHOOK_SECRET=$(openssl rand -hex 32)
@@ -68,6 +69,7 @@ jobs:
             if (process.env.BREVO_API_KEY) s.BREVO_API_KEY = process.env.BREVO_API_KEY;
             if (process.env.LICENCE_SIGNING_KEY) s.LICENCE_SIGNING_KEY = process.env.LICENCE_SIGNING_KEY.trim();
             if (process.env.OFFICE_SOURCE_TOKEN) s.OFFICE_SOURCE_TOKEN = process.env.OFFICE_SOURCE_TOKEN.trim();
+            if (process.env.RELEASE_TOKEN) s.RELEASE_TOKEN = process.env.RELEASE_TOKEN.trim();
             if (process.argv[2]) s.ZIINA_WEBHOOK_SECRET = process.argv[2];
             require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(s));' "$DOWNLOAD_SECRET" "$WEBHOOK_SECRET"
           npx wrangler secret bulk /tmp/secrets.json
