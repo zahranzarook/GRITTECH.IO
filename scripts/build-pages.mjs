@@ -104,7 +104,7 @@ region('tools', TOOLS.map(t => `
               </div>
               <p class="text-sm text-softWhite/70">${esc(t.line)}</p>
               <div class="mt-tool__ways mt-auto">
-                ${t.ways.map(w => `<span class="mt-tag">${w === 'Download' ? 'Download' : 'Subscribe'}</span>`).join('')}
+                ${t.ways.map(w => `<span class="mt-tag">${esc(w)}</span>`).join('')}
                 <span class="mt-tag mt-tag--accent">${esc(t.status)}</span>
               </div>
             </div>
@@ -494,7 +494,8 @@ for (const t of TOOLS) {
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(t.title)}</h1>
         <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
         <div class="flex flex-wrap gap-3">
-          ${t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
+          ${t.open ? `<a href="${t.open}" class="mt-btn mt-btn--primary">${ico('i-play', 'ico')}Open ${esc(t.name)}</a><a href="#early-access" class="mt-btn">Put it on your phone</a>`
+            : t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
         </div>
         <p class="text-sm text-industrialSage max-w-xl">${esc(t.waysNote)}</p>
       </div>
@@ -523,9 +524,16 @@ for (const t of TOOLS) {
       <div class="mt-plate p-7 space-y-4">
         <span class="mt-label text-industrialLime block">Made for</span>
         <p class="text-lg text-softWhite/85">${esc(t.idealFor)}</p>
-        <ul class="flex flex-wrap gap-2">${t.ways.map(w => `<li class="mt-tag">${w === 'Download' ? 'Download · runs on your computer' : 'Subscribe · we host it'}</li>`).join('')}</ul>
+        <ul class="flex flex-wrap gap-2">${t.ways.map(w => `<li class="mt-tag">${w === 'Download' ? 'Download · runs on your computer' : w === 'Subscribe' ? 'Subscribe · we host it' : esc(w)}</li>`).join('')}</ul>
       </div>
-      <form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
+      ${t.open ? `<div class="mt-plate p-7 space-y-4">
+        <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
+        <h2 class="font-display font-bold text-xl text-softWhite">Put ${esc(t.name)} on your phone.</h2>
+        <ol class="space-y-3">${t.install.map(([name, text], i) => `
+          <li class="flex gap-3"><span class="mt-key !w-8 shrink-0 font-mono text-xs text-industrialLime">${i + 1}</span><span><span class="font-display font-bold text-softWhite block">${esc(name)}</span><span class="text-sm text-softWhite/70">${esc(text)}</span></span></li>`).join('')}
+        </ol>
+        <a href="${t.open}" class="w-full mt-btn mt-btn--primary">Open ${esc(t.name)} →</a>
+      </div>` : `<form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Get ${esc(t.name)} first.</h2>
         ${t.ways.length > 1 ? `<div class="mt-seg" role="radiogroup" aria-label="How do you want it?">${t.ways.map((w, i) => `<button type="button" role="radio" aria-selected="${i === 0}" data-way-pick="${w}">${w}</button>`).join('')}</div>` : ''}
@@ -533,7 +541,7 @@ for (const t of TOOLS) {
         <input id="w-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com" class="mt-input" />
         <button type="submit" class="w-full mt-btn mt-btn--primary">Join early access →</button>
         <p class="text-xs text-industrialSage">No spam. We email you when it's ready.</p>
-      </form>
+      </form>`}
     </section>
 
     <section class="pt-4">

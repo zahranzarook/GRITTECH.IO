@@ -52,6 +52,15 @@
             "value": "noindex, nofollow"
           }
         ]
+      },
+      {
+        "source": "/prompter/**",
+        "headers": [
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self), microphone=(self), fullscreen=(self)"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -61,6 +70,11 @@
       }
     ],
     "redirects": [
+      {
+        "regex": "^/prompter$",
+        "destination": "/prompter/",
+        "type": 301
+      },
       {
         "source": "/market/ui-elements/library",
         "destination": "/market/ui-elements/",

@@ -295,6 +295,29 @@ export const TOOLS = [
     waysNote: 'Desktop installers, downloaded from your GRIT account.',
     features: [],
     idealFor: 'Creators, freelancers, studios and small businesses tired of paying rent on their tools.' },
+  // Free web app, served by this site from public/prompter/ (open = where it lives; no waitlist, an Open button instead).
+  { slug: 'grit-prompter', icon: 'i-film', name: 'Grit Prompter', label: 'Teleprompter app', status: 'Free', open: '/prompter/',
+    shots: ['script', 'editor', 'settings'].map(n => `/media/products/grit-prompter/${n}.webp`),
+    media: '/media/products/grit-prompter/script.webp',
+    line: 'A free camera teleprompter for your phone.',
+    title: 'Read your script. Look at the lens.',
+    tagline: 'Paste your script and it scrolls over your camera picture while you record. Set the font, size and speed, mirror the text for a glass prompter, and save your takes to your phone. Works offline, with no account and no uploads.',
+    ways: ['Phone app', 'Works offline'],
+    waysNote: 'Opens in your phone\'s browser. Add it to your home screen and it works like an app, even without internet.',
+    features: [
+      ['i-prompt', 'Paste your script', 'Type or paste it in, and it scrolls over the live camera picture.'],
+      ['i-tools', 'Font, size and speed', 'Set the text size, scroll speed and reading line the way you like.'],
+      ['i-film', 'Record your take', 'Film with sound, up to 4K where your phone allows, and save it to your gallery.'],
+      ['i-theme', 'Mirror text', 'Flip the script for a glass teleprompter rig.'],
+      ['i-lock', 'No account, no uploads', 'Your script and your videos stay on your phone.'],
+      ['i-down', 'Works offline', 'Add it to your home screen and it opens like an app, even without internet.'],
+    ],
+    install: [
+      ['Open it on your phone', 'Go to grittech.io/prompter in Safari on iPhone or Chrome on Android.'],
+      ['Add it to your home screen', 'iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Install app or Add to Home screen.'],
+      ['Allow the camera and mic', 'The first time you open it, allow the camera and microphone. That\'s it.'],
+    ],
+    idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
 ];
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
