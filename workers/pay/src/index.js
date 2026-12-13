@@ -21,6 +21,8 @@
 //   POST /admin/file/:product        list a file already in R2 at products/:product/<name> (installers over the
 //                                    ~100 MB Worker upload limit, put there with `wrangler r2 object put`) (owner, manager)
 //   DELETE /admin/file/:product      remove a product file      (owner, manager)
+//   POST /release/sync               Grit Studio release workflow: list each app's files in R2 and put them on sale
+//                                    (Authorization: Bearer RELEASE_TOKEN, a Worker secret)
 //   POST /admin/grant                give a product to a member (owner, manager)
 //   POST /admin/summary              email the summary now      (owner, manager)
 //   POST /admin/licence              GRIT AI Office product keys: make, import, release, switch off/on, note, resend (owner, manager)
@@ -669,6 +671,28 @@ async function downloadLink(req, env) {
   return json(req, { files: links });
 }
 
+// The grit-studio repository's release workflow uploads each app's installers and source to R2 at
+// products/<app>/, then calls this. Every Grit Studio app gets the files found under its folder (an app with
+// files is on sale; the all-apps bundle goes on sale once every app has some).
+const rank = n => ['-macOS', '-Windows', '-Linux', '-Source'].findIndex(t => n.includes(t)) >>> 0; // unknown names last
+async function releaseSync(req, env) {
+  const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.RELEASE_TOKEN || !got || !sameHex(await hmacHex(env.RELEASE_TOKEN, 'release'), await hmacHex(got, 'release'))) return fail(req, 'Not allowed.', 403);
+  const { versions = {} } = await req.json().catch(() => ({}));
+  const apps = PRODUCTS.filter(p => p.cat === 'studio' && p.id !== STUDIO_BUNDLE.id);
+  const now = new Date(), report = {};
+  for (const p of apps) {
+    const listed = await env.FILES.list({ prefix: `products/${p.id}/`, limit: 1000 });
+    const files = (listed.objects || []).map(o => ({ key: o.key, name: o.key.split('/').pop(), size: sizeText(o.size),
+      uploadedAt: (o.uploaded ? new Date(o.uploaded) : now).toISOString() })).sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    const version = typeof versions[p.id] === 'string' ? versions[p.id].slice(0, 20) : undefined;
+    await setDoc(env, `catalog/${p.id}`, { files, ...(version ? { version } : {}), updatedAt: now, updatedBy: 'release workflow' }, { merge: true });
+    report[p.id] = files.length;
+  }
+  clearCatalog();
+  return json(req, { apps: Object.keys(report).length, ready: Object.values(report).filter(Boolean).length, files: report });
+}
+
 async function serveFile(req, env) {
   const u = new URL(req.url), p = u.searchParams.get('p'), k = u.searchParams.get('k'), e = +u.searchParams.get('e'), s = u.searchParams.get('s') || '';
   if (!p || !k || !e || e < Date.now()) return new Response('This download link has expired. Open My Purchases and download again.', { status: 410 });
@@ -857,6 +881,7 @@ export default {
       if (path === '/unlock' && req.method === 'POST') return await unlock(req, env);
       if (path === '/plan/cancel' && req.method === 'POST') return await planCancel(req, env);
       if (path === '/download' && req.method === 'POST') return await downloadLink(req, env);
+      if (path === '/release/sync' && req.method === 'POST') return await releaseSync(req, env);
       if (path === '/auth/verify-email' && req.method === 'POST') return await sendVerifyEmail(req, env);
       if (path === '/marketing/consent' && req.method === 'POST') return await marketingConsent(req, env);
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);

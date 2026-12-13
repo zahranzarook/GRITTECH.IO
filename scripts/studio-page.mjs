@@ -1,7 +1,11 @@
 // /products/grit-studio/ (the Grit Studio sales page) and /products/grit-studio/<app>/ (one page per app).
 // Apps, copy and prices come from src/grit-studio.js; live prices and "ready to download" come from src/page.js
 // and src/studio.js. Downloads happen in the member's account, never on GitHub.
+import { existsSync } from 'node:fs';
 import { STUDIO_APPS, STUDIO_GROUPS, STUDIO_BUNDLE, STUDIO_PRICE, STUDIO_SAVE, STUDIO_ICON } from '../src/grit-studio.js';
+
+// Screenshots of each app: public/media/products/grit-studio/shots/<app>-1.webp, -2, -3 (1600 x 1000, with -800 copies).
+export const studioShots = gid => [1, 2, 3].map(n => `/media/products/grit-studio/shots/${gid}-${n}.webp`).filter(src => existsSync(`public${src}`));
 
 const money = n => `$${Number(n).toFixed(2)}`;
 const N = STUDIO_APPS.length;
@@ -17,6 +21,7 @@ export const STUDIO_FAQ = [
   ['Do I get the source code?', 'Yes. Every download includes the full source code next to the installer, so you can see how it works, change it and build it yourself.'],
   ['Do the AI apps need a subscription?', 'No subscription from us. The AI features run on the provider you choose: bring your own key for a cloud model, or point the app at a model running on your own computer.'],
   ['Do I get updates?', 'You get the version you buy, and it is yours forever. Grit Studio does not need updates to keep working, and nothing switches off when you stop paying, because you never start paying monthly.'],
+  ['My computer warns me the first time I open an app. Is that normal?', 'Yes. On macOS, right-click the app and choose Open the first time, or allow it in System Settings, Privacy & Security. On Windows, if SmartScreen shows "Windows protected your PC", choose More info, then Run anyway. You only do this once per app.'],
   ['Can I use it for client and commercial work?', 'Yes. Use the apps for your own work, your business and your clients, and keep everything you make with them.'],
   ['Can I buy one app now and the rest later?', `Yes. Start with the app you need for ${money(STUDIO_PRICE)}. When you want the whole set, all ${N} apps are ${money(STUDIO_BUNDLE.price)} in one payment.`],
 ];
@@ -186,7 +191,8 @@ export function studioBody({ esc, ico, crumb }) {
 }
 
 // One app's page.
-export function studioAppBody(a, { esc, ico, crumb }) {
+export function studioAppBody(a, { esc, ico, crumb, media }) {
+  const shots = studioShots(a.gid);
   const g = groupOf(a.group);
   const t = tick(ico, esc);
   const more = STUDIO_APPS.filter(x => x.group === a.group && x.gid !== a.gid).slice(0, 6);
@@ -206,12 +212,17 @@ export function studioAppBody(a, { esc, ico, crumb }) {
     </nav>
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-14 border-b border-softWhite/10">
-      <div class="lg:col-span-5">
-        <div class="gs-hero mt-plate">
-          <img src="${STUDIO_ICON(a.gid)}" alt="${esc(a.name)} icon" width="256" height="256" decoding="async" />
+      <div class="${shots.length ? 'lg:col-span-7' : 'lg:col-span-5'}">
+        ${shots.length ? `<div class="mt-window">
+          <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">${esc(a.name)}</span></div>
+          ${media(shots, 'i-studio', 'Preview', '!rounded-none !shadow-none !border-0 gs-shots', { name: `${a.name} screenshot`, controls: true })}
         </div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage mt-3">Real screenshots of ${esc(a.name)}.${shots.length > 1 ? ' Use the arrows to see more.' : ''}</p>` : `<div class="gs-hero mt-plate">
+          <img src="${STUDIO_ICON(a.gid)}" alt="${esc(a.name)} icon" width="256" height="256" decoding="async" />
+        </div>`}
       </div>
-      <div class="lg:col-span-7 space-y-6">
+      <div class="${shots.length ? 'lg:col-span-5' : 'lg:col-span-7'} space-y-6">
+        ${shots.length ? `<img src="${STUDIO_ICON(a.gid)}" alt="${esc(a.name)} icon" width="72" height="72" class="gs-appicon" decoding="async" />` : ''}
         <div class="flex flex-wrap items-center gap-2">
           <span class="mt-pill">${ico('i-studio', 'ico text-industrialLime')}Grit Studio · ${esc(g.name)}</span>
           <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Alternative to ${esc(a.alt)}</span>

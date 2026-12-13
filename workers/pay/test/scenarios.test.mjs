@@ -254,6 +254,24 @@ test('Grit Studio apps: not sold before files, $7.99 each, not in the pass, all 
   assert.equal((await dl('ben', 'gritraw')).status, 404, 'owned, files still being prepared');
 });
 
+test('release workflow: needs its token, lists each app\'s R2 files and puts the app on sale', async () => {
+  const objects = [{ key: 'products/gritraw/GritRaw-macOS.dmg', size: 52428800, uploaded: new Date() }, { key: 'products/gritraw/GritRaw-Source.zip', size: 2048 }];
+  env.FILES.list = async ({ prefix }) => ({ objects: objects.filter(o => o.key.startsWith(prefix)) });
+  const sync = token => worker.fetch(new Request('https://pay.grittech.io/release/sync', { method: 'POST',
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ versions: { gritraw: '0.59.0' } }) }), env);
+  assert.equal((await sync()).status, 403, 'no token');
+  env.RELEASE_TOKEN = 'rel-secret';
+  assert.equal((await sync('wrong')).status, 403);
+  const r = await (await sync('rel-secret')).json();
+  assert.equal(r.files.gritraw, 2); assert.equal(r.files.gritphoto, 0);
+  const doc = await fs.getDoc(env, 'catalog/gritraw');
+  assert.deepEqual(doc.files.map(f => f.name), ['GritRaw-macOS.dmg', 'GritRaw-Source.zip']);
+  assert.equal(doc.files.find(f => f.name.endsWith('.dmg')).size, '50.0 MB');
+  assert.equal(doc.version, '0.59.0');
+  assert.equal((await buy('ana', ['gritraw'])).amount, 799, 'on sale once its files are listed');
+  delete env.RELEASE_TOKEN; delete env.FILES.list;
+});
+
 test('renewal reminder is emailed once, 3 days before the end', async () => {
   await buy('ben', ['noob-to-nerd']); emails.length = 0;
   const m = await fs.getDoc(env, 'memberships/ben__noob-to-nerd'); m.paidUntil = new Date(Date.now() + 2 * DAY); fs.put('memberships/ben__noob-to-nerd', m);

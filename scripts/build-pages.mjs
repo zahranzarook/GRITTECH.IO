@@ -582,7 +582,7 @@ for (const t of TOOLS) {
       offers: { '@type': 'Offer', price: String(STUDIO_PRICE), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url: u } };
     mkdirSync(`products/grit-studio/${a.gid}`, { recursive: true });
     writeFileSync(`products/grit-studio/${a.gid}/index.html`, page({ title: `${title} — Grit Studio`, desc, route: 'tools',
-      body: studioAppBody(a, { esc, ico, crumb }), extra: '  <script type="module" src="/src/studio.js"></script>',
+      body: studioAppBody(a, { esc, ico, crumb, media }), extra: '  <script type="module" src="/src/studio.js"></script>',
       head: `  <link rel="canonical" href="${u}" />\n${ogFor(title, desc, u, `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ald)}</script>` }));
   }
 }
