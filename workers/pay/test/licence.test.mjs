@@ -174,10 +174,10 @@ test('the offer lists Standard and Developer; old apps still read the Standard p
   assert.equal(o.options[1].selling, true);
 });
 
-test('the default prices are $39.99 and $149.99', async () => {
+test('the default prices are $49.99 and $149.99', async () => {
   fs.put('catalog/grit-ai-office', { live: true }); fs.put('catalog/grit-ai-office-developer', { live: true }); clearCatalog();
   const o = await call('/licence/offer');
-  assert.deepEqual(o.options.map(x => x.price), [39.99, 149.99]);
+  assert.deepEqual(o.options.map(x => x.price), [49.99, 149.99]);
 });
 
 test('buying Developer makes a Developer key, in My Tools, and a refund switches it off', async () => {
