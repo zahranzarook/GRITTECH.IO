@@ -316,7 +316,7 @@ export const PLANS = [
 // soon: true = not sold until "Selling" is switched on in Admin → Products (catalog/{id}.live); the price is set there too.
 // Two licences after the free trial: Standard (the whole office) and Developer (adds developer mode, so your own AI agent can change the office).
 export const LICENCES = [
-  { id: 'grit-ai-office', kind: 'licence', area: 'tools', title: 'GRIT AI Office', plan: 'Standard', price: 39.99, edition: 'standard', maxMajor: 1, soon: true,
+  { id: 'grit-ai-office', kind: 'licence', area: 'tools', title: 'GRIT AI Office', plan: 'Standard', price: 49.99, edition: 'standard', maxMajor: 1, soon: true,
     line: 'Your own AI office on your computer. One payment, one product key.',
     points: ['The full office: departments, teams and every agent', 'Idea to finished video, on your computer', 'Free updates for every 1.x version', 'One key for one computer (move it any time)'] },
   { id: 'grit-ai-office-developer', kind: 'licence', area: 'tools', title: 'GRIT AI Office Developer', plan: 'Developer', price: 149.99, edition: 'developer', maxMajor: 1, soon: true,
