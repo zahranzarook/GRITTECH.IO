@@ -13,8 +13,8 @@ const WAS = +(N * STUDIO_PRICE).toFixed(2);
 const groupOf = key => STUDIO_GROUPS.find(g => g.key === key);
 // Apps with no desktop window: they ship as source with their install scripts instead of an installer.
 const SOURCE_ONLY = {
-  gritbridge: { runs: 'Inside ComfyUI, on macOS, Windows and Linux', download: 'The full node pack (source code) with install steps for ComfyUI' },
-  gritmemory: { runs: 'macOS, Windows and Linux (command line and background service)', download: 'The full source code with one-step install scripts' },
+  gritbridge: { runs: 'Inside ComfyUI, on macOS, Windows and Linux', download: 'The ComfyUI add-on for macOS, Windows and Linux with install steps, and the full source code' },
+  gritmemory: { runs: 'macOS, Windows and Linux (command line and background service)', download: 'Ready-to-run downloads for macOS, Windows and Linux (one-step install, nothing to compile), and the full source code' },
 };
 export const studioHref = gid => `/products/grit-studio/${gid}/`;
 const icon256 = gid => STUDIO_ICON(gid).replace(/\.webp$/, '-256.webp');
