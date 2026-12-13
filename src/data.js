@@ -288,7 +288,7 @@ export const TOOLS = [
     idealFor: 'Clinics, salons, agencies, hotels and busy service businesses.' },
   { slug: 'grit-studio', icon: 'i-studio', name: 'Grit Studio', label: '45 desktop apps', status: 'Pay once, own forever', media: '/media/products/grit-studio/studio-all.webp',
     shots: ['/media/products/grit-studio/studio-all.webp'],
-    line: '45 pro desktop apps. $7.99 each, or all 45 for $149.99.',
+    line: '45 pro desktop apps for photo, video, 3D, office and AI.',
     title: 'Grit Studio: 45 pro apps you own.',
     tagline: 'Photo, video, 3D, office and AI apps for your computer. Pay once, keep them forever. No subscriptions.',
     ways: ['Download'],
