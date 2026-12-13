@@ -312,11 +312,12 @@ export const TOOLS = [
       ['i-lock', 'No account, no uploads', 'Your script and your videos stay on your phone.'],
       ['i-down', 'Works offline', 'Add it to your home screen and it opens like an app, even without internet.'],
     ],
+    // Save-as-app steps, shown right under the Open button.
     install: [
-      ['Open it on your phone', 'Go to grittech.io/prompter in Safari on iPhone or Chrome on Android.'],
-      ['Add it to your home screen', 'iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Install app or Add to Home screen.'],
-      ['Allow the camera and mic', 'The first time you open it, allow the camera and microphone. That\'s it.'],
+      ['iPhone', 'Open it in Safari, tap Share, then Add to Home Screen.'],
+      ['Android', 'Open it in Chrome, tap the ⋮ menu, then Install app or Add to Home screen.'],
     ],
+    installNote: 'Then open it from your home screen like any app, even offline. Allow the camera and mic the first time.',
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
 ];
 
