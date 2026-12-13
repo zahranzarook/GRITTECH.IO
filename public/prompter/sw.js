@@ -1,5 +1,5 @@
 // Keeps the teleprompter working offline. Bump VERSION after each change.
-const VERSION='tp-v12';
+const VERSION='tp-v13';
 // The page is cached as './' only: grittech.io serves clean URLs, so './index.html' would come back as a redirect.
 const FILES=['./','./voice.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
