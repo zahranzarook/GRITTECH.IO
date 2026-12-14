@@ -6,6 +6,7 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { buildSectionPages } from './section-pages.mjs';
+import { buildAcademyPages } from './academy-pages.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -899,5 +900,7 @@ legalPage({
 }
 
 buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
+const academyCount = await buildAcademyPages({ page, esc, ico, SITE, breadcrumbLd });
+console.log(`build-pages: ${academyCount} Academy program pages under /learn/.`);
 
 console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, services/about/work hubs, homepage tiles refreshed.`);
