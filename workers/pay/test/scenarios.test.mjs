@@ -235,7 +235,7 @@ test('suspended accounts cannot check out, download or unlock', async () => {
   assert.equal((await dl('ana', 'ember-restaurant')).status, 403);
 });
 
-test('Grit Studio apps: not sold before files, $7.99 each, not in the pass, all 45 unlocks every app', async () => {
+test('Grit Studio apps: not sold before files, $7.99 each, not in the pass, all 44 unlocks every app', async () => {
   await buy('ana', ['founders-pass']);
   assert.equal((await call('/checkout', { user: 'ana', body: { items: ['gritphoto'] } })).status, 400, 'no installers yet');
   assert.equal((await call('/checkout', { user: 'ana', body: { items: ['grit-studio-complete'] } })).status, 400, 'bundle waits for every app');
@@ -248,7 +248,7 @@ test('Grit Studio apps: not sold before files, $7.99 each, not in the pass, all 
   const all = await buy('ben', ['grit-studio-complete']);
   assert.equal(all.amount, 14999);
   const list = await dl('ben', 'grit-studio-complete');
-  assert.equal(list.apps.length, 45);
+  assert.equal(list.apps.length, 44);
   assert.equal(list.apps.find(x => x.id === 'gritphoto').ready, true);
   assert.equal((await dl('ben', 'gritphoto')).status, 200, 'the bundle owns each app');
   assert.equal((await dl('ben', 'gritraw')).status, 404, 'owned, files still being prepared');
