@@ -131,8 +131,8 @@ Call them while they’re still on your website.`,
       test: 'Click **Test workflow**. The sample is a missed call (no-answer) from a UK number: the text, the log row and your email are created.',
       build(f) {
         f.webhook('Twilio call ended', 'missed-call', { respond: true });
-        f.manual(); f.sample([{ body: { From: '+447700900789', To: '+441234567890', DialCallStatus: 'no-answer', CallSid: 'CA0000000000000000000000000000test' } }]);
-        f.settings([...BASE, ['twilioNumber', '+441234567890'], ['textMessage', 'Hi, it’s {business}. Sorry we missed your call! Are you looking to buy, sell or rent? Reply here and we’ll get straight back to you.']]);
+        f.manual(); f.sample([{ body: { From: '+447700900789', To: '+447700900000', DialCallStatus: 'no-answer', CallSid: 'CA0000000000000000000000000000test' } }]);
+        f.settings([...BASE, ['twilioNumber', '+447700900000'], ['textMessage', 'Hi, it’s {business}. Sorry we missed your call! Are you looking to buy, sell or rent? Reply here and we’ll get straight back to you.']]);
         f.respond('Answer Twilio', ex(`['no-answer', 'busy', 'failed', 'canceled'].includes(($json.body || {}).DialCallStatus) ? '<Response><Say>Sorry we missed you. We will text you right away.</Say></Response>' : '<Response><Hangup/></Response>'`));
         f.code('Was the call missed?', `${NOW_FN}
 const b = $json.body || $json;
@@ -215,7 +215,7 @@ return { json: { 'Listing ID': l['Listing ID'], Headline: l.headline, Descriptio
       test: 'Click **Test workflow**. It reminds anyone with a viewing 23–24 hours or 1–2 hours from now. Create a test event at the right time to see it fire.',
       build(f) {
         f.schedule('Every hour', '5 * * * *'); f.manual();
-        f.settings([...BASE, ['calendarId', 'primary'], ['twilioNumber', '+441234567890']]);
+        f.settings([...BASE, ['calendarId', 'primary'], ['twilioNumber', '+447700900000']]);
         const soon = h => new Date(Date.now() + h * 3600e3).toISOString();
         f.calendarEvents('Get the next day of events', {
           calendar: ex(S('calendarId')), after: ex('$now.toISO()'), before: ex(`$now.plus({ hours: 25 }).toISO()`),

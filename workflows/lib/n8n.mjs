@@ -79,7 +79,8 @@ export class Flow {
   /** cron: 5-field cron expression, e.g. '0 8 * * 1' (Mondays 08:00). */
   schedule(name, cron) { return this._push('schedule', name, { rule: { interval: [{ field: 'cronExpression', expression: cron }] } }); }
   gmailTrigger(name, { q = '', mock }) {
-    return this._push('gmailTrigger', name, { pollTimes: { item: [{ mode: 'everyMinute' }] }, simple: false, filters: { q, readStatus: 'unread' }, options: { downloadAttachments: true } }, { mock });
+    // n8n adds the polling schedule itself (every minute by default), so it isn't set here.
+    return this._push('gmailTrigger', name, { simple: false, filters: { q, readStatus: 'unread' }, options: { downloadAttachments: true } }, { mock });
   }
 
   // ---- logic ------------------------------------------------------------------------------------
@@ -233,4 +234,5 @@ return { json: { ...$('${base}').item.json, ...defaults, ...ai, ai_ok: Object.ke
 /** Code helper: "YYYY-MM-DD HH:mm" in the Settings time zone. Paste into Code nodes. */
 export const NOW_FN = `const tz = ${S('timezone')} || 'UTC';
 const stamp = (d = new Date()) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value])); return \`\${p.year}-\${p.month}-\${p.day} \${p.hour}:\${p.minute}\`; };
-const daysSince = s => { const t = Date.parse(String(s || '').replace(' ', 'T') + (String(s).length <= 16 ? ':00Z' : '')); return isNaN(t) ? 9999 : (Date.now() - t) / 864e5; };`;
+// Accepts "YYYY-MM-DD", "YYYY-MM-DD HH:mm" or any full date; unreadable dates count as very old.
+const daysSince = s => { const v = String(s || '').trim(); const t = Date.parse(/^\\d{4}-\\d{2}-\\d{2}$/.test(v) ? v + 'T00:00:00Z' : /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$/.test(v) ? v.replace(' ', 'T') + ':00Z' : v); return isNaN(t) ? 9999 : (Date.now() - t) / 864e5; };`;

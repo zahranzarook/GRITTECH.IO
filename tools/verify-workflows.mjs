@@ -87,7 +87,15 @@ function testCopy(flow, id) {
       if (m.rows) code = `return ${JSON.stringify(m.rows)}.map(json => ({ json }));`;
       else if (m.text !== undefined) code = `return $input.all().map((it, i) => ({ json: { text: ${JSON.stringify(m.text)} }, pairedItem: i }));`;
       else if (m.output) code = `return $input.all().map((it, i) => ({ json: ${JSON.stringify(m.output)}, pairedItem: i }));`;
-      else code = `return $input.all().map((it, i) => ({ json: { ...it.json, mocked: ${JSON.stringify(kind)} }, pairedItem: i }));`;
+      else {
+        // Message / write nodes: a Set node that evaluates every expression the real node would
+        // (recipients, subjects, message text...), so broken templates fail the run or get flagged.
+        const exprs = [];
+        const walk = (v, path) => { if (typeof v === 'string' && v.startsWith('=')) exprs.push([path, v]); else if (v && typeof v === 'object' && !v.__rl) for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k); else if (v?.__rl) walk(v.value, path); };
+        walk(n.parameters, '');
+        return { ...n, type: 'n8n-nodes-base.set', typeVersion: 3.4, parameters: { mode: 'manual', includeOtherFields: true, options: {},
+          assignments: { assignments: exprs.map(([path, v], i) => ({ id: `e${i}`, name: `__eval_${path.replace(/\./g, '_')}`, value: v, type: 'string' })) } } };
+      }
     }
     if (code === null) return n;
     return { ...n, type: 'n8n-nodes-base.code', typeVersion: 2, parameters: { jsCode: `// MOCK of ${n.type}\n${code}` } };
@@ -143,6 +151,11 @@ for (const r of rows) {
   // Items out of the last node that ran, as a sanity signal.
   const last = run?.lastNodeExecuted; const items = last ? run.runData[last]?.[0]?.data?.main?.flat().filter(Boolean).length ?? 0 : 0;
   r.last = `${last || '-'} (${items} item${items === 1 ? '' : 's'})`;
+  // Evaluated templates of mocked message/write nodes: flag empty-looking or broken values.
+  for (const [node, runs] of Object.entries(run?.runData || {})) for (const it of runs[0]?.data?.main?.flat().filter(Boolean) || []) for (const [k, v] of Object.entries(it.json || {})) {
+    if (!k.startsWith('__eval_')) continue;
+    if (/undefined|\[object Object\]|NaN|\bnull\b/.test(String(v))) r.params.push(`run · ${node} · ${k.slice(7)} evaluated to "${String(v).slice(0, 80)}"`);
+  }
   if (r.executed !== 'yes' || r.params.length) failed++;
   console.log(`${r.executed === 'yes' && !r.params.length ? 'ok  ' : 'FAIL'} ${r.pack} / ${r.name}: ran ${r.ran}, last ${r.last}${r.notes ? ' · ' + r.notes : ''}`);
   for (const p of r.params) console.log(`     param: ${p}`);
