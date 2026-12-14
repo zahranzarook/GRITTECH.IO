@@ -24,6 +24,8 @@
     "d3-geo": "^3.1.2",
     "dom-to-svg": "^0.12.2",
     "javascript-obfuscator": "^5.11.0",
+    "js-yaml": "^4.3.3",
+    "marked": "^15.0.12",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "three": "^0.187.0",

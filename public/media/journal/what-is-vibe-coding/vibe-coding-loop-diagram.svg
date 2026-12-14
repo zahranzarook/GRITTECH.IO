@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Manrope, 'Helvetica Neue', Arial, sans-serif">
+  <title>The vibe coding loop: describe, AI builds, review and test, ask for changes, repeat</title>
+  <rect width="1200" height="560" rx="24" fill="#101211"/>
+  <text x="60" y="76" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="18" letter-spacing="3">THE VIBE CODING LOOP</text>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#83A94B"/></marker>
+  </defs>
+  <g stroke="#83A94B" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <path d="M318 270H372"/>
+    <path d="M598 270H652"/>
+    <path d="M878 270H932"/>
+    <path d="M1040 340V430H180V350"/>
+  </g>
+  <g font-size="15" fill="#E9ECE7">
+    <rect x="60" y="190" width="250" height="160" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="84" y="232" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">01</text>
+    <text x="84" y="268" font-size="26" font-weight="600">Your idea</text>
+    <text x="84" y="302" fill="#A8B0A8">“A booking site for</text>
+    <text x="84" y="324" fill="#A8B0A8">my yoga studio.”</text>
+
+    <rect x="380" y="190" width="210" height="160" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="404" y="232" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">02</text>
+    <text x="404" y="268" font-size="26" font-weight="600">Describe</text>
+    <text x="404" y="302" fill="#A8B0A8">Pages, features,</text>
+    <text x="404" y="324" fill="#A8B0A8">look and feel.</text>
+
+    <rect x="660" y="190" width="210" height="160" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="684" y="232" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">03</text>
+    <text x="684" y="268" font-size="26" font-weight="600">AI builds</text>
+    <text x="684" y="302" fill="#A8B0A8">It writes and</text>
+    <text x="684" y="324" fill="#A8B0A8">edits the code.</text>
+
+    <rect x="940" y="190" width="200" height="160" rx="18" fill="#171C18" stroke="#83A94B" stroke-opacity="0.6"/>
+    <text x="964" y="232" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">04</text>
+    <text x="964" y="268" font-size="26" font-weight="600">You check</text>
+    <text x="964" y="302" fill="#A8B0A8">Review, test,</text>
+    <text x="964" y="324" fill="#A8B0A8">click every button.</text>
+  </g>
+  <rect x="440" y="404" width="320" height="52" rx="26" fill="#101211" stroke="#2A302B"/>
+  <text x="600" y="437" text-anchor="middle" fill="#E9ECE7" font-size="17">“Change this, fix that” · repeat</text>
+  <text x="60" y="516" fill="#78807A" font-size="15">Each round is a plain-language request. You stay in charge of what ships.</text>
+</svg>
