@@ -1,8 +1,9 @@
 // Shared FFmpeg (WebAssembly) loader for the audio and video engines.
 // FFmpeg runs in a web worker inside the visitor's browser: files are never uploaded.
 // @ffmpeg/ffmpeg (MIT) drives @ffmpeg/core (single-thread build, GPL-2.0-or-later). Both core files are served
-// from our own site (Vite emits them into dist/assets); nothing is fetched from a CDN.
-// The 32 MB wasm is downloaded only on the first conversion (engine.prepare), with progress, and kept for the page.
+// from our own infrastructure: the small JS file from the site (dist/assets), and the 32 MB wasm from our Cloudflare R2
+// media bucket when MEDIA_BASE is set at build time (no bandwidth charges), falling back to the copy on the site.
+// No third-party CDN. The wasm is downloaded only on the first conversion (engine.prepare), with progress, and kept for the page.
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import coreURL from '@ffmpeg/core?url';
 import wasmURL from '@ffmpeg/core/wasm?url';
@@ -14,10 +15,22 @@ let listener = null; // log/progress sink of the command that is running
 const pct = x => `${Math.max(0, Math.min(99, Math.round(x * 100)))}%`;
 
 // Download the wasm once with progress and keep it as an object URL (a reload after a crash then costs nothing).
+// R2 copy of the wasm (set by vite.config.js from MEDIA_BASE); empty = use the copy on the site.
+// eslint-disable-next-line no-undef
+const WASM_CDN = typeof __FFMPEG_WASM_CDN__ === 'string' ? __FFMPEG_WASM_CDN__ : '';
+
 async function fetchWasm(progress) {
   if (wasmBlobURL) return wasmBlobURL;
-  const res = await fetch(wasmURL);
-  if (!res.ok || !res.body) throw new Error('The converter could not be downloaded. Check your connection and try again.');
+  if (WASM_CDN) {
+    try { return (wasmBlobURL = await download(WASM_CDN, progress)); } catch (e) { console.warn('ffmpeg: media CDN failed, using the site copy', e); }
+  }
+  return (wasmBlobURL = await download(wasmURL, progress));
+}
+
+async function download(url, progress) {
+  let res;
+  try { res = await fetch(url, { mode: 'cors', credentials: 'omit' }); } catch { res = null; }
+  if (!res || !res.ok || !res.body) throw new Error('The converter could not be downloaded. Check your connection and try again.');
   const len = +res.headers.get('content-length') || 0;
   const total = !res.headers.get('content-encoding') && len ? len : WASM_SIZE;
   const reader = res.body.getReader(), parts = [];
@@ -29,8 +42,10 @@ async function fetchWasm(progress) {
     const p = Math.min(99, Math.floor((got / total) * 100));
     if (p !== last) { last = p; progress?.(`Loading the converter… ${p}%`); }
   }
-  wasmBlobURL = URL.createObjectURL(new Blob(parts, { type: 'application/wasm' }));
-  return wasmBlobURL;
+  // A WebAssembly file starts with \0asm: anything else (an error page, a truncated file) is rejected.
+  const head = parts[0] || new Uint8Array();
+  if (got < 1e6 || head[0] !== 0 || head[1] !== 0x61 || head[2] !== 0x73 || head[3] !== 0x6d) throw new Error('The converter download was incomplete. Please try again.');
+  return URL.createObjectURL(new Blob(parts, { type: 'application/wasm' }));
 }
 
 /** Load FFmpeg once per page. Safe to call before every conversion. */
