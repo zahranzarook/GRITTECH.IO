@@ -4,7 +4,8 @@
 // (src/free-tools/tools/<slug>.js) is loaded only on that tool's page.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref } from '../src/free-tools/registry.js';
+import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref, STUDIO_SHOWCASE, CATEGORY_APPS } from '../src/free-tools/registry.js';
+import { STUDIO_APPS, STUDIO_ICON } from '../src/grit-studio.js';
 
 export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
   const write = (dir, html) => { mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/index.html`, html); };
@@ -46,6 +47,30 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       <a href="${n.href}" class="mt-btn mt-btn--sm shrink-0">${esc(n.cta)} →</a>
     </aside>`;
   };
+  // Grit Studio promotion (no prices).
+  const APP = gid => STUDIO_APPS.find(a => a.gid === gid);
+  const STUDIO_COUNT = STUDIO_APPS.length;
+  const icon256 = gid => STUDIO_ICON(gid).replace(/\.webp$/, '-256.webp');
+  const TM = 'Product names are trademarks of their owners and are used only to describe what each Grit app is an alternative to. GRIT is not affiliated with them.';
+  const appTile = gid => { const a = APP(gid); return `
+        <a href="/products/grit-studio/${a.gid}/" class="mt-plate mt-lift p-4 flex items-center gap-4">
+          <img src="${icon256(a.gid)}" alt="${esc(a.name)} icon" width="56" height="56" class="w-14 h-14 shrink-0 rounded-xl" loading="lazy" decoding="async" />
+          <span class="min-w-0"><b class="block font-display text-softWhite">${esc(a.name)}</b><span class="block text-sm text-softWhite/65">${esc(a.what)}</span><span class="block font-mono text-[10.5px] text-industrialSage mt-0.5">Alternative to ${esc(a.alt)}</span></span>
+        </a>`; };
+  const studioBlock = (gids, heading, text) => `
+    <section class="pt-14 space-y-5" aria-label="Grit Studio desktop apps">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <span class="mt-label text-industrialLime block">Grit Studio · ${STUDIO_COUNT} desktop apps</span>
+          <h2 class="mt-h2 text-2xl sm:text-4xl text-softWhite">${heading}</h2>
+          <p class="text-softWhite/70">${text}</p>
+        </div>
+        <a href="/products/grit-studio/" class="mt-btn shrink-0">Explore all ${STUDIO_COUNT} apps →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 ${gids.length > 3 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3">${gids.map(appTile).join('')}
+      </div>
+      <p class="text-[11px] text-softWhite/40">${TM}</p>
+    </section>`;
   const card = t => `
         <article class="mt-tile mt-plate mt-lift p-5 flex flex-col gap-3" data-ft-card data-cat="${t.cat}" data-q="${esc(`${t.name} ${t.short} ${catOf(t.cat).name} ${t.title}`.toLowerCase())}">
           <div class="flex items-center gap-3">
@@ -104,7 +129,9 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       </div>
     </section>`).join('')}
 
-    <section class="pt-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    ${studioBlock(STUDIO_SHOWCASE, 'When you need the full power, go desktop.', `Pro apps for photo, design, PDF, video, 3D and office work, made by GRIT. Pay once, keep them forever, no subscription. Work offline on big files, right on your own computer.`)}
+
+    <section class="pt-14 grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="mt-plate p-8 space-y-3">
         <span class="mt-label text-industrialLime block">Why free?</span>
         <h2 class="font-display font-bold text-2xl text-softWhite">Useful tools shouldn't come with strings.</h2>
@@ -141,7 +168,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         ${CATEGORIES.filter(x => x.key !== c.key).map(x => `<a href="${catHref(x.key)}" class="mt-tag hover:text-softWhite">${esc(x.name)}</a>`).join('\n        ')}
         <a href="/free-tools/" class="mt-tag mt-tag--accent">All free tools</a>
       </div>
-    </section>${nextStrip(CATEGORY_NEXT[c.key])}`;
+    </section>${studioBlock(CATEGORY_APPS[c.key], `Go further with the desktop apps.`, `When the free tools aren't enough: pro Grit Studio apps you buy once and keep. No subscription.`)}${nextStrip(CATEGORY_NEXT[c.key])}`;
     write(`free-tools/${c.key}`, page({
       title: c.title, desc: c.desc, route: 'tools', body,
       head: head(catHref(c.key), [listLd(catHref(c.key), c.name, tools), breadcrumbLd([['Free tools', '/free-tools/'], [c.name, catHref(c.key)]])]),
@@ -178,17 +205,30 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         ${t.faq.map(([q, a], i) => `<details class="mt-faq mt-well p-5"${i === 0 ? ' open' : ''}><summary><h3 class="font-display font-bold text-softWhite text-base">${esc(q)}</h3></summary><p class="text-sm sm:text-base text-softWhite/75 leading-relaxed pt-3">${esc(a)}</p></details>`).join('\n        ')}
       </div>
     </section>
-    ${t.upgrade ? `
+    ${t.upgrade ? (a => `
     <section class="pt-14">
-      <div class="mt-plate p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="space-y-1.5">
-          <span class="mt-label text-industrialLime block">Need more?</span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-softWhite">Do it all on your desktop with ${esc(t.upgrade.name)}.</h2>
-          <p class="text-sm text-softWhite/70">Part of Grit Studio: pro desktop apps you buy once and keep. No subscription.</p>
+      <div class="mt-plate p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-7 flex gap-5">
+          <img src="${icon256(a.gid)}" alt="${esc(a.name)} icon" width="80" height="80" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl" loading="lazy" decoding="async" />
+          <div class="space-y-2">
+            <span class="mt-label text-industrialLime block">Want more? Go desktop</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-softWhite">${esc(a.name)}: ${esc(a.what.toLowerCase())}</h2>
+            <p class="text-sm text-softWhite/70">${esc(a.pitch)}</p>
+            <p class="font-mono text-[10.5px] text-industrialSage">Alternative to ${esc(a.alt)} · Pay once, keep it forever · No subscription</p>
+          </div>
         </div>
-        <a href="${t.upgrade.href}" class="mt-btn shrink-0">See ${esc(t.upgrade.name)} →</a>
+        <div class="md:col-span-5 space-y-4">
+          <ul class="space-y-1.5 text-sm text-softWhite/80">
+            ${a.features.map(f => `<li class="flex items-center gap-2">${ico('i-check', 'ico text-industrialLime shrink-0')}${esc(f)}</li>`).join('')}
+          </ul>
+          <div class="flex flex-wrap gap-2">
+            <a href="${t.upgrade.href}" class="mt-btn mt-btn--primary mt-btn--sm">See ${esc(a.name)} →</a>
+            <a href="/products/grit-studio/" class="mt-btn mt-btn--sm">All ${STUDIO_COUNT} apps</a>
+          </div>
+        </div>
       </div>
-    </section>` : ''}
+      <p class="text-[11px] text-softWhite/40 mt-2">${TM}</p>
+    </section>`)(APP(t.upgrade.href.split('/').filter(Boolean).pop())) : ''}
     <section class="pt-14 space-y-4">
       <h2 class="mt-h2 text-2xl text-softWhite">Related free tools</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">

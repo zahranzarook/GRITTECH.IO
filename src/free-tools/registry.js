@@ -41,6 +41,13 @@ export const NEXT_STEPS = {
   ui: { icon: 'i-shape', label: 'GRIT Market', text: 'Designing an app or site? Save hours with ready-made UI elements, icons and design systems.', cta: 'Explore UI elements', href: '/market/ui-elements/' },
   learn: { icon: 'i-learn', label: 'GRIT Academy', text: 'Learn to build with AI, step by step. Short, hands-on programs, free to start.', cta: 'Start learning free', href: '/learn/' },
 };
+// Grit Studio desktop apps promoted on the free tools pages (no prices). Directory showcase + per-category picks.
+export const STUDIO_SHOWCASE = ['gritphoto', 'gritvector', 'gritpdf', 'gritcut', 'gritsculpt', 'gritcad', 'gritsheets', 'gritconvert'];
+export const CATEGORY_APPS = {
+  converters: ['gritconvert', 'gritphoto', 'gritencode'], pdf: ['gritpdf', 'gritwriter', 'gritlayout'],
+  image: ['gritphoto', 'gritraw', 'gritlibrary'], calculators: ['gritsheets', 'gritaccounts', 'gritwriter'],
+  generators: ['gritvector', 'gritaccounts', 'gritlayout'], developer: ['gritcode', 'gritwriter', 'gritchat'],
+};
 export const CATEGORY_NEXT = { converters: 'ui', pdf: 'automate', image: 'themes', calculators: 'build', generators: 'skills', developer: 'learn' };
 
 const studio = (gid, name) => ({ href: `/products/grit-studio/${gid}/`, name });
@@ -190,7 +197,7 @@ export const FREE_TOOLS = [
       ['How do I calculate profit margin?', 'Profit margin = (price − cost) ÷ price × 100. With a cost of 60 and a price of 100, the margin is 40 ÷ 100 = 40%.'],
       ['How do I find the price for a target margin?', 'Price = cost ÷ (1 − margin). For a cost of 60 and a 40% margin: 60 ÷ 0.6 = 100.'],
     ],
-    related: ['percentage-calculator', 'loan-calculator', 'invoice-generator'] },
+    related: ['percentage-calculator', 'loan-calculator', 'invoice-generator'], upgrade: studio('gritsheets', 'GritSheets') },
 
   { slug: 'percentage-calculator', cat: 'calculators', icon: 'i-grid', name: 'Percentage Calculator',
     short: 'Percent of a number, percentage change and more.',
@@ -204,7 +211,7 @@ export const FREE_TOOLS = [
       ['How do I calculate percentage change?', 'Percentage change = (new − old) ÷ old × 100. From 80 to 100 is (100 − 80) ÷ 80 × 100 = 25% increase.'],
       ['How do I add a percentage to a number?', 'Multiply by 1 plus the percentage. 200 plus 15% = 200 × 1.15 = 230.'],
     ],
-    related: ['profit-margin-calculator', 'loan-calculator', 'word-counter'] },
+    related: ['profit-margin-calculator', 'loan-calculator', 'word-counter'], upgrade: studio('gritsheets', 'GritSheets') },
 
   { slug: 'loan-calculator', cat: 'calculators', next: 'automate', icon: 'i-grid', name: 'Loan & EMI Calculator',
     short: 'Monthly payment, total interest and schedule.',
@@ -218,7 +225,7 @@ export const FREE_TOOLS = [
       ['How is the monthly payment calculated?', 'EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1), where P is the loan amount, r is the monthly interest rate (yearly rate ÷ 12 ÷ 100) and n is the number of months.'],
       ['Does this include fees or insurance?', 'No. It covers the loan and interest only. Ask your lender about processing fees, insurance and other charges.'],
     ],
-    related: ['percentage-calculator', 'profit-margin-calculator', 'invoice-generator'] },
+    related: ['percentage-calculator', 'profit-margin-calculator', 'invoice-generator'], upgrade: studio('gritaccounts', 'GritAccounts') },
 
   // ---- Generators -----------------------------------------------------------
   { slug: 'qr-code-generator', cat: 'generators', next: 'build', icon: 'i-shape', name: 'QR Code Generator',
@@ -234,7 +241,7 @@ export const FREE_TOOLS = [
       ['Which format should I download?', 'PNG is right for screens, documents and social media. SVG stays sharp at any size, so use it for print.'],
       ['Is my data sent anywhere?', 'No. The code is generated in your browser. GRIT never sees the link, Wi-Fi password or text you enter.'],
     ],
-    related: ['color-palette-generator', 'invoice-generator', 'resize-image'] },
+    related: ['color-palette-generator', 'invoice-generator', 'resize-image'], upgrade: studio('gritvector', 'GritVector') },
 
   { slug: 'invoice-generator', cat: 'generators', next: 'automate', icon: 'i-shape', name: 'Invoice Generator',
     short: 'Make a clean PDF invoice in a couple of minutes.',
