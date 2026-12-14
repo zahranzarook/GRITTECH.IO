@@ -39,3 +39,9 @@ npm run build    # production build in dist/
 - `src/firebase.js` — Firebase web config (public by design)
 - `src/main.css` — Tailwind + Matte Tactile tokens and components
 - `public/` — static files served as-is (favicon, later images and videos)
+
+## AI Workflows (GRIT Market)
+- Industry packs of n8n workflows. Packs, prices and the free pack: `src/ai-workflows.js`. Workflows: `workflows/packs/<id>.mjs` (built with `workflows/lib/n8n.mjs`).
+- `node tools/build-workflows.mjs` zips every pack (and the complete collection) into `downloads/packages/`; `.github/workflows/product-files.yml` runs it on `main` and `tools/publish-files.mjs` attaches the zips.
+- Verify in a real n8n before shipping: `N8N_DIR=<folder with n8n installed> node tools/verify-workflows.mjs` (writes `docs/ai-workflows-verification.md`).
+- Covers: `NODE_PATH=$(npm root -g) node tools/ai-workflow-covers.mjs` (Playwright + sharp).

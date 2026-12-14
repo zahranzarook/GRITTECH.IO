@@ -1,77 +1,93 @@
-# AI Workflows: plan (for Zahran's approval)
+# AI Workflows: research, plan and what was built
 
-Status: **proposal**. Nothing here is built yet. Approve, change or cut anything below and I'll build from that.
+Status: **built, waiting for Zahran's review**. Prices are a proposal (see Pricing). Nothing is live until the PR is merged.
 
-## What we're making
-Real, sellable packs of **n8n workflows**, one pack per industry, replacing the empty "Automation Workflow Pack" (`agentic-blueprints`, $49, placeholder). Same model as AI Skills: per-industry packs, a complete bundle, one or two free packs.
+## 1. Research summary (December 2026)
 
-## Pack structure
-8 industry packs + 1 core pack. 7 reuse AI Skills industries; Graphic Design is folded into Content Creation (too few real automations of its own), and Business Essentials is new because most of what small businesses automate is not industry-specific.
+Sources are linked at the end. Most market numbers online come from vendors or template sellers, so this summary uses them only for direction, never as claims on the site.
 
-| Pack | Workflows (7–8 each) |
+**What people use and buy**
+- The free n8n template gallery is huge (over 11,000 community workflows), and AI is its most popular category. Free alone doesn't win. What sells is **curated, tested, industry-specific packs with a setup guide**.
+- Paid formats seen: Etsy and Gumroad bundles ("13 AI automations for small business, lead follow-up, inbox, review replies, chatbot, illustrated setup guide"), vertical packs sold per industry (one seller has 33 verticals: bookkeeping, legal, healthcare, gyms, restaurants, YouTube, real estate), single premium templates on n8n's Creator Hub, and giant "3,500 templates" dumps of doubtful quality.
+- On one template marketplace the most-copied items were an AI chatbot with human handoff and **AI email triage → CRM update**. Curated lists keep featuring lead enrichment, RAG chatbots and content pipelines.
+- n8n's own forum asks the key question: *"Do people pay for templates, or only for someone to set them up?"* → buyers want things that **work on day one**. Hence the Settings node, the sample-data test run, and the "set it up for me" upsell to GRIT's AI & automation service.
+
+**Which automations earn their keep (service businesses)**
+Sources consistently rank, in this order:
+1. **Missed-call text back** and **speed-to-lead** (reply to a form within a minute).
+2. **Appointment reminders and no-show recovery.**
+3. **Review requests** sent right after a good job (and only to happy customers).
+4. **Re-engagement** of past customers and quiet leads.
+Back-office wins: **data entry into a sheet or CRM**, **invoice/receipt extraction**, inbox triage. Surveys (SBE Council, Network Solutions) show most small businesses already use some AI or automation, and owners who automate many tasks report far more time saved than those who automate a few.
+
+**Gaps in the market** (where we can stand out)
+- Few packs for dental/clinics, home services, gyms or recruiting; most sellers are generic.
+- Most templates assume you already know n8n: no single place to fill in settings, no test data, no local-AI option.
+- Local/private AI is rarely offered, though clinics, law firms and accountants care about data leaving the building.
+
+## 2. How we position it
+
+> **Pick your industry. The workflow is already built.**
+> Real estate? Import the pack into n8n, add your details, connect your accounts, and your lead replies, reminders and follow-ups are running. No building from scratch.
+
+Honest version of "just put it in n8n and it's done": the automation logic, prompts and test data are finished; the buyer still connects their own accounts (Google, Twilio, their AI key), which takes minutes per account and is explained step by step. We say that on the page and offer done-for-you setup. No invented "save X hours / $Y" claims: we don't have our own data, and the copy rules forbid made-up stats.
+
+## 3. What's in the product
+
+**12 industry packs, 74 workflows** (names live in `src/ai-workflows.js`):
+
+| Pack | Workflows |
 | --- | --- |
-| **Business Essentials** (pilot) | 1. Website form → Google Sheet + AI-drafted reply (Gmail draft) · 2. Inbox triage: label, summarise, draft replies · 3. Receipt/invoice PDF → extracted fields → Sheet · 4. Google review monitor → Slack/email alert + reply draft · 5. Appointment reminders from Google Calendar (email/SMS) · 6. Daily digest: yesterday's leads, emails, tasks in one email · 7. Meeting notes → action items → task list · 8. Weekly social post drafts from a topic list |
-| **Content Creation** | YouTube upload → blog post + social posts · RSS/news → content ideas sheet · Script draft from an idea + outline · Podcast transcript → show notes + clips list · Newsletter draft from the week's posts · Comment triage + reply drafts · Sponsor enquiry intake → sheet + reply · Content calendar reminders |
-| **Digital Marketing** | Lead form → CRM (HubSpot) + scoring · Weekly ads report (Sheets) with AI summary · SEO: new page → meta title/description suggestions · Competitor page change monitor · UTM link builder + log · Email list cleanup and tagging · Monthly client report draft |
-| **Ecommerce & Retail** | Shopify new order → Sheet + Slack · Abandoned cart follow-up draft · Low-stock alert · Product description writer from a spec sheet · Review collector → sentiment summary · Refund/return request triage · Daily sales digest |
-| **Real Estate** | Portal/website lead → CRM + instant reply draft · Lead qualifier (budget, area, timing) · Listing description writer from property details · Viewing booking + reminders · New-listing alert to matching buyers · Weekly vendor update email · Rental yield calculator from a sheet row |
-| **Travel & Tourism** | Enquiry → itinerary draft · Booking confirmation → traveller pack email · Pre-trip reminders · Supplier quote collector → comparison sheet · Post-trip review request · FAQ auto-reply drafts · Visa checklist builder (links to official sources, flagged for human check) |
-| **Healthcare Admin** | Appointment reminders + confirmations · No-show follow-up · New patient intake form → records sheet · Review request after visit · Staff rota change alerts · Inbox triage for the front desk · Monthly clinic stats digest. *No clinical decisions; no patient data sent to AI unless the clinic chooses a local model.* |
-| **Finance & Accounting** | Invoice/receipt extraction → bookkeeping sheet · Overdue invoice reminders (polite → firm) · Bank CSV categorisation · Expense approval flow · Month-end checklist tracker · Cash-flow snapshot email · VAT/GST date reminders |
-| **Legal & Compliance** | Contract intake → key-terms summary · Contract renewal/expiry reminders · NDA request → template draft · Policy review reminders · Regulatory news monitor → digest · Document request tracker · Client intake form → matter sheet |
+| Real Estate (pilot) | Instant lead reply and scoring · Missed-call text back · Listing copy writer · Viewing reminders · New listing buyer match · Weekly seller update · Lead follow-up sequence |
+| Home Services & Trades | Missed-call text back · Quote request to estimate draft · Job reminders · Review request after the job · Quote follow-up chaser · Seasonal service reminders |
+| Clinics & Dental* | Appointment reminders with confirm or cancel · No-show follow-up · New patient intake · Post-visit review request · Recall reminders · Front-desk inbox triage |
+| Restaurants & Cafés | Booking confirmation and reminder · Review reply drafts · Catering and event enquiry reply · Daily sales and bookings digest · Weekly menu social posts · Supplier order reminder |
+| Salons, Spas & Fitness Studios | Appointment reminders · No-show and late-cancel follow-up · Rebooking nudge · Birthday offer · Review request · New member welcome sequence · Win-back for inactive clients |
+| Ecommerce & Retail | New order alert and order log · Abandoned cart recovery · Low-stock alert · Product description writer · Review sentiment and reply drafts · Support inbox triage |
+| Marketing & Agencies | Lead capture and scoring · Monthly client report summary · Blog to social posts · Competitor page change monitor · SEO title and description writer · New client onboarding |
+| Content Creators (free) | New video repurposer · Content idea bank · Sponsor enquiry triage · Podcast show notes · Weekly newsletter draft · Content calendar reminders |
+| Finance & Accounting* | Invoice and receipt extraction · Overdue invoice reminders · Bank transaction categorisation · Expense approval · Month-end close checklist · Weekly cash snapshot |
+| Legal & Compliance* | Contract intake summary · Contract renewal reminders · Client intake and matter sheet · Document request chaser · Regulatory news digest · NDA request to draft |
+| Recruiting & HR* | CV screening and shortlist · Interview reminders · Candidate status emails · New hire onboarding checklist · Leave request approval · Job post writer |
+| Travel & Tourism | Enquiry to itinerary draft · Booking confirmation pack · Pre-trip reminders · Post-trip review request · Supplier quote comparison · Travel FAQ inbox replies |
 
-Accounting, legal, healthcare and HR workflows carry a one-line note: *"Not professional advice. Have a qualified person check the output."*
+\* Carries the one-line "Not professional advice" note. AI never makes the final call (CV screening suggests, a person decides; no clinical decisions).
 
-## What's in each workflow
-```
-<pack>/
-  README.md                 pack overview, install steps, credentials list
-  01-lead-capture/
-    workflow.json           n8n import file (credentials are empty placeholders)
-    workflow-ollama.json    same flow with a local model (Ollama), where AI is used
-    README.md               what it does · accounts to connect · setup steps · test run
-    sample-input.json       data to test with (fake names, example.com emails)
-    diagram.svg / .png      the flow, drawn from the JSON (not hand-made)
-  LICENCE.txt
-```
-- Every workflow starts with a **Manual Trigger + sample data** path next to the real trigger, so buyers can test it before connecting anything.
-- Diagrams are generated by a script from the workflow JSON (nodes + connections), so they always match.
+**Every workflow ships with**
+- `workflow.json` (OpenAI; swap in Claude or Gemini by replacing one model node) and `workflow-local-ollama.json` (local model, nothing leaves the machine).
+- A **Settings** node: every sheet ID, email, number and option in one place.
+- A **Test with sample data** trigger, so it runs before anything real is connected.
+- A "Start here" sticky note on the canvas, a README (accounts, setup, test run), `sample-input.json`, and `diagram.svg` drawn from the workflow itself.
+- Sheet templates (CSV per tab) where a pack shares a Google Sheet.
+- **No credentials or keys**, enforced by the build (it fails on anything that looks like a key or a non-example email).
 
-## AI providers
-- Default AI node: **OpenAI** (most n8n users have it). Notes in each README on swapping to **Anthropic Claude** or **Google Gemini** (same chat-model slot in n8n's AI Agent / LLM Chain nodes).
-- **Local variant**: an `-ollama.json` file per AI workflow, for clients who keep data in-house (ties into our local-LLM service).
-- Credentials are always empty placeholders. No keys, tokens or real emails in any file; a build check fails if anything looks like a key.
+**Make.com:** not included. We can't verify Make blueprints here, so the listing no longer promises Make or Python.
 
-## Make.com
-**n8n only for v1.** I can't verify Make blueprints here (no local Make runtime), and unverified imports would mean refunds. The current product listing says "n8n, Make, Python", so that copy changes to n8n. Make can be a v2 if buyers ask.
-
-## Verification (Step 2)
-- Install n8n in a scratch folder, `n8n import:workflow --input=...` for **every** JSON file.
-- Execute each via its Manual Trigger + sample data, with external nodes (Gmail, Sheets, Slack, AI) disabled or replaced by pinned mock data. Report a table: imported / executed / what was mocked.
-- A build check validates every JSON (nodes, connections, no credentials, no secrets).
-
-## In the repo (same pattern as AI Skills)
-- `src/ai-workflows.js`: WORKFLOW_PACKS, bundle, prices, FREE_PACK_IDS, WORKFLOW_PRODUCTS (imported into `src/data.js`).
-- `scripts/ai-workflows-page.mjs`: the /market/ai-workflows/ landing page.
-- `tools/ai-workflow-covers.mjs`: covers drawn in code.
-- `src/product-seo.js`: one entry per pack + bundle.
-- `workflows/<pack>/…`: the workflow sources, versioned.
-- `tools/build-workflows.mjs`: validates and zips to `downloads/packages/<id>-v1.0.zip`. The existing `tools/publish-files.mjs` already uploads any zip there to R2 and attaches it to the product; I'll add the step and paths to `.github/workflows/product-files.yml`, so merging (your call) makes the packs buyable. Placeholder packs stay "coming soon" at checkout until their zip is attached.
-- Keep the id `agentic-blueprints` for the bundle so its existing URL keeps working.
-
-## Pricing (proposal, your decision)
+## 4. Pricing (proposal, Zahran decides)
 | Item | Proposal |
 | --- | --- |
-| Each industry pack | **$9.99** |
-| Complete collection (all 9 packs) | **$39** (was $79.99) |
-| Free pack | **Business Essentials** free with a GRIT account (lead magnet, like the two free AI Skills sets). Alternative: free 3-workflow sampler, full pack $9.99. |
+| Each industry pack | **$14.99** |
+| Complete collection (all 12 packs) | **$49** (shown against $179.88, the 12 packs bought one by one). Keeps the old $49 listing's price and its URL (`/market/ai-workflows/agentic-blueprints/`). |
+| Free | **Content Creators** free with a GRIT account (lead magnet, like the free AI Skills sets) |
 
-Reasoning: workflows take more setup value than a SKILL.md, so above the $4.99 skills price; bundle under the current $49 listing so it reads as a deal.
+Why $14.99: one premium single template on n8n's marketplace was listed at $20 (Intuz), bundles on Etsy are cheap but untested, and our packs carry more per pack (6–7 tested workflows, two AI versions, guides). Change `PACK_PRICE`, `WORKFLOW_BUNDLE` and `FREE_PACK_IDS` in `src/ai-workflows.js`; live prices can also be overridden in Admin as usual.
 
-## Pilot
-**Business Essentials** first, fully built and verified (8 workflows, OpenAI + Ollama variants, READMEs, sample data, diagrams, zip). It sets the quality bar, and most other packs reuse its building blocks (lead capture, triage, extraction, reminders, digests). After you approve the pilot, the other 8 packs follow the same template.
+## 5. How it's built (same pattern as AI Skills)
+- `src/ai-workflows.js`: packs, prices, free pack, products (imported by `src/data.js`).
+- `workflows/lib/n8n.mjs`: a small builder that writes n8n JSON (one source → OpenAI + Ollama files).
+- `workflows/packs/<id>.mjs`: the workflows.
+- `tools/build-workflows.mjs`: checks and zips every pack to `downloads/packages/ai-workflows-<id>-v1.0.zip` and the bundle to `agentic-blueprints-v1.0.zip`.
+- `tools/verify-workflows.mjs`: parameter check against n8n's own node definitions, `n8n import:workflow` of every shipped file, and `n8n execute` of every workflow with mocked accounts. Report: `docs/ai-workflows-verification.md`.
+- `scripts/ai-workflows-page.mjs`: the /market/ai-workflows/ landing page. `tools/ai-workflow-covers.mjs`: covers drawn in code. `src/product-seo.js`: search copy for every pack.
+- Delivery: `.github/workflows/product-files.yml` now builds the packs, and `tools/publish-files.mjs` uploads the zips to R2 and attaches them on merge. Until a pack's zip is attached it stays "coming soon" at checkout.
 
-## Questions for Zahran
-1. Packs and workflows above: keep, cut or add?
-2. Pricing: $9.99 / $39 bundle / Business Essentials free?
-3. n8n only for v1 (drop Make and Python from the listing)?
+## Sources
+- [Best n8n Templates to Sell in 2026 (AFFStudio)](https://affstudio.org/2026/06/17/best-n8n-templates-to-sell-in-2026-15-automation-ideas-that-businesses-actually-pay-for/)
+- [Best n8n Templates 2026 (Goodspeed)](https://goodspeed.studio/blog/n8n-templates) · [ConnectSafely](https://connectsafely.ai/articles/n8n-templates-workflow-automation-examples) · [n8nplace](https://n8nplace.com/)
+- [Etsy: n8n bundle, 13 AI automations for small business](https://www.etsy.com/listing/4588826302/n8n-workflow-templates-bundle-13-ai)
+- [n8n community: 33 automation packs for business verticals](https://community.n8n.io/t/33-n8n-automation-packs-for-specific-business-verticals-free-sample-workflows-included/300418)
+- [n8n community: do people pay for templates?](https://community.n8n.io/t/do-people-actually-pay-for-n8n-templates-or-only-for-someone-to-set-them-up/326627)
+- [Intuz: n8n templates and use cases](https://www.intuz.com/blog/best-n8n-workflow-templates/)
+- [Network Solutions small business AI survey](https://www.networksolutions.com/blog/small-business-ai-usage-survey/) · [Futurelume: small business automation 2026](https://futurelume.net/automation/business-automation/small-business-automation-in-2026-58-are-already-in-heres-what-theyre-actually-automating/)
+- [GoHighLevel: missed calls to appointments](https://www.gohighlevel.com/post/turn-missed-calls-into-booked-appointments-automatically) · [Make: automation for home service businesses](https://www.make.com/en/how-to-guides/essential-automation-for-home-service-business-make-quo) · [RaftLabs: home service lead follow-up](https://www.raftlabs.com/blog/automate-follow-up-home-service-leads)
+- [DEV: n8n for restaurants](https://dev.to/flowkithq/n8n-for-restaurants-hospitality-5-automations-that-slash-no-shows-and-boost-revenue-free-3j52)

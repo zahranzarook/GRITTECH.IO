@@ -38,19 +38,20 @@ export function passChoice({ ico, product, noun }) {
     </div>`;
 }
 
-// AI Skills collection pages: this collection on its own, or the complete AI Skills collection (all industries).
+// AI Skills collection and AI Workflows pack pages: this one on its own, or the complete collection (all industries).
+// bundle.label / bundle.blurb / bundle.what default to the AI Skills wording.
 export function bundleChoice({ product, bundle }) {
   return `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" data-pass-offer>
       <div class="mt-well p-4 space-y-1.5">
-        <span class="mt-label block">Just this collection</span>
+        <span class="mt-label block">Just this ${bundle.what || 'collection'}</span>
         <span class="font-display font-bold text-2xl text-softWhite block">$${product.price} <span class="mt-label">once</span></span>
         <span class="text-xs text-softWhite/65 block">Yours to keep, with free updates.</span>
       </div>
       <div class="mt-well p-4 space-y-1.5 border border-industrialLime/40">
-        <span class="mt-label text-industrialLime block">Complete AI Skills Collection</span>
+        <span class="mt-label text-industrialLime block">${bundle.label || 'Complete AI Skills Collection'}</span>
         <span class="font-display font-bold text-2xl text-softWhite block"><s class="text-industrialSage text-lg font-normal">$${bundle.wasPrice}</s> <span data-price-of="${bundle.id}">$${bundle.price}</span> <span class="mt-label">once</span></span>
-        <span class="text-xs text-softWhite/65 block">100+ skills across every industry, including this one. Yours to keep forever.</span>
+        <span class="text-xs text-softWhite/65 block">${bundle.blurb || '100+ skills across every industry, including this one. Yours to keep forever.'}</span>
         <span class="flex flex-wrap gap-2 pt-1"><button type="button" class="mt-btn mt-btn--sm" data-buy="${bundle.id}">Get the complete collection</button></span>
       </div>
     </div>`;
