@@ -21,6 +21,22 @@ const skillSet = ({ name, n, area, who, what, free, advice }) => ({
   ],
 });
 
+// AI Workflows packs (src/ai-workflows.js).
+const WF_SETUP = 'Yes. Each workflow imports into n8n Cloud or a self-hosted n8n. A setup guide, sample data and a diagram come with every workflow, and a test run works before you connect anything live.';
+const WF_AI = 'Each workflow comes in two versions: one with OpenAI, where you can swap in Claude or Gemini in one click, and one with a local model through Ollama, so your data can stay on your own machine.';
+const workflowPack = ({ name, n, area, what, who, free, advice }) => ({
+  phrase: `n8n AI Workflows for ${name}`,
+  title: `n8n AI Workflows for ${name} | GRIT`,
+  desc: `${n} ready-to-run n8n workflows for ${area}, with setup guides and sample data. Cloud or local AI. ${free ? 'Free with a GRIT account.' : '{price} one-time.'}`,
+  answer: `${what} ${free ? 'Free to download with a GRIT account.' : 'One payment of {price}, and the files are yours to keep.'}`,
+  faq: [
+    [`Who are these ${name.toLowerCase()} workflows for?`, who],
+    ['Do I need n8n?', WF_SETUP],
+    ['Which AI does it use?', WF_AI],
+    ...(advice ? [['Is this professional advice?', 'No. The workflows organise and draft the work. They are not professional advice, so have a qualified person check anything important.']] : [['Can you set it up for me?', 'Yes. Our AI and automation team can install the workflows and adapt them to your business.']]),
+  ],
+});
+
 export const PRODUCT_SEO = {
   'velo-drive': {
     brand: 'Velo Drive',
@@ -153,16 +169,52 @@ export const PRODUCT_SEO = {
     ],
   },
   'agentic-blueprints': {
-    phrase: 'n8n and Make Workflow Templates',
-    title: 'n8n & Make Workflow Templates for Leads | GRIT',
-    desc: 'Import-ready n8n and Make workflow templates that capture leads and process documents, with cloud or local AI. Setup guide included. {price}.',
-    answer: 'The Automation Workflow Pack is a set of import-ready n8n and Make workflow templates that capture leads and process documents. Import them in one click, connect your accounts, and they run with cloud or local AI. A setup guide is included. It suits small teams tired of copying data by hand. {price} one-time.',
+    phrase: 'Ready-to-Run n8n AI Workflows for Every Industry',
+    title: 'n8n AI Workflow Templates for 12 Industries | GRIT',
+    desc: 'Every GRIT AI workflow in one download: ready-to-run n8n automations for 12 industries, with setup guides and sample data. {price} one-time.',
+    answer: 'The Complete AI Workflows Collection is every GRIT n8n workflow in one download: lead replies, missed-call text back, reminders, review requests, invoice extraction and more, across 12 industries. Each one is already built. Import it, fill in one Settings node, connect your accounts and run the test. {price} one-time.',
     faq: [
-      ['Do I need n8n or Make already?', 'Yes. The workflows import into n8n or Make. Some steps also use Python.'],
-      ['Can it use a local AI model?', 'Yes. The workflows work with cloud or local AI.'],
-      ['Can you set it up for my business?', 'Yes. Our AI and automation service can install and adapt the workflows for you.'],
+      ['Which industries are included?', 'Real Estate, Home Services & Trades, Clinics & Dental, Restaurants & Cafés, Salons, Spas & Fitness Studios, Ecommerce & Retail, Marketing & Agencies, Content Creators, Finance & Accounting, Legal & Compliance, Recruiting & HR, and Travel & Tourism.'],
+      ['Do I need n8n?', WF_SETUP],
+      ['Which AI does it use?', WF_AI],
     ],
   },
+  'ai-workflows-real-estate': workflowPack({ name: 'Real Estate', n: 7, area: 'real estate agents',
+    what: 'Seven n8n workflows for estate agents: instant lead replies with scoring, missed-call text back, listing copy, viewing reminders, buyer matching, weekly seller updates and lead follow-ups. Import, connect Google and your AI, and run.',
+    who: 'Estate and letting agents, brokers and small agency teams who want every enquiry answered fast.' }),
+  'ai-workflows-home-services': workflowPack({ name: 'Home Services', n: 6, area: 'trades and home services',
+    what: 'Six n8n workflows for trades: missed-call text back, quote requests turned into estimate drafts, job reminders, review requests, quote follow-ups and seasonal service reminders. Import, connect your accounts and run.',
+    who: 'Plumbers, electricians, cleaners, HVAC, landscapers and other home service businesses.' }),
+  'ai-workflows-clinics': workflowPack({ name: 'Clinics & Dental', n: 6, area: 'clinics and dental practices', advice: true,
+    what: 'Six n8n workflows for clinics: appointment reminders with confirm or cancel, no-show follow-up, new patient intake, review requests, recall reminders and front-desk inbox triage. A local AI version keeps data in-house.',
+    who: 'Dental practices, physio and private clinics, and their front-desk teams.' }),
+  'ai-workflows-restaurants': workflowPack({ name: 'Restaurants', n: 6, area: 'restaurants and cafés',
+    what: 'Six n8n workflows for restaurants: booking confirmations and reminders, review reply drafts, catering enquiry replies, a daily sales and bookings digest, weekly menu posts and supplier order reminders. Import, connect and run.',
+    who: 'Restaurants, cafés, bars and caterers that take bookings and enquiries online.' }),
+  'ai-workflows-salons-fitness': workflowPack({ name: 'Salons & Fitness', n: 7, area: 'salons, spas and studios',
+    what: 'Seven n8n workflows for salons, spas and fitness studios: reminders, no-show follow-up, rebooking nudges, birthday offers, review requests, a welcome sequence for new members and win-backs for clients who stopped coming.',
+    who: 'Hair and beauty salons, spas, barbers, gyms and fitness or yoga studios.' }),
+  'ai-workflows-ecommerce': workflowPack({ name: 'Ecommerce Stores', n: 6, area: 'Shopify and online stores', free: true,
+    what: 'Six n8n workflows for online stores: new order alerts and an order log, abandoned cart recovery, low-stock alerts, product descriptions, review sentiment with reply drafts and support inbox triage. Built for Shopify stores of any size.',
+    who: 'Shopify store owners and small ecommerce teams.' }),
+  'ai-workflows-marketing-agency': workflowPack({ name: 'Marketing Agencies', n: 6, area: 'marketers and agencies',
+    what: 'Six n8n workflows for marketers and agencies: lead capture and scoring, monthly client report summaries, blog to social posts, competitor page monitoring, SEO titles and descriptions, and new client onboarding.',
+    who: 'Marketing agencies, freelancers and in-house marketers.' }),
+  'ai-workflows-content-creators': workflowPack({ name: 'Content Creators', n: 6, area: 'creators', free: true,
+    what: 'Six n8n workflows for creators: turn each new video into posts and a newsletter, build an idea bank, sort sponsor emails, write podcast show notes, draft a weekly newsletter and get content calendar reminders.',
+    who: 'YouTubers, podcasters, newsletter writers and anyone publishing every week.' }),
+  'ai-workflows-finance-accounting': workflowPack({ name: 'Finance & Accounting', n: 6, area: 'bookkeeping and finance', advice: true,
+    what: 'Six n8n workflows for finance work: invoice and receipt extraction into a sheet, overdue invoice reminders, bank transaction categorisation, expense approval, a month-end checklist and a weekly cash snapshot.',
+    who: 'Bookkeepers, accountants and small business owners who do their own books.' }),
+  'ai-workflows-legal': workflowPack({ name: 'Legal & Compliance', n: 6, area: 'law firms and compliance teams', advice: true,
+    what: 'Six n8n workflows for legal work: contract summaries on arrival, renewal reminders, client intake into a matter sheet, document request chasers, a regulatory news digest and NDA drafts from your own template.',
+    who: 'Small law firms, in-house legal and compliance teams, and business owners who manage contracts.' }),
+  'ai-workflows-recruiting-hr': workflowPack({ name: 'Recruiting & HR', n: 6, area: 'recruiters and HR teams', advice: true,
+    what: 'Six n8n workflows for hiring and HR: CV screening with a suggested shortlist for you to review, interview reminders, candidate status emails, an onboarding checklist, leave approvals and job post drafts.',
+    who: 'Recruiters, HR teams and founders who hire.' }),
+  'ai-workflows-travel': workflowPack({ name: 'Travel Agencies', n: 6, area: 'travel agencies and tour operators',
+    what: 'Six n8n workflows for travel businesses: enquiry replies with an itinerary draft, booking confirmation packs, pre-trip reminders, post-trip review requests, supplier quote comparison and FAQ inbox replies. Import, connect your accounts and run.',
+    who: 'Travel agencies, tour operators and holiday planners.' }),
   'starter-prompts': {
     phrase: 'Free AI Prompt Pack',
     title: 'Free AI Prompt Pack for Images, Video & Copy | GRIT',

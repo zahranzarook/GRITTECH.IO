@@ -1,11 +1,11 @@
-# Builds every paid download (themes, app theme, UI Bundle, with Figma files), checks each one opens
+# Builds every paid download (themes, app theme, UI Bundle, with Figma files, and the AI Workflows packs), checks each one opens
 # without errors, uploads the zips to the private R2 bucket and attaches them to the products.
 # Runs when theme or element sources change on main, or by hand (Actions tab -> Run workflow).
 name: Publish product files
 on:
   push:
     branches: [main]
-    paths: ['demo/**', 'demo-src/**', 'src/elements/**', 'src/demo/**', 'public/demo/**', 'tools/build-packages.mjs', 'tools/build-ui-bundle.mjs', 'tools/figma_export.py', 'tools/publish-files.mjs', '.github/workflows/product-files.yml']
+    paths: ['demo/**', 'demo-src/**', 'src/elements/**', 'src/demo/**', 'public/demo/**', 'tools/build-packages.mjs', 'tools/build-ui-bundle.mjs', 'tools/figma_export.py', 'tools/publish-files.mjs', '.github/workflows/product-files.yml', 'workflows/**', 'tools/build-workflows.mjs', 'src/ai-workflows.js']
   workflow_dispatch:
 concurrency: product-files
 jobs:
@@ -35,6 +35,8 @@ jobs:
           python tools/figma_export.py
       - name: Build the zips
         run: node tools/build-packages.mjs
+      - name: Build the AI Workflows packs (n8n)
+        run: node tools/build-workflows.mjs
       - name: Check every download opens without errors
         run: python tools/check_packages.py
       - name: Upload and attach to the products

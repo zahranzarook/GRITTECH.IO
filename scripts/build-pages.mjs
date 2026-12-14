@@ -14,6 +14,8 @@ import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
 import { SKILL_LABEL, SKILL_SETS, SKILL_BUNDLE } from '../src/ai-skills.js';
+import { workflowsBody, WORKFLOWS_FAQ } from './ai-workflows-page.mjs';
+import { WORKFLOW_PACKS, WORKFLOW_BUNDLE, WORKFLOW_COUNT, PACK_PRICE } from '../src/ai-workflows.js';
 import { STUDIO_APPS, STUDIO_BUNDLE, STUDIO_PRICE } from '../src/grit-studio.js';
 import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from './studio-page.mjs';
 
@@ -326,7 +328,7 @@ const includes = `
     </section>`;
 
 for (const c of STORE) {
-  if (c.cat === 'ui' || c.cat === 'prompts') continue; // UI Elements and AI Skills have their own pages (built below)
+  if (c.cat === 'ui' || c.cat === 'prompts' || c.slug === 'ai-workflows') continue; // UI Elements, AI Skills and AI Workflows have their own pages (built below)
   const body = `${crumb('Market', '/#market', c.name)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-softWhite/10">
@@ -425,6 +427,9 @@ for (const p of PRODUCTS) {
   // AI Skills collections: offer the complete collection instead of the Founder's Pass (which moves to the bottom).
   const isAiSkillSet = p.id !== SKILL_BUNDLE.id && p.id.startsWith('ai-skills-');
   const aiBundle = { id: SKILL_BUNDLE.id, price: SKILL_BUNDLE.price, wasPrice: SKILL_BUNDLE.was };
+  // AI Workflows packs: the same choice, with the complete workflows collection.
+  const isWorkflowPack = p.id.startsWith('ai-workflows-');
+  const wfBundle = { id: WORKFLOW_BUNDLE.id, price: WORKFLOW_BUNDLE.price, wasPrice: WORKFLOW_BUNDLE.was, label: 'Complete AI Workflows Collection', what: 'pack', blurb: `All ${WORKFLOW_COUNT} workflows across every industry, including this one. Yours to keep forever.` };
   const buy = p.price === 0
     ? `<a href="/account/?mode=signup&tab=academy" class="mt-btn mt-btn--primary">Download Free →</a>`
     : `<button type="button" data-buy="${p.id}" class="mt-btn mt-btn--primary">${p.monthly ? 'Unlock the UI Bundle' : 'Buy now'} · ${priceText(p)}</button>
@@ -469,7 +474,7 @@ for (const p of PRODUCTS) {
           ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="mt-btn">Live Demo ↗</a>` : ''}
         </div>
         <div data-access-slot="${p.id}"></div>
-        ${p.price > 0 ? (isAiSkillSet ? bundleChoice({ product: p, bundle: aiBundle }) : passChoice({ ico, product: p, noun: NOUN[p.cat] || 'product' })) : ''}
+        ${p.price > 0 ? (isAiSkillSet || isWorkflowPack ? bundleChoice({ product: p, bundle: isWorkflowPack ? wfBundle : aiBundle }) : passChoice({ ico, product: p, noun: NOUN[p.cat] || 'product' })) : ''}
         ${p.cat === 'themes' || p.cat === 'apps' ? `
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
@@ -509,7 +514,7 @@ ${faqFor(qa)}
           <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
         </a>`).join('')}
       </div>
-    </section>${isAiSkillSet ? `
+    </section>${isAiSkillSet || isWorkflowPack ? `
     <div class="pt-10">${passStrip({ ico })}</div>` : ''}`;
   const url = SITE + productHref(p);
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url,
@@ -884,6 +889,23 @@ legalPage({
     desc: `Stop chatting with AI. Start giving it skills. ${SKILL_LABEL} ready-to-use AI skills across ${SKILL_SETS.length} industries, from $4.99. Works with Claude, ChatGPT, Gemini and more.`,
     route: 'market', body: skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, productHref, PRODUCTS }),
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <meta property="og:image" content="${SITE}/media/store/ai-skills-complete-1.webp" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+}
+
+// --- AI Workflows: its own landing page -----------------------------------
+{
+  const c = STORE.find(x => x.slug === 'ai-workflows');
+  const items = PRODUCTS.filter(p => p.cat === c.cat);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'AI Workflows — GRIT Market', url: `${SITE}/market/${c.slug}/`,
+      hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p), offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: WORKFLOWS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  mkdirSync(`market/${c.slug}`, { recursive: true });
+  writeFileSync(`market/${c.slug}/index.html`, page({
+    title: `${WORKFLOW_COUNT} Ready-to-Run n8n AI Workflows by Industry — GRIT Market`,
+    desc: `Pick your industry: the workflow is already built. ${WORKFLOW_COUNT} n8n automations across ${WORKFLOW_PACKS.length} industries, from $${PACK_PRICE}. OpenAI, Claude, Gemini or local AI.`,
+    route: 'market', body: workflowsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, productHref, PRODUCTS }),
+    head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <meta property="og:image" content="${SITE}/media/store/${WORKFLOW_BUNDLE.id}-1.webp" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
 // --- Guides & FAQ (SEO help centre) ---------------------------------------

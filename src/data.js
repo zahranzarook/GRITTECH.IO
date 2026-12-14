@@ -3,6 +3,7 @@
 // `media` = cover slides (16:9) in /public/media/: <slug>-1..4.webp plus an <slug>-N-800.webp for small screens.
 // Order: 1 hero, 2 features, 3 examples, 4 process. An .mp4 path also works for a looping video slide.
 import { SKILL_PRODUCTS } from './ai-skills.js';
+import { WORKFLOW_PRODUCTS, WORKFLOW_PACKS, WORKFLOW_COUNT, PACK_PRICE } from './ai-workflows.js';
 import { STUDIO_PRODUCTS } from './grit-studio.js';
 const slides = slug => [1, 2, 3, 4].map(n => `/media/${slug}-${n}.webp`);
 
@@ -137,11 +138,12 @@ export const STORE = [
     perks: ['SVG and PNG, Figma-ready', 'Consistent style', 'Commercial licence', 'Free updates'],
   },
   {
-    slug: 'ai-workflows', cat: 'files', icon: 'i-auto', name: 'AI Workflows', media: slides('project-files'),
-    title: 'AI automations & workflows.',
-    tagline: 'Ready-to-run automations, agentic AI workflows and dashboards. The GRIT Assistant lands here first.',
-    card: 'Automations, AI agents and dashboards.',
-    perks: ['Ready-to-run automations', 'Agentic AI workflows', 'Dashboards included', 'Setup guide + free updates'],
+    slug: 'ai-workflows', cat: 'files', icon: 'i-auto', name: 'AI Workflows',
+    media: ['agentic-blueprints', 'ai-workflows-real-estate', 'ai-workflows-home-services', 'ai-workflows-clinics'].map(id => `/media/store/${id}-1.webp`),
+    title: 'Stop doing the busywork. Import the workflow.',
+    tagline: `${WORKFLOW_COUNT} ready-to-run n8n workflows across ${WORKFLOW_PACKS.length} industries. Import, connect your accounts, run.`,
+    card: 'Ready-to-run n8n AI workflows by industry.',
+    perks: ['Ready-to-run n8n workflows', 'OpenAI, Claude, Gemini or local AI', 'Two industries FREE to download', `From $${PACK_PRICE} per industry`],
   },
   {
     slug: 'ai-skills', cat: 'prompts', icon: 'i-prompt', name: 'AI Skills',
@@ -239,17 +241,13 @@ export const PRODUCTS = [
     summary: 'Skip the first month of setup. Login, billing and files already built into a client dashboard.', compatibility: 'React, TypeScript, Tailwind CSS',
     tags: ['Dashboard', 'SaaS', 'Auth', 'Billing'], formats: ['React', 'TypeScript', 'Tailwind'],
     features: ['Login and account screens', 'Billing and invoice tables', 'File upload area', 'Clean, commented code'] },
-  { id: 'agentic-blueprints', title: 'Automation Workflow Pack', media: ['/media/store/agentic-blueprints-1.webp'], cat: 'files', price: 49, placeholder: true, pop: 45, added: '2026-09-10',
-    seo: 'Automation Workflow Pack: n8n & Make Templates for Leads and Documents',
-    summary: 'Stop copying data by hand. Import-ready workflows that capture leads and process documents for you.', compatibility: 'n8n, Make, Python',
-    tags: ['Automation', 'AI', 'Leads', 'Documents'], formats: ['n8n', 'Make', 'Python'],
-    features: ['Import in one click', 'Lead and document workflows', 'Works with cloud or local AI', 'Setup guide included'] },
   { id: 'starter-prompts', title: 'Starter Prompt Pack', media: ['/media/store/starter-prompts-1.webp'], cat: 'prompts', price: 0, pop: 70, added: '2026-09-28',
     seo: 'Free AI Prompt Pack: Image, Video & Copy Prompts',
     summary: 'Free prompts for images, video and copy.', compatibility: 'Any AI image or text tool',
     tags: ['Image', 'Video', 'Copywriting', 'Beginner'], formats: ['PDF', 'Text'],
     features: ['Copy-paste prompts', 'Image, video and copy', 'Examples included', 'Free with a GRIT account'] },
   ...SKILL_PRODUCTS,
+  ...WORKFLOW_PRODUCTS,
   ...STUDIO_PRODUCTS,
 ];
 
