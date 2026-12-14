@@ -53,6 +53,21 @@ const ORG = {
   ],
 };
 
+// Reads the visible breadcrumb (<nav aria-label="Breadcrumb">): each link is a step, the final plain-text item is
+// the current page. Returns null when the page has no breadcrumb.
+const decode = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+function breadcrumbLd(html, url) {
+  const nav = (html.match(/<nav[^>]*aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
+  if (!nav) return null;
+  const steps = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>|<span\b(?![^>]*class="mx-2")[^>]*>([\s\S]*?)<\/span>/g)]
+    .map(m => m[1] ? [decode(m[2]), new URL(m[1], SITE).href] : [decode(m[3]), url])
+    .filter(([name]) => name && name !== '/');
+  if (steps.length < 2) return null;
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: steps.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
+}
+
 const urls = [];
 for (const file of pages) {
   let html = readFileSync(file, 'utf8');
@@ -70,6 +85,11 @@ for (const file of pages) {
   for (const [p, v] of og) if (v && !has(html, new RegExp(`property="${p}"`))) add.push(`<meta property="${p}" content="${attr(v)}" />`);
   if (!has(html, /name="twitter:card"/)) add.push('<meta name="twitter:card" content="summary_large_image" />');
   if (path === '/' && !has(html, /"@type":"Organization"/)) add.push(`<script type="application/ld+json">${JSON.stringify(ORG)}</script>`);
+  // BreadcrumbList that matches the visible breadcrumb trail, for pages whose generator didn't add one.
+  if (!has(html, /"@type":"BreadcrumbList"/)) {
+    const ld = breadcrumbLd(html, url);
+    if (ld) add.push(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
+  }
   if (add.length) {
     html = html.replace('</head>', `  ${add.join('\n  ')}\n</head>`);
     writeFileSync(file, html);
