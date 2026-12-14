@@ -6,6 +6,7 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { buildSectionPages } from './section-pages.mjs';
+import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
@@ -231,6 +232,18 @@ ${s.demos ? `
       </div>
     </section>
 
+${(SERVICE_FAQS[s.slug] || []).length ? `
+    <section id="faq" class="pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-4 space-y-4">
+        <span class="mt-label text-industrialLime block">Questions</span>
+        <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">${esc(s.name)} FAQ</h2>
+        <p class="text-softWhite/70">Straight answers to what businesses ask us before they start. More in our <a href="/faq/" class="text-industrialLime hover:text-softWhite">guides &amp; FAQ</a>.</p>
+      </div>
+      <div class="lg:col-span-8 space-y-3">${SERVICE_FAQS[s.slug].map(([q, a], i) => `
+        <details class="mt-faq mt-well p-5"${i === 0 ? ' open' : ''}><summary><h3 class="font-display font-bold text-softWhite text-base">${esc(q)}</h3></summary><p class="text-sm sm:text-base text-softWhite/75 leading-relaxed pt-3">${esc(a)}</p></details>`).join('')}
+      </div>
+    </section>` : ''}
+
     <section class="pt-6">
       <span class="mt-label block mb-4">Other services</span>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(SERVICES, '/services', s.slug)}
@@ -242,6 +255,7 @@ ${s.demos ? `
       url: `${SITE}/services/${s.slug}/`, provider: { '@id': `${SITE}/#organization` }, areaServed: 'Worldwide', audience: { '@type': 'BusinessAudience', name: s.idealFor },
       hasOfferCatalog: { '@type': 'OfferCatalog', name: `${s.name} services`, itemListElement: s.build.map(([, name, text]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description: text } })) } },
     breadcrumbLd([['Services', '/services/'], [s.name, `/services/${s.slug}/`]]),
+    ...((SERVICE_FAQS[s.slug] || []).length ? [{ '@type': 'FAQPage', '@id': `${SITE}/services/${s.slug}/#faq`, mainEntity: SERVICE_FAQS[s.slug].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
   ] };
   writeFileSync(`services/${s.slug}/index.html`, page({ title: `${s.name} — GRIT Technologies`, desc: s.tagline, route: 'services', body,
     head: `  <link rel="canonical" href="${SITE}/services/${s.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
