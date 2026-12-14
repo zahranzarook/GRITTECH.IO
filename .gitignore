@@ -9,6 +9,8 @@ dist/
 /store/
 /market/
 /products/
+/about/
+/work/
 
 # Generated licence page
 /licence/

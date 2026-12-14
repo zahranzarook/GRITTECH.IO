@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
+import { buildSectionPages } from './section-pages.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -13,6 +14,7 @@ import { STUDIO_APPS, STUDIO_BUNDLE, STUDIO_PRICE } from '../src/grit-studio.js'
 import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from './studio-page.mjs';
 
 const HOME = 'index.html';
+const SITE = 'https://grittech.io';
 let home = readFileSync(HOME, 'utf8');
 
 const grab = (re, what) => {
@@ -144,9 +146,11 @@ const crumb = (section, href, name) => `
       <span class="text-industrialLime">${esc(name)}</span>
     </nav>`;
 
+const breadcrumbLd = trail => ({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...trail].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
+
 // --- Service pages --------------------------------------------------------
 for (const s of SERVICES) {
-  const body = `${crumb('Services', '/#services', s.name)}
+  const body = `${crumb('Services', '/services/', s.name)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-20 border-b border-softWhite/10">
       <div class="lg:col-span-6 space-y-6">
@@ -232,11 +236,17 @@ ${s.demos ? `
       </div>
     </section>`;
   mkdirSync(`services/${s.slug}`, { recursive: true });
-  writeFileSync(`services/${s.slug}/index.html`, page({ title: `${s.name} — GRIT Technologies`, desc: s.tagline, route: 'services', body }));
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Service', '@id': `${SITE}/services/${s.slug}/#service`, name: s.name, serviceType: s.name, description: s.tagline,
+      url: `${SITE}/services/${s.slug}/`, provider: { '@id': `${SITE}/#organization` }, areaServed: 'Worldwide', audience: { '@type': 'BusinessAudience', name: s.idealFor },
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: `${s.name} services`, itemListElement: s.build.map(([, name, text]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description: text } })) } },
+    breadcrumbLd([['Services', '/services/'], [s.name, `/services/${s.slug}/`]]),
+  ] };
+  writeFileSync(`services/${s.slug}/index.html`, page({ title: `${s.name} — GRIT Technologies`, desc: s.tagline, route: 'services', body,
+    head: `  <link rel="canonical" href="${SITE}/services/${s.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
 // --- Store pages ----------------------------------------------------------
-const SITE = 'https://grittech.io';
 const priceText = p => (p.price === 0 ? 'Free' : `$${p.price}`);
 const catBy = key => STORE.find(c => c.cat === key);
 const productHref = p => `/market/${catBy(p.cat).slug}/${p.id}/`;
@@ -888,4 +898,6 @@ legalPage({
     head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }
 
-console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, homepage tiles refreshed.`);
+buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
+
+console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, services/about/work hubs, homepage tiles refreshed.`);

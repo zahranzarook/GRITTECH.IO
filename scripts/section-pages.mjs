@@ -1,0 +1,170 @@
+// Real, indexable pages for the homepage's Services, Work and About sections: /services/, /work/, /about/.
+// The homepage keeps its own sections; these pages give Google (and AI answer engines) a URL for each topic.
+// Called from build-pages.mjs, which passes in its shared page shell and helpers.
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd }) {
+  const crumb = name => `
+    <nav class="font-mono text-[11px] uppercase tracking-wider text-industrialSage mb-8" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-softWhite">Home</a> <span class="mx-2">/</span>
+      <span class="text-industrialLime">${esc(name)}</span>
+    </nav>`;
+  const head = (path, ld) => `  <link rel="canonical" href="${SITE}${path}" />\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })}</script>`;
+  const write = (dir, html) => { mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/index.html`, html); };
+  const cta = `
+    <section class="pt-14">
+      <div class="mt-plate p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <h2 class="mt-h2 text-2xl sm:text-3xl text-softWhite">Have a project in mind?</h2>
+          <p class="text-softWhite/75">Tell us your idea in a two-minute form. You get scope, timeline and price in writing.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+          <a href="/?start=web" class="mt-btn mt-btn--primary">Get a Free Quote →</a>
+          <a href="mailto:hello@grittech.io" class="mt-btn">hello@grittech.io</a>
+        </div>
+      </div>
+    </section>`;
+
+  // --- /services/ -----------------------------------------------------------
+  const services = `${crumb('Services')}
+    <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
+      <span class="mt-label text-industrialLime block">For businesses</span>
+      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps, AI automation and AI ads for growing businesses.</h1>
+      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies designs and builds websites, mobile apps, AI agents and AI-made ads for businesses worldwide. Every project starts with a clear written quote, and nothing goes live until you have reviewed it.</p>
+    </header>
+
+    <section class="py-14 grid grid-cols-1 md:grid-cols-2 gap-5">
+      ${SERVICES.map(s => `
+      <article class="mt-plate p-7 space-y-4 flex flex-col">
+        <div class="flex items-center gap-3">
+          <span class="mt-key !w-11 shrink-0 text-industrialLime">${ico(s.icon)}</span>
+          <h2 class="font-display font-bold text-2xl text-softWhite"><a href="/services/${s.slug}/" class="hover:text-industrialLime">${esc(s.name)}</a></h2>
+        </div>
+        <p class="text-softWhite/80">${esc(s.tagline)}</p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-softWhite/75 flex-1">
+          ${s.build.map(([, name]) => `<li class="flex items-center gap-2">${ico('i-check', 'ico text-industrialLime')}${esc(name)}</li>`).join('')}
+        </ul>
+        <p class="text-sm text-softWhite/60"><strong class="text-softWhite/80">Ideal for:</strong> ${esc(s.idealFor)}</p>
+        <a href="/services/${s.slug}/" class="mt-btn self-start">${esc(s.name)} in detail →</a>
+      </article>`).join('')}
+    </section>
+
+    <section class="py-14 border-t border-softWhite/10 space-y-6">
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">How it works</h2>
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <li class="mt-row"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">01</span><div><h3 class="font-display font-bold text-base text-softWhite">Tell us your idea</h3><p class="text-sm text-softWhite/70">A short form. Two minutes.</p></div></li>
+        <li class="mt-row"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">02</span><div><h3 class="font-display font-bold text-base text-softWhite">Get a clear quote</h3><p class="text-sm text-softWhite/70">Scope, timeline and price in writing.</p></div></li>
+        <li class="mt-row"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">03</span><div><h3 class="font-display font-bold text-base text-softWhite">We build &amp; launch</h3><p class="text-sm text-softWhite/70">You review it before it goes live.</p></div></li>
+      </ol>
+    </section>${cta}`;
+  write('services', page({
+    title: 'Services: Websites, Apps, AI Automation & AI Ads — GRIT Technologies',
+    desc: 'GRIT Technologies builds websites, iOS and Android apps, AI agents and automation, and AI-made ads for growing businesses worldwide. Clear written quotes.',
+    route: 'services', body: services,
+    head: head('/services/', [
+      { '@type': 'CollectionPage', '@id': `${SITE}/services/#page`, name: 'GRIT Technologies services', url: `${SITE}/services/`, isPartOf: { '@id': `${SITE}/#website` },
+        mainEntity: { '@type': 'ItemList', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/services/${s.slug}/`, name: s.name })) } },
+      breadcrumbLd([['Services', '/services/']]),
+    ]),
+  }));
+
+  // --- /work/ ---------------------------------------------------------------
+  // The homepage keeps its work list in its page script; read it from there so both stay in step.
+  const m = home.match(/const work = (\[[\s\S]*?\n {4}\]);/);
+  if (!m) throw new Error('section-pages: could not find the work list in index.html');
+  const work = new Function(`return ${m[1]}`)();
+  const workBody = `${crumb('Work')}
+    <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
+      <span class="mt-label text-industrialLime block">Recent work</span>
+      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Built at GRIT.</h1>
+      <p class="text-lg sm:text-xl text-softWhite/75">Websites, apps, AI tools and AI ad campaigns we have built for clients and for ourselves.</p>
+    </header>
+    <section class="py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${work.map(w => {
+        const href = w.link || `/?start=${w.start}`;
+        return `
+      <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+        ${w.media ? `<div class="mt-media"><img src="${w.media}" alt="${esc(w.title)}" loading="lazy" decoding="async" /></div>`
+                  : `<div class="mt-media" data-media="">${ico(w.icon, 'ico')}<span class="mt-media__label">Preview soon</span></div>`}
+        <div class="px-1.5 pb-1.5 flex flex-col gap-1.5 flex-1">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">${esc(w.type)}</span>
+          <h2 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="${href}" class="mt-tile__link">${esc(w.title)}</a></h2>
+          <p class="text-sm text-softWhite/70 flex-1">${esc(w.text)}</p>
+          <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+            <span class="text-industrialSage truncate">${esc(w.tag)}</span>
+            <span class="text-industrialLime shrink-0">${esc(w.link === '/' ? 'Visit →' : w.linkText)}</span>
+          </div>
+        </div>
+      </article>`;
+      }).join('')}
+    </section>${cta}`;
+  write('work', page({
+    title: 'Our Work: Websites, Apps, AI Tools & Ads — GRIT Technologies',
+    desc: 'Recent GRIT Technologies projects: websites, client portals, the GRIT AI Office, the NYRA AI receptionist and AI product ad campaigns.',
+    route: 'work', body: workBody,
+    head: head('/work/', [
+      { '@type': 'CollectionPage', '@id': `${SITE}/work/#page`, name: 'GRIT Technologies work', url: `${SITE}/work/`, isPartOf: { '@id': `${SITE}/#website` },
+        mainEntity: { '@type': 'ItemList', itemListElement: work.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.title, description: w.text })) } },
+      breadcrumbLd([['Work', '/work/']]),
+    ]),
+  }));
+
+  // --- /about/ --------------------------------------------------------------
+  const areas = [
+    ['GRIT Software', 'Websites, apps and platforms.', '/services/websites/', 'Websites'],
+    ['GRIT Intelligence', 'AI agents and automation.', '/services/ai-automation/', 'AI & automation'],
+    ['GRIT Creative', 'AI ads, video and content.', '/services/ads-video/', 'AI ads & content'],
+    ['GRIT Resources', 'Website themes, app themes, UI kits and AI skills.', '/market/website-themes/', 'Market'],
+    ['GRIT Ventures', 'GRIT AI Office, NYRA and our own tools.', '/products/grit-ai-office/', 'Tools'],
+    ['GRIT Academy', 'Free lessons and downloads for people who build.', '/learn/', 'Academy'],
+  ];
+  const about = `${crumb('About')}
+    <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
+      <span class="mt-label text-industrialLime block">About GRIT</span>
+      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">One team. Six ways to build.</h1>
+      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
+    </header>
+
+    <section class="py-14 space-y-6">
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">What we do</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${areas.map(([name, text, href, label], i) => `
+        <div class="mt-row justify-between gap-4">
+          <div class="flex items-center gap-4"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">${String(i + 1).padStart(2, '0')}</span>
+            <div><h3 class="font-display font-bold text-base text-softWhite">${esc(name)}</h3><p class="text-sm text-softWhite/70">${esc(text)}</p></div></div>
+          <a href="${href}" class="mt-btn mt-btn--sm shrink-0">${esc(label)}</a>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section class="py-14 border-t border-softWhite/10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="mt-plate p-8 space-y-4">
+        <h2 class="mt-h2 text-2xl text-softWhite">Company details</h2>
+        <dl class="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3 text-sm">
+          <dt class="text-industrialSage">Legal name</dt><dd class="text-softWhite/85">GRIT Technologies FZE LLC</dd>
+          <dt class="text-industrialSage">Country</dt><dd class="text-softWhite/85">United Arab Emirates</dd>
+          <dt class="text-industrialSage">Clients</dt><dd class="text-softWhite/85">Worldwide</dd>
+          <dt class="text-industrialSage">Email</dt><dd><a href="mailto:hello@grittech.io" class="text-industrialLime hover:text-softWhite">hello@grittech.io</a></dd>
+        </dl>
+      </div>
+      <div class="mt-plate p-8 space-y-4">
+        <h2 class="mt-h2 text-2xl text-softWhite">Follow @grittechio</h2>
+        <ul class="space-y-2 text-sm">
+          <li><a href="https://www.youtube.com/@grittechio" rel="noopener" class="text-industrialLime hover:text-softWhite">YouTube</a></li>
+          <li><a href="https://www.instagram.com/grittechio" rel="noopener" class="text-industrialLime hover:text-softWhite">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@grittechio" rel="noopener" class="text-industrialLime hover:text-softWhite">TikTok</a></li>
+          <li><a href="https://www.facebook.com/grittechio" rel="noopener" class="text-industrialLime hover:text-softWhite">Facebook</a></li>
+        </ul>
+        <p class="text-sm text-softWhite/70">See <a href="/work/" class="text-industrialLime hover:text-softWhite">our work</a> or read the <a href="/faq/" class="text-industrialLime hover:text-softWhite">guides &amp; FAQ</a>.</p>
+      </div>
+    </section>${cta}`;
+  write('about', page({
+    title: 'About GRIT Technologies — Independent Technology Company, UAE',
+    desc: 'GRIT Technologies FZE LLC is an independent technology company in the UAE building websites, apps, AI automation and AI ads for clients worldwide, plus its own tools, themes and courses.',
+    route: 'about', body: about,
+    head: head('/about/', [
+      { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` } },
+      breadcrumbLd([['About', '/about/']]),
+    ]),
+  }));
+}
