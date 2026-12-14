@@ -36,3 +36,7 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: grittech-io
           channelId: live
+      # Ping Bing and the other IndexNow engines with every URL in the new sitemap. Never blocks the deploy.
+      - name: Notify search engines (IndexNow)
+        continue-on-error: true
+        run: node tools/indexnow.mjs
