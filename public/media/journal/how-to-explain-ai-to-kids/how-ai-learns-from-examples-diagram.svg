@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" font-family="Manrope, 'Helvetica Neue', Arial, sans-serif">
+  <title>How AI learns from examples: many examples, it finds patterns, it makes a guess that can be wrong, so you check</title>
+  <rect width="1200" height="520" rx="24" fill="#101211"/>
+  <text x="60" y="76" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="18" letter-spacing="3">HOW AI LEARNS, FOR AGES 8–11</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#83A94B"/></marker></defs>
+  <g stroke="#83A94B" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M318 280H362M598 280H642M878 280H922"/></g>
+  <g fill="#E9ECE7">
+    <rect x="60" y="150" width="250" height="260" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="84" y="194" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">1 · EXAMPLES</text>
+    <text x="84" y="232" font-size="25" font-weight="600">Lots of pictures</text>
+    <g stroke="#A8B0A8" stroke-width="2" fill="none">
+      <rect x="84" y="262" width="56" height="56" rx="8"/><rect x="152" y="262" width="56" height="56" rx="8"/><rect x="220" y="262" width="56" height="56" rx="8"/>
+      <path d="M98 300l8-14 8 14M120 300l8-14 8 14M166 300l8-14 8 14M188 300l8-14 8 14M234 300l8-14 8 14M256 300l8-14 8 14"/>
+    </g>
+    <text x="84" y="352" fill="#A8B0A8" font-size="16">“These are all cats.”</text>
+    <text x="84" y="378" fill="#A8B0A8" font-size="16">Different colours and sizes.</text>
+
+    <rect x="370" y="150" width="220" height="260" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="394" y="194" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">2 · PATTERNS</text>
+    <text x="394" y="232" font-size="25" font-weight="600">It spots what</text>
+    <text x="394" y="262" font-size="25" font-weight="600">they share</text>
+    <text x="394" y="306" fill="#A8B0A8" font-size="16">Pointy ears, whiskers,</text>
+    <text x="394" y="330" fill="#A8B0A8" font-size="16">a certain face shape.</text>
+    <text x="394" y="372" fill="#A8B0A8" font-size="16">No feelings. Just maths.</text>
+
+    <rect x="650" y="150" width="220" height="260" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="674" y="194" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">3 · A GUESS</text>
+    <text x="674" y="232" font-size="25" font-weight="600">“That’s a cat!”</text>
+    <text x="674" y="276" fill="#A8B0A8" font-size="16">Shown a new picture,</text>
+    <text x="674" y="300" fill="#A8B0A8" font-size="16">it makes its best guess.</text>
+    <text x="674" y="342" fill="#A8B0A8" font-size="16">Bad or too few examples</text>
+    <text x="674" y="366" fill="#A8B0A8" font-size="16">mean worse guesses.</text>
+
+    <rect x="930" y="150" width="210" height="260" rx="18" fill="#171C18" stroke="#83A94B" stroke-opacity="0.6"/>
+    <text x="954" y="194" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">4 · YOU CHECK</text>
+    <text x="954" y="232" font-size="25" font-weight="600">Is it right?</text>
+    <text x="954" y="276" fill="#A8B0A8" font-size="16">AI can sound sure</text>
+    <text x="954" y="300" fill="#A8B0A8" font-size="16">and still be wrong.</text>
+    <text x="954" y="342" fill="#A8B0A8" font-size="16">A person checks.</text>
+  </g>
+  <text x="60" y="468" fill="#78807A" font-size="15">Try it at home: show a child three photos of dogs and one of a fox. What would a computer need to tell them apart?</text>
+</svg>

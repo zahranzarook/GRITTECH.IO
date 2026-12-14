@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="Manrope, 'Helvetica Neue', Arial, sans-serif">
+  <title>Inside a Claude skill and how Claude loads it in three stages</title>
+  <rect width="1200" height="600" rx="24" fill="#101211"/>
+  <text x="60" y="76" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="18" letter-spacing="3">INSIDE A SKILL</text>
+  <g font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#E9ECE7">
+    <rect x="60" y="108" width="430" height="440" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="92" y="158">invoice-chaser/</text>
+    <text x="122" y="206" fill="#83A94B">SKILL.md</text>
+    <text x="146" y="246" fill="#A8B0A8" font-size="16">---</text>
+    <text x="146" y="274" fill="#A8B0A8" font-size="16">name: invoice-chaser</text>
+    <text x="146" y="302" fill="#A8B0A8" font-size="16">description: Writes polite</text>
+    <text x="146" y="326" fill="#A8B0A8" font-size="16">  payment reminders…</text>
+    <text x="146" y="354" fill="#A8B0A8" font-size="16">---</text>
+    <text x="146" y="382" fill="#A8B0A8" font-size="16"># Steps, rules, examples</text>
+    <text x="122" y="436">templates/</text>
+    <text x="122" y="476">scripts/</text>
+    <text x="92" y="520" fill="#78807A" font-size="15" font-family="Manrope, Arial, sans-serif">Only SKILL.md is required.</text>
+  </g>
+  <text x="560" y="76" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="18" letter-spacing="3">HOW CLAUDE LOADS IT</text>
+  <g fill="#E9ECE7">
+    <rect x="560" y="108" width="580" height="128" rx="18" fill="#171C18" stroke="#83A94B" stroke-opacity="0.6"/>
+    <text x="590" y="150" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">1 · ALWAYS</text>
+    <text x="590" y="186" font-size="24" font-weight="600">Name and description</text>
+    <text x="590" y="214" fill="#A8B0A8" font-size="16">About 100 tokens per skill, so Claude knows it exists.</text>
+
+    <rect x="560" y="264" width="580" height="128" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="590" y="306" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">2 · WHEN A TASK MATCHES</text>
+    <text x="590" y="342" font-size="24" font-weight="600">The SKILL.md instructions</text>
+    <text x="590" y="370" fill="#A8B0A8" font-size="16">Read in full only when your request fits the description.</text>
+
+    <rect x="560" y="420" width="580" height="128" rx="18" fill="#171C18" stroke="#2A302B"/>
+    <text x="590" y="462" fill="#83A94B" font-family="'JetBrains Mono', Menlo, monospace" font-size="15">3 · ONLY IF NEEDED</text>
+    <text x="590" y="498" font-size="24" font-weight="600">Extra files and scripts</text>
+    <text x="590" y="526" fill="#A8B0A8" font-size="16">Templates, reference notes and code, opened on demand.</text>
+  </g>
+  <g stroke="#83A94B" stroke-width="2.5" fill="none"><path d="M850 236V258M850 392V414"/></g>
+</svg>
