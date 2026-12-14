@@ -257,10 +257,10 @@ export const PRODUCTS = [
 // ways = how people get it: 'Download' (runs on your computer) and/or 'Subscribe' (we host it).
 export const TOOLS = [
   { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Free 7-day trial',
-    shots: ['office', 'team', 'video', 'talk'].map(n => `/media/products/grit-ai-office/${n}.webp`),
+    shots: ['office', 'spy', 'outreach', 'video'].map(n => `/media/products/grit-ai-office/${n}.webp`),
     line: 'Your own AI office, fully staffed.',
     title: 'Your own AI office. Running on your computer.',
-    tagline: 'A virtual office of specialist AI teammates on your computer: research, writing, videos, leads, inbox and more. Hire new ones by describing the job.',
+    tagline: 'A virtual office of specialist AI teammates on your computer: research, writing, videos, leads, outreach emails, competitor watch and a daily brief. Hire new ones by describing the job.',
     ways: ['Download', 'Subscribe'],
     waysNote: 'Download it to run privately on your own computer, or subscribe to the cloud version if your computer isn\'t powerful enough.',
     features: [
@@ -270,8 +270,10 @@ export const TOOLS = [
       ['i-tools', 'Runs on a schedule', 'Set the office hours. Your team works while you\'re away.'],
       ['i-lock', 'Private and local', 'Runs on open-source models on your computer. Your files stay with you.'],
       ['i-prompt', 'Chat with your office', 'Ask your assistant what the team did and give it new jobs.'],
+      ['i-mail', 'Outreach you send', 'Personal emails and follow-ups to your leads, opened in your own email for you to send.'],
+      ['i-search', 'Competitor watch', 'Daily checks on competitors\' websites and YouTube, with ideas for you.'],
     ],
-    idealFor: 'Creators, founders and small teams who want content, research and admin done every day without paying per message.' },
+    idealFor: 'Creators, founders and small teams who want content, research, leads and outreach done every day without paying per message.' },
   { slug: 'nyra', icon: 'i-voice', name: 'NYRA', label: 'AI receptionist', status: 'Pilot', media: '/media/products/nyra/overview.webp',
     shots: ['overview', 'live', 'bookings', 'whatsapp'].map(n => `/media/products/nyra/${n}.webp`),
     line: 'Answers calls and books appointments, 24/7.',
