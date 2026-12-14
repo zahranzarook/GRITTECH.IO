@@ -11,6 +11,7 @@ import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
 import { buildFreeToolsPages } from './free-tools-pages.mjs';
+import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC } from './websites-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -157,6 +158,21 @@ const breadcrumbLd = trail => ({ '@type': 'BreadcrumbList', itemListElement: [['
 
 // --- Service pages --------------------------------------------------------
 for (const s of SERVICES) {
+  if (s.slug === 'websites') {  // its own page: packages, compare, care plans and an enquiry form (scripts/websites-page.mjs)
+    const body = websitesBody({ esc, ico, crumb }) + `
+
+    <section class="pt-6">
+      <span class="mt-label block mb-4">Other services</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(SERVICES, '/services', s.slug)}
+      </div>
+    </section>`;
+    mkdirSync('services/websites', { recursive: true });
+    const ld = { '@context': 'https://schema.org', '@graph': [...websitesLd(SITE), breadcrumbLd([['Services', '/services/'], [s.name, '/services/websites/']])] };
+    writeFileSync('services/websites/index.html', page({ title: WEB_TITLE, desc: WEB_DESC, route: 'services', body,
+      extra: '  <script type="module" src="/src/websites-service.js"></script>',
+      head: `  <link rel="canonical" href="${SITE}/services/websites/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+    continue;
+  }
   const body = `${crumb('Services', '/services/', s.name)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-20 border-b border-softWhite/10">

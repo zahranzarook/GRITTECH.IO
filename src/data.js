@@ -10,7 +10,6 @@ const slides = slug => [1, 2, 3, 4].map(n => `/media/${slug}-${n}.webp`);
 export const SERVICES = [
   {
     slug: 'websites', key: 'web', icon: 'i-web', name: 'Websites', media: slides('websites'),
-    demos: [['Ember & Salt', 'Restaurant with interactive menu, ordering and booking', '/demo/restaurant/', '/media/store/ember-restaurant-1.webp', '/media/store/ember-restaurant.mp4'], ['Atlas', 'Travel & visa agency with a 3D globe', '/demo/travel/', '/media/store/atlas-travel-v2-1.webp', '/media/store/atlas-travel-v2.mp4'], ['Haven Estates', 'Real estate agency with 3D listings and a floor picker', '/demo/haven-estates/', '/media/store/haven-estates-1.webp', '/media/store/haven-estates.mp4'], ['Velo Drive', 'Car rental with an animated fleet and online booking', '/demo/velo-drive/', '/media/store/velo-drive-1.webp', '/media/store/velo-drive.mp4']],
     title: 'Websites that win customers.',
     tagline: 'A fast, mobile-friendly website that explains what you do and turns visitors into enquiries.',
     card: 'Business sites, landing pages and online stores.',

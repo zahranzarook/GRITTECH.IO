@@ -36,7 +36,7 @@ export const FAQ_GROUPS = [
       ['How can I accept online payments on my website?',
         'Use a payment gateway such as Stripe, PayPal or a local provider in your country, depending on where your business is registered. The gateway handles card details on its own secure page, so your website never stores them. Most need your business registration and a business bank account to approve you.'],
       ['How much does a website cost?',
-        'It depends on the number of pages, whether you need more than one language, online payments, bookings or a custom design, and who writes the content. A ready-made theme is the cheapest way to start. At GRIT Technologies every website gets a fixed written quote before any work begins, and the quote is free.'],
+        'It depends on the number of pages, whether you need more than one language, online payments, bookings or a custom design, and who writes the content. At GRIT Technologies, website packages are one-time fees: Launch $99 for a simple 5 to 10 page site, Growth $499, Professional $1,499 and Enterprise from $4,999. The scope is confirmed in writing before any work begins.'],
     ],
   },
   {
