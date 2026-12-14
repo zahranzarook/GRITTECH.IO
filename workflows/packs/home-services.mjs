@@ -287,14 +287,14 @@ return [{ json: { count: jobs.length, text: 'Tomorrow: ' + jobs.length + ' job' 
     {
       slug: '04-review-request',
       name: 'Review request after the job',
-      summary: 'After each finished job the customer gets a one-tap rating link. Happy customers are sent straight to your Google review page; anyone less than happy goes to you first, so you can put it right.',
+      summary: 'After each finished job the customer gets a one-tap rating link. Customers who rate you well go straight to your Google review page; a low rating alerts you right away so you can put it right, and they’re still offered the review link.',
       accounts: ['Google Sheets', 'Twilio', 'Gmail'],
       trigger: 'Runs every day at 18:00 to send the links; the rating page itself is the **Rating link** webhook.',
       setup: [
         'Turn the workflow **Active**, open the **Rating link** node and copy its **Production URL** into **ratingPageUrl** in Settings. That is the page customers see.',
         'Paste your Google review link into **reviewLink** (Google Business Profile → Ask for reviews → copy link).',
         'When a job is finished, set its **Status** in Jobs to `Done`. Jobs done today or yesterday get the link once (**askWithinDays**), and the rating is written back to the job row.',
-        '**happyFrom** sets which star ratings count as happy (4 = four and five stars). Set **alsoInviteUnhappy** to true to show the review link to everyone after their rating; some review sites ask businesses not to invite only happy customers.',
+        '**happyFrom** sets which star ratings count as happy (4 = four and five stars). **alsoInviteUnhappy** is on, so everyone who rates also sees your review link (low ratings still alert you first). Google’s review policy doesn’t allow asking only happy customers for reviews, so keep it on unless you don’t link to a public review site.',
       ],
       test: 'Click **Test workflow**. The sample runs the daily check (paste `sheet-template/examples/Jobs.csv` into Jobs and set two jobs to Done today to try it for real) plus three clicks on the rating link: the star page, a 5-star rating (sent to Google) and a 2-star rating (you get an email).',
       build(f) {
@@ -306,7 +306,7 @@ return [{ json: { count: jobs.length, text: 'Tomorrow: ' + jobs.length + ' job' 
           { query: { job: 'J-1039', r: '5' } },
           { query: { job: 'J-1040', r: '2' } },
         ]);
-        f.settings([...BASE, TWILIO, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/trades-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', false], ['askWithinDays', 1, 'number'],
+        f.settings([...BASE, TWILIO, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/trades-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', true], ['askWithinDays', 1, 'number'],
           ['askText', 'Hi {first}, thanks for choosing {business} for your {job}. How did we do? One tap to rate us: {link}']]);
         f.if('Rating link opened?', [[ex(`(($json.query || {}).job || '')`), 'string:notEmpty']]);
         // Daily: send the rating link for finished jobs.

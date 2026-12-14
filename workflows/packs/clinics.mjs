@@ -346,14 +346,14 @@ The welcome email is {{ $('Settings').first().json.autoSend ? 'sent' : 'in Gmail
     {
       slug: '04-post-visit-review-request',
       name: 'Post-visit review request',
-      summary: 'After each visit the patient gets a one-tap rating link. Happy patients are sent to your Google review page; anyone less than happy goes to your practice manager first.',
+      summary: 'After each visit the patient gets a one-tap rating link. Patients who rate you well go straight to your Google review page; a low rating alerts your practice manager right away, and they’re still offered the review link.',
       accounts: ['Google Sheets', 'Twilio', 'Gmail'],
       trigger: 'Runs every day at 18:00 to send the links; the rating page itself is the **Rating link** webhook.',
       setup: [
         'Turn the workflow **Active**, open the **Rating link** node and copy its **Production URL** into **ratingPageUrl** in Settings.',
         'Paste your Google review link into **reviewLink** (Google Business Profile → Ask for reviews → copy link).',
         'Visits with **Status** `Attended` in the Visits tab get the link once, the same day or the day after. Set **Contact OK** to `No` for anyone who shouldn’t be contacted. Messages never mention the treatment.',
-        '**happyFrom** sets which ratings count as happy (4 = four and five stars). Set **alsoInviteUnhappy** to true to show the review link to everyone after their rating; some review sites ask businesses not to invite only happy customers.',
+        '**happyFrom** sets which ratings count as happy (4 = four and five stars). **alsoInviteUnhappy** is on, so everyone who rates also sees your review link (low ratings still alert you first). Google’s review policy doesn’t allow asking only happy customers for reviews, so keep it on unless you don’t link to a public review site.',
       ],
       test: 'Click **Test workflow**. The sample runs the daily check (paste `sheet-template/examples/Visits.csv` into Visits and set a couple of Attended visits to today to try it for real) plus three clicks: the star page, a 5-star rating (sent to Google) and a 2-star rating (the practice manager gets an email).',
       build(f) {
@@ -365,7 +365,7 @@ The welcome email is {{ $('Settings').first().json.autoSend ? 'sent' : 'in Gmail
           { query: { v: 'V-2001', r: '5' } },
           { query: { v: 'V-2005', r: '2' } },
         ]);
-        f.settings([...BASE, TWILIO, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/clinic-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', false], ['askWithinDays', 1, 'number'],
+        f.settings([...BASE, TWILIO, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/clinic-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', true], ['askWithinDays', 1, 'number'],
           ['askText', 'Thank you for visiting {clinic}, {first}. How was your experience with us? One tap to rate: {link}']]);
         f.if('Rating link opened?', [[ex(`(($json.query || {}).v || '')`), 'string:notEmpty']]);
         f.sheetRead('Read Visits', 'Visits', { mock: VISITS });
@@ -506,7 +506,7 @@ return [{ json: { count: list.length, text: 'Recall reminders sent this week: ' 
       accounts: ['Gmail', 'Google Sheets', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Checks the front-desk Gmail inbox every minute for new emails.',
       setup: [
-        'Connect the **New email** trigger to the front-desk Gmail account. Change its search (**q**) if you only want some emails, for example `to:reception@yourclinic.com`.',
+        'Connect the **New email** trigger to the front-desk Gmail account. Change its search (**q**) if you only want some emails, for example `to:reception@example.com`.',
         'Fill **clinicianEmail** (where clinical questions go) and edit **holdingReply**: it is the only reply clinical emails get, word for word. Words in **urgentWords** always mark an email as urgent.',
         'Replies are saved as drafts in the same Gmail thread for a person to check and send. Every email is logged in the **Inbox log** tab (sender, category and a one-line summary, never the full message).',
         LOCAL_AI,

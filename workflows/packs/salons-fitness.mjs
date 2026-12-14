@@ -319,14 +319,14 @@ return { json: { 'Client ID': $('Birthdays coming up').item.json.clientId, 'Last
     {
       slug: '05-review-request',
       name: 'Review request',
-      summary: 'A few hours after an appointment the client gets a one-tap rating link. Happy clients are sent to your Google review page; anyone less than happy comes to you first.',
+      summary: 'A few hours after an appointment the client gets a one-tap rating link. Clients who rate you well go straight to your Google review page; a low rating alerts you right away, and they’re still offered the review link.',
       accounts: ['Google Calendar', 'Google Sheets', 'Twilio', 'Gmail'],
       trigger: 'Runs every hour to send the links; the rating page itself is the **Rating link** webhook.',
       setup: [
         DIARY_STEP,
         'Turn the workflow **Active**, open the **Rating link** node and copy its **Production URL** into **ratingPageUrl** in Settings. Paste your Google review link into **reviewLink**.',
         'Clients are asked once per appointment, a few hours after it starts, and not more than once every **askAgainDays** (so regulars aren’t asked every week). NO-SHOW and cancelled events are skipped. Everything is logged in **Follow-ups**.',
-        '**happyFrom** sets which ratings count as happy (4 = four and five stars). Set **alsoInviteUnhappy** to true to show the review link to everyone after their rating; some review sites ask businesses not to invite only happy customers.',
+        '**happyFrom** sets which ratings count as happy (4 = four and five stars). **alsoInviteUnhappy** is on, so everyone who rates also sees your review link (low ratings still alert you first). Google’s review policy doesn’t allow asking only happy customers for reviews, so keep it on unless you don’t link to a public review site.',
       ],
       test: 'Click **Test workflow**. The sample runs the hourly check (Maya gets a text, Ben an email; Leah was asked recently and the no-show is skipped) plus three clicks on the rating link: the star page, a 5-star rating (sent to Google) and a 2-star rating (you get an email).',
       build(f) {
@@ -338,7 +338,7 @@ return { json: { 'Client ID': $('Birthdays coming up').item.json.clientId, 'Last
           { query: { a: 'evt_r1', r: '5' } },
           { query: { a: 'evt_r2', r: '2' } },
         ]);
-        f.settings([...BASE, TWILIO, CAL, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/studio-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', false], ['hoursAfter', 3, 'number'], ['askAgainDays', 90, 'number'],
+        f.settings([...BASE, TWILIO, CAL, ['ratingPageUrl', 'https://YOUR-N8N-DOMAIN/webhook/studio-rating'], ['reviewLink', 'https://g.page/r/YOUR_REVIEW_LINK/review'], ['happyFrom', 4, 'number'], ['alsoInviteUnhappy', true], ['hoursAfter', 3, 'number'], ['askAgainDays', 90, 'number'],
           ['askText', 'Hi {first}, thanks for coming in to {business} today! How was your {service}? One tap to rate us: {link}']]);
         f.if('Rating link opened?', [[ex(`(($json.query || {}).a || '')`), 'string:notEmpty']]);
         f.calendarEvents('Get recent appointments', {
