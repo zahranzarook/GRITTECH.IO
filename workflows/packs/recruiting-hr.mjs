@@ -121,7 +121,7 @@ export default {
       accounts: ['Gmail', 'Google Sheets', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Checks Gmail every minute for new emails with a PDF CV attached.',
       setup: [
-        'The **New application email** trigger looks for unread emails matching `has:attachment filename:pdf {cv resume "curriculum vitae" application}`. Narrow it to your jobs inbox, for example `to:jobs@yourcompany.com`.',
+        'The **New application email** trigger looks for unread emails matching `has:attachment filename:pdf {cv resume "curriculum vitae" application}`. Narrow it to your jobs inbox, for example `to:jobs@example.com`.',
         'In Settings, set **role**, **mustHaves** and **niceToHaves** (one per line). Write criteria about skills and experience only. Set **shortlistScore** (the suggested-shortlist line, out of 100) and **reviewerEmail**.',
         'Before the AI sees a CV, email addresses, phone numbers and lines such as date of birth, age, gender, nationality, marital status, religion and health are removed. The AI is also told to ignore and not infer protected characteristics. Check your local rules on automated screening and tell candidates how you use it.',
         'Every CV lands in Candidates with Status `New` and comes to the reviewer by email. The score and stage are suggestions: change **Status** yourself (`Interview`, `On hold`, `Not progressing`) and **Candidate status emails** lets the candidate know.',

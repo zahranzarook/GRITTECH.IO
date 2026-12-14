@@ -114,7 +114,7 @@ export default {
       accounts: ['Gmail', 'Google Sheets', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Checks Gmail every minute for new emails with a PDF contract attached.',
       setup: [
-        'The **New contract email** trigger looks for unread emails matching `has:attachment filename:pdf {contract agreement NDA "order form" "terms"}`. Change the search to fit your inbox, for example `to:contracts@yourfirm.com` or `label:contracts`.',
+        'The **New contract email** trigger looks for unread emails matching `has:attachment filename:pdf {contract agreement NDA "order form" "terms"}`. Change the search to fit your inbox, for example `to:contracts@example.com` or `label:contracts`.',
         'Set **ownerEmail** (who gets the summaries) and **flagWithinDays** (notice deadlines closer than this are flagged in the subject line).',
         'Scanned PDFs have no text to read: you get an email asking for a text copy instead of a summary.',
         'Every summary is an AI first pass. Rows land with Status `To check`; a qualified person should read the contract, fix the row and put their initials in **Checked by**.',

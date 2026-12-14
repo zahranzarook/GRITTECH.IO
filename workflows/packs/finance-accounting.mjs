@@ -475,7 +475,7 @@ return [{ json: { subject: 'Bank import: ' + rows.length + ' transactions catego
       setup: [
         'Point your form (Google Forms via an add-on, Tally, Typeform, Jotform...) at the **Expense form** node’s Production URL. Fields it reads: name, email, date, merchant, category, amount, currency, description, receipt_url.',
         'Set your policy in Settings: **autoApproveUpTo**, **receiptRequiredOver**, **maxAgeDays**, **allowedCategories** and **categoryLimits** (e.g. `Meals: 40, Accommodation: 180`), plus **approverEmail**.',
-        'The approver gets an email with **Approve** and **Decline** buttons. The workflow waits up to **waitDays** for an answer, then marks the claim “No answer” and tells finance.',
+        'The approver gets an email with **Approve** and **Decline** buttons. The workflow waits up to **waitDays** for an answer, then marks the claim “No answer” and tells finance. Your n8n must be reachable from the internet for the buttons to work (n8n Cloud always is).',
       ],
       test: 'Click **Test workflow**. Jordan’s £186.40 train ticket is over the auto-approve limit, so it is logged as waiting, sent to the approver (approved in the test) and Jordan gets the decision by email.',
       build(f) {
@@ -730,7 +730,7 @@ Return JSON with these keys:
 - headline: one sentence on the overall position
 - commentary: 2-3 sentences on what moved and what matters this week
 - actions: an array of up to 3 practical steps (e.g. chase a named overdue client, check a large bill), using only names and figures above`,
-          mock: JSON.stringify({ headline: 'Cash is £43,450.20, up £2,250.20 on last week, with £36,841.26 projected in 4 weeks.', commentary: 'Cash rose this week and the 4-week projection stays above your alert level. £4,200.00 is overdue from clients and is not counted in the projection, so collecting it would add a cushion. £3,629.99 of bills fall due over the period.', actions: ['Chase Brightside Café for £2,400.00 (20 days late)', 'Check the Northgate Offices bill of £2,100.00 before it is due', 'Follow up the disputed Pine & Co invoice'] }),
+          mock: JSON.stringify({ headline: 'Cash is £43,450.20, up £2,250.20 on last week, with £38,281.26 projected in 4 weeks.', commentary: 'Cash rose this week and the 4-week projection stays above your alert level. £4,900.00 is overdue from clients, including £700.00 from Pine & Co that is disputed, and is not counted in the projection. £2,189.99 of bills fall due over the period, including one Cloudhost bill that is already overdue.', actions: ['Chase Brightside Café for £2,400.00 (20 days late)', 'Pay the overdue Cloudhost bill of £89.99', 'Follow up the disputed Pine & Co invoice'] }),
         });
         f.code('Read the AI answer', parseAi('Write the commentary', 'Work out the numbers', { headline: '', commentary: '', actions: [] }), { each: true });
         f.code('Build the email', js`${MONEY}

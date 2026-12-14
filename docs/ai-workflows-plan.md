@@ -91,3 +91,12 @@ Change `PACK_PRICE`, `WORKFLOW_BUNDLE` and `FREE_PACK_IDS` in `src/ai-workflows.
 - [Network Solutions small business AI survey](https://www.networksolutions.com/blog/small-business-ai-usage-survey/) · [Futurelume: small business automation 2026](https://futurelume.net/automation/business-automation/small-business-automation-in-2026-58-are-already-in-heres-what-theyre-actually-automating/)
 - [GoHighLevel: missed calls to appointments](https://www.gohighlevel.com/post/turn-missed-calls-into-booked-appointments-automatically) · [Make: automation for home service businesses](https://www.make.com/en/how-to-guides/essential-automation-for-home-service-business-make-quo) · [RaftLabs: home service lead follow-up](https://www.raftlabs.com/blog/automate-follow-up-home-service-leads)
 - [DEV: n8n for restaurants](https://dev.to/flowkithq/n8n-for-restaurants-hospitality-5-automations-that-slash-no-shows-and-boost-revenue-free-3j52)
+
+## 6. What the verification does not cover
+See `docs/ai-workflows-verification.md` for the per-workflow table (74 of 74 pass; 148 of 148 files import).
+- Nothing was run against real Google, Twilio, Slack, Telegram, Shopify or AI accounts. Those nodes are mocked, but every recipient, subject and message template in them is evaluated for real during the test run.
+- Branches that need a real file are not executed: reading a PDF attached to an email (Finance invoice extraction) and downloading a CSV from Google Drive (Finance bank categorisation). Their Code nodes were syntax-checked. The Legal contract and Recruiting CV flows ship a real sample PDF, and the PDF reader was run on it.
+- Gmail "Approve / Decline" buttons (leave and expense approval) only work when the buyer's n8n can be reached from the internet. The setup guides say so.
+- Shopify order lookup uses the REST `orders.json?name=` filter. Its parameters pass n8n's checks, but it hasn't been tried on a live store.
+- Ollama versions were imported and checked, not run with a real local model. Real model replies replace the mocks, and `parseAi` falls back to safe defaults if a reply isn't valid JSON.
+- Example sheet rows with dates are generated on the build date, so test instructions tell buyers which dates to move.
