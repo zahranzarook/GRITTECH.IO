@@ -13,7 +13,7 @@ function num(s) {
 }
 // Never shows NaN, Infinity or "-0": an em dash stands in for "no answer".
 const fmt = (n, max = 2, min = 0) => (Number.isFinite(n)
-  ? (Math.abs(n) < 0.5 * 10 ** -max ? 0 : n).toLocaleString(undefined, { minimumFractionDigits: min, maximumFractionDigits: max })
+  ? (Math.abs(n) < 0.5 * 10 ** -max ? 0 : n).toLocaleString(undefined, { minimumFractionDigits: min, maximumFractionDigits: max }).replace(/^-/, '−')
   : '—');
 const pct = n => (Number.isFinite(n) ? `${fmt(n)}%` : '—');
 

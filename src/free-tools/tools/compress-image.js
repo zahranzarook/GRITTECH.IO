@@ -154,7 +154,7 @@ function row(it) {
         <span class="block text-sm text-softWhite truncate">${esc(it.file.name)}</span>
         <span class="block font-mono text-[11px] ft-out">${meta}</span>
       </span>
-      ${it.out ? change(it.file.size, it.out.blob.size) : ''}
+      ${it.out && !it.out.kept ? change(it.file.size, it.out.blob.size) : ''}
       <button type="button" class="mt-btn mt-btn--sm" data-dl="${it.id}" ${it.out ? '' : 'disabled'} aria-label="Download ${esc(it.file.name)}">${icon('i-down')}<span class="hidden sm:inline">Download</span></button>
       <button type="button" class="mt-btn mt-btn--sm !px-2" data-del="${it.id}" aria-label="Remove ${esc(it.file.name)}">${icon('i-close')}</button>
     </li>`;

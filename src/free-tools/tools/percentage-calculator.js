@@ -13,7 +13,7 @@ function num(s) {
 }
 // Never shows NaN, Infinity or "-0": an em dash stands in for "no answer".
 const fmt = (n, max = 4) => (Number.isFinite(n)
-  ? (Math.abs(n) < 0.5 * 10 ** -max ? 0 : n).toLocaleString(undefined, { maximumFractionDigits: max })
+  ? (Math.abs(n) < 0.5 * 10 ** -max ? 0 : n).toLocaleString(undefined, { maximumFractionDigits: max }).replace(/^-/, '−')
   : '—');
 // Show a negative operand in brackets inside a formula: 100 − (−80).
 const op = n => (n < 0 ? `(${fmt(n, 6)})` : fmt(n, 6));

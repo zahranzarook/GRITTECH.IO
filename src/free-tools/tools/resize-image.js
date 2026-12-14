@@ -260,6 +260,14 @@ async function run() {
   if (o.invalid) {
     for (const it of items) { it.out = null; it.err = ''; it.key = ''; }
     render(o.invalid);
+    // Read the sizes anyway, so the width and height boxes can show them and fill the other side.
+    for (const it of items.slice()) {
+      if (it.iw) continue;
+      try { const img = await loadImage(it.file); it.iw = img.naturalWidth; it.ih = img.naturalHeight; } catch { /* shown once a size is typed */ }
+      if (g !== gen) return;
+      syncDerived();
+      render(o.invalid);
+    }
     return;
   }
   const key = JSON.stringify(o);
