@@ -50,6 +50,28 @@ export const CATEGORY_APPS = {
 };
 export const CATEGORY_NEXT = { converters: 'ui', pdf: 'automate', image: 'themes', calculators: 'build', generators: 'skills', developer: 'learn' };
 
+// Open-source credits shown at the foot of a tool page. FFmpeg's browser build is GPL-2.0-or-later: we credit it and
+// link its source, as the licence asks.
+const OSS = {
+  ffmpeg: ['FFmpeg (ffmpeg.wasm build)', 'GPL-2.0-or-later', 'https://github.com/ffmpegwasm/ffmpeg.wasm'],
+  pdflib: ['pdf-lib', 'MIT', 'https://github.com/Hopding/pdf-lib'],
+  pdfjs: ['PDF.js by Mozilla', 'Apache-2.0', 'https://github.com/mozilla/pdf.js'],
+  mammoth: ['Mammoth', 'BSD-2-Clause', 'https://github.com/mwilliamson/mammoth.js'],
+  docx: ['docx', 'MIT', 'https://github.com/dolanmiu/docx'],
+  turndown: ['Turndown', 'MIT', 'https://github.com/mixmark-io/turndown'],
+  marked: ['Marked', 'MIT', 'https://github.com/markedjs/marked'],
+  gifenc: ['gifenc', 'MIT', 'https://github.com/mattdesl/gifenc'],
+  utif: ['UTIF.js', 'MIT', 'https://github.com/photopea/UTIF.js'],
+  qrcode: ['qrcode-generator', 'MIT', 'https://github.com/kazuhikoarase/qrcode-generator'],
+};
+export const CREDITS = {
+  'image-converter': ['gifenc', 'utif', 'pdflib'], 'audio-converter': ['ffmpeg'], 'video-converter': ['ffmpeg'],
+  'document-converter': ['mammoth', 'docx', 'turndown', 'marked', 'pdflib', 'pdfjs'],
+  'merge-pdf': ['pdflib'], 'split-pdf': ['pdflib'], 'compress-pdf': ['pdflib', 'pdfjs'], 'pdf-to-jpg': ['pdfjs'], 'jpg-to-pdf': ['pdflib'],
+  'invoice-generator': ['pdflib'], 'qr-code-generator': ['qrcode'],
+};
+export const creditsFor = slug => (CREDITS[slug] || []).map(k => OSS[k]);
+
 const studio = (gid, name) => ({ href: `/products/grit-studio/${gid}/`, name });
 
 export const FREE_TOOLS = [

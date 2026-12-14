@@ -4,7 +4,7 @@
 // (src/free-tools/tools/<slug>.js) is loaded only on that tool's page.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref, STUDIO_SHOWCASE, CATEGORY_APPS } from '../src/free-tools/registry.js';
+import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref, STUDIO_SHOWCASE, CATEGORY_APPS, creditsFor } from '../src/free-tools/registry.js';
 import { STUDIO_APPS, STUDIO_ICON } from '../src/grit-studio.js';
 
 export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
@@ -242,7 +242,8 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         ${related.map(r => `<a href="${toolHref(r.slug)}" class="mt-row mt-lift"><span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(r.icon)}</span><span class="font-display font-bold text-softWhite">${esc(r.name)}</span><span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span></a>`).join('\n        ')}
       </div>
       <a href="/free-tools/" class="inline-flex items-center gap-2 pt-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-industrialLime">All free tools <span aria-hidden="true">→</span></a>
-    </section>${nextStrip(t.next || CATEGORY_NEXT[t.cat])}`;
+    </section>${nextStrip(t.next || CATEGORY_NEXT[t.cat])}${creditsFor(t.slug).length ? `
+    <p class="pt-8 text-[11px] text-softWhite/45">Built with open-source software: ${creditsFor(t.slug).map(([n, l, u]) => `<a href="${u}" rel="noopener" class="underline hover:text-softWhite">${esc(n)}</a> (${esc(l)})`).join(', ')}.${t.slug === 'audio-converter' || t.slug === 'video-converter' ? ' FFmpeg is a trademark of Fabrice Bellard; the source code of the build used here is available at the link above.' : ''}</p>` : ''}`;
     write(`free-tools/${t.slug}`, page({
       title: t.title, desc: t.desc, route: 'tools', body,
       extra: `  <script type="module" src="/src/free-tools/tools/${t.slug}.js"></script>`,
