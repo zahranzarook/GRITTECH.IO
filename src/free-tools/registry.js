@@ -8,12 +8,12 @@
 // `upgrade` points at the Grit Studio desktop app that does the same job in more depth (optional).
 
 export const FREE_TOOLS_TITLE = 'Free Online Tools: PDF, Image, Calculators & More | GRIT';
-export const FREE_TOOLS_DESC = '100% free online tools: merge and compress PDFs, convert and resize images, QR codes, invoices and calculators. No sign-up, no limits, no watermark, no uploads.';
+export const FREE_TOOLS_DESC = '100% free online tools: convert images, audio, video and documents, merge and compress PDFs, QR codes, invoices and calculators. No sign-up, no limits, no watermark, no uploads.';
 
 export const CATEGORIES = [
-  { key: 'converters', name: 'File converters', icon: 'i-tools', line: 'Drop a file, pick a format, download.',
-    title: 'Free File Converter Online: Images, PDF & Audio | GRIT',
-    desc: 'Free file converter in your browser: JPG, PNG, WebP, BMP, ICO and PDF, PDF to images, and audio to WAV. Drop a file on a format. No upload, no sign-up.' },
+  { key: 'converters', name: 'File converters', icon: 'i-tools', line: 'Drop a file on a format and download. Image, audio, video and documents.',
+    title: 'Free File Converters: Image, Audio, Video & Documents | GRIT',
+    desc: 'Free file converters in your browser: images, audio, video and documents. Drop your file on a format and download. No upload, no sign-up, no limits.' },
   { key: 'pdf', name: 'PDF tools', icon: 'i-file', line: 'Merge, split, compress and convert PDF files.',
     title: 'Free PDF Tools Online: Merge, Split, Compress | GRIT',
     desc: 'Free PDF tools in your browser: merge, split and compress PDFs, convert PDF to JPG and images to PDF. Your files are not uploaded. No sign-up.' },
@@ -44,7 +44,7 @@ export const NEXT_STEPS = {
 // Grit Studio desktop apps promoted on the free tools pages (no prices). Directory showcase + per-category picks.
 export const STUDIO_SHOWCASE = ['gritphoto', 'gritvector', 'gritpdf', 'gritcut', 'gritsculpt', 'gritcad', 'gritsheets', 'gritconvert'];
 export const CATEGORY_APPS = {
-  converters: ['gritconvert', 'gritphoto', 'gritencode'], pdf: ['gritpdf', 'gritwriter', 'gritlayout'],
+  converters: ['gritconvert', 'gritaudio', 'gritencode'], pdf: ['gritpdf', 'gritwriter', 'gritlayout'],
   image: ['gritphoto', 'gritraw', 'gritlibrary'], calculators: ['gritsheets', 'gritaccounts', 'gritwriter'],
   generators: ['gritvector', 'gritaccounts', 'gritlayout'], developer: ['gritcode', 'gritwriter', 'gritchat'],
 };
@@ -54,20 +54,71 @@ const studio = (gid, name) => ({ href: `/products/grit-studio/${gid}/`, name });
 
 export const FREE_TOOLS = [
   // ---- Converters -----------------------------------------------------------
-  { slug: 'file-converter', cat: 'converters', icon: 'i-tools', name: 'File Converter', featured: true,
-    short: 'Drop a file on a format: images, PDF and audio.',
-    title: 'Free File Converter: Drop a File, Pick a Format | GRIT',
-    desc: 'Convert images, PDFs and audio for free: JPG, PNG, WebP, BMP, ICO, PDF and WAV. Drop your file on a format and download. Nothing is uploaded.',
-    h1: 'File converter',
-    lead: 'Drop a file onto the format you want and download the result. Images, PDFs and audio files, converted right on your device.',
-    steps: ['Drag your file onto a format segment, or tap the centre to choose a file.', 'Tap one of the formats that light up.', 'Press Download to save the converted file.'],
+  { slug: 'image-converter', cat: 'converters', icon: 'i-theme', name: 'Image Converter',
+    wheel: ['JPG', 'PNG', 'WEBP', 'GIF', 'BMP', 'TIFF', 'ICO', 'PDF'],
+    short: 'JPG, PNG, WebP, GIF, BMP, TIFF, ICO and PDF.',
+    title: 'Image Converter Free: JPG, PNG, WebP, GIF, TIFF & More | GRIT',
+    desc: 'Convert images free: JPG/JPEG, PNG, WebP, GIF, BMP, TIFF, ICO and PDF. Drop your picture on a format and download. Batch convert, no upload, no sign-up.',
+    h1: 'Image converter',
+    lead: 'Drop a picture onto the format you want: JPG, PNG, WebP, GIF, BMP, TIFF, ICO or PDF. Convert one image or a whole batch, right on your device.',
+    steps: ['Drag your images onto a format, or tap the centre to choose them.', 'Tap one of the formats that light up.', 'Press Download. Several images come as one ZIP.'],
     faq: [
-      ['Which conversions are supported?', 'Images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF, ICO) to JPG, PNG, WebP, PDF, ICO or BMP; PDF to JPG or PNG, one image per page; and audio (MP3, M4A, OGG, FLAC, WAV) to WAV.'],
-      ['Are my files uploaded?', 'No. The conversion runs in your browser on your device. Your file is never sent to GRIT or anyone else.'],
-      ['Can I convert to MP3 or video formats?', 'Not yet. MP3 and video conversion are coming. For now you can turn any audio file your browser can play into WAV.'],
-      ['What happens to transparency?', 'PNG, WebP and ICO keep it. JPG, BMP and PDFs made from JPG photos fill transparent areas with white.'],
+      ['Which image formats can I convert?', 'It opens JPG/JPEG, PNG, WebP, GIF, BMP, TIFF, ICO, SVG and AVIF, and converts to JPG, PNG, WebP, GIF, BMP, TIFF, ICO (favicon) or PDF.'],
+      ['Is JPEG the same as JPG?', 'Yes. JPG and JPEG are the same format with two spellings of the file extension, so both convert exactly the same way.'],
+      ['Can I convert many images at once?', 'Yes. Drop several images together and you get one ZIP with every converted file. There is no limit on how many.'],
+      ['What happens to transparency?', 'PNG, WebP, GIF, TIFF and ICO keep it. JPG and BMP cannot store transparency, so see-through areas become white.'],
+      ['Are my images uploaded?', 'No. The conversion runs in your browser on your device. Your pictures are never sent to GRIT or anyone else.'],
     ],
-    related: ['convert-image', 'pdf-to-jpg', 'jpg-to-pdf'], upgrade: studio('gritconvert', 'GritConvert') },
+    related: ['audio-converter', 'compress-image', 'resize-image'], upgrade: studio('gritconvert', 'GritConvert') },
+
+  { slug: 'audio-converter', cat: 'converters', icon: 'i-voice', name: 'Audio Converter',
+    wheel: ['MP3', 'WAV', 'M4A', 'OGG', 'FLAC', 'OPUS', 'AAC', 'AIFF'],
+    short: 'MP3, WAV, M4A, OGG, FLAC, OPUS, AAC and AIFF.',
+    title: 'Audio Converter Free: MP3, WAV, M4A, FLAC, OGG | GRIT',
+    desc: 'Convert audio free: MP3, WAV, M4A, OGG, FLAC, OPUS, AAC and AIFF, or pull the sound out of a video. Drop your file on a format. No upload, no sign-up.',
+    h1: 'Audio converter',
+    lead: 'Drop a sound file onto the format you want: MP3, WAV, M4A, OGG, FLAC, OPUS, AAC or AIFF. You can also drop a video to save just its audio.',
+    steps: ['Drag your audio or video file onto a format, or tap the centre to choose it.', 'Tap one of the formats that light up. The converter loads the first time (about 30 MB).', 'Press Download to save the converted file.'],
+    faq: [
+      ['Which audio formats are supported?', 'It converts to MP3, WAV, M4A (AAC), OGG, FLAC, OPUS, AAC and AIFF, and opens those plus WMA, AMR and WebM audio.'],
+      ['Can I convert a video to MP3?', 'Yes. Drop an MP4, MOV, MKV, WebM or AVI video on MP3 (or any audio format) and you get just the sound.'],
+      ['What quality is the MP3?', 'High-quality variable bitrate, around 190 kbps, which is hard to tell apart from the original for most listening.'],
+      ['Why does it take a moment the first time?', 'The converter (FFmpeg, built for the browser) is about 30 MB. It downloads once, then your browser keeps it for next time.'],
+      ['Are my files uploaded?', 'No. The conversion runs in your browser on your device. Your audio is never sent to GRIT or anyone else.'],
+    ],
+    related: ['video-converter', 'image-converter', 'document-converter'], upgrade: studio('gritaudio', 'GritAudio') },
+
+  { slug: 'video-converter', cat: 'converters', icon: 'i-film', name: 'Video Converter',
+    wheel: ['MP4', 'WEBM', 'MOV', 'MKV', 'AVI', 'GIF', 'MP3'],
+    short: 'MP4, WebM, MOV, MKV, AVI, GIF, or MP3 audio.',
+    title: 'Video Converter Free: MP4, MOV, WebM, MKV to GIF | GRIT',
+    desc: 'Convert video free: MP4, WebM, MOV, MKV and AVI, make a GIF, or extract MP3 audio. Drop your video on a format. Runs in your browser, no upload.',
+    h1: 'Video converter',
+    lead: 'Drop a video onto the format you want: MP4, WebM, MOV, MKV, AVI, an animated GIF, or MP3 to keep just the sound.',
+    steps: ['Drag your video onto a format, or tap the centre to choose it.', 'Tap one of the formats that light up. The converter loads the first time (about 30 MB).', 'Wait for the progress to finish, then press Download.'],
+    faq: [
+      ['How long does a video take to convert?', 'Changing only the container, for example MOV to MP4 from a phone, takes seconds. Converting the video itself runs on your device and can take a few minutes for long or high-resolution videos.'],
+      ['Can I turn a video into a GIF?', 'Yes. Drop it on GIF. The GIF is made 480 pixels wide at 12 frames per second to keep the file small; short clips work best.'],
+      ['Is there a file size limit?', 'There is no fixed limit, but the video has to fit in your browser\'s memory. Most computers handle files up to a few hundred MB; for very large files use a desktop app.'],
+      ['Are my videos uploaded?', 'No. The conversion runs in your browser on your device. Your videos are never sent to GRIT or anyone else.'],
+    ],
+    related: ['audio-converter', 'image-converter', 'compress-image'], upgrade: studio('gritencode', 'GritEncode') },
+
+  { slug: 'document-converter', cat: 'converters', icon: 'i-file', name: 'Document Converter',
+    wheel: ['DOCX', 'PDF', 'TXT', 'HTML', 'MD', 'RTF'],
+    short: 'Word, PDF, TXT, HTML, Markdown and RTF. Basic.',
+    title: 'Document Converter Free: Word, PDF, TXT, Markdown | GRIT',
+    desc: 'Convert documents free: Word (DOCX) to PDF, PDF to Word or text, Markdown, HTML and RTF. Basic conversion that keeps text and simple formatting. No upload.',
+    h1: 'Document converter',
+    lead: 'Drop a document onto the format you want: Word (DOCX), PDF, TXT, HTML, Markdown or RTF. A basic converter that keeps your text, headings, lists, links and simple tables.',
+    steps: ['Drag your document onto a format, or tap the centre to choose it.', 'Tap one of the formats that light up.', 'Press Download to save the converted document.'],
+    faq: [
+      ['How good is the conversion?', 'It is a basic converter. Text, headings, bold and italic, lists, links and simple tables carry over. Complex layouts, columns, text boxes and exact fonts may change. For exact layouts, use a desktop word processor.'],
+      ['Can I convert a PDF to Word?', 'Yes, for PDFs that contain real text. The text and paragraphs come across into an editable DOCX; the original page layout does not. Scanned PDFs are pictures of text and cannot be converted this way.'],
+      ['Can I convert Word to PDF?', 'Yes. Drop a DOCX on PDF. You get a clean, readable A4 PDF of the content, not a pixel-perfect copy of the Word layout.'],
+      ['Are my documents uploaded?', 'No. The conversion runs in your browser on your device. Your documents are never sent to GRIT or anyone else.'],
+    ],
+    related: ['merge-pdf', 'pdf-to-jpg', 'word-counter'], upgrade: studio('gritwriter', 'GritWriter') },
 
   // ---- PDF ------------------------------------------------------------------
   { slug: 'merge-pdf', cat: 'pdf', icon: 'i-file', name: 'Merge PDF',
@@ -125,7 +176,7 @@ export const FREE_TOOLS = [
       ['Can I convert just one page?', 'Yes. Every page has its own download button, or use Download all for a ZIP of every page.'],
       ['Are my files uploaded?', 'No. The pages are drawn by your browser on your device.'],
     ],
-    related: ['jpg-to-pdf', 'compress-pdf', 'convert-image'], upgrade: studio('gritpdf', 'GritPDF') },
+    related: ['jpg-to-pdf', 'compress-pdf', 'image-converter'], upgrade: studio('gritpdf', 'GritPDF') },
 
   { slug: 'jpg-to-pdf', cat: 'pdf', icon: 'i-file', name: 'Image to PDF',
     short: 'Combine JPG, PNG or WebP images into one PDF.',
@@ -154,7 +205,7 @@ export const FREE_TOOLS = [
       ['Which format should I choose?', 'WebP gives the smallest files and works on all modern websites. Choose JPG when you need it to open everywhere.'],
       ['Are my images uploaded?', 'No. They are compressed by your browser on your device.'],
     ],
-    related: ['resize-image', 'convert-image', 'compress-pdf'], upgrade: studio('gritphoto', 'GritPhoto') },
+    related: ['resize-image', 'image-converter', 'compress-pdf'], upgrade: studio('gritphoto', 'GritPhoto') },
 
   { slug: 'resize-image', cat: 'image', icon: 'i-theme', name: 'Resize Image',
     short: 'Change image dimensions in pixels or percent.',
@@ -168,21 +219,7 @@ export const FREE_TOOLS = [
       ['What sizes do the presets use?', 'Instagram post 1080×1080, Instagram story 1080×1920, YouTube thumbnail 1280×720, Facebook cover 820×312 and a 1920 px wide web image. Fixed-size presets crop to fill the frame from the centre.'],
       ['Are my images uploaded?', 'No. They are resized by your browser on your device.'],
     ],
-    related: ['compress-image', 'convert-image', 'jpg-to-pdf'], upgrade: studio('gritphoto', 'GritPhoto') },
-
-  { slug: 'convert-image', cat: 'converters', icon: 'i-theme', name: 'Convert Image',
-    short: 'Convert between JPG, PNG and WebP.',
-    title: 'Image Converter Free: JPG, PNG & WebP Online | GRIT',
-    desc: 'Convert images between JPG, PNG and WebP for free: PNG to JPG, WebP to PNG, JPG to WebP and more. Batch convert in your browser, no upload.',
-    h1: 'Convert images: JPG, PNG and WebP',
-    lead: 'Change the file format of your pictures. Convert one image or a whole batch to JPG, PNG or WebP.',
-    steps: ['Add images in JPG, PNG, WebP, GIF or BMP.', 'Choose JPG, PNG or WebP.', 'Download each file, or all of them as a ZIP.'],
-    faq: [
-      ['What happens to transparency when I convert to JPG?', 'JPG cannot store transparency, so see-through areas are filled with the background colour you choose (white by default).'],
-      ['Can I convert WebP to PNG or JPG?', 'Yes. Add the WebP files and choose PNG or JPG.'],
-      ['Are my images uploaded?', 'No. The conversion runs in your browser on your device.'],
-    ],
-    related: ['compress-image', 'resize-image', 'pdf-to-jpg'], upgrade: studio('gritconvert', 'GritConvert') },
+    related: ['compress-image', 'image-converter', 'jpg-to-pdf'], upgrade: studio('gritphoto', 'GritPhoto') },
 
   // ---- Calculators ----------------------------------------------------------
   { slug: 'profit-margin-calculator', cat: 'calculators', icon: 'i-grid', name: 'Profit Margin Calculator',
@@ -270,7 +307,7 @@ export const FREE_TOOLS = [
       ['What does the contrast check show?', 'It shows whether white or black text on each colour meets the WCAG AA contrast ratio of 4.5:1 for readable body text.'],
       ['Can I export the palette?', 'Yes. Copy it as HEX codes or CSS custom properties, or download a PNG swatch image.'],
     ],
-    related: ['qr-code-generator', 'convert-image', 'json-formatter'], upgrade: studio('gritvector', 'GritVector') },
+    related: ['qr-code-generator', 'image-converter', 'json-formatter'], upgrade: studio('gritvector', 'GritVector') },
 
   // ---- Text & developer -----------------------------------------------------
   { slug: 'json-formatter', cat: 'developer', icon: 'i-prompt', name: 'JSON Formatter',

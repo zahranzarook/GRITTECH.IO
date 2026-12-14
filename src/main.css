@@ -1666,3 +1666,12 @@ select.mt-input { appearance: none; background-image: linear-gradient(45deg, tra
 .ft-core__sub { fill: var(--mt-sub); font: 600 9px var(--mt-mono); letter-spacing: 0.06em; text-transform: uppercase; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 @keyframes ft-pulse { 50% { opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .ft-seg { transition: none; } .ft-seg:hover, .ft-seg.is-hover, .ft-seg:focus-visible { transform: none; } .ft-seg.is-busy { animation: none; } }
+.ft-peel { fill: none; stroke: rgb(var(--c-lime) / 0.18); stroke-width: 2; }
+.ft-seg__label--sm { font-size: 16px; }
+.ft-mini { width: 100%; max-width: 190px; aspect-ratio: 1; transition: transform var(--mt-slow, 400ms) var(--mt-ease); }
+.mt-tile:hover .ft-mini { transform: rotate(14deg); }
+.ft-mini__seg { fill: rgb(var(--c-lime) / 0.09); stroke: var(--mt-bg); stroke-width: 4; stroke-linejoin: round; transition: fill var(--mt-med); }
+.mt-tile:hover .ft-mini__seg:nth-child(odd) { fill: rgb(var(--c-lime) / 0.18); }
+.ft-mini__label { fill: var(--mt-ink); font: 700 11px var(--mt-display); letter-spacing: 0.03em; text-anchor: middle; dominant-baseline: middle; }
+.ft-mini__core { fill: var(--mt-bg-lo); stroke: rgb(var(--c-hl) / 0.1); stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: reduce) { .mt-tile:hover .ft-mini { transform: none; } }

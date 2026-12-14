@@ -71,6 +71,25 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       </div>
       <p class="text-[11px] text-softWhite/40">${TM}</p>
     </section>`;
+  // A small, static tangerine for the converter cards (the live one is in src/free-tools/tangerine.js).
+  const miniWheel = labels => {
+    const N = labels.length, STEP = (Math.PI * 2) / N, START = -Math.PI / 2 - STEP / 2, R = 92, r = 34;
+    const pt = (rad, a) => `${(rad * Math.cos(a)).toFixed(1)} ${(rad * Math.sin(a)).toFixed(1)}`;
+    return `<svg viewBox="-100 -100 200 200" class="ft-mini" aria-hidden="true"><circle r="96" class="ft-peel" />${labels.map((l, i) => {
+      const a0 = START + i * STEP, a1 = a0 + STEP, am = a0 + STEP / 2;
+      return `<path class="ft-mini__seg" d="M ${pt(r, a0)} L ${pt(R, a0)} A ${R} ${R} 0 0 1 ${pt(R, a1)} L ${pt(r, a1)} A ${r} ${r} 0 0 0 ${pt(r, a0)} Z" /><text class="ft-mini__label" x="${(64 * Math.cos(am)).toFixed(1)}" y="${(64 * Math.sin(am)).toFixed(1)}">${esc(l)}</text>`;
+    }).join('')}<circle r="${r - 5}" class="ft-mini__core" /></svg>`;
+  };
+  const tangerineCard = t => `
+        <article class="mt-tile mt-plate mt-lift p-5 flex flex-col gap-4 items-center text-center" data-ft-card data-cat="${t.cat}" data-q="${esc(`${t.name} ${t.short} ${t.wheel.join(' ')} convert converter ${t.title}`.toLowerCase())}">
+          ${miniWheel(t.wheel)}
+          <div class="space-y-1">
+            <h3 class="font-display font-bold text-lg text-softWhite"><a href="${toolHref(t.slug)}" class="mt-tile__link">${esc(t.name)}</a></h3>
+            <p class="text-sm text-softWhite/65">${esc(t.short)}</p>
+          </div>
+          <span class="mt-btn mt-btn--sm mt-auto">Open converter →</span>
+        </article>`;
+  const cardsFor = list => list.map(t => (t.wheel ? tangerineCard(t) : card(t))).join('');
   const card = t => `
         <article class="mt-tile mt-plate mt-lift p-5 flex flex-col gap-3" data-ft-card data-cat="${t.cat}" data-q="${esc(`${t.name} ${t.short} ${catOf(t.cat).name} ${t.title}`.toLowerCase())}">
           <div class="flex items-center gap-3">
@@ -104,18 +123,6 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       <p id="ft-empty" class="hidden text-softWhite/70">No tool matches that search yet. <a href="/#contact" class="text-industrialLime hover:underline">Tell us what you need →</a></p>
     </section>
 
-    ${FREE_TOOLS.filter(t => t.featured).map(t => `
-    <section class="pb-12" data-ft-section="${t.cat}">
-      <a href="${toolHref(t.slug)}" class="mt-plate mt-lift p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6 group" data-ft-card data-cat="${t.cat}" data-q="${esc(`${t.name} ${t.short} ${t.desc} convert converter`.toLowerCase())}">
-        <span class="mt-key mt-key--lg shrink-0 text-industrialLime">${ico(t.icon)}</span>
-        <span class="space-y-1.5 flex-1">
-          <span class="mt-label text-industrialLime block">Featured</span>
-          <span class="block font-display font-bold text-2xl sm:text-3xl text-softWhite">${esc(t.name)}: drop a file on a format.</span>
-          <span class="block text-softWhite/70">${esc(t.lead)}</span>
-        </span>
-        <span class="mt-btn mt-btn--primary shrink-0">Open ${esc(t.name)} →</span>
-      </a>
-    </section>`).join('')}
     ${CATEGORIES.map(c => `
     <section class="pb-12" data-ft-section="${c.key}">
       <div class="flex items-end justify-between gap-4 mb-4">
@@ -125,7 +132,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         </div>
         <a href="${catHref(c.key)}" class="mt-label hover:text-softWhite shrink-0">All ${esc(c.name.toLowerCase())} →</a>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${FREE_TOOLS.filter(t => t.cat === c.key).map(card).join('')}
+      <div class="grid grid-cols-1 sm:grid-cols-2 ${c.key === 'converters' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4">${cardsFor(FREE_TOOLS.filter(t => t.cat === c.key))}
       </div>
     </section>`).join('')}
 
@@ -160,7 +167,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       <p class="text-lg sm:text-xl text-softWhite/75">${esc(c.line)} Everything runs in your browser, with no sign-up and no uploads.</p>
     </header>
     <div class="pt-8">${promise()}</div>
-    <section class="py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${tools.map(card).join('')}
+    <section class="py-10 grid grid-cols-1 sm:grid-cols-2 ${c.key === 'converters' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4">${cardsFor(tools)}
     </section>
     <section class="pt-12 space-y-4">
       <h2 class="mt-h2 text-2xl text-softWhite">More free tools</h2>
