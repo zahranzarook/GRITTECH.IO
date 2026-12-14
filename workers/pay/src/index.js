@@ -655,7 +655,7 @@ async function downloadLink(req, env) {
     : ent.plans[PASS]?.kind === 'monthly' && inPass(p) ? 'Your Founder\'s Pass has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.'
     : p.kind === 'monthly' && ent.plans[productId] ? `Your ${p.title} access has ended. Renew for 30 days to download again. Files you already downloaded stay licensed.`
     : 'You don\'t own this product yet.', 403);
-  // Grit Studio, all 45 apps: each app downloads on its own, so send the list of apps.
+  // Grit Studio, all the apps: each app downloads on its own, so send the list of apps.
   if (p.id === STUDIO_BUNDLE.id) {
     const all = await catalog(env);
     return json(req, { apps: Object.values(all).filter(x => x.cat === 'studio' && x.id !== STUDIO_BUNDLE.id && !x.removed)

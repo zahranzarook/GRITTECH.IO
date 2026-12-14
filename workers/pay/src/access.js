@@ -53,7 +53,7 @@ export async function catalog(env) {
       unpublished, hidden: unpublished || comingSoon, comingSoon, pass: price > 0 && (o.pass ?? p.pass ?? true), allowance: allowanceOf(p.cat),
       version: o.version || p.version || '1.0', files: o.files || [], added: p.added || '' };
   }
-  // Grit Studio, all 45 apps: its download is every app's own files, so it goes on sale once every app has its
+  // Grit Studio, all the apps: its download is every app's own files, so it goes on sale once every app has its
   // installers uploaded (or when switched on in Admin with catalog/{id}.live).
   const bundle = map[STUDIO_BUNDLE.id];
   if (bundle) {
@@ -123,7 +123,7 @@ export async function entitlements(env, uid, now = Date.now()) {
   };
 }
 
-// Owning Grit Studio (all 45 apps) owns every app in it.
+// Owning Grit Studio (all the apps) owns every app in it.
 export const ownsViaStudio = (item, ent) => item.cat === 'studio' && item.id !== STUDIO_BUNDLE.id && ent.owned.has(STUDIO_BUNDLE.id);
 
 // The price this member pays for one catalogue item, 'owned' when it's theirs, or 'included' when an

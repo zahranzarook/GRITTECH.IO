@@ -1,4 +1,4 @@
-// Grit Studio: 45 desktop apps, sold one by one or all together. Pay once, keep them forever.
+// Grit Studio: 44 desktop apps, sold one by one or all together. Pay once, keep them forever.
 // Shared by the site build (scripts/studio-page.mjs), the browser (cart, prices) and the payments server
 // (via src/data.js -> PRODUCTS), so a price set here is the price the server charges.
 //
@@ -144,9 +144,6 @@ const APPS = [
   ['gritchem', 'GritChem', 'ai', 'Chemical structure drawing', 'ChemDraw',
     'Draw structures and reactions, work out the stoichiometry, see molecules in 3D and keep a lab notebook.',
     ['Reactions and stoichiometry', '3D with conformer search', 'Structure databases', 'Lab notebook']],
-  ['gritstudio', 'Grit Studio', 'hub', 'Installs and opens every Grit app', 'the Adobe Creative Cloud app',
-    'Home for the whole set: install the apps you own, see their versions and open any of them in a click.',
-    ['Install and open your apps', 'Versions at a glance', 'Fonts without an account', 'Stock media and templates']],
   ['gritdock', 'GritDock', 'hub', 'One dock icon for every Grit app', 'uBar',
     'One dock icon for the whole set, with a switcher, a stack of what is open and widgets you arrange.',
     ['Switcher in one keystroke', 'A Stack of what is open', 'Widgets you arrange', 'See what is running']],
@@ -166,9 +163,9 @@ const common = { cat: 'studio', placeholder: true, pass: false, added: '2026-12-
   compatibility: 'macOS, Windows and Linux' };
 
 export const STUDIO_PRODUCTS = [
-  { ...common, id: STUDIO_BUNDLE.id, title: 'Grit Studio: all 45 apps', price: STUDIO_BUNDLE.price, wasPrice: +(STUDIO_APPS.length * STUDIO_PRICE).toFixed(2),
+  { ...common, id: STUDIO_BUNDLE.id, title: `Grit Studio: all ${STUDIO_APPS.length} apps`, price: STUDIO_BUNDLE.price, wasPrice: +(STUDIO_APPS.length * STUDIO_PRICE).toFixed(2),
     badge: 'Best value', pop: 100, media: ['/media/products/grit-studio/studio-all.webp'],
-    seo: 'Grit Studio: 45 Pro Desktop Apps, One Payment, Yours Forever',
+    seo: `Grit Studio: ${STUDIO_APPS.length} Pro Desktop Apps, One Payment, Yours Forever`,
     summary: `All ${STUDIO_APPS.length} Grit Studio apps for one payment. Photo, video, 3D, office and AI. Yours forever.`,
     about: `Every Grit Studio app in one download: ${STUDIO_APPS.map(a => a.name).join(', ')}. One payment, no subscription, and every app is yours to keep.`,
     tags: ['All apps', 'Best value'], features: [`All ${STUDIO_APPS.length} desktop apps`, 'One payment, no subscription', 'Yours to keep forever', 'Full source code included', `Save ${savePct}% on buying one by one`] },
