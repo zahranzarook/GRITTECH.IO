@@ -4,8 +4,7 @@
 // (src/free-tools/tools/<slug>.js) is loaded only on that tool's page.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, toolHref, catHref } from '../src/free-tools/registry.js';
-import { STUDIO_PRICE } from '../src/grit-studio.js';
+import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref } from '../src/free-tools/registry.js';
 
 export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
   const write = (dir, html) => { mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/index.html`, html); };
@@ -24,6 +23,29 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       <span class="mt-key !w-9 shrink-0 text-industrialLime">${ico('i-lock')}</span>
       <p class="text-sm text-softWhite/75"><b class="font-semibold text-softWhite">Private by design.</b> Runs in your browser. Your files and text are not uploaded to GRIT or anyone else.</p>
     </div>`;
+  // The promise, shown on the directory, category and tool pages.
+  const PROMISE = [
+    ['i-check', '100% free', 'Every feature, every time. Nothing locked.'],
+    ['i-user', 'No sign-up', 'No account, no email, no login. Just open and use.'],
+    ['i-grid', 'No limits', 'No daily caps, no file counts, no watermarks.'],
+    ['i-lock', 'Nothing uploaded', 'Runs in your browser. Your files stay on your device.'],
+  ];
+  const promise = (compact = false) => compact ? `
+      <ul class="flex flex-wrap gap-2" aria-label="Free to use">
+        ${PROMISE.map(([i, t]) => `<li class="mt-pill !py-1 !px-3 !text-[10px]">${ico(i, 'ico text-industrialLime')}${esc(t)}</li>`).join('\n        ')}
+      </ul>` : `
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Free to use">
+      ${PROMISE.map(([i, t, d]) => `<li class="mt-row !items-start gap-3"><span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(i)}</span><span><b class="block font-display font-bold text-softWhite">${esc(t)}</b><span class="text-sm text-softWhite/65">${esc(d)}</span></span></li>`).join('\n      ')}
+    </ul>`;
+  const nextStrip = key => {
+    const n = NEXT_STEPS[key];
+    return `
+    <aside class="mt-row mt-lift !py-3.5 mt-14 flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4" aria-label="More from GRIT">
+      <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(n.icon)}</span>
+      <p class="text-sm text-softWhite/75 flex-1"><span class="mt-label text-industrialLime mr-2">${esc(n.label)}</span>${esc(n.text)}</p>
+      <a href="${n.href}" class="mt-btn mt-btn--sm shrink-0">${esc(n.cta)} →</a>
+    </aside>`;
+  };
   const card = t => `
         <article class="mt-tile mt-plate mt-lift p-5 flex flex-col gap-3" data-ft-card data-cat="${t.cat}" data-q="${esc(`${t.name} ${t.short} ${catOf(t.cat).name} ${t.title}`.toLowerCase())}">
           <div class="flex items-center gap-3">
@@ -41,9 +63,10 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
   const directory = `${crumb([['Free tools', '/free-tools/']])}
     <header class="pb-10 border-b border-softWhite/10 space-y-5 max-w-3xl">
       <span class="mt-label text-industrialLime block">Free online tools</span>
-      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Free tools that run in your browser.</h1>
-      <p class="text-lg sm:text-xl text-softWhite/75">PDF tools, image tools, calculators and generators. No sign-up, no watermark, no limits, and your files never leave your device.</p>
+      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Free tools.<br class="hidden sm:block" /> No catch.</h1>
+      <p class="text-lg sm:text-xl text-softWhite/75">Convert files, fix PDFs, resize images and run the numbers. Every tool is completely free, with no account, no limits and no watermark. They run right in your browser, so your files never leave your device.</p>
     </header>
+    <div class="pt-8">${promise()}</div>
 
     <section class="py-8 space-y-4" aria-label="Find a tool">
       <label class="block max-w-xl"><span class="sr-only">Search tools</span>
@@ -84,14 +107,14 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
     <section class="pt-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="mt-plate p-8 space-y-3">
         <span class="mt-label text-industrialLime block">Why free?</span>
-        <h2 class="font-display font-bold text-2xl text-softWhite">Useful tools shouldn't need an account.</h2>
-        <p class="text-softWhite/75">These tools do one job well and run on your own device, so there is nothing to sign up for and nothing to upload. When you need more power, our desktop apps are a one-time purchase.</p>
+        <h2 class="font-display font-bold text-2xl text-softWhite">Useful tools shouldn't come with strings.</h2>
+        <p class="text-softWhite/75">No trial that runs out, no "sign up to download", no watermark on your work. The tools run on your own device, so they cost us almost nothing to offer, and you never have to hand over your files. Bookmark the page and come back whenever you need it.</p>
       </div>
       <div class="mt-plate p-8 space-y-3">
-        <span class="mt-label text-industrialLime block">Grit Studio</span>
-        <h2 class="font-display font-bold text-2xl text-softWhite">Need the full desktop app?</h2>
-        <p class="text-softWhite/75">44 pro apps for photo, PDF, video, 3D and office work. From $${STUDIO_PRICE}, pay once and keep it. No subscription.</p>
-        <a href="/products/grit-studio/" class="mt-btn self-start">Explore Grit Studio →</a>
+        <span class="mt-label text-industrialLime block">Built by GRIT</span>
+        <h2 class="font-display font-bold text-2xl text-softWhite">Need something built for your business?</h2>
+        <p class="text-softWhite/75">The team behind these tools builds websites, apps and AI automation for businesses. Tell us what you need and get a clear plan in writing.</p>
+        <a href="/?start=web" class="mt-btn self-start">Start a project →</a>
       </div>
     </section>`;
   write('free-tools', page({
@@ -109,16 +132,16 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Free ${esc(c.name.toLowerCase())}</h1>
       <p class="text-lg sm:text-xl text-softWhite/75">${esc(c.line)} Everything runs in your browser, with no sign-up and no uploads.</p>
     </header>
+    <div class="pt-8">${promise()}</div>
     <section class="py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${tools.map(card).join('')}
     </section>
-    ${privacy}
     <section class="pt-12 space-y-4">
       <h2 class="mt-h2 text-2xl text-softWhite">More free tools</h2>
       <div class="flex flex-wrap gap-2">
         ${CATEGORIES.filter(x => x.key !== c.key).map(x => `<a href="${catHref(x.key)}" class="mt-tag hover:text-softWhite">${esc(x.name)}</a>`).join('\n        ')}
         <a href="/free-tools/" class="mt-tag mt-tag--accent">All free tools</a>
       </div>
-    </section>`;
+    </section>${nextStrip(CATEGORY_NEXT[c.key])}`;
     write(`free-tools/${c.key}`, page({
       title: c.title, desc: c.desc, route: 'tools', body,
       head: head(catHref(c.key), [listLd(catHref(c.key), c.name, tools), breadcrumbLd([['Free tools', '/free-tools/'], [c.name, catHref(c.key)]])]),
@@ -132,7 +155,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
     const related = t.related.map(s => FREE_TOOLS.find(x => x.slug === s)).filter(Boolean);
     const body = `${crumb([['Free tools', '/free-tools/'], [c.name, catHref(c.key)], [t.name, path]])}
     <header class="pb-8 space-y-4 max-w-3xl">
-      <div class="flex flex-wrap gap-2"><span class="mt-pill mt-pill--accent !py-1 !px-3 !text-[10px]">Free</span><span class="mt-pill !py-1 !px-3 !text-[10px]">Runs in your browser</span><span class="mt-pill !py-1 !px-3 !text-[10px]">No sign-up</span></div>
+      ${promise(true)}
       <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(t.h1)}</h1>
       <p class="text-lg text-softWhite/75">${esc(t.lead)}</p>
     </header>
@@ -161,7 +184,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         <div class="space-y-1.5">
           <span class="mt-label text-industrialLime block">Need more?</span>
           <h2 class="font-display font-bold text-xl sm:text-2xl text-softWhite">Do it all on your desktop with ${esc(t.upgrade.name)}.</h2>
-          <p class="text-sm text-softWhite/70">Part of Grit Studio. $${STUDIO_PRICE} once, yours to keep. No subscription.</p>
+          <p class="text-sm text-softWhite/70">Part of Grit Studio: pro desktop apps you buy once and keep. No subscription.</p>
         </div>
         <a href="${t.upgrade.href}" class="mt-btn shrink-0">See ${esc(t.upgrade.name)} →</a>
       </div>
@@ -172,7 +195,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         ${related.map(r => `<a href="${toolHref(r.slug)}" class="mt-row mt-lift"><span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(r.icon)}</span><span class="font-display font-bold text-softWhite">${esc(r.name)}</span><span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span></a>`).join('\n        ')}
       </div>
       <a href="/free-tools/" class="inline-flex items-center gap-2 pt-2 font-mono text-[11px] uppercase tracking-wider text-industrialSage hover:text-industrialLime">All free tools <span aria-hidden="true">→</span></a>
-    </section>`;
+    </section>${nextStrip(t.next || CATEGORY_NEXT[t.cat])}`;
     write(`free-tools/${t.slug}`, page({
       title: t.title, desc: t.desc, route: 'tools', body,
       extra: `  <script type="module" src="/src/free-tools/tools/${t.slug}.js"></script>`,

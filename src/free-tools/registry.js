@@ -8,7 +8,7 @@
 // `upgrade` points at the Grit Studio desktop app that does the same job in more depth (optional).
 
 export const FREE_TOOLS_TITLE = 'Free Online Tools: PDF, Image, Calculators & More | GRIT';
-export const FREE_TOOLS_DESC = 'Free online tools that run in your browser: merge and compress PDFs, resize and convert images, QR codes, invoices and calculators. No sign-up, no uploads.';
+export const FREE_TOOLS_DESC = '100% free online tools: merge and compress PDFs, convert and resize images, QR codes, invoices and calculators. No sign-up, no limits, no watermark, no uploads.';
 
 export const CATEGORIES = [
   { key: 'converters', name: 'File converters', icon: 'i-tools', line: 'Drop a file, pick a format, download.',
@@ -30,6 +30,18 @@ export const CATEGORIES = [
     title: 'Free Text & Developer Tools: JSON Formatter, Word Counter | GRIT',
     desc: 'Free text and developer tools that run in your browser: format and validate JSON, count words and characters. Nothing you paste is sent anywhere.' },
 ];
+
+// Next steps: the quiet strip at the bottom of each tool page that points to the rest of GRIT. No prices here:
+// these pages are for trust and traffic. Each category has a default; a tool can set its own `next`.
+export const NEXT_STEPS = {
+  build: { icon: 'i-web', label: 'GRIT Software', text: 'Want a website or app built for your business? Tell us your idea and get a clear plan in writing.', cta: 'Start a project', href: '/?start=web' },
+  automate: { icon: 'i-auto', label: 'GRIT Intelligence', text: 'Doing this by hand every week? We build AI agents and automations that do it for you.', cta: 'See AI & automation', href: '/services/ai-automation/' },
+  skills: { icon: 'i-prompt', label: 'GRIT Market', text: 'Get more out of ChatGPT, Claude and Gemini with ready-made AI skills for your industry.', cta: 'Explore AI skills', href: '/market/ai-skills/' },
+  themes: { icon: 'i-theme', label: 'GRIT Market', text: 'Launching a website? Start from a polished theme you can make your own.', cta: 'Browse website themes', href: '/market/website-themes/' },
+  ui: { icon: 'i-shape', label: 'GRIT Market', text: 'Designing an app or site? Save hours with ready-made UI elements, icons and design systems.', cta: 'Explore UI elements', href: '/market/ui-elements/' },
+  learn: { icon: 'i-learn', label: 'GRIT Academy', text: 'Learn to build with AI, step by step. Short, hands-on programs, free to start.', cta: 'Start learning free', href: '/learn/' },
+};
+export const CATEGORY_NEXT = { converters: 'ui', pdf: 'automate', image: 'themes', calculators: 'build', generators: 'skills', developer: 'learn' };
 
 const studio = (gid, name) => ({ href: `/products/grit-studio/${gid}/`, name });
 
@@ -194,7 +206,7 @@ export const FREE_TOOLS = [
     ],
     related: ['profit-margin-calculator', 'loan-calculator', 'word-counter'] },
 
-  { slug: 'loan-calculator', cat: 'calculators', icon: 'i-grid', name: 'Loan & EMI Calculator',
+  { slug: 'loan-calculator', cat: 'calculators', next: 'automate', icon: 'i-grid', name: 'Loan & EMI Calculator',
     short: 'Monthly payment, total interest and schedule.',
     title: 'Loan & EMI Calculator: Monthly Payment & Interest | GRIT',
     desc: 'Free loan and EMI calculator. Find your monthly payment, total interest and total cost, with a full repayment schedule. Works for car, home and personal loans.',
@@ -209,7 +221,7 @@ export const FREE_TOOLS = [
     related: ['percentage-calculator', 'profit-margin-calculator', 'invoice-generator'] },
 
   // ---- Generators -----------------------------------------------------------
-  { slug: 'qr-code-generator', cat: 'generators', icon: 'i-shape', name: 'QR Code Generator',
+  { slug: 'qr-code-generator', cat: 'generators', next: 'build', icon: 'i-shape', name: 'QR Code Generator',
     short: 'QR codes for links, Wi-Fi, text, email and phone.',
     title: 'QR Code Generator Free: No Sign-Up, No Expiry | GRIT',
     desc: 'Make free QR codes for websites, Wi-Fi, text, email and phone numbers. Choose colours, download PNG or SVG. Static codes that never expire.',
@@ -224,7 +236,7 @@ export const FREE_TOOLS = [
     ],
     related: ['color-palette-generator', 'invoice-generator', 'resize-image'] },
 
-  { slug: 'invoice-generator', cat: 'generators', icon: 'i-shape', name: 'Invoice Generator',
+  { slug: 'invoice-generator', cat: 'generators', next: 'automate', icon: 'i-shape', name: 'Invoice Generator',
     short: 'Make a clean PDF invoice in a couple of minutes.',
     title: 'Free Invoice Generator: Make a PDF Invoice Online | GRIT',
     desc: 'Create a professional invoice and download it as a PDF for free. Add your logo, line items, tax and discount. No sign-up, no watermark, saved only on your device.',
@@ -239,7 +251,7 @@ export const FREE_TOOLS = [
     ],
     related: ['profit-margin-calculator', 'qr-code-generator', 'merge-pdf'], upgrade: studio('gritaccounts', 'GritAccounts') },
 
-  { slug: 'color-palette-generator', cat: 'generators', icon: 'i-shape', name: 'Colour Palette Generator',
+  { slug: 'color-palette-generator', cat: 'generators', next: 'ui', icon: 'i-shape', name: 'Colour Palette Generator',
     short: 'Harmonious palettes with HEX, RGB and contrast checks.',
     title: 'Color Palette Generator: Harmonious Schemes Free | GRIT',
     desc: 'Generate colour palettes from a base colour: complementary, analogous, triadic and more. Lock colours, check contrast and copy HEX, RGB or CSS.',
@@ -268,7 +280,7 @@ export const FREE_TOOLS = [
     ],
     related: ['word-counter', 'color-palette-generator', 'qr-code-generator'], upgrade: studio('gritcode', 'GritCode') },
 
-  { slug: 'word-counter', cat: 'developer', icon: 'i-prompt', name: 'Word Counter',
+  { slug: 'word-counter', cat: 'developer', next: 'skills', icon: 'i-prompt', name: 'Word Counter',
     short: 'Words, characters, sentences and reading time.',
     title: 'Word Counter: Words, Characters & Reading Time | GRIT',
     desc: 'Free word and character counter. Count words, characters with and without spaces, sentences and paragraphs, and see reading time and social post limits.',
