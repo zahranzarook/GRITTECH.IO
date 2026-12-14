@@ -85,7 +85,7 @@ const DENTAL_PAGE = `<html><head><title>Emergency Dentist - Northfield Dental - 
 <h1>Need a dentist today?</h1><p>If you are in pain, call us before 10am and we will do our best to see you the same day. Emergency slots are held every weekday morning.</p>
 <h2>What counts as a dental emergency?</h2><p>Severe toothache, a broken or knocked-out tooth, swelling in your face or gums, or a lost filling or crown that hurts.</p>
 <h2>What happens at your appointment</h2><p>We find the cause, ease the pain and talk you through the options and costs before any treatment.</p>
-<h2>Out of hours</h2><p>Outside opening hours, our answerphone gives you the number for the local urgent dental service.</p><p>Call 01234 000000 or book online.</p></body></html>`;
+<h2>Out of hours</h2><p>Outside opening hours, our answerphone gives you the number for the local urgent dental service.</p><p>Call us or book online.</p></body></html>`;
 const SEO_ROWS = [
   { URL: 'https://northfield-dental.example.com/emergency-dentist', 'Target keyword': 'emergency dentist', Brand: 'Northfield Dental', Status: 'New', 'Current title': '', 'Current description': '', H1: '', 'Recommended title': '', 'Recommended description': '', 'Title options': '', 'Description options': '', Notes: '' },
   { URL: 'https://northfield-dental.example.com/implants', 'Target keyword': 'dental implants', Brand: 'Northfield Dental', Status: 'Done', 'Current title': 'Dental Implants | Northfield Dental', 'Current description': '…', H1: 'Dental implants', 'Recommended title': '…', 'Recommended description': '…', 'Title options': '', 'Description options': '', Notes: '' },
