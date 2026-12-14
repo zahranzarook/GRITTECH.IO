@@ -7,6 +7,7 @@ import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { buildSectionPages } from './section-pages.mjs';
 import { SERVICE_FAQS } from '../src/service-faqs.js';
+import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
@@ -399,9 +400,27 @@ function related(p) {
   const score = q => (q.cat === p.cat ? 2 : 0) + (q.tags || []).filter(t => (p.tags || []).includes(t)).length;
   return PRODUCTS.filter(q => q.id !== p.id && q.cat !== 'studio').sort((a, b) => score(b) - score(a)).slice(0, 3);
 }
+// Search copy per product (src/product-seo.js): {price} becomes the price, wrapped so live prices update it too.
+const words = s => s.trim().split(/\s+/).length;
+function productSeo(p) {
+  const s = PRODUCT_SEO[p.id];
+  const fail = why => { throw new Error(`build-pages: src/product-seo.js "${p.id}": ${why}`); };
+  if (!s) fail('missing: every Market product needs search copy');
+  const plain = t => t.replaceAll('{price}', priceText(p));
+  const out = { ...s, desc: plain(s.desc), answerText: plain(s.answer),
+    answerHtml: esc(s.answer).replaceAll('{price}', `<span data-price-of="${p.id}">${priceText(p)}</span>`) };
+  if (s.title.length > 60) fail(`title is ${s.title.length} characters; keep it to 60`);
+  if (out.desc.length > 155) fail(`desc is ${out.desc.length} characters; keep it to 155`);
+  const n = words(out.answerText);
+  if (n < 40 || n > 60) fail(`answer is ${n} words; keep it 40–60`);
+  return out;
+}
 for (const p of PRODUCTS) {
   if (p.cat === 'studio') continue; // Grit Studio apps have their own pages (built below)
   const c = catBy(p.cat);
+  const seo = productSeo(p);
+  // Product questions first, then licence and support (monthly products explain 30-day access instead).
+  const qa = [...seo.faq, ...(p.monthly ? MONTHLY_FAQ.slice(0, 2) : [FAQ[0]]), FAQ[2]];
   const badge = p.badge || (p.price === 0 ? 'Free' : '');
   // AI Skills collections: offer the complete collection instead of the Founder's Pass (which moves to the bottom).
   const isAiSkillSet = p.id !== SKILL_BUNDLE.id && p.id.startsWith('ai-skills-');
@@ -439,8 +458,8 @@ for (const p of PRODUCTS) {
           <span class="mt-pill">${ico(c.icon, 'ico text-industrialLime')}${esc(c.name)}</span>
           ${badge ? `<span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>${esc(badge)}</span>` : ''}
         </div>
-        <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(p.title)}</h1>
-        <p class="text-lg text-softWhite/75">${esc(p.summary)}</p>
+        <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${seo.brand ? `${esc(seo.brand)}: <span class="text-softWhite/70">${esc(seo.phrase)}</span>` : esc(seo.phrase)}</h1>
+        <p class="text-lg text-softWhite/80 leading-relaxed">${seo.answerHtml}</p>
         <div class="flex items-baseline gap-3">
           <span data-price-of="${p.id}" class="font-display font-bold text-4xl ${p.price === 0 ? 'text-industrialLime' : 'text-softWhite'}">${priceText(p)}</span>
           <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage" data-price-note="${p.id}">${p.price === 0 ? 'with a free account' : p.monthly ? 'per 30 days · USD' : 'one-time · USD'}</span>
@@ -478,7 +497,7 @@ for (const p of PRODUCTS) {
       </div>
     </section>
 ${includes}
-${p.monthly ? faqFor(MONTHLY_FAQ) : faq}
+${faqFor(qa)}
 
     <section class="pt-10">
       <span class="mt-label block mb-4">You might also like</span>
@@ -493,15 +512,16 @@ ${p.monthly ? faqFor(MONTHLY_FAQ) : faq}
     </section>${isAiSkillSet ? `
     <div class="pt-10">${passStrip({ ico })}</div>` : ''}`;
   const url = SITE + productHref(p);
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.about || p.summary, url,
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
     ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}),
     offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url } };
-  const og = [['og:type', 'product'], ['og:title', p.seo || p.title], ['og:description', p.summary], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const og = [['og:type', 'product'], ['og:title', seo.title], ['og:description', seo.desc], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n');
   mkdirSync(`market/${c.slug}/${p.id}`, { recursive: true });
-  writeFileSync(`market/${c.slug}/${p.id}/index.html`, page({ title: `${p.seo || p.title} — GRIT Market`, desc: p.about || p.summary, route: 'market', body,
-    head: `  <link rel="canonical" href="${url}" />\n${og}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+  writeFileSync(`market/${c.slug}/${p.id}/index.html`, page({ title: seo.title, desc: seo.desc, route: 'market', body,
+    head: `  <link rel="canonical" href="${url}" />\n${og}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }
 
 
