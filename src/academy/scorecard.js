@@ -4,15 +4,15 @@
 //   image is their card. Facebook, LinkedIn and X only accept links, so this is how the card appears there.
 import { payApi } from '../pay.js';
 
-const SITE = 'https://www.grittech.io/learn/';
+const SITE = 'https://grittech.io/learn/';
 const C = { lime: '#9BC45A', ink: '#EEF1EA', sub: '#A9B3A6' };
 
 export function caption(c) {
   const tags = (c.hashtags || ['#LearningAI', '#GritTechIO']).join(' ');
   const invite = c.kind === 'paid'
-    ? 'Worth every minute. Take it yourself at www.grittech.io.'
+    ? 'Worth every minute. Take it yourself at grittech.io.'
     : 'You can try it for FREE too!';
-  return `I had fun learning and completing the "${c.title}" ${c.noun || 'program'} from www.grittech.io. ${invite}\n\n${tags}`;
+  return `I had fun learning and completing the "${c.title}" ${c.noun || 'program'} from grittech.io. ${invite}\n\n${tags}`;
 }
 
 const pathOf = id => [...document.querySelectorAll(`symbol#${id} path`)].map(p => p.getAttribute('d')).join(' ');
@@ -150,7 +150,7 @@ export function shareCard(canvas, { course: c, stats, xp, badges, name, onReady,
     }
     if (net === 'whatsapp') {
       // WhatsApp takes the full message: caption plus the learner's link, which previews as their card.
-      const msg = text.replace(/www\.grittech\.io/, 'www.grittech.io') + (st.shareUrl ? `\n\n${link}` : `\n\n${SITE}`);
+      const msg = text + (st.shareUrl ? `\n\n${link}` : `\n\n${SITE}`);
       const w = window.open(`https://wa.me/?text=${enc(msg)}`, '_blank');
       if (w) try { w.opener = null; } catch { /* */ } else toast('Allow pop-ups for grittech.io to open WhatsApp.');
       return;
