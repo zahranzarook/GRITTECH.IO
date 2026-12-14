@@ -20,6 +20,8 @@ const ROOT_FILES = [['openai-business-profile-b8375dd3735b2edf4a4906503151f9d941
 
 export default defineConfig({
   build: { target: 'es2022', rollupOptions: { input: findPages('.') } },
+  // @ffmpeg/ffmpeg starts its web worker from a file next to it; pre-bundling would move it and break `npm run dev`.
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
   plugins: [{
     name: 'copy-root-files',
     closeBundle() { for (const [from, to] of ROOT_FILES) copyFileSync(from, join('dist', to)); },

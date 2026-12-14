@@ -10,6 +10,7 @@ import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
+import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -961,5 +962,7 @@ const academyCount = await buildAcademyPages({ page, esc, ico, SITE, breadcrumbL
 console.log(`build-pages: ${academyCount} Academy program pages under /learn/.`);
 const journalCount = await buildJournalPages({ page, esc, ico, SITE, breadcrumbLd });
 console.log(`build-pages: ${journalCount} Journal posts under /journal/.`);
+const freeToolCount = buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd });
+console.log(`build-pages: ${freeToolCount} free tools under /free-tools/.`);
 
 console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, services/about/work hubs, homepage tiles refreshed.`);

@@ -418,13 +418,25 @@
           <!-- /@tiles:tools -->
         </div>
 
-        <div class="mt-row justify-between flex-col sm:flex-row items-start sm:items-center mt-4 !py-2.5">
-          <div class="flex items-center gap-3">
-            <span class="mt-key !w-9 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span>
-            <p class="text-sm text-softWhite/75"><b class="font-semibold text-softWhite">Free online tools</b> · Calculators, PDF converters and more, in your browser.</p>
+        <!-- Free online tools: links to the /free-tools/ directory (scripts/free-tools-pages.mjs) -->
+        <article class="mt-tile mt-plate mt-lift p-1.5 mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 items-center">
+          <div class="mt-media"><img src="/media/products/free-tools/directory.webp" srcset="/media/products/free-tools/directory-800.webp 800w, /media/products/free-tools/directory.webp 1376w" sizes="(min-width: 768px) 50vw, 100vw" alt="GRIT free online tools directory" loading="lazy" decoding="async" /></div>
+          <div class="px-2.5 pb-3 md:py-4 md:pr-6 flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+              <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg></span>
+              <div class="min-w-0">
+                <span class="mt-label text-industrialLime block">Free · In your browser</span>
+                <h3 class="font-display font-bold text-xl leading-tight text-softWhite"><a href="/free-tools/" class="mt-tile__link">Free online tools</a></h3>
+              </div>
+              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
+            </div>
+            <p class="text-sm sm:text-base text-softWhite/75">Convert images, audio, video and documents, merge and compress PDFs, make QR codes and invoices, and run quick calculators. No sign-up, no limits, and your files never leave your device.</p>
+            <div class="mt-tool__ways">
+              <span class="mt-tag">Converters</span><span class="mt-tag">PDF</span><span class="mt-tag">Image</span><span class="mt-tag">Calculators</span>
+              <span class="mt-tag mt-tag--accent">Free</span>
+            </div>
           </div>
-          <button type="button" onclick="openNotifyModal('Free web tools', 'Get notified when free tools launch')" class="mt-btn mt-btn--sm shrink-0">Notify Me</button>
-        </div>
+        </article>
       </div>
     </section>
 
