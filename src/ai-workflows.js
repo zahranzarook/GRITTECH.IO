@@ -4,11 +4,11 @@
 // if the names below don't match. Every pack stays placeholder: true until its zip is attached
 // (tools/publish-files.mjs), so checkout refuses it until then.
 // Covers are drawn in code by tools/ai-workflow-covers.mjs (public/media/store/<product id>-1.webp).
-// Prices are a proposal for Zahran (see docs/ai-workflows-plan.md).
-export const PACK_PRICE = 14.99;
+// Same model as AI Skills: $4.99 per pack, $19.99 for all, two packs free.
+export const PACK_PRICE = 4.99;
 // The bundle keeps the id of the old "Automation Workflow Pack", so its product page keeps its address.
-export const WORKFLOW_BUNDLE = { id: 'agentic-blueprints', price: 49, was: 179.88 };
-export const FREE_PACK_IDS = ['content-creators'];
+export const WORKFLOW_BUNDLE = { id: 'agentic-blueprints', price: 19.99, was: 59.88 };
+export const FREE_PACK_IDS = ['content-creators', 'ecommerce'];
 export const NOT_ADVICE = 'Not professional advice. Have a qualified person check anything important before you rely on it.';
 export const packProductId = id => `ai-workflows-${id}`;
 
@@ -16,51 +16,51 @@ export const packProductId = id => `ai-workflows-${id}`;
 // advice: accounting, legal, health and HR packs carry the "not professional advice" note.
 export const WORKFLOW_PACKS = [
   { id: 'real-estate', name: 'Real Estate', accent: '#d8d0be', glyph: 'house',
-    hook: 'Answer every lead in a minute, text back missed calls and keep buyers and sellers in the loop.',
+    hook: 'Leads go cold in minutes. Reply to every enquiry straight away, text back missed calls and keep buyers and sellers updated on autopilot.',
     tags: ['Leads', 'Missed calls', 'Listings', 'Viewings', 'Follow-up'],
     workflows: ['Instant lead reply and scoring', 'Missed-call text back', 'Listing copy writer', 'Viewing reminders', 'New listing buyer match', 'Weekly seller update', 'Lead follow-up sequence'] },
   { id: 'home-services', name: 'Home Services & Trades', accent: '#e8742e', glyph: 'wrench',
-    hook: 'Win the jobs you used to miss: instant quotes, text-back, reminders and reviews on autopilot.',
+    hook: 'Every missed call is a job for someone else. Text back instantly, send estimates fast, and chase quotes and reviews on autopilot.',
     tags: ['Quotes', 'Missed calls', 'Reviews', 'Reminders', 'Repeat work'],
     workflows: ['Missed-call text back', 'Quote request to estimate draft', 'Job reminders', 'Review request after the job', 'Quote follow-up chaser', 'Seasonal service reminders'] },
   { id: 'clinics', name: 'Clinics & Dental', accent: '#c4513f', glyph: 'cross', advice: true,
-    hook: 'Fewer no-shows, a calmer front desk and patients who come back when they’re due.',
+    hook: 'No-shows leave chairs empty. Remind, confirm and recall patients automatically, and keep the front-desk inbox under control.',
     tags: ['Reminders', 'No-shows', 'Intake', 'Recalls', 'Reviews'],
     workflows: ['Appointment reminders with confirm or cancel', 'No-show follow-up', 'New patient intake', 'Post-visit review request', 'Recall reminders', 'Front-desk inbox triage'] },
   { id: 'restaurants', name: 'Restaurants & Cafés', accent: '#d9a441', glyph: 'fork',
-    hook: 'Confirm bookings, answer reviews and enquiries, and start every day knowing your numbers.',
+    hook: 'Bookings, reviews and enquiries pile up during service. Confirm, reply and plan the week while you run the kitchen.',
     tags: ['Bookings', 'Reviews', 'Catering', 'Social', 'Stock'],
     workflows: ['Booking confirmation and reminder', 'Review reply drafts', 'Catering and event enquiry reply', 'Daily sales and bookings digest', 'Weekly menu social posts', 'Supplier order reminder'] },
   { id: 'salons-fitness', name: 'Salons, Spas & Fitness Studios', accent: '#3e9a8c', glyph: 'scissors',
-    hook: 'Keep the diary full: reminders, rebooking nudges, birthday offers and win-backs that run themselves.',
+    hook: 'An empty slot is lost income. Remind, rebook and win back clients automatically, and keep the diary full.',
     tags: ['Appointments', 'Rebooking', 'Members', 'Reviews', 'Win-back'],
     workflows: ['Appointment reminders', 'No-show and late-cancel follow-up', 'Rebooking nudge', 'Birthday offer', 'Review request', 'New member welcome sequence', 'Win-back for inactive clients'] },
   { id: 'ecommerce', name: 'Ecommerce & Retail', accent: '#d9a441', glyph: 'bag',
-    hook: 'Recover carts, catch low stock and answer “where’s my order?” before it reaches you.',
+    hook: 'Carts get abandoned and stock runs out without warning. Recover sales, catch low stock and answer “where’s my order?” for you.',
     tags: ['Shopify', 'Abandoned carts', 'Stock', 'Reviews', 'Support'],
     workflows: ['New order alert and order log', 'Abandoned cart recovery', 'Low-stock alert', 'Product description writer', 'Review sentiment and reply drafts', 'Support inbox triage'] },
   { id: 'marketing-agency', name: 'Marketing & Agencies', accent: '#e8742e', glyph: 'chart',
-    hook: 'Score leads, ship client reports and turn one post into a week of content.',
+    hook: 'Client work leaves no time for your own pipeline. Score leads, ship reports and turn one post into a week of content.',
     tags: ['Leads', 'Client reports', 'Social', 'SEO', 'Onboarding'],
     workflows: ['Lead capture and scoring', 'Monthly client report summary', 'Blog to social posts', 'Competitor page change monitor', 'SEO title and description writer', 'New client onboarding'] },
   { id: 'content-creators', name: 'Content Creators', accent: '#e8742e', glyph: 'play',
-    hook: 'Turn every upload into posts, newsletters and show notes, and never miss a sponsor email.',
+    hook: 'Posting everywhere takes longer than making the video. Turn every upload into posts, newsletters and show notes, and never miss a sponsor email.',
     tags: ['YouTube', 'Repurposing', 'Newsletter', 'Podcast', 'Sponsors'],
     workflows: ['New video repurposer', 'Content idea bank', 'Sponsor enquiry triage', 'Podcast show notes', 'Weekly newsletter draft', 'Content calendar reminders'] },
   { id: 'finance-accounting', name: 'Finance & Accounting', accent: '#3e9a8c', glyph: 'ledger', advice: true,
-    hook: 'Pull invoices out of your inbox, chase late payers and see your cash every week.',
+    hook: 'Invoices hide in inboxes and late payers slip through. Extract, chase and categorise automatically, and see your cash every week.',
     tags: ['Invoices', 'Receipts', 'Collections', 'Expenses', 'Cash flow'],
     workflows: ['Invoice and receipt extraction', 'Overdue invoice reminders', 'Bank transaction categorisation', 'Expense approval', 'Month-end close checklist', 'Weekly cash snapshot'] },
   { id: 'legal', name: 'Legal & Compliance', accent: '#d8d0be', glyph: 'scale', advice: true,
-    hook: 'Summarise contracts on arrival, never miss a renewal and keep client paperwork moving.',
+    hook: 'Deadlines hide inside contracts. Summarise every contract on arrival, get reminded before renewals and chase client documents for you.',
     tags: ['Contracts', 'Renewals', 'Intake', 'Documents', 'Regulation'],
     workflows: ['Contract intake summary', 'Contract renewal reminders', 'Client intake and matter sheet', 'Document request chaser', 'Regulatory news digest', 'NDA request to draft'] },
   { id: 'recruiting-hr', name: 'Recruiting & HR', accent: '#c4513f', glyph: 'people', advice: true,
-    hook: 'Shortlist faster, keep candidates informed and onboard new hires without the checklist chaos.',
+    hook: 'Good candidates disappear while CVs wait in an inbox. Shortlist faster, keep candidates informed and onboard new hires without the chaos.',
     tags: ['CV screening', 'Interviews', 'Candidates', 'Onboarding', 'Leave'],
     workflows: ['CV screening and shortlist', 'Interview reminders', 'Candidate status emails', 'New hire onboarding checklist', 'Leave request approval', 'Job post writer'] },
   { id: 'travel', name: 'Travel & Tourism', accent: '#3e9a8c', glyph: 'plane',
-    hook: 'Reply to enquiries with a draft itinerary, send trip packs and collect reviews when guests get home.',
+    hook: 'Enquiries go to whoever replies first. Send a draft itinerary fast, trip packs before departure and review requests when guests get home.',
     tags: ['Itineraries', 'Bookings', 'Reminders', 'Suppliers', 'Reviews'],
     workflows: ['Enquiry to itinerary draft', 'Booking confirmation pack', 'Pre-trip reminders', 'Post-trip review request', 'Supplier quote comparison', 'Travel FAQ inbox replies'] },
 ];

@@ -140,10 +140,10 @@ export const STORE = [
   {
     slug: 'ai-workflows', cat: 'files', icon: 'i-auto', name: 'AI Workflows',
     media: ['agentic-blueprints', 'ai-workflows-real-estate', 'ai-workflows-home-services', 'ai-workflows-clinics'].map(id => `/media/store/${id}-1.webp`),
-    title: 'Import it. The workflow is already built.',
+    title: 'Stop doing the busywork. Import the workflow.',
     tagline: `${WORKFLOW_COUNT} ready-to-run n8n workflows across ${WORKFLOW_PACKS.length} industries. Import, connect your accounts, run.`,
     card: 'Ready-to-run n8n AI workflows by industry.',
-    perks: ['Ready-to-run n8n workflows', 'OpenAI, Claude, Gemini or local AI', 'Setup guide + sample data', `From $${PACK_PRICE} per industry`],
+    perks: ['Ready-to-run n8n workflows', 'OpenAI, Claude, Gemini or local AI', 'Two industries FREE to download', `From $${PACK_PRICE} per industry`],
   },
   {
     slug: 'ai-skills', cat: 'prompts', icon: 'i-prompt', name: 'AI Skills',

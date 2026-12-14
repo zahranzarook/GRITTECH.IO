@@ -1,6 +1,6 @@
 # AI Workflows: research, plan and what was built
 
-Status: **built, waiting for Zahran's review**. Prices are a proposal (see Pricing). Nothing is live until the PR is merged.
+Status: **built, waiting for Zahran's review**. Nothing is live until the PR is merged.
 
 ## 1. Research summary (December 2026)
 
@@ -63,14 +63,14 @@ Honest version of "just put it in n8n and it's done": the automation logic, prom
 
 **Make.com:** not included. We can't verify Make blueprints here, so the listing no longer promises Make or Python.
 
-## 4. Pricing (proposal, Zahran decides)
-| Item | Proposal |
+## 4. Pricing (set by Zahran, same model as AI Skills)
+| Item | Price |
 | --- | --- |
-| Each industry pack | **$14.99** |
-| Complete collection (all 12 packs) | **$49** (shown against $179.88, the 12 packs bought one by one). Keeps the old $49 listing's price and its URL (`/market/ai-workflows/agentic-blueprints/`). |
-| Free | **Content Creators** free with a GRIT account (lead magnet, like the free AI Skills sets) |
+| Each industry pack | **$4.99** |
+| Complete collection (all 12 packs) | **$19.99** (shown against $59.88, the 12 packs bought one by one). Keeps the old listing's URL (`/market/ai-workflows/agentic-blueprints/`). |
+| Free | **Content Creators** and **Ecommerce & Retail**, free with a GRIT account (like the two free AI Skills sets) |
 
-Why $14.99: one premium single template on n8n's marketplace was listed at $20 (Intuz), bundles on Etsy are cheap but untested, and our packs carry more per pack (6–7 tested workflows, two AI versions, guides). Change `PACK_PRICE`, `WORKFLOW_BUNDLE` and `FREE_PACK_IDS` in `src/ai-workflows.js`; live prices can also be overridden in Admin as usual.
+Change `PACK_PRICE`, `WORKFLOW_BUNDLE` and `FREE_PACK_IDS` in `src/ai-workflows.js`; live prices can also be overridden in Admin as usual.
 
 ## 5. How it's built (same pattern as AI Skills)
 - `src/ai-workflows.js`: packs, prices, free pack, products (imported by `src/data.js`).
