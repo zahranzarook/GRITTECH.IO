@@ -134,8 +134,8 @@ export async function probe(file, onProgress) {
 // Turn ffmpeg's log into a message a visitor can act on.
 function failure(raw, log, crashed = false) {
   const t = `${raw}\n${log}`;
-  let msg;
-  if (crashed || /out of memory|Cannot enlarge memory|memory access out of bounds|Aborted\(/i.test(t))
+  let msg, fatal = false;
+  if ((fatal = crashed || /out of memory|Cannot enlarge memory|memory access out of bounds|Aborted\(/i.test(t)))
     msg = 'This file is too big to convert in this browser tab (it ran out of memory). Try a shorter or smaller file, or a desktop browser.';
   else if (/Invalid data found when processing input|moov atom not found|could not find codec parameters|EBML header parsing failed/i.test(t))
     msg = 'This file could not be read. It may be damaged, incomplete or not the format its name says.';
@@ -144,7 +144,7 @@ function failure(raw, log, crashed = false) {
   else if (/Decoder .* not found|Unknown decoder|no decoder|Unsupported codec/i.test(t))
     msg = 'This file uses a codec the converter cannot read.';
   else msg = 'The conversion failed. The file may use a feature the in-browser converter does not support.';
-  const err = new Error(msg); err.log = log;
+  const err = new Error(msg); err.log = log; err.fatal = fatal; // fatal: retrying with other settings will not help
   return err;
 }
 

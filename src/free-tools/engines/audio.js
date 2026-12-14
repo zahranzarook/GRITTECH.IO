@@ -57,15 +57,15 @@ export const audioEngine = {
     if (!info.audio) throw new Error(`${f.name} has no sound track to convert.`);
     const name = `${baseName(f.name)}.${o.ext}`;
     const cmd = codec => (i, out) => ['-i', i, '-map', '0:a:0', '-vn', '-sn', '-dn', ...codec, ...(o.extra || []), out];
-    let data;
-    if (o.copy?.includes(info.audio)) {
-      try { ({ data } = await run(cmd(['-c:a', 'copy']), f, `out.${o.ext}`, say)); } catch { data = null; }
+    let data = null, note = o.note;
+    if (o.copy?.includes(info.audio)) { // same codec: rewrap the sound as it is (instant, no quality loss)
+      try { ({ data } = await run(cmd(['-c:a', 'copy']), f, `out.${o.ext}`, say)); note = 'Sound kept as is'; } catch { data = null; }
     }
-    if (!data) ({ data } = await run(cmd(o.codec), f, `out.${o.ext}`, say));
+    if (!data) { ({ data } = await run(cmd(o.codec), f, `out.${o.ext}`, say)); note = o.note; }
     const len = info.duration ? ` · ${fmtTime(info.duration)}` : '';
-    return { blob: new Blob([data], { type: MIME[to] }), name, note: `${o.note}${len}` };
+    return { blob: new Blob([data], { type: MIME[to] }), name, note: `${note}${len}` };
   },
 };
 
 const MIME = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg', aac: 'audio/aac', aiff: 'audio/aiff' };
-const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const fmtTime = t => { const s = Math.round(t); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
