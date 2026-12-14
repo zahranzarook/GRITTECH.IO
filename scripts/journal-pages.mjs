@@ -241,7 +241,7 @@ ${p.html}
       breadcrumbLd([['Journal', '/journal/'], [p.title, path]]),
       { '@type': 'FAQPage', '@id': `${SITE}${path}#faq`, mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ];
-    write(`journal/${p.slug}`, page({ title: p.seo_title, desc: p.description, route: 'academy', body,
+    write(`journal/${p.slug}`, page({ title: p.seo_title, desc: p.description, route: 'journal', body,
       head: head({ path, title: p.seo_title, desc: p.description, image: p.cover, type: 'article', graph, extra: [
         `  <meta property="article:published_time" content="${p.date}" />`,
         `  <meta property="article:modified_time" content="${p.updated}" />`,
@@ -275,7 +275,7 @@ ${p.html}
   write('journal', page({
     title: 'Journal: Building with AI, Explained | GRIT Journal',
     desc: 'Answer-first posts on AI skills, vibe coding, websites and the newest AI and web tools, from GRIT Technologies.',
-    route: 'academy', body: index,
+    route: 'journal', body: index,
     head: head({ path: '/journal/', title: 'GRIT Journal', desc: 'Answer-first posts on AI skills, vibe coding, websites and the newest AI and web tools.', image: posts[0].cover, type: 'website', graph: [
       { '@type': 'Blog', '@id': `${SITE}/journal/#blog`, name: 'GRIT Journal', url: `${SITE}/journal/`, inLanguage: 'en',
         publisher: { '@id': `${SITE}/#organization` }, isPartOf: { '@id': `${SITE}/#website` },
