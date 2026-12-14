@@ -157,7 +157,7 @@ Every workflow comes as two n8n files: \`workflow.json\` (OpenAI, swappable for 
 ## You need
 - **n8n** (n8n Cloud, or self-hosted ${'v1.60'} or newer).
 - The accounts listed in each workflow’s README. Credentials are never included: you connect your own in n8n.
-${pack.sheets ? `- One **Google Sheet** shared by the workflows. Create a tab for each file in \`sheet-template/\` (File → Import → Upload, “Insert new sheet”), named exactly like the file.\n` : ''}
+${pack.sheets ? `- One **Google Sheet** shared by the workflows. Create a tab for each file in \`sheet-template/\` (File → Import → Upload, “Insert new sheet”), named exactly like the file. \`sheet-template/examples/\` has the same tabs with example rows, to see how they look; don't import those into your live sheet.\n` : ''}
 ## Quick start
 1. n8n → **Workflows → Import from File** → pick a \`workflow.json\`.
 2. Fill in the **Settings** node.
@@ -222,7 +222,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(`${dir}/LICENCE.txt`, LICENCE(product));
     if (pack.sheets) {
       mkdirSync(`${dir}/sheet-template`, { recursive: true });
-      for (const [tab, cols] of Object.entries(pack.sheets)) writeFileSync(`${dir}/sheet-template/${tab}.csv`, csv([cols, ...((pack.examples || {})[tab] || []).map(r => cols.map(c => r[c]))]));
+      // Tabs ship with headers only; example rows go in a separate folder, so they never trigger real messages.
+      for (const [tab, cols] of Object.entries(pack.sheets)) {
+        writeFileSync(`${dir}/sheet-template/${tab}.csv`, csv([cols]));
+        const ex = (pack.examples || {})[tab];
+        if (ex?.length) { mkdirSync(`${dir}/sheet-template/examples`, { recursive: true }); writeFileSync(`${dir}/sheet-template/examples/${tab}.csv`, csv([cols, ...ex.map(r => cols.map(c => r[c]))])); }
+      }
     }
     for (const { wf, files } of flows) {
       const d = `${dir}/${wf.slug}`;

@@ -172,7 +172,7 @@ Replies go to your Twilio number. Call them back when you can.`,
       accounts: ['Google Sheets', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Runs every hour (and on demand) and picks up rows with Status = New.',
       setup: ['In the Listings tab, add a row with the facts (address, area, type, price, bedrooms, bathrooms, size, features) and set **Status** to `New`.', 'Change **tone** in Settings to match your brand.'],
-      test: 'Click **Test workflow**. Every row with Status = New gets its copy, and its status changes to “Copy ready”.',
+      test: 'Add a listing with Status `New` (or paste the 14 Orchard Lane row from `sheet-template/examples/Listings.csv`) and click **Test workflow**. The row gets its headline, description, caption and SMS blurb, and its status changes to “Copy ready”.',
       build(f) {
         f.schedule('Every hour', '0 * * * *'); f.manual();
         f.settings([...BASE, ['tone', 'warm, confident and factual'], ['currency', '£']]);
@@ -263,7 +263,7 @@ return out;`);
       accounts: ['Google Sheets', 'Gmail', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Runs every day at 09:00.',
       setup: ['Keep your buyers in the Buyers tab (areas as a comma list; leave a column empty to mean “any”). Set **Active** to `No` to pause someone.', 'Matches are recorded in the Matches tab, so nobody gets the same property twice.'],
-      test: 'Click **Test workflow**. With the template rows, Alex is matched to 14 Orchard Lane and a draft appears in Gmail.',
+      test: 'Paste the example rows from `sheet-template/examples/` into Listings and Buyers, then click **Test workflow**. Alex is matched to 14 Orchard Lane, a draft appears in Gmail and the match is recorded.',
       build(f) {
         f.schedule('Every morning', '0 9 * * *'); f.manual();
         f.settings([...BASE, ['currency', '£'], ['budgetStretch', 5, 'number']]);
@@ -324,7 +324,7 @@ return { json: { Date: stamp(), 'Listing ID': m.listing['Listing ID'], 'Buyer em
       accounts: ['Google Sheets', 'Gmail', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Runs every Monday at 08:00.',
       setup: ['Keep **Views this week**, **Enquiries this week**, **Viewings this week** and **Feedback** up to date in the Listings tab (copy the numbers from your portal dashboard on Fridays).', 'Updates go to Gmail drafts. Change the Gmail node to **Send** if you prefer.'],
-      test: 'Click **Test workflow**. Tom’s Marina apartment (a Live listing) gets an update draft.',
+      test: 'With at least one Live listing that has a seller email (the Quay Street row in `sheet-template/examples/Listings.csv` works), click **Test workflow**. A seller update appears in your Gmail drafts.',
       build(f) {
         f.schedule('Every Monday', '0 8 * * 1'); f.manual();
         f.settings(BASE);
@@ -356,7 +356,7 @@ Return JSON with:
       accounts: ['Google Sheets', 'Gmail', 'OpenAI (or Ollama for the local version)'],
       trigger: 'Runs on weekdays at 10:00.',
       setup: ['Works with the Leads tab filled by **Instant lead reply**. Change a lead’s **Status** to `Booked`, `Closed`, `Lost` or `Do not contact` to stop follow-ups.', 'Set **followUpDays** (days between emails) and **maxFollowUps** in Settings. Leave **autoSend** off to get drafts first.'],
-      test: 'Click **Test workflow**. Chris (contacted more than 3 days ago, still New) gets a follow-up; Dana (Booked) is skipped.',
+      test: 'Paste the example rows from `sheet-template/examples/Leads.csv` and click **Test workflow**. Chris (contacted more than 3 days ago, still New) gets a follow-up draft and his row is updated; Dana (Booked) is skipped.',
       build(f) {
         f.schedule('Weekdays at 10:00', '0 10 * * 1-5'); f.manual();
         f.settings([...BASE, ['followUpDays', 3, 'number'], ['maxFollowUps', 3, 'number'], ['autoSend', false]]);
