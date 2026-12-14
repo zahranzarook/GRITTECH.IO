@@ -3,11 +3,12 @@
 // breadcrumb and structured data, so Google can index each tool on its own. A tool's code
 // (src/free-tools/tools/<slug>.js) is loaded only on that tool's page.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref, STUDIO_SHOWCASE, CATEGORY_APPS, creditsFor } from '../src/free-tools/registry.js';
 import { STUDIO_APPS, STUDIO_ICON } from '../src/grit-studio.js';
 
 export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
+  rmSync('free-tools', { recursive: true, force: true }); // start clean, so a removed tool leaves no stale page behind
   const write = (dir, html) => { mkdirSync(dir, { recursive: true }); writeFileSync(`${dir}/index.html`, html); };
   const ld = graph => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
   const head = (path, graph) => `  <link rel="canonical" href="${SITE}${path}" />\n  ${ld(graph)}`;
