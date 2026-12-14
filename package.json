@@ -6,7 +6,7 @@
   "scripts": {
     "pages": "node scripts/build-pages.mjs",
     "dev": "node scripts/protect-demos.mjs && node scripts/build-pages.mjs && vite",
-    "build": "node tools/check-courses.mjs && node scripts/build-pages.mjs && node scripts/protect-demos.mjs && vite build && node scripts/media-cdn.mjs",
+    "build": "node tools/check-courses.mjs && node scripts/build-pages.mjs && node scripts/protect-demos.mjs && vite build && node scripts/seo-files.mjs && node scripts/media-cdn.mjs",
     "bundle:ui": "node tools/build-ui-bundle.mjs && cd tools && python3 figma_export.py elements",
     "preview": "vite preview",
     "test:pay": "node --import ./workers/pay/test/loader.mjs --test workers/pay/test/scenarios.test.mjs workers/pay/test/licence.test.mjs workers/pay/test/office.test.mjs",
