@@ -7,7 +7,7 @@ import { mount, download, store, copyText, flash, fmtBytes, baseName, $, $$ } fr
 // ---- parser ---------------------------------------------------------------------------------------------
 class JsonError extends Error { constructor(msg, pos) { super(msg); this.pos = pos; } }
 const NUM = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
-const show = ch => (ch === undefined ? 'end of input' : ch === '\n' ? 'a line break' : ch === '\t' ? 'a tab' : `"${ch}"`);
+const show = ch => (ch === undefined ? 'end of input' : ch === '\n' ? 'a line break' : ch === '\t' ? 'a tab' : ch === '"' ? 'a double quote (")' : `"${ch}"`);
 
 function parse(src) {
   let i = 0;

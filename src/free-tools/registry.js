@@ -193,7 +193,7 @@ export const FREE_TOOLS = [
     lead: 'Work out your profit, gross margin and markup from the cost and selling price. Or enter the margin you want and get the price to charge.',
     steps: ['Choose what you know: cost and price, or cost and target margin.', 'Type your numbers.', 'Read the profit, margin and markup instantly.'],
     faq: [
-      ['What is the difference between margin and markup?', 'Margin is profit as a share of the selling price. Markup is profit as a share of the cost. A product that costs 60 and sells for 100 has a 40% margin and a 66.7% markup.'],
+      ['What is the difference between margin and markup?', 'Margin is profit as a share of the selling price. Markup is profit as a share of the cost. A product that costs 60 and sells for 100 has a 40% margin and a 66.67% markup.'],
       ['How do I calculate profit margin?', 'Profit margin = (price − cost) ÷ price × 100. With a cost of 60 and a price of 100, the margin is 40 ÷ 100 = 40%.'],
       ['How do I find the price for a target margin?', 'Price = cost ÷ (1 − margin). For a cost of 60 and a 40% margin: 60 ÷ 0.6 = 100.'],
     ],
