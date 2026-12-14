@@ -132,7 +132,7 @@ function update() {
   const totalWords = a.wordCount || 1;
   $('[data-keywords]', root).innerHTML = a.keywords.length
     ? `<table class="ft-table"><thead><tr><th scope="col">Keyword</th><th scope="col">Count</th><th scope="col">Density</th></tr></thead><tbody>
-        ${a.keywords.map(([k, n]) => `<tr><td class="text-softWhite">${esc(k)}</td><td class="ft-out">${n}</td><td class="ft-out text-softWhite/70">${((n / totalWords) * 100).toFixed(1)}%</td></tr>`).join('')}
+        ${a.keywords.map(([k, n]) => `<tr><td class="text-softWhite break-all">${esc(k)}</td><td class="ft-out">${n}</td><td class="ft-out text-softWhite/70">${((n / totalWords) * 100).toFixed(1)}%</td></tr>`).join('')}
       </tbody></table>`
     : '<p class="text-sm text-softWhite/60">The most used words appear here, leaving out common words like "the" and "and".</p>';
 }

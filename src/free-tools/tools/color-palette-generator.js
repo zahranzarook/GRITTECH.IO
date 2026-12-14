@@ -90,7 +90,7 @@ const root = mount(`
       <button type="button" class="mt-btn mt-btn--sm" data-copy-css>Copy CSS variables</button>
       <button type="button" class="mt-btn mt-btn--sm" data-png>${icon('i-down')} Download PNG</button>
     </div>
-    <pre class="mt-well p-4 ft-code text-softWhite/80 overflow-x-auto text-xs" data-css aria-label="CSS custom properties"></pre>
+    <pre class="mt-well p-4 ft-code !resize-none text-softWhite/80 overflow-x-auto text-xs" data-css aria-label="CSS custom properties"></pre>
   </div>`);
 
 const badge = (bgHex, txt, name) => {
