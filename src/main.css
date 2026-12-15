@@ -1508,6 +1508,11 @@ button.acc-line:hover, a.acc-line:hover { color: var(--mt-ink); }
 .ad-mini { padding: 6px 8px !important; font-size: 12.5px !important; min-height: 0 !important; }
 .ad-num { width: 92px; }
 .ad-card { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: rgb(var(--c-soft) / 0.025); border: 1px solid rgb(var(--c-soft) / 0.06); }
+.ad-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; margin: 0; }
+.ad-facts dt { font: 600 9.5px var(--mt-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mt-sub); margin-bottom: 2px; }
+.ad-facts dd { margin: 0; font-size: 13px; color: var(--mt-ink); overflow-wrap: anywhere; }
+.ad-pipe button { padding: 6px 10px; font-size: 10.5px; }
+.ad-pipe button:disabled { cursor: default; }
 .ad-funnel li { grid-template-columns: minmax(150px, 34%) 1fr 120px; }
 .ad-link { color: var(--mt-accent-hi); text-decoration: underline; text-underline-offset: 3px; }
 .ad-link:hover { color: var(--mt-ink); }
