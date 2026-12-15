@@ -53,6 +53,13 @@ if (up) $$('[data-up]', up).forEach(b => b.addEventListener('click', () => {
   $$('[data-up-panel]').forEach(p => { p.hidden = p.dataset.upPanel !== b.dataset.up; });
 }));
 
+// ---- Compare on phones: pick which package column to show ----
+const cmp = $('[data-ws-cmp]');
+if (cmp) $$('[data-cmp-pick]', cmp).forEach(b => b.addEventListener('click', () => {
+  cmp.dataset.show = b.dataset.cmpPick;
+  $$('[data-cmp-pick]', cmp).forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+
 // ---- Guide & FAQ: topic tabs follow the scroll, search filters the questions ----
 const guide = $('[data-ws-guide]');
 if (guide) {
