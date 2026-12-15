@@ -425,7 +425,7 @@ ${faq}
     </section>`;
   const items = PRODUCTS.filter(p => p.cat === c.cat);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} — GRIT Market`, url: `${SITE}/market/${c.slug}/`,
-    hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p) })) };
+    mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE + productHref(p) })) } };
   mkdirSync(`market/${c.slug}`, { recursive: true });
   writeFileSync(`market/${c.slug}/index.html`, page({ title: `${c.name} — GRIT Market`, desc: c.tagline, route: 'market', body,
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
@@ -662,7 +662,7 @@ for (const t of TOOLS) {
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n') + '\n  <meta name="twitter:card" content="summary_large_image" />';
   const url = `${SITE}/products/grit-studio/`;
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
-    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
+    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', url, image: `${SITE}/media/products/grit-studio/studio-all.webp`, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
       offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
       ...STUDIO_APPS.map(a => ({ '@type': 'SoftwareApplication', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
@@ -915,7 +915,7 @@ legalPage({
   const items = PRODUCTS.filter(p => p.cat === 'prompts');
   const ld = [
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'AI Skills — GRIT Market', url: `${SITE}/market/${c.slug}/`,
-      hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p), offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } })) },
+      mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE + productHref(p) })) } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SKILLS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
   mkdirSync(`market/${c.slug}`, { recursive: true });
@@ -932,7 +932,7 @@ legalPage({
   const items = PRODUCTS.filter(p => p.cat === c.cat);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'AI Workflows — GRIT Market', url: `${SITE}/market/${c.slug}/`,
-      hasPart: items.map(p => ({ '@type': 'Product', name: p.title, url: SITE + productHref(p), offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } })) },
+      mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE + productHref(p) })) } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: WORKFLOWS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
   mkdirSync(`market/${c.slug}`, { recursive: true });
