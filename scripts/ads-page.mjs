@@ -3,12 +3,12 @@
 // styles under .ad- in src/main.css (it also reuses the .ws- layout of the websites page).
 //
 // The real work is picked up from public/media/services/ads/ at build time, so adding work needs no code:
-//   shoots/<name>/before.(webp|jpg|png)   the plain product photo the client sent
-//   shoots/<name>/1…5.(webp|jpg|png)      the AI shoot we made from it
+//   shoots/<nn-key>/before.webp (+ before-800.webp)   the plain phone photo the client sent
+//   shoots/<nn-key>/1…5.webp    (+ 1-800.webp …)      the AI shoot we made from it (titles in SHOOT_COPY)
 //   video-ads/<name>.mp4 (+ <name>.webp|jpg poster)    AI video ads, 45–60 s
 //   motion/<name>.mp4    (+ <name>.webp|jpg poster)    motion graphics, 1–2 min
 // <name> becomes the label ("gold-necklace-set" → "Gold Necklace Set"). Order with a number prefix: "01-jewellery".
-// Until a folder has files, the section shows labelled empty frames (fine for a preview, not for going live).
+// Until a video folder has files, the section shows labelled empty frames (fine for a preview, not for going live).
 import { existsSync, readdirSync } from 'node:fs';
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 
@@ -41,11 +41,40 @@ export const OFFERS = [
 
 const SHOOT_FOR = ['Jewellery', 'Perfume & fragrance', 'Watches', 'Skincare & beauty', 'Fashion & bags', 'Shoes', 'Food & drink', 'Home & decor', 'Tech & gadgets'];
 
-// Shown in place of a shoot until real files exist in shoots/<name>/. Order = tab order.
-const SHOOT_EXAMPLES = [
-  ['jewellery', 'Jewellery', 'A jewellery set photographed on a table, turned into a high-end campaign with a model.'],
-  ['perfume', 'Perfume', 'A perfume bottle on a desk, turned into a luxury studio and lifestyle shoot.'],
+// Words for the shoots in public/media/services/ads/shoots/<nn-key>/, by key (folder name without the number).
+// A shoot without an entry here still shows, with plain labels.
+const SHOOT_COPY = {
+  jewellery: { name: 'Jewellery', before: 'What the brand sent: a phone photo on the kitchen table.', shots: [
+    ['Campaign portrait', 'Black silk, a dark studio and the emerald catching the light.'],
+    ['Macro detail', 'Every facet and every diamond, razor sharp.'],
+    ['Marble & water', 'Black marble, still water and a perfect reflection.'],
+    ['Golden hour, Dubai', 'A penthouse terrace above the city at sunset.'],
+    ['Beauty profile', 'Soft skin, warm light and a single sparkle.'],
+  ] },
+  perfume: { name: 'Perfume', before: 'What the brand sent: a photo on the office desk.', shots: [
+    ['Stone plinth', 'Rim light, smoke and the amber glowing through the glass.'],
+    ['The splash', 'Golden perfume frozen in mid-air.'],
+    ['Campaign model', 'A direct gaze, the bottle held at the neck.'],
+    ['Desert golden hour', 'Dunes outside Dubai, the sun shining through the bottle.'],
+    ['Oud & amber', 'The notes of the scent, styled around the bottle.'],
+  ] },
+};
+
+// What a traditional shoot needs (crossed out as the visitor scrolls).
+const OLD_WAY = [
+  ['i-user', 'A photographer'],
+  ['i-globe', 'A studio or a location'],
+  ['i-user', 'Models and agency fees'],
+  ['i-shape', 'A stylist and a make-up artist'],
+  ['i-tools', 'Lighting and equipment'],
+  ['i-theme', 'Retouching every image'],
+  ['i-file', 'Weeks of planning and shipping samples'],
 ];
+
+const FEED_PAINS = {
+  today: [['Every post looks the same', 'One plain photo, posted again and again.'], ['It looks cheaper than it is', 'A kitchen table says "small shop", whatever the price.'], ['People scroll past', 'Nothing makes them stop for a second look.']],
+  grit: [['A new scene for every post', 'Models, studios and locations from one photo.'], ['It looks like a luxury brand', 'The photos finally match the product.'], ['People stop scrolling', 'Every post earns a second look.']],
+};
 
 const MOTION_USES = [
   ['i-studio', 'Brand story', 'Who you are and why it matters, in two minutes.'],
@@ -64,14 +93,6 @@ const ENGINE = [
   ['Create', 'Product shoots, video ads and motion graphics made for the plan.'],
   ['Deliver', 'Everything ready to post, with captions, in one shared folder.'],
   ['Review', 'We look at what worked and plan next month around it.'],
-];
-
-const STEPS = [
-  ['Brief', 'Tell us about your product, your customers and where the content will run.'],
-  ['Send your files', 'A product photo, your logo or brand colours. Whatever the job needs.'],
-  ['We create', 'We generate, art-direct and edit every image and scene.'],
-  ['Review', 'You check the work and tell us what to change.'],
-  ['Deliver', 'Final files in the sizes you need, ready to post.'],
 ];
 
 // AED amounts use the fixed USD peg (1 USD = 3.6725 AED), rounded.
@@ -110,16 +131,22 @@ export const GUIDE = [
 // ---- Media discovery -------------------------------------------------------
 const label = s => s.replace(/\.[a-z0-9]+$/i, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 const list = dir => (existsSync(dir) ? readdirSync(dir).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : []);
+const SMALL = /-800\.[a-z]+$/i;  // small copies made next to each image (used in srcset, never listed on their own)
 
 function shoots() {
-  const found = list(`${DIR}/shoots`).filter(d => !d.startsWith('.')).map(d => {
+  return list(`${DIR}/shoots`).filter(d => !d.startsWith('.')).map(d => {
     const files = list(`${DIR}/shoots/${d}`).filter(f => IMG.test(f));
-    const before = files.find(f => /^before\./i.test(f));
-    const after = files.filter(f => f !== before);
-    return { key: d.replace(/^\d+[-_ ]*/, ''), name: label(d), before: before && `${URL}/shoots/${d}/${before}`, after: after.map(f => `${URL}/shoots/${d}/${f}`) };
-  }).filter(s => s.before || s.after.length);
-  if (found.length) return { real: true, items: found };
-  return { real: false, items: SHOOT_EXAMPLES.map(([key, name, line]) => ({ key, name, line, before: '', after: [] })) };
+    const full = files.filter(f => !SMALL.test(f));
+    const src = f => {
+      const small = f.replace(/\.([a-z]+)$/i, '-800.$1');
+      return { src: `${URL}/shoots/${d}/${f}`, small: files.includes(small) ? `${URL}/shoots/${d}/${small}` : '' };
+    };
+    const before = full.find(f => /^before\./i.test(f));
+    const key = d.replace(/^\d+[-_ ]*/, '');
+    const copy = SHOOT_COPY[key] || {};
+    return { key, name: copy.name || label(d), beforeLine: copy.before || 'The original product photo.',
+      before: before && src(before), after: full.filter(f => f !== before).map((f, i) => ({ ...src(f), title: copy.shots?.[i]?.[0] || `Shot ${i + 1}`, line: copy.shots?.[i]?.[1] || '' })) };
+  }).filter(s => s.before && s.after.length);
 }
 
 function videos(folder) {
@@ -132,8 +159,7 @@ function videos(folder) {
 }
 
 export function adsMediaStatus() {
-  const s = shoots();
-  return { shoots: s.real ? s.items.length : 0, videoAds: videos('video-ads').length, motion: videos('motion').length };
+  return { shoots: shoots().length, videoAds: videos('video-ads').length, motion: videos('motion').length };
 }
 
 const usd = n => '$' + n.toLocaleString('en-US');
@@ -142,25 +168,22 @@ export function adsBody({ esc, ico, crumb }) {
   const tick = ico('i-check', 'ico');
   const S = shoots(), ADS = videos('video-ads'), MOTION = videos('motion');
   const offer = k => OFFERS.find(o => o.key === k);
+  const J = S[0], P = S[1] || S[0];
 
   const empty = (text, cls = '') => `<div class="ad-empty ${cls}"><span>${esc(text)}</span></div>`;
-  const img = (src, alt, cls = '') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cls}" />`;
+  const img = (m, alt, sizes, cls = '', eager = false) => m
+    ? `<img src="${m.src}"${m.small ? ` srcset="${m.small} 800w, ${m.src} 1376w" sizes="${sizes}"` : ''} width="1376" height="768" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`
+    : '';
 
   // Before/after: the AI shot sits on top and is revealed by the slider.
-  const compare = s => {
-    const after = s.after[0];
-    return `<div class="ad-ba" data-ba style="--pos:50%">
-        ${s.before ? img(s.before, `${s.name}: the original product photo`, 'ad-ba__img') : empty('Original product photo', 'ad-ba__img')}
-        <div class="ad-ba__after">${after ? img(after, `${s.name}: AI photo shoot by GRIT`, 'ad-ba__img') : empty('AI photo shoot', 'ad-ba__img ad-empty--lit')}</div>
-        <span class="ad-ba__tag ad-ba__tag--l">Before</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
+  const compare = (s, i = 0, eager = false) => s ? `<div class="ad-ba" data-ba style="--pos:50%">
+        ${img(s.before, `${s.name}: the original phone photo`, '(min-width: 1024px) 55vw, 100vw', 'ad-ba__img', eager)}
+        <div class="ad-ba__after">${img(s.after[i], `${s.name}: ${s.after[i].title}, an AI photo shoot by GRIT`, '(min-width: 1024px) 55vw, 100vw', 'ad-ba__img', eager)}</div>
+        <span class="ad-ba__tag ad-ba__tag--l">Before · phone photo</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
         <span class="ad-ba__line" aria-hidden="true"><i></i></span>
-        <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the original photo of the ${esc(s.name.toLowerCase())} with the AI shoot" data-ba-range />
-      </div>`;
-  };
-  const strip = s => {
-    const shots = s.after.length ? s.after.slice(0, 5) : Array(5).fill('');
-    return `<ul class="ad-strip">${shots.map((src, i) => `<li>${src ? `<button type="button" class="ad-strip__btn" data-ba-show="${src}" aria-label="Show image ${i + 1} of the ${esc(s.name.toLowerCase())} shoot">${img(src, `${s.name} AI shoot, image ${i + 1}`)}</button>` : empty(String(i + 1).padStart(2, '0'))}</li>`).join('')}</ul>`;
-  };
+        <span class="ad-ba__hint" aria-hidden="true">Drag</span>
+        <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the phone photo of the ${esc(s.name.toLowerCase())} with the AI shoot" data-ba-range />
+      </div>` : empty('Before / after');
 
   const player = (v, cls) => `<figure class="ad-vid ${cls}" data-rv>
       <div class="ad-vid__frame"><video src="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} preload="${v.poster ? 'none' : 'metadata'}" playsinline controls controlslist="nodownload" aria-label="${esc(v.name)}"></video></div>
@@ -176,88 +199,132 @@ export function adsBody({ esc, ico, crumb }) {
           </div>
           <ul class="ad-price__inc">${o.inc.map(x => `<li>${tick}<span>${esc(x)}</span></li>`).join('')}</ul>
           <dl class="ad-price__meta"><div><dt>You send</dt><dd>${esc(o.send)}</dd></div><div><dt>More</dt><dd>${esc(o.more)}</dd></div></dl>
-          <a href="#enquire" class="mt-btn mt-btn--primary ad-price__cta" data-pick-offer="${o.key}">${o.key === 'engine' ? 'Start the engine' : `Order ${o.key === 'shoot' ? 'a shoot' : 'a video'}`} →</a>
+          <a href="#order" class="mt-btn mt-btn--primary ad-price__cta" data-add="${o.key}">${o.key === 'engine' ? 'Choose the Engine' : 'Add to my order'} →</a>
         </aside>`;
 
-  const hero = S.items[0];
+  // Phone feed: 9 tiles, each with the plain photo and a shoot stacked; the toggle swaps them.
+  const feedBefore = [J, P, J, P, J, P, J, P, J].map(s => s?.before);
+  const feedAfter = [J?.after[0], P?.after[0], J?.after[2], P?.after[1], J?.after[3], P?.after[3], J?.after[1], P?.after[4], J?.after[4]];
+  const pos = ['50% 50%', '50% 40%', '40% 60%', '60% 50%', '45% 45%', '55% 60%', '35% 50%', '50% 70%', '65% 40%'];
+
   return `${crumb('Services', '/services/', 'AI Ads & Content')}
 
-    <!-- HERO -->
-    <section class="ws-hero ad-hero" aria-labelledby="ad-title">
-      <div class="ws-hero__copy">
-        <span class="ws-eyebrow">GRIT Creative <i>/</i> AI Ads &amp; Content</span>
-        <h1 id="ad-title" class="ws-display">One product photo. <span>A whole campaign.</span></h1>
-        <p class="ws-hero__lead">AI product shoots, video ads and motion graphics, art-directed by our team. Send us a simple photo of your product and get back luxury, photorealistic content that's ready to post.</p>
+    <!-- HERO: the problem and the proof in one look -->
+    <section class="ad-hero" aria-labelledby="ad-title">
+      <div class="ad-hero__copy">
+        <span class="ws-eyebrow">GRIT Creative <i>/</i> AI product shoots &amp; ads</span>
+        <h1 id="ad-title" class="ws-display">Your product is beautiful. <span>Your photos aren't selling it.</span></h1>
+        <p class="ws-hero__lead">Send us one phone photo. We turn it into a luxury, photorealistic campaign: models, studios and locations, without booking any of them. <b class="text-softWhite">5 images for $29.</b></p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <a href="#shoots" class="mt-btn mt-btn--primary">See the Work →</a>
-          <a href="#pricing" class="mt-btn">View Prices</a>
+          <a href="#transform" class="mt-btn mt-btn--primary">Watch it transform ↓</a>
+          <a href="#order" class="mt-btn">Build my order</a>
         </div>
         <ul class="ws-hero__facts">
           <li><b>$29</b><span>5 product photos</span></li>
           <li><b>$29</b><span>per video ad</span></li>
-          <li><b>$199</b><span>monthly content engine</span></li>
+          <li><b>$199</b><span>content engine / month</span></li>
         </ul>
       </div>
-      <figure class="ad-hero__shot">${S.real && hero.before ? compare(hero)
-        : `<img src="/media/work/ad-campaign.webp" srcset="/media/work/ad-campaign-800.webp 800w, /media/work/ad-campaign.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" width="1376" height="768" alt="A perfume campaign made with AI, shown on a phone, tablet and screen" fetchpriority="high" decoding="async" />`}</figure>
+      <figure class="ad-hero__shot">${compare(J, 0, true)}
+        <figcaption>${J ? 'Drag the line. Left: the photo the brand sent. Right: what we made from it.' : ''}</figcaption></figure>
     </section>
 
-    <!-- PRICING OVERVIEW -->
-    <section id="pricing" class="ws-sec" aria-labelledby="ad-pricing-h">
-      <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">01 // What we make</span>
-        <h2 id="ad-pricing-h" class="ws-h2">Four ways to fill your feed. Simple, fixed prices.</h2></div>
-        <p class="ws-sec__sub">Order one piece when you need it, or let us run your content every month. All prices are in USD, agreed before we start.</p>
-      </header>
-      <div class="ad-offers">
-        ${OFFERS.map((o, i) => `
-        <a href="${o.href}" class="ad-offer${o.pick ? ' ad-offer--pick' : ''}" data-rv style="--rd:${i * 80}ms">
-          <span class="ad-offer__top"><span class="ws-pkg__n">${o.n}</span>${o.pick ? '<span class="ws-pkg__flag !static">Best value</span>' : ico(o.icon, 'ico')}</span>
-          <h3>${esc(o.name)}</h3>
-          <p>${esc(o.line)}</p>
-          <span class="ad-offer__price"><b>${usd(o.price)}</b><span>${esc(o.unit)}${o.len ? `<br>${esc(o.len)}` : ''}</span></span>
-          <span class="ad-offer__go">See examples ↓</span>
-        </a>`).join('')}
+    <!-- 01 THE PROBLEM: a feed you can switch -->
+    <section id="problem" class="ws-sec ad-problem" aria-labelledby="ad-prob-h">
+      <div class="ad-problem__copy" data-ad-feed-copy>
+        <span class="ws-kicker">01 // The problem</span>
+        <h2 id="ad-prob-h" class="ws-h2">Customers judge your product by its photo.</h2>
+        <p class="ws-sec__sub">Online, nobody can touch it, smell it or try it on. The photo is the product. Switch the feed and see the difference.</p>
+        <div class="mt-seg ad-feed__switch" role="group" aria-label="Show the feed">
+          <button type="button" aria-pressed="true" data-feed="today">Your feed today</button>
+          <button type="button" aria-pressed="false" data-feed="grit">With GRIT</button>
+        </div>
+        ${Object.entries(FEED_PAINS).map(([k, rows]) => `<ul class="ad-pains ad-pains--${k}" data-feed-pains="${k}"${k === 'grit' ? ' hidden' : ''}>
+          ${rows.map(([t, d], i) => `<li style="--i:${i}"><i aria-hidden="true">${k === 'grit' ? '✓' : '×'}</i><div><b>${t}</b><span>${d}</span></div></li>`).join('')}
+        </ul>`).join('')}
+      </div>
+      <div class="ad-phone" data-ad-feed data-state="today" aria-label="Example social media feed">
+        <div class="ad-phone__screen">
+          <div class="ad-phone__bar"><span class="ad-phone__avatar"></span><span><b>yourbrand</b><small data-feed-sub>12 posts</small></span><span class="ad-phone__btn">Follow</span></div>
+          <ul class="ad-phone__grid">
+            ${feedBefore.map((b, i) => `<li style="--i:${i}">${b ? `<img src="${b.small || b.src}" alt="" loading="lazy" decoding="async" style="object-position:${pos[i]}" class="ad-phone__b" />` : ''}${feedAfter[i] ? `<img src="${feedAfter[i].small || feedAfter[i].src}" alt="" loading="lazy" decoding="async" class="ad-phone__a" />` : ''}</li>`).join('')}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- AI PRODUCT SHOOTS -->
+    <!-- 02 THE OLD WAY: crossed out as you scroll -->
+    <section id="old-way" class="ad-old" aria-labelledby="ad-old-h" data-ad-pin="old">
+      <div class="ad-old__stick">
+        <div class="ad-old__inner">
+          <span class="ws-kicker">02 // The old way</span>
+          <h2 id="ad-old-h" class="ws-h2">A real photo shoot needs all of this.</h2>
+          <ul class="ad-old__list">
+            ${OLD_WAY.map(([ic, t], i) => `<li data-old="${i}">${ico(ic, 'ico')}<span>${t}</span></li>`).join('')}
+          </ul>
+          <div class="ad-old__reveal" data-old-reveal>
+            <p class="ad-old__or">Or…</p>
+            <p class="ad-old__big">One phone photo. <b>$29.</b></p>
+            <a href="#transform" class="mt-btn mt-btn--primary">See what $29 gets you ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 THE TRANSFORMATION: one photo becomes five, as you scroll -->
+    <section id="transform" class="ad-story" aria-labelledby="ad-story-h" data-ad-pin="story" style="--steps:${(J?.after.length || 5) + 1}">
+      <div class="ad-story__stick">
+        <div class="ad-story__head">
+          <div><span class="ws-kicker">03 // The transformation</span>
+          <h2 id="ad-story-h" class="ws-h2">One photo in. Five campaign shots out.</h2></div>
+          ${S.length > 1 ? `<div class="mt-seg" role="group" aria-label="Choose a product">${S.map((s, i) => `<button type="button" aria-pressed="${i ? 'false' : 'true'}" data-story-set="${s.key}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+        </div>
+        <div class="ad-story__body">
+          <div class="ad-story__stage">
+            ${S.map((s, si) => `<div class="ad-story__set" data-story="${s.key}"${si ? ' hidden' : ''}>
+              <figure class="ad-story__frame is-on" data-frame="0">${img(s.before, `${s.name}: the original phone photo`, '(min-width: 1024px) 62vw, 100vw')}</figure>
+              ${s.after.map((a, i) => `<figure class="ad-story__frame" data-frame="${i + 1}">${img(a, `${s.name}: ${a.title}`, '(min-width: 1024px) 62vw, 100vw')}</figure>`).join('')}
+            </div>`).join('')}
+            <span class="ad-story__badge" data-story-badge>Before</span>
+            <div class="ad-story__bar"><i data-story-fill></i></div>
+          </div>
+          <div class="ad-story__side">
+            ${S.map((s, si) => `<ol class="ad-story__steps" data-story-steps="${s.key}"${si ? ' hidden' : ''}>
+              <li class="is-on" data-step="0"><span>00</span><div><b>The phone photo</b><small>${esc(s.beforeLine)}</small></div></li>
+              ${s.after.map((a, i) => `<li data-step="${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><div><b>${esc(a.title)}</b><small>${esc(a.line)}</small></div></li>`).join('')}
+            </ol>`).join('')}
+            <div class="ad-story__end" data-story-end>
+              <p><b>All five: $29.</b> No studio, no model, no photographer.</p>
+              <a href="#order" class="mt-btn mt-btn--primary mt-btn--sm" data-add="shoot">Add a shoot to my order →</a>
+            </div>
+          </div>
+        </div>
+        <p class="ad-story__scroll" aria-hidden="true">Keep scrolling ↓</p>
+      </div>
+    </section>
+
+    <!-- SHOOT OFFER -->
     <section id="shoots" class="ws-sec" aria-labelledby="ad-shoot-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">02 // AI product shoots</span>
-        <h2 id="ad-shoot-h" class="ws-h2">From a photo on a table to a luxury campaign.</h2></div>
-        <p class="ws-sec__sub">Drag the slider to compare. On the left, the photo the brand sent us. On the right, the shoot we made from it: models, light and settings that would cost thousands to book.</p>
+        <div><span class="ws-kicker">04 // AI product shoots</span>
+        <h2 id="ad-shoot-h" class="ws-h2">Try it on a perfume bottle.</h2></div>
+        <p class="ws-sec__sub">Same idea, a different product: a photo taken on an office desk, turned into a studio campaign. Your product is kept true to the original, down to the label.</p>
       </header>
-      <div class="ad-shoot" data-ad-shoot>
-        ${S.items.length > 1 ? `<div class="mt-seg ad-shoot__tabs" role="tablist" aria-label="Example shoots">
-          ${S.items.map((s, i) => `<button type="button" role="tab" id="ad-tab-${s.key}" aria-controls="ad-shoot-${s.key}" aria-selected="${i ? 'false' : 'true'}" tabindex="${i ? '-1' : '0'}" data-shoot-tab="${s.key}">${esc(s.name)}</button>`).join('')}
-        </div>` : ''}
-        ${S.items.map((s, i) => `<div class="ad-shoot__panel" id="ad-shoot-${s.key}" role="tabpanel" aria-labelledby="ad-tab-${s.key}" data-shoot="${s.key}"${i ? ' hidden' : ''}>
-          ${compare(s)}
-          ${s.line ? `<p class="ad-shoot__line">${esc(s.line)}</p>` : ''}
-          ${strip(s)}
-        </div>`).join('')}
-      </div>
-      <div class="ad-split">
-        <div class="ad-split__copy" data-rv>
-          <h3 class="ad-h3">Works for almost anything you sell.</h3>
-          <ul class="ws-chips">${SHOOT_FOR.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          <ol class="ad-mini">
-            <li><b>01</b><span>Send one clear photo of your product.</span></li>
-            <li><b>02</b><span>Tell us the mood: luxury, minimal, outdoor, on a model.</span></li>
-            <li><b>03</b><span>Get 5 finished, photorealistic images.</span></li>
-          </ol>
+      <div class="ad-split ad-split--top">
+        <div class="ad-split__copy">
+          ${compare(P, 0)}
+          <ul class="ws-chips" aria-label="Works for">${SHOOT_FOR.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         </div>
         ${priceCard(offer('shoot'))}
       </div>
     </section>
 
-    <!-- AI VIDEO ADS -->
+    <!-- VIDEO ADS -->
     <section id="video-ads" class="ws-sec" aria-labelledby="ad-video-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">03 // AI video ads</span>
-        <h2 id="ad-video-h" class="ws-h2">Real ads we made. No film crew, no studio.</h2></div>
-        <p class="ws-sec__sub">Each ad runs 45 to 60 seconds, with a script, AI scenes built around the product, voice-over, music and captions. Press play.</p>
+        <div><span class="ws-kicker">05 // AI video ads</span>
+        <h2 id="ad-video-h" class="ws-h2">Photos stop the scroll. Video closes the sale.</h2></div>
+        <p class="ws-sec__sub">45 to 60 second ads with a script, AI scenes built around your product, voice-over, music and captions. No film crew, no studio. Press play.</p>
       </header>
       <div class="ad-vids ad-vids--tall">${ADS.length ? ADS.map(v => player(v, 'ad-vid--tall')).join('') : slots(4, 'ad-vid--tall', 'AI video ad')}</div>
       <div class="ad-split ad-split--rev">
@@ -274,13 +341,13 @@ export function adsBody({ esc, ico, crumb }) {
     <!-- MOTION GRAPHICS -->
     <section id="motion" class="ws-sec" aria-labelledby="ad-motion-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">04 // Motion graphics</span>
-        <h2 id="ad-motion-h" class="ws-h2">Your brand, your software, your launch, in motion.</h2></div>
-        <p class="ws-sec__sub">Clean, animated videos of 1 to 2 minutes for when you need to explain something, show how your product works or announce what's new.</p>
+        <div><span class="ws-kicker">06 // Motion graphics</span>
+        <h2 id="ad-motion-h" class="ws-h2">Hard to explain? Animate it.</h2></div>
+        <p class="ws-sec__sub">Clean, animated videos of 1 to 2 minutes for your brand, your software, your launch or your offer. Pick what you need to explain.</p>
       </header>
-      <ul class="ad-uses">
-        ${MOTION_USES.map(([ic, t, d], i) => `<li data-rv style="--rd:${i * 60}ms">${ico(ic, 'ico')}<b>${t}</b><span>${esc(d)}</span></li>`).join('')}
-      </ul>
+      <div class="ad-uses" role="group" aria-label="What the video is for">
+        ${MOTION_USES.map(([ic, t, d], i) => `<button type="button" class="ad-use" aria-pressed="${i ? 'false' : 'true'}" data-use="${i}">${ico(ic, 'ico')}<b>${t}</b><span>${esc(d)}</span></button>`).join('')}
+      </div>
       <div class="ad-vids ad-vids--wide">${MOTION.length ? MOTION.map(v => player(v, 'ad-vid--wide')).join('') : slots(2, 'ad-vid--wide', 'Motion graphics video')}</div>
       <div class="ad-split">
         <div class="ad-split__copy" data-rv>
@@ -291,16 +358,16 @@ export function adsBody({ esc, ico, crumb }) {
       </div>
     </section>
 
-    <!-- MONTHLY CONTENT ENGINE -->
+    <!-- CONTENT ENGINE -->
     <section id="engine" class="ws-sec ad-engine" aria-labelledby="ad-engine-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">05 // Monthly content engine</span>
-        <h2 id="ad-engine-h" class="ws-h2">Stop planning posts. Run a content engine.</h2></div>
-        <p class="ws-sec__sub">A monthly retainer that plans and makes your content: a strategy, content pillars and a calendar, filled with a mix of AI product shoots, video ads and motion graphics. One price, every month.</p>
+        <div><span class="ws-kicker">07 // Monthly content engine</span>
+        <h2 id="ad-engine-h" class="ws-h2">Posting every week? Stop doing it piece by piece.</h2></div>
+        <p class="ws-sec__sub">A monthly retainer that plans and makes your content: a strategy, content pillars and a calendar, filled with a mix of product shoots, video ads and motion graphics. One price, every month.</p>
       </header>
       <div class="ad-split ad-split--top">
         <div class="ad-split__copy">
-          <ol class="ad-cycle" data-rv>
+          <ol class="ad-cycle" data-ad-cycle>
             ${ENGINE.map(([t, d], i) => `<li style="--i:${i}"><span class="ad-cycle__n">${String(i + 1).padStart(2, '0')}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('')}
           </ol>
           <div class="ad-pillars" data-rv>
@@ -318,23 +385,50 @@ export function adsBody({ esc, ico, crumb }) {
       </div>
     </section>
 
-    <!-- PROCESS -->
-    <section id="process" class="ws-sec" aria-labelledby="ad-proc-h">
-      <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">06 // How it works</span>
-        <h2 id="ad-proc-h" class="ws-h2">From your product photo to finished content.</h2>
+    <!-- BUILD YOUR ORDER -->
+    <section id="order" class="ws-sec" aria-labelledby="ad-order-h">
+      <header class="ws-sec__head ws-sec__head--split" data-rv>
+        <div><span class="ws-kicker">08 // Build your order</span>
+        <h2 id="ad-order-h" class="ws-h2">What do you need this month?</h2></div>
+        <p class="ws-sec__sub">Add what you need and see the price as you go. Nothing is charged here: we confirm everything with you before we start.</p>
       </header>
-      <ol class="ws-steps ad-steps">
-        ${STEPS.map(([n, t], i) => `<li class="ws-step" data-rv style="--rd:${i * 70}ms"><span class="ws-step__n">${String(i + 1).padStart(2, '0')}</span><h3>${n}</h3><p>${t}</p></li>`).join('')}
-      </ol>
+      <div class="ad-order" data-ad-order>
+        <div class="ad-order__rows">
+          ${OFFERS.filter(o => o.key !== 'engine').map(o => `
+          <div class="ad-order__row" data-row="${o.key}" data-price="${o.price}">
+            ${ico(o.icon, 'ico')}
+            <div class="ad-order__what"><b>${esc(o.name)}</b><span>${usd(o.price)} ${esc(o.unit)}${o.len ? ` · ${esc(o.len)}` : ''}</span></div>
+            <div class="ad-step" role="group" aria-label="${esc(o.name)} quantity">
+              <button type="button" data-dec aria-label="One less ${esc(o.name)}">−</button>
+              <output data-qty aria-live="polite">0</output>
+              <button type="button" data-inc aria-label="One more ${esc(o.name)}">+</button>
+            </div>
+            <span class="ad-order__sub" data-sub>$0</span>
+          </div>`).join('')}
+          <label class="ad-order__row ad-order__row--engine" data-row="engine" data-price="199">
+            ${ico('i-auto', 'ico')}
+            <div class="ad-order__what"><b>Monthly Content Engine</b><span>$199 per month · strategy, pillars and a monthly mix of all three</span></div>
+            <span class="ad-switch"><input type="checkbox" data-engine /><i aria-hidden="true"></i><span class="sr-only">Add the Monthly Content Engine</span></span>
+            <span class="ad-order__sub" data-sub>$0</span>
+          </label>
+        </div>
+        <aside class="ad-order__sum">
+          <span class="mt-label">Your order</span>
+          <p class="ad-order__total"><b data-total>$0</b><span data-total-note>Add something to start</span></p>
+          <ul class="ad-order__lines" data-lines></ul>
+          <p class="ad-order__nudge" data-nudge hidden>${ico('i-auto', 'ico')}<span>You're at <b data-nudge-amt></b>. For <b>$199 a month</b> the Content Engine plans and makes a mix of all three for you, with a strategy. <button type="button" data-nudge-go>Switch to the Engine</button></span></p>
+          <a href="#enquire" class="mt-btn mt-btn--primary w-full" data-send-order aria-disabled="true">Send this order →</a>
+          <p class="ws-note">Pay nothing now. We reply within 24 hours to confirm.</p>
+        </aside>
+      </div>
     </section>
 
     <!-- GUIDE + FAQ -->
     <section id="faq" class="ws-sec" aria-labelledby="ad-faq-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">07 // Guide &amp; FAQ</span>
-        <h2 id="ad-faq-h" class="ws-h2">Questions about AI photos, ads and content.</h2></div>
-        <p class="ws-sec__sub">How AI product shoots work, what you need to send, what video ads and motion graphics cost, and how the monthly content engine runs. Can't find it? Ask in the form below.</p>
+        <div><span class="ws-kicker">09 // Questions</span>
+        <h2 id="ad-faq-h" class="ws-h2">Still wondering? Ask away.</h2></div>
+        <p class="ws-sec__sub">How AI product shoots work, what you need to send, what video ads and motion graphics cost, and how the content engine runs.</p>
       </header>
       <div class="ws-guide" data-ws-guide>
         <nav class="ws-guide__nav" aria-label="Question topics">
@@ -356,10 +450,10 @@ export function adsBody({ esc, ico, crumb }) {
     <!-- ENQUIRY -->
     <section id="enquire" class="ws-sec ws-enq" aria-labelledby="ad-enq-h">
       <div class="ws-enq__copy" data-rv>
-        <span class="ws-kicker">08 // Start</span>
+        <span class="ws-kicker">10 // Start</span>
         <h2 id="ad-enq-h" class="ws-display ws-display--md">Got a product? <span>Let's shoot it.</span></h2>
-        <p class="ws-sec__sub">Tell us what you sell and what you need. We'll confirm the details and the price in writing before we start.</p>
-        <div class="ws-enq__hint">${ico('i-voice', 'ico')}<p>Not sure what you need? Pick "Not sure yet" and tell us where you want to post. We'll suggest the right mix.</p></div>
+        <p class="ws-sec__sub">Tell us what you sell and send a link to your photos. We'll confirm the details and the price in writing before we start.</p>
+        ${J ? `<figure class="ad-enq__shot">${img(J.after[3], `${J.name}: ${J.after[3]?.title || ''}`, '(min-width: 1024px) 40vw, 100vw')}</figure>` : ''}
         <ul class="ws-enq__direct">
           <li><a href="mailto:hello@grittech.io">${ico('i-mail', 'ico')}hello@grittech.io</a></li>
           <li><a href="https://wa.me/971545605512" target="_blank" rel="noopener">${ico('i-phone', 'ico')}WhatsApp +971 54 560 5512</a></li>
@@ -367,24 +461,25 @@ export function adsBody({ esc, ico, crumb }) {
       </div>
       <div class="mt-plate ws-form-wrap" data-rv>
         <form id="ad-form" class="ws-form" novalidate>
+          <div class="ad-orderbox" data-order-box hidden><span class="mt-label">Your order</span><p data-order-text></p><a href="#order" class="ad-orderbox__edit">Change</a></div>
+          <input type="hidden" name="order" data-order-input />
           <div class="ws-form__grid">
             <div><label for="a-name" class="mt-label block mb-2">Name *</label><input id="a-name" name="name" required autocomplete="name" maxlength="120" class="mt-input" placeholder="Your name" /></div>
             <div><label for="a-biz" class="mt-label block mb-2">Brand or business</label><input id="a-biz" name="business" autocomplete="organization" maxlength="120" class="mt-input" placeholder="Your brand" /></div>
             <div><label for="a-email" class="mt-label block mb-2">Email *</label><input id="a-email" name="email" type="email" required autocomplete="email" maxlength="200" class="mt-input" placeholder="you@brand.com" /></div>
             <div><label for="a-phone" class="mt-label block mb-2">Phone / WhatsApp</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" class="mt-input" placeholder="+971 …" /></div>
-            <div><label for="a-offer" class="mt-label block mb-2">What do you need?</label>
+            <div data-offer-field><label for="a-offer" class="mt-label block mb-2">What do you need?</label>
               <select id="a-offer" name="offer" class="mt-input">
                 <option value="">Not sure yet</option>
                 ${OFFERS.map(o => `<option value="${o.key}">${o.name} · ${usd(o.price)} ${o.unit}</option>`).join('')}
               </select></div>
-            <div><label for="a-qty" class="mt-label block mb-2">How many?</label><input id="a-qty" name="qty" type="number" min="1" max="100" inputmode="numeric" class="mt-input" placeholder="e.g. 2 shoots or 3 videos" /></div>
             <div><label for="a-type" class="mt-label block mb-2">What do you sell?</label>
               <select id="a-type" name="type" class="mt-input">
                 ${['Choose one', ...SHOOT_FOR, 'Software or app', 'A service', 'Other'].map((t, i) => `<option${i ? '' : ' value=""'}>${t}</option>`).join('')}
               </select></div>
-            <div><label for="a-link" class="mt-label block mb-2">Link to your product photos</label><input id="a-link" name="link" type="url" maxlength="400" class="mt-input" placeholder="Drive, Dropbox, Instagram or website" /></div>
           </div>
-          <div><label for="a-msg" class="mt-label block mb-2">Tell us more</label><textarea id="a-msg" name="message" rows="4" maxlength="3000" class="mt-input" placeholder="The look you like, where you'll post, the offer to promote, brands you admire."></textarea></div>
+          <div><label for="a-link" class="mt-label block mb-2">Link to your product photos</label><input id="a-link" name="link" type="url" maxlength="400" class="mt-input" placeholder="Google Drive, Dropbox, Instagram or your website" /></div>
+          <div><label for="a-msg" class="mt-label block mb-2">Tell us more</label><textarea id="a-msg" name="message" rows="3" maxlength="3000" class="mt-input" placeholder="The look you like, where you'll post, the offer to promote, brands you admire."></textarea></div>
           <fieldset class="ws-meet">
             <legend class="mt-label mb-2">How should we get back to you?</legend>
             <div class="ws-meet__opts">
@@ -402,7 +497,9 @@ export function adsBody({ esc, ico, crumb }) {
           <button type="button" class="mt-btn mt-btn--sm" data-form-again>Send another request</button>
         </div>
       </div>
-    </section>`;
+    </section>
+
+    <a href="#order" class="ad-pill" data-ad-pill hidden><span data-pill-label>Build your order</span><b data-pill-total>from $29</b></a>`;
 }
 
 // Structured data: the service with its offers, plus the FAQ.
