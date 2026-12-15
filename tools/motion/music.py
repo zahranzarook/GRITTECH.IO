@@ -1,4 +1,4 @@
-"""Original synthesized soundtracks for the motion-graphics videos (no samples, no licensed music).
+"""Soundtracks for the motion-graphics videos: synthesized music (explainer) or a supplied beat (saas-launch, see its cues file), plus on-screen sound effects.
 
     python3 tools/motion/music.py saas-launch out.wav     (supplied beat + UI sounds, from saas-launch.cues.json)
     python3 tools/motion/music.py product-shoot-explainer out.wav
