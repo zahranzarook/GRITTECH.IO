@@ -5,7 +5,7 @@
 // The real work is picked up from public/media/services/ads/ at build time, so adding work needs no code:
 //   shoots/<nn-key>/before.webp (+ before-800.webp)   the plain phone photo the client sent
 //   shoots/<nn-key>/1…5.webp    (+ 1-800.webp …)      the AI shoot we made from it (titles in SHOOT_COPY)
-//   video-ads/<name>.mp4 (+ <name>.webp|jpg poster)    AI video ads, 45–60 s
+//   video-ads/<name>.mp4 (+ <name>.webp|jpg poster)    AI video ads, 15–60 s
 //   motion/<name>.mp4    (+ <name>.webp|jpg poster)    motion graphics, 1–2 min
 // <name> becomes the label ("gold-necklace-set" → "Gold Necklace Set"). Order with a number prefix: "01-jewellery".
 // Until a video folder has files, the section shows labelled empty frames (fine for a preview, not for going live).
@@ -25,7 +25,7 @@ export const OFFERS = [
     line: 'One simple product photo in. A luxury, photorealistic photo shoot out.',
     inc: ['5 photorealistic images', 'Models, lifestyle or studio scenes', 'Your product kept true to the original', 'High-resolution files', 'Sizes for web, feed and stories', 'Commercial use'],
     send: 'One clear photo of your product.', more: 'Need more? Every extra set of 5 images is $29.' },
-  { key: 'video', n: '02', name: 'AI Video Ad', price: 29, unit: 'per video', len: '45–60 seconds', icon: 'i-play', href: '#video-ads',
+  { key: 'video', n: '02', name: 'AI Video Ad', price: 29, unit: 'per video', len: '15–60 seconds', icon: 'i-play', href: '#video-ads',
     line: 'A finished video ad built around your product, without a film crew.',
     inc: ['Script written for you', 'AI scenes built around your product', 'Voice-over', 'Music and sound', 'Captions', 'Ready for Reels, TikTok, Stories and YouTube'],
     send: 'Your product photos, logo and the offer.', more: 'Several ads? Each one is $29.' },
@@ -107,9 +107,9 @@ export const GUIDE = [
   ]],
   ['video', 'AI video ads', 'Short ads for social media, made without filming.', [
     ['What is an AI video ad?', 'A short video advert where the scenes, presenter or setting are made with AI around your real product. We write the script, build the scenes, add voice-over, music and captions, and edit it into a finished ad.'],
-    ['How long is each AI video ad?', 'Each ad runs 45 to 60 seconds, long enough to show the product, the problem it solves and the offer.'],
+    ['How long is each AI video ad?', 'Each ad runs 15 to 60 seconds: short reels for Stories and TikTok, or up to a minute when there is more to show about the product, the problem it solves and the offer.'],
     ['Do I need to film anything?', 'No. Send your product photos, logo and the message or offer you want to push. If you already have footage, we can use it too.'],
-    ['How much does an AI video ad cost?', 'An AI video ad is $29 (about AED 107) per video, 45 to 60 seconds long.'],
+    ['How much does an AI video ad cost?', 'An AI video ad is $29 (about AED 107) per video, 15 to 60 seconds long.'],
     ['Which platforms are the ads made for?', 'Instagram Reels and Stories, TikTok, YouTube, Facebook and Snapchat. Tell us where the ad will run and we make it in the right shape for it.'],
   ]],
   ['motion', 'Motion graphics', 'Animated videos for brands, software and launches.', [
@@ -334,7 +334,7 @@ export function adsBody({ esc, ico, crumb }) {
       <header class="ws-sec__head ws-sec__head--split" data-rv>
         <div><span class="ws-kicker">05 // AI video ads</span>
         <h2 id="ad-video-h" class="ws-h2">Photos stop the scroll. Video closes the sale.</h2></div>
-        <p class="ws-sec__sub">45 to 60 second ads with a script, AI scenes built around your product, voice-over, music and captions. No film crew, no studio. Press play.</p>
+        <p class="ws-sec__sub">15 to 60 second ads with a script, AI scenes built around your product, voice-over, music and captions. No film crew, no studio. Press play.</p>
       </header>
       <div class="ad-vids ad-vids--tall">${ADS.length ? ADS.map(v => player(v, 'ad-vid--tall')).join('') : slots(4, 'ad-vid--tall', 'AI video ad')}</div>
       <div class="ad-split ad-split--rev">

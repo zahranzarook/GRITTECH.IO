@@ -88,7 +88,7 @@ export const SERVICES = [
     card: 'AI product shoots, video ads and motion graphics.',
     build: [
       ['i-shape', 'AI product shoots', 'One product photo turned into 5 luxury images. $29.'],
-      ['i-play', 'AI video ads', '45–60 second ads built around your product. $29.'],
+      ['i-play', 'AI video ads', '15–60 second ads built around your product. $29.'],
       ['i-film', 'Motion graphics', '1–2 minute videos for brands, SaaS and launches. $29.'],
       ['i-auto', 'Monthly content engine', 'Strategy, pillars and content every month. $199.'],
     ],
