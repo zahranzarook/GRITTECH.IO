@@ -1822,10 +1822,9 @@ html.lenis .ws-sec, html.lenis .ws-form, html.lenis .ws-form-wrap { scroll-margi
 .ws-cmp__gname { display: inline-flex; align-items: center; gap: 12px; font: 700 18px var(--mt-display); color: var(--mt-ink); }
 .ws-cmp__gname .ico { width: 18px; height: 18px; color: var(--mt-accent); }
 .ws-cmp__count { margin-left: auto; font: 500 12px var(--mt-mono); color: var(--mt-sub); }
-.ws-cmp__rows { padding-bottom: 10px; }
+.ws-cmp__rows { padding-bottom: 0; }
 .ws-cmp__group[open] .ws-cmp__rows { animation: ws-up .45s var(--mt-out); }
 .ws-cmp__row { padding-top: 13px; padding-bottom: 13px; }
-.ws-cmp__row:nth-child(odd) { background: rgb(var(--c-soft) / .025); }
 .ws-cmp__row > span:not(.ws-cmp__feat) { text-align: center; }
 .ws-cmp__feat { font-size: 16px; color: rgb(var(--c-soft) / .82); }
 .ws-yes .ico { width: 20px; height: 20px; color: var(--mt-accent); display: inline-block; }
@@ -1968,3 +1967,28 @@ html.lenis .ws-guide__group { scroll-margin-top: 16px; }
   .ws-dash__shot--2 { position: absolute; right: 0; bottom: 0; width: 66%; aspect-ratio: 16 / 9; box-shadow: 0 40px 80px -24px rgba(0,0,0,.8), 0 0 0 1px rgb(var(--c-soft) / .12); transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + 5deg)) translateZ(40px); }
 }
 .ws-dash__shot--2 { aspect-ratio: 16 / 9; }
+
+/* Compare table: real columns. Each package has its own column with a divider, Growth is tinted, rows have hairlines and highlight on hover. */
+.ws-cmp__head, .ws-cmp__row, .ws-cmp__foot { gap: 0; padding: 0; align-items: stretch; }
+.ws-cmp__head > *, .ws-cmp__row > *, .ws-cmp__foot > * { display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px 14px; }
+.ws-cmp__head > :first-child, .ws-cmp__row > :first-child, .ws-cmp__foot > :first-child { justify-content: flex-start; text-align: left; padding-left: clamp(16px, 2vw, 24px); }
+.ws-cmp__head > * + *, .ws-cmp__row > * + *, .ws-cmp__foot > * + * { border-left: 1px solid rgb(var(--c-soft) / .12); }
+.ws-cmp__head > :nth-child(3), .ws-cmp__row > :nth-child(3), .ws-cmp__foot > :nth-child(3) { background: rgb(var(--c-lime) / .07); }
+.ws-cmp__head { padding: 0; border-bottom: 1px solid rgb(var(--c-soft) / .14); }
+.ws-cmp__col { flex-direction: column; gap: 2px; padding-top: 18px; padding-bottom: 16px; box-shadow: inset 0 3px 0 rgb(var(--tone)); }
+.ws-cmp__col--launch { --tone: 242 140 56; } .ws-cmp__col--growth { --tone: var(--c-lime); } .ws-cmp__col--pro { --tone: 226 138 124; } .ws-cmp__col--ent { --tone: 201 166 74; }
+.ws-cmp__row { padding: 0; border-top: 1px solid rgb(var(--c-soft) / .07); transition: background .2s; }
+.ws-cmp__row:hover { background: rgb(var(--c-soft) / .04); }
+.ws-cmp__row:hover > .ws-cmp__feat { color: var(--mt-ink); }
+.ws-cmp__feat { color: rgb(var(--c-soft) / .9); }
+.ws-cmp__group summary { background: rgb(var(--c-soft) / .045); border-top: 1px solid rgb(var(--c-soft) / .1); }
+.ws-cmp__group:first-of-type summary { border-top: 0; }
+.ws-cmp__group { border-bottom: 0; }
+.ws-cmp__foot { padding: 0; border-top: 1px solid rgb(var(--c-soft) / .12); }
+.ws-cmp__foot > * { padding: 16px 12px; }
+.ws-cmp__foot .mt-btn { width: 100%; }
+@media (max-width: 760px) {
+  .ws-cmp__head > *, .ws-cmp__row > *, .ws-cmp__foot > * { padding: 12px 8px; }
+  .ws-cmp__feat { border-right: 1px solid rgb(var(--c-soft) / .12); z-index: 1; }
+  .ws-cmp__row > :nth-child(2) { border-left: 0; }
+}
