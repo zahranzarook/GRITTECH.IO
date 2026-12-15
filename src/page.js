@@ -5,6 +5,7 @@ import { applyAccess } from './access-ui.js';
 import './slides.js';
 import { startCheckout, PAY_API } from './pay.js';
 import { trackEvent } from './track.js';
+import { openEnquiry } from './enquiry-flow.js';
 
 const $ = id => document.getElementById(id);
 const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -12,7 +13,7 @@ const catOf = key => STORE.find(c => c.cat === key);
 
 // ---- Nav -----------------------------------------------------------------
 window.toggleMobileMenu = () => $('mobile-menu').classList.toggle('hidden');
-window.openProjectModal = (key = '') => { location.href = '/?start=' + encodeURIComponent(key); };
+window.openProjectModal = (key = '') => openEnquiry(key ? { start: key } : {});  // guided enquiry flow, right here
 
 // ---- Toast ---------------------------------------------------------------
 let toastTimer;

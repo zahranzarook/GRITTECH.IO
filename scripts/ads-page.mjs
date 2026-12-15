@@ -470,42 +470,8 @@ export function adsBody({ esc, ico, crumb }) {
         </ul>
       </div>
       <div class="mt-plate ws-form-wrap" data-rv>
-        <form id="ad-form" class="ws-form" novalidate>
-          <div class="ad-orderbox" data-order-box hidden><span class="mt-label">Your order</span><p data-order-text></p><a href="#order" class="ad-orderbox__edit">Change</a></div>
-          <input type="hidden" name="order" data-order-input />
-          <div class="ws-form__grid">
-            <div><label for="a-name" class="mt-label block mb-2">Name *</label><input id="a-name" name="name" required autocomplete="name" maxlength="120" class="mt-input" placeholder="Your name" /></div>
-            <div><label for="a-biz" class="mt-label block mb-2">Brand or business</label><input id="a-biz" name="business" autocomplete="organization" maxlength="120" class="mt-input" placeholder="Your brand" /></div>
-            <div><label for="a-email" class="mt-label block mb-2">Email *</label><input id="a-email" name="email" type="email" required autocomplete="email" maxlength="200" class="mt-input" placeholder="you@brand.com" /></div>
-            <div><label for="a-phone" class="mt-label block mb-2">Phone / WhatsApp</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" class="mt-input" placeholder="+971 …" /></div>
-            <div data-offer-field><label for="a-offer" class="mt-label block mb-2">What do you need?</label>
-              <select id="a-offer" name="offer" class="mt-input">
-                <option value="">Not sure yet</option>
-                ${OFFERS.map(o => `<option value="${o.key}">${o.name} · ${usd(o.price)} ${o.unit}</option>`).join('')}
-              </select></div>
-            <div><label for="a-type" class="mt-label block mb-2">What do you sell?</label>
-              <select id="a-type" name="type" class="mt-input">
-                ${['Choose one', ...SHOOT_FOR, 'Software or app', 'A service', 'Other'].map((t, i) => `<option${i ? '' : ' value=""'}>${t}</option>`).join('')}
-              </select></div>
-          </div>
-          <div><label for="a-link" class="mt-label block mb-2">Link to your product photos</label><input id="a-link" name="link" type="url" maxlength="400" class="mt-input" placeholder="Google Drive, Dropbox, Instagram or your website" /></div>
-          <div><label for="a-msg" class="mt-label block mb-2">Tell us more</label><textarea id="a-msg" name="message" rows="3" maxlength="3000" class="mt-input" placeholder="The look you like, where you'll post, the offer to promote, brands you admire."></textarea></div>
-          <fieldset class="ws-meet">
-            <legend class="mt-label mb-2">How should we get back to you?</legend>
-            <div class="ws-meet__opts">
-              ${[['email', 'i-mail', 'Email reply'], ['whatsapp', 'i-phone', 'WhatsApp'], ['meeting', 'i-globe', 'Zoom or online meeting']].map(([v, ic, t], i) => `<label class="ws-meet__opt"><input type="radio" name="meet" value="${v}"${i ? '' : ' checked'} />${ico(ic, 'ico')}<span>${t}</span></label>`).join('')}
-            </div>
-          </fieldset>
-          <p class="ws-form__err" data-form-err role="alert" hidden></p>
-          <button type="submit" class="w-full mt-btn mt-btn--primary">Send Request →</button>
-          <p class="ws-note text-center">We reply within 24 hours. No spam, no obligation.</p>
-        </form>
-        <div class="ws-done" data-form-done hidden tabindex="-1">
-          <span class="mt-key !w-14 text-industrialLime">${tick}</span>
-          <h3 class="ws-h2 !text-2xl">Thank you<span data-done-name></span>.</h3>
-          <p class="text-softWhite/75">We have your request and will reply within 24 hours.</p>
-          <button type="button" class="mt-btn mt-btn--sm" data-form-again>Send another request</button>
-        </div>
+        <!-- Guided enquiry flow (src/enquiry-flow.js); the order builder above pre-fills it -->
+        <div id="ad-flow" data-enquiry-flow data-need="creative" data-label="AI ads and content enquiry"></div>
       </div>
     </section>
 

@@ -1,5 +1,7 @@
 // Website development page (/services/websites/): category showcase, upgrade steps, example dashboard,
-// package / care-plan prefill and the enquiry form (saved through window.saveLead, the same backend as the homepage form).
+// and the package / care-plan prefill for the guided enquiry flow (src/enquiry-flow.js, saved through window.saveLead).
+import './enquiry-flow.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,97 +119,35 @@ if (!calm) {
   }
 }
 
-// ---- Prefill: packages, care plans, call -----------------------------------
-const form = $('#ws-form');
-const flash = el => { el.classList.remove('ws-flash'); void el.offsetWidth; el.classList.add('ws-flash'); };
-const goForm = (focusEl, fromLink) => {
+// ---- Prefill the guided enquiry flow: packages, care plans, call -----------------------------
+// The flow itself (questions, sending) is src/enquiry-flow.js, mounted on #ws-flow.
+const flowEl = $('#ws-flow');
+const flow = () => flowEl?.enquiry;
+const goForm = fromLink => {
   // Links: smooth scrolling (src/smooth.js) already follows #anchors; scrolling twice makes it stop short.
   // Wait for the scroll to land before moving focus (focus would jump the page).
   const target = $('#enquire');
   if (window.__lenis) { if (!fromLink) window.__lenis.scrollTo(target, { offset: -84 }); }
   else target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  setTimeout(() => focusEl?.focus({ preventScroll: true }), calm ? 0 : 900);
-};
-const setMeet = v => {
-  const r = form.querySelector(`input[name=meet][value="${v}"]`);
-  if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  setTimeout(() => flow()?.focus(), calm ? 0 : 900);
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-pick-package], [data-pick-care], [data-pick-meet], [data-focus-form]');
-  if (!a || !form) return;
+  if (!a || !flow()) return;
   e.preventDefault();
   if (a.dataset.pickPackage !== undefined) {
-    const sel = $('#w-pkg');
-    if (a.dataset.pickPackage) { sel.value = a.dataset.pickPackage; flash(sel); }
-    if (a.dataset.pickPackage === 'enterprise') setMeet('meeting');
-    goForm($('#w-name'), true);
+    flow().set({ need: 'website', ...(a.dataset.pickPackage ? { package: a.dataset.pickPackage } : {}), ...(a.dataset.pickPackage === 'enterprise' ? { reply: 'meet' } : {}) }, { focus: false });
   } else if (a.dataset.pickCare) {
-    const sel = $('#w-care'); sel.value = a.dataset.pickCare; flash(sel); goForm($('#w-name'), true);
+    flow().set({ need: 'website', care: a.dataset.pickCare }, { focus: false });
   } else if (a.dataset.pickMeet) {
-    setMeet(a.dataset.pickMeet); flash($('.ws-meet__opts')); goForm($('#w-name'), true);
-  } else goForm($('#w-name'), true);
+    flow().set({ need: 'website', reply: a.dataset.pickMeet }, { focus: false });
+  }
+  goForm(true);
 });
 
 // Links in from elsewhere: /services/websites/?package=growth or ?care=creative
 const q = new URLSearchParams(location.search);
-if (form && (q.get('package') || q.get('care'))) {
-  if (q.get('package')) $('#w-pkg').value = q.get('package');
-  if (q.get('care')) $('#w-care').value = q.get('care');
-  addEventListener('load', () => setTimeout(() => goForm($('#w-name')), 300));
-}
-
-// ---- Enquiry form ----------------------------------------------------------
-if (form) {
-  const when = $('[data-meet-when]', form);
-  form.addEventListener('change', e => { if (e.target.name === 'meet') when.hidden = e.target.value === 'email'; });
-
-  const err = $('[data-form-err]', form);
-  const done = $('[data-form-done]');
-  const text = sel => { const s = form.elements[sel]; return s.value ? s.options[s.selectedIndex].text : ''; };
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    err.hidden = true;
-    const d = Object.fromEntries(new FormData(form));
-    const bad = !d.name.trim() ? 'w-name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'w-email' : '';
-    if (bad) {
-      err.textContent = bad === 'w-name' ? 'Please add your name.' : 'Please add a valid email address so we can reply.';
-      err.hidden = false; $('#' + bad).focus(); return;
-    }
-    const pkg = d.package ? text('package').split(' · ')[0] : 'Not sure yet';
-    const care = d.care ? text('care').split(' · ')[0] : '';
-    const meet = { email: 'Email reply', call: 'Phone / WhatsApp call', meeting: 'Zoom or online meeting' }[d.meet] || 'Email reply';
-    const message = [
-      d.business && `Business: ${d.business}`,
-      d.phone && `Phone / WhatsApp: ${d.phone}`,
-      d.type && `Business type: ${d.type}`,
-      `Needs: ${d.need}`,
-      `Package: ${pkg}`,
-      `Care plan: ${care || 'None / later'}`,
-      `Reply by: ${meet}${d.when && d.meet !== 'email' ? ` (${d.when})` : ''}`,
-      d.message && `\n${d.message}`,
-    ].filter(Boolean).join('\n');
-    const btn = form.querySelector('[type=submit]');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    try {
-      if (!window.saveLead) throw new Error('not ready');
-      await window.saveLead({
-        kind: 'enquiry', name: d.name.trim(), email: d.email.trim(), message,
-        need: `${pkg} package${care ? ` + ${care} care plan` : ''}`.slice(0, 200),
-        timeline: (meet + (d.when && d.meet !== 'email' ? ` · ${d.when}` : '')).slice(0, 200),
-        topic: `Website project · ${pkg}`.slice(0, 200),
-      });
-      form.hidden = true;
-      $('[data-done-name]', done).textContent = ', ' + d.name.trim().split(' ')[0];
-      $('[data-done-line]', done).textContent = d.meet === 'email'
-        ? 'We have your enquiry and will reply by email within 24 hours.'
-        : 'We have your enquiry and will be in touch within 24 hours to arrange a time.';
-      done.hidden = false; done.focus();
-      form.reset(); when.hidden = true;
-    } catch {
-      err.textContent = 'Could not send. Please try again, or message us on WhatsApp at +971 54 560 5512.';
-      err.hidden = false;
-    } finally { btn.disabled = false; btn.textContent = 'Send Enquiry →'; }
-  });
-  $('[data-form-again]')?.addEventListener('click', () => { done.hidden = true; form.hidden = false; $('#w-name').focus(); });
+if (flow() && (q.get('package') || q.get('care'))) {
+  flow().set({ need: 'website', ...(q.get('package') ? { package: q.get('package') } : {}), ...(q.get('care') ? { care: q.get('care') } : {}) }, { focus: false });
+  addEventListener('load', () => setTimeout(() => goForm(false), 300));
 }

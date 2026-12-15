@@ -131,14 +131,20 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
         && request.resource.data.get('status', 'new') in ['new', 'replied', 'quoted', 'paid', 'won', 'lost']
         && optStr(request.resource.data, 'notes', 4000);
-      allow create: if request.resource.data.keys().hasOnly(['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page', 'createdAt'])
+      // path … enquiry_id: structured answers from the guided enquiry flow (src/enquiry-flow.js).
+      allow create: if request.resource.data.keys().hasOnly(['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page', 'createdAt',
+          'path', 'details', 'budget', 'reply_via', 'reply_time', 'phone', 'source', 'enquiry_id'])
         && request.resource.data.email is string && request.resource.data.email.size() <= 200
         && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
         && request.resource.data.kind in ['newsletter', 'waitlist', 'enquiry', 'contact']
         && request.resource.data.createdAt == request.time
         && optStr(request.resource.data, 'name', 120) && optStr(request.resource.data, 'topic', 200)
         && optStr(request.resource.data, 'message', 4000) && optStr(request.resource.data, 'need', 200)
-        && optStr(request.resource.data, 'timeline', 200) && optStr(request.resource.data, 'page', 200);
+        && optStr(request.resource.data, 'timeline', 200) && optStr(request.resource.data, 'page', 200)
+        && optStr(request.resource.data, 'path', 200) && optStr(request.resource.data, 'details', 1000)
+        && optStr(request.resource.data, 'budget', 200) && optStr(request.resource.data, 'reply_via', 200)
+        && optStr(request.resource.data, 'reply_time', 200) && optStr(request.resource.data, 'phone', 200)
+        && optStr(request.resource.data, 'source', 200) && optStr(request.resource.data, 'enquiry_id', 64);
     }
 
     // Shop & health counters (src/track.js): +1 per write, counters only. Sales fields are written by the payments server.
