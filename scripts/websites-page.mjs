@@ -257,7 +257,7 @@ export function websitesBody({ esc, ico, crumb }) {
             ${rows.map(([name, ...v]) => `<div class="ws-cmp__row" role="row"><span class="ws-cmp__feat" role="rowheader">${esc(name)}</span>${v.map((x, j) => `<span role="cell" data-col="${PACKAGES[j].name}">${cell(x)}</span>`).join('')}</div>`).join('')}
           </div>
         </details>`).join('')}
-        <div class="ws-cmp__foot"><span></span>${PACKAGES.map(p => `<a href="#enquire" class="mt-btn mt-btn--sm ${p.pick ? 'mt-btn--primary' : ''}" data-pick-package="${p.key}">${p.tone === 'ent' ? 'Get a quote' : 'Choose'}<span class="sr-only"> ${p.name}</span></a>`).join('')}</div>
+        <div class="ws-cmp__foot"><span></span>${PACKAGES.map(p => `<span><a href="#enquire" class="mt-btn mt-btn--sm ${p.pick ? 'mt-btn--primary' : ''}" data-pick-package="${p.key}">${p.tone === 'ent' ? 'Get a quote' : 'Choose'}<span class="sr-only"> ${p.name}</span></a></span>`).join('')}</div>
       </div>
     </section>
 
