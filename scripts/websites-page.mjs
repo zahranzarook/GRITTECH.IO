@@ -3,7 +3,7 @@
 // Package and category images: public/media/services/websites/ (made by tools/web-service-art/render.mjs).
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 const M = '/media/services/websites';
-const V = '?v=2';  // bump when the images change
+const V = '?v=3';  // bump when the images change
 
 export const WEB_TITLE = 'Website Development Packages from $99 | GRIT Technologies';
 export const WEB_DESC = 'Bespoke websites and web platforms built around your business. One-time packages from $99, optional monthly care plans, and a custom admin dashboard on selected packages.';
@@ -141,7 +141,7 @@ export const GUIDE = [
 
 const usd = n => '$' + n.toLocaleString('en-US');
 // Full-size widths of the images (the -800 copies are 800 wide).
-const WIDTH = { pkg: 1376, cat: 1200, 'hero-scene': 1200, 'build-divider': 1584, 'care-plans': 1584, 'dashboard-hero': 1264, 'cta-studio': 1376 };
+const WIDTH = { pkg: 1376, cat: 1200, 'hero-scene': 1200, 'build-divider': 1584, 'care-plans': 1584, 'dashboard-hero': 1264, 'cta-studio': 1376, 'dashboard-detail': 1600 };
 const pic = (name, alt, sizes, cls = '', eager = false) =>
   `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} ${WIDTH[name] || WIDTH[name.split('-')[0]]}w" sizes="${sizes}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`;
 
@@ -272,7 +272,10 @@ export function websitesBody({ esc, ico, crumb }) {
         </ul>
         <p class="ws-note">The Launch package is a static website and does not include a dashboard.</p>
       </div>
-      <figure class="ws-dash__shot" data-rv data-tilt>${pic('dashboard-hero', 'An admin dashboard on a tablet and laptop: products, enquiries and sales at a glance', '(min-width: 1024px) 56vw, 100vw')}</figure>
+      <div class="ws-dash__visuals" data-rv>
+        <figure class="ws-dash__shot" data-tilt>${pic('dashboard-hero', 'An admin dashboard on a tablet and laptop: products, enquiries and sales at a glance', '(min-width: 1024px) 50vw, 100vw')}</figure>
+        <figure class="ws-dash__shot ws-dash__shot--2" data-tilt>${pic('dashboard-detail', 'Editing a product on a phone and writing a blog post on a tablet in the admin dashboard', '(min-width: 1024px) 38vw, 100vw')}</figure>
+      </div>
     </section>
 
     <!-- CARE PLANS -->

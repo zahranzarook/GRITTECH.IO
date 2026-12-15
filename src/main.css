@@ -1962,3 +1962,9 @@ html.lenis .ws-guide__group { scroll-margin-top: 16px; }
 .ws-q__a p { font-size: clamp(15px, 1.2vw, 16.5px); line-height: 1.7; color: rgb(var(--c-soft) / .8); max-width: 760px; }
 .ws-q[open] .ws-q__a { animation: ws-up .45s var(--mt-out); }
 .ws-guide__none { color: var(--mt-sub); }
+.ws-dash__visuals { display: grid; gap: 16px; }
+@media (min-width: 1024px) {
+  .ws-dash__visuals { position: relative; padding-bottom: 26%; }
+  .ws-dash__shot--2 { position: absolute; right: 0; bottom: 0; width: 66%; aspect-ratio: 16 / 9; box-shadow: 0 40px 80px -24px rgba(0,0,0,.8), 0 0 0 1px rgb(var(--c-soft) / .12); transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + 5deg)) translateZ(40px); }
+}
+.ws-dash__shot--2 { aspect-ratio: 16 / 9; }
