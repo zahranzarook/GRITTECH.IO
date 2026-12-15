@@ -37,10 +37,51 @@ export const allowanceOf = cat => (cat === 'themes' ? 'themes' : cat === 'ui' ||
 // Products: price, salePrice, hidden (unpublished), pass (Founder's Pass eligible, default yes for paid products), files.
 // Plans: live (sell a 'soon' plan), price.
 let cache = { at: 0, map: {} };
-export const clearCatalog = () => { cache.at = 0; };
+let forceFresh = false;
+export const clearCatalog = () => { cache.at = 0; forceFresh = true; }; // next reads go to Firestore
+
+// The Admin overrides (catalog/{id}) are read from Firestore at most once an hour and kept as one JSON file in R2,
+// so site visitors and checkouts don't each read every catalog doc (that used up the free daily Firestore reads).
+// Admin saves call /admin/catalog-refresh, so a change shows within a minute. If Firestore can't be read (e.g. the
+// daily quota is used up), the last saved copy is served instead.
+const SNAP = 'cache/catalog.json', SNAP_TTL = 3600e3;
+let snap = { at: 0, docs: null };
+let inflight = null; // one Firestore read at a time; requests arriving meanwhile share it
+export async function catalogDocs(env, { fresh = false } = {}) {
+  if (forceFresh) { fresh = true; forceFresh = false; snap = { at: 0, docs: null }; }
+  if (inflight && !fresh) return inflight;
+  if (inflight) await inflight.catch(() => {}); // a fresh read waits for the one in progress, then reads again
+  if (!fresh && snap.docs && Date.now() - snap.at < 60e3) return snap.docs;
+  inflight = loadCatalogDocs(env, fresh);
+  try { return await inflight; } finally { inflight = null; }
+}
+async function loadCatalogDocs(env, fresh) {
+  let stale = null;
+  if (!fresh) {
+    try {
+      const o = await env.FILES.get(SNAP);
+      if (o) {
+        const docs = JSON.parse(await new Response(o.body).text());
+        if (Date.now() - Number(o.customMetadata?.at || 0) < SNAP_TTL) { snap = { at: Date.now(), docs }; return docs; }
+        stale = docs;
+      }
+    } catch { /* no R2 copy yet */ }
+  }
+  let docs;
+  try { docs = await listDocs(env, 'catalog'); } catch (e) {
+    const keep = stale || snap.docs;
+    if (keep) { snap = { at: Date.now(), docs: keep }; return keep; }
+    throw e;
+  }
+  try { await env.FILES.put(SNAP, JSON.stringify(docs), { httpMetadata: { contentType: 'application/json' }, customMetadata: { at: String(Date.now()) } }); } catch { /* R2 unavailable: memory copy only */ }
+  snap = { at: Date.now(), docs };
+  return docs;
+}
+export async function refreshCatalog(env) { cache.at = 0; return catalogDocs(env, { fresh: true }); }
+
 export async function catalog(env) {
   if (Date.now() - cache.at < 30e3) return cache.map;
-  const over = Object.fromEntries((await listDocs(env, 'catalog')).map(d => [d.id, d]));
+  const over = Object.fromEntries((await catalogDocs(env)).map(d => [d.id, d]));
   const map = {};
   for (const p of PRODUCTS) {
     const o = over[p.id] || {};

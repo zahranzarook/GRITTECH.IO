@@ -32,7 +32,7 @@
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS, LICENCES } from '../../../src/data.js';
 import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
-import { catalog, clearCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
+import { catalog, catalogDocs, refreshCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, verifyEmailLink, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
@@ -691,7 +691,7 @@ async function releaseSync(req, env) {
     await setDoc(env, `catalog/${p.id}`, { files, ...(version ? { version } : {}), updatedAt: now, updatedBy: 'release workflow' }, { merge: true });
     report[p.id] = files.length;
   }
-  clearCatalog();
+  await refreshCatalog(env);
   return json(req, { apps: Object.keys(report).length, ready: Object.values(report).filter(Boolean).length, files: report });
 }
 
@@ -711,6 +711,8 @@ async function admin(req, env, path) {
   const role = await staffRole(env, user);
   const can = roles => role === 'owner' || roles.includes(role);
   if (!role) return fail(req, 'Not allowed.', 403);
+  // Admin → Products saves to Firestore directly, then calls this so the site's copy updates straight away.
+  if (path === '/admin/catalog-refresh' && req.method === 'POST') { await refreshCatalog(env); return json(req, { ok: true }); }
 
   if (path === '/admin/refund' && req.method === 'POST') {
     if (!can(['manager'])) return fail(req, 'Your role can\'t refund.', 403);
@@ -770,7 +772,7 @@ async function admin(req, env, path) {
       files = files.filter(f => f.key !== key);
     } else return fail(req, 'Method not allowed.', 405);
     await setDoc(env, `catalog/${pid}`, { files, updatedAt: new Date(), updatedBy: user.email }, { merge: true });
-    clearCatalog();
+    await refreshCatalog(env);
     return json(req, { files });
   }
 
@@ -890,6 +892,8 @@ export default {
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
       if (path === '/licence/offer' && req.method === 'GET') return json(req, await officeOffer(env));
+      // The Admin price overrides for the site (src/page.js), from the cached copy: no Firestore read per visitor.
+      if (path === '/catalog' && req.method === 'GET') return new Response(JSON.stringify(await catalogDocs(env)), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60', ...cors(req) } });
       if (path === '/licence/source' && req.method === 'POST') return await officeSource(req, env);
       if (path === '/licence/trial-key' && (req.method === 'GET' || req.method === 'POST')) return await myTrialKey(req, env);
       const lm = path.match(/^\/licence\/(activate|check|release)$/);

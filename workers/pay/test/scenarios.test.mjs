@@ -373,3 +373,22 @@ test('public downloads: dl.grittech.io and /dl/ serve only R2 public/ files', as
   assert.equal((await get('https://dl.grittech.io/binaries/releases/download/ffmpeg-7/ff.tar.gz', 'POST')).status, 405);
   delete env.FILES.get; delete env.FILES.head;
 });
+
+// ---- Catalog cache (site prices without a Firestore read per visitor) -------------------------------------------
+test('catalog: the site reads a cached copy; an Admin save refreshes it', async () => {
+  const store = new Map();
+  env.FILES.put = async (k, body, opts) => store.set(k, { body, ...opts });
+  env.FILES.get = async k => { const o = store.get(k); return o && { body: o.body, customMetadata: o.customMetadata }; };
+  const site = async () => (await (await worker.fetch(new Request('https://pay.grittech.io/catalog', { headers: { origin: 'https://grittech.io' } }), env)).json());
+  fs.put('catalog/grit-ai-office', { price: 39.99 });
+  clearCatalog();
+  assert.equal((await site()).find(d => d.id === 'grit-ai-office').price, 39.99);
+  assert.ok(store.has('cache/catalog.json'), 'saved copy written to R2');
+  fs.put('catalog/grit-ai-office', { price: 44.99 });
+  assert.equal((await site()).find(d => d.id === 'grit-ai-office').price, 39.99, 'no new Firestore read per visitor');
+  assert.equal((await call('/admin/catalog-refresh', { user: 'staff@grittech.io', method: 'POST' })).status, 403, 'not staff');
+  const r = await worker.fetch(new Request('https://pay.grittech.io/admin/catalog-refresh', { method: 'POST', headers: { origin: 'https://grittech.io', authorization: 'Bearer z|zahran@grittech.io' } }), env);
+  assert.equal(r.status, 200);
+  assert.equal((await site()).find(d => d.id === 'grit-ai-office').price, 44.99, 'Admin save shows straight away');
+  delete env.FILES.put; delete env.FILES.get;
+});
