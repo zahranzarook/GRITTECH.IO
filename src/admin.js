@@ -89,7 +89,7 @@ function render() {
 
   const countries = toCountries(a.zones);
   bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors', Infinity);
-  bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views', Infinity);
+  bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views', 50);
   bars('sources', a.sources, s => s === 'direct' ? 'Direct / typed in' : s, 'visitors');
   bars('devices', a.devices, d => d[0].toUpperCase() + d.slice(1), 'visitors');
 
