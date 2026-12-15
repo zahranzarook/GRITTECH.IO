@@ -360,6 +360,15 @@ export const FREE_TOOLS = [
       ['Is my text saved or sent anywhere?', 'No. The counting happens in your browser and the text is not stored.'],
     ],
     related: ['json-formatter', 'percentage-calculator', 'invoice-generator'], upgrade: studio('gritwriter', 'GritWriter') },
+
+  // ---- Pack: image & design -------------------------------------------------
+  // @@PACK-IMAGE@@
+
+  // ---- Pack: everyday calculators -------------------------------------------
+  // @@PACK-CALC@@
+
+  // ---- Pack: developer & business -------------------------------------------
+  // @@PACK-DEV@@
 ];
 
 export const toolHref = slug => `/free-tools/${slug}/`;
