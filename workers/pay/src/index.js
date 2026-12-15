@@ -38,6 +38,7 @@ import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
 import * as licence from './licence.js';
+import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
@@ -706,6 +707,25 @@ async function serveFile(req, env) {
 }
 
 // ---------------------------------------------------------------- admin
+// Enquiry inbox API (key-protected): list, change status, send a reply. See workers/pay/src/enquiries.js.
+async function enquiryApi(req, env, path) {
+  if (!keyOk(req, env)) return fail(req, 'Not allowed.', 403);
+  if (path === '/enquiry/list' && req.method === 'GET') return json(req, { enquiries: await listEnquiries(env) });
+  if (path === '/enquiry/status' && req.method === 'POST') {
+    const { id, status, notes } = await req.json();
+    if (!id) return fail(req, 'Missing id.');
+    await setStatus(env, id, status, notes);
+    return json(req, { ok: true });
+  }
+  if (path === '/enquiry/reply' && req.method === 'POST') {
+    const b = await req.json();
+    if (!b.id || !b.subject || !Array.isArray(b.lines) || !b.lines.length) return fail(req, 'Missing fields.');
+    await sendReply(env, b.id, b);
+    return json(req, { ok: true });
+  }
+  return fail(req, 'Not found.', 404);
+}
+
 async function admin(req, env, path) {
   const user = await userFromToken(env, req);
   const role = await staffRole(env, user);
@@ -911,6 +931,7 @@ export default {
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
       if (path === '/share' && req.method === 'POST') return await saveShare(req, env, { json, fail });
       if (path.startsWith('/s/') && req.method === 'GET') return await serveShare(req, env, path.slice(3));
+      if (path.startsWith('/enquiry/')) return await enquiryApi(req, env, path);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
       return fail(req, 'Not found.', 404);
@@ -930,6 +951,7 @@ export default {
     const monday = new Date().getUTCDay() === 1;
     ctx.waitUntil(renewals(env).catch(e => console.error('renewals', e)));
     if (alerts.daily) ctx.waitUntil(sendSummary(env, 1));
+    ctx.waitUntil(enquiryDigest(env).catch(e => console.error('enquiry digest', e)));
     if (alerts.weekly && monday) ctx.waitUntil(sendSummary(env, 7));
   },
 };
