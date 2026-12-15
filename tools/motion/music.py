@@ -1,6 +1,6 @@
 """Original synthesized soundtracks for the motion-graphics videos (no samples, no licensed music).
 
-    python3 tools/motion/music.py saas-launch out.wav     (hip-hop; keystrokes and clicks from saas-launch.cues.json)
+    python3 tools/motion/music.py saas-launch out.wav     (supplied beat + UI sounds, from saas-launch.cues.json)
     python3 tools/motion/music.py product-shoot-explainer out.wav
 
 Every hit, transition whoosh and UI pop is timed to the scene times in the matching .html file.
@@ -61,6 +61,14 @@ class Mix:
     def write(self, path, fade_out=1.2):
         n = int(self.dur * SR)
         L, R = self.L[:n], self.R[:n]
+        if getattr(self, 'raw', False):  # already mixed and levelled (a supplied beat): write as is
+            data = (np.clip(np.stack([L, R], axis=1), -1, 1) * 32767).astype('<i2')
+            with wave.open(path, 'wb') as w:
+                w.setnchannels(2)
+                w.setsampwidth(2)
+                w.setframerate(SR)
+                w.writeframes(data.tobytes())
+            return
         # Gentle glue: soft saturation, then normalise to -1 dBFS.
         L, R = np.tanh(L * 1.1), np.tanh(R * 1.1)
         f = np.ones(n)
@@ -189,91 +197,7 @@ def click():
     return hp(rng.standard_normal(n), 3000) * env(n, 0.0005, 0.01, 4) * 0.4
 
 
-# ---- Hip-hop kit and UI sounds (GRIT AI Office launch ad) ---------------------------
-def boom():
-    n = int(0.55 * SR)
-    t = np.arange(n) / SR
-    f = 48 + 95 * np.exp(-t * 22)
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.4, 3.2)
-    click = hp(rng.standard_normal(n), 2500) * env(n, 0.0003, 0.006, 5) * 0.35
-    return np.tanh((body + click) * 1.8) * 0.8
-
-
-def snare():
-    n = int(0.35 * SR)
-    t = np.arange(n) / SR
-    tone = (np.sin(2 * np.pi * 190 * t) + 0.5 * np.sin(2 * np.pi * 330 * t)) * env(n, 0.001, 0.09, 4)
-    noise = bp(rng.standard_normal(n), 1400, 9000) * env(n, 0.001, 0.2, 4)
-    out = (tone * 0.5 + noise * 0.8) * 0.7
-    c = clap()
-    out[: len(c)] += c * 0.6
-    return out
-
-
-def hh(vel=1.0, open_=False):
-    n = int((0.3 if open_ else 0.05) * SR)
-    t = np.arange(n) / SR
-    metal = sum(np.sign(np.sin(2 * np.pi * f * t)) for f in (317, 465, 533, 797, 1043, 1387))
-    x = hp(metal * 0.3 + rng.standard_normal(n), 7000)
-    return x * env(n, 0.0004, 0.22 if open_ else 0.025, 4) * 0.3 * vel
-
-
-def snap():
-    n = int(0.12 * SR)
-    return (bp(rng.standard_normal(n), 1600, 4200) * env(n, 0.0004, 0.05, 4) + hp(rng.standard_normal(n), 5000) * env(n, 0.0002, 0.004, 4)) * 0.6
-
-
-def sub808(m, length):
-    n = int(length * SR)
-    t = np.arange(n) / SR
-    f = note(m) * (1 + 0.35 * np.exp(-t * 40))
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR)
-    rel = np.clip((length - t) / 0.06, 0, 1)
-    x = np.tanh(x * 2.2) * env(n, 0.004, max(length, 0.3) * 1.6, 2) * rel
-    return lp(x, 1400) * 0.8
-
-
-def rhodes(m, length, vel=1.0):
-    n = int((length + 0.25) * SR)
-    t = np.arange(n) / SR
-    f = note(m)
-    index = 1.6 * vel * np.exp(-t * 5)
-    x = np.sin(2 * np.pi * f * t + index * np.sin(2 * np.pi * f * t))
-    tine = np.sin(2 * np.pi * f * 7 * t) * np.exp(-t * 40) * 0.12 * vel
-    rel = np.clip((length + 0.25 - t) / 0.25, 0, 1)
-    return (x + tine) * env(n, 0.002, 1.6, 2.5) * rel * vel
-
-
-def keys_chord(chord, length, vel=1.0):
-    n = int((length + 0.3) * SR)
-    out = np.zeros(n)
-    for i, m in enumerate(chord):
-        o = int(i * 0.007 * SR)
-        x = rhodes(m, length, vel)
-        out[o:o + len(x)] += x[: n - o]
-    return out / len(chord)
-
-
-def whistle(m, length):
-    n = int((length + 0.08) * SR)
-    t = np.arange(n) / SR
-    vib = 1 + 0.007 * np.sin(2 * np.pi * 5.6 * t) * np.clip((t - 0.12) / 0.15, 0, 1)
-    glide = 2 ** (-0.8 * np.exp(-t / 0.03) / 12)
-    ph = 2 * np.pi * np.cumsum(note(m) * vib * glide) / SR
-    x = np.sin(ph) + 0.06 * np.sin(2 * ph)
-    breath = bp(rng.standard_normal(n), note(m) * 0.8, note(m) * 1.4) * 0.08
-    shape = np.clip(t / 0.025, 0, 1) * np.clip((length + 0.08 - t) / 0.08, 0, 1)
-    return (x + breath) * shape * 0.6
-
-
-def crackle(dur):
-    n = int(dur * SR)
-    x = np.zeros(n)
-    idx = rng.integers(0, n, int(dur * 26))
-    x[idx] = rng.standard_normal(len(idx)) * rng.random(len(idx)) ** 3
-    return bp(x, 900, 7000) * 2.5 + lp(rng.standard_normal(n), 4000) * 0.015
-
-
+# ---- UI sounds (GRIT AI Office launch ad) -------------------------------------------
 def keytap(space=False):
     n = int(0.09 * SR)
     t = np.arange(n) / SR
@@ -298,30 +222,6 @@ def mouse():
     return out
 
 
-def slam():
-    n = int(0.4 * SR)
-    t = np.arange(n) / SR
-    body = np.sin(2 * np.pi * np.cumsum(40 + 70 * np.exp(-t * 18)) / SR) * env(n, 0.001, 0.22, 3)
-    air = lp(rng.standard_normal(n), 3500) * env(n, 0.001, 0.05, 4) * 0.5
-    return np.tanh((body + air) * 1.5) * 0.7
-
-
-def scratch(length=0.44):
-    # A short vocal-ish sound pushed back and forth under a "record".
-    src_n = int(0.8 * SR)
-    ts = np.arange(src_n) / SR
-    voice = saw(150, src_n) + saw(151.5, src_n)
-    src = bp(voice, 500, 1600) + bp(rng.standard_normal(src_n), 800, 3000) * 0.3
-    src *= np.clip(ts / 0.02, 0, 1)
-    n = int(length * SR)
-    t = np.arange(n) / SR
-    v = np.cos(2 * np.pi * (2 / length) * t) * 1.8
-    pos = 0.15 + np.cumsum(v) / SR
-    x = np.interp(pos * SR, np.arange(src_n), src)
-    gate = np.clip(np.abs(v) / 0.5, 0, 1)
-    return hp(x * gate, 250) * np.clip((length - t) / 0.02, 0, 1) * 0.8
-
-
 def ding(m=88):
     out = np.zeros(int(0.9 * SR))
     a, b = mallet(m, 0.7), mallet(m + 5, 0.7)
@@ -340,158 +240,75 @@ def sparkle():
     return out * 0.6
 
 
+def load_audio(path):
+    import subprocess
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 's16le', '-'],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, '<i2').astype(np.float64).reshape(-1, 2) / 32768
+    return x[:, 0], x[:, 1]
+
+
 # ---- Tracks -------------------------------------------------------------------------
 def saas_launch():
-    """96 BPM hip-hop: swung hats with rolls, 808, Rhodes keys, whistle hook, scratches,
-    plus every keystroke and mouse click from saas-launch.cues.json."""
+    """The supplied beat (see saas-launch.cues.json) with the on-screen sounds on top:
+    every keystroke and mouse click, pops, notification dings and the confetti sparkle.
+    The beat dips a little while someone types, so the keys come through."""
     import json
     import os
-    cues = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'saas-launch.cues.json')))
-    bpm, dur = cues['bpm'], 60.0
-    b = 60 / bpm          # 0.625 s a beat
-    BAR = 4 * b           # 2.5 s a bar
+    here = os.path.dirname(os.path.abspath(__file__))
+    cues = json.load(open(os.path.join(here, 'saas-launch.cues.json')))
+    b, off, dur = 60 / cues['bpm'], cues['offset'], cues['duration']
+    bt = lambda bar, beat=0: off + (bar * 4 + beat) * b   # same grid as the page
     m = Mix(dur)
 
-    def st(bar, step):    # 16th-note step with swing on the off 16ths
-        return bar * BAR + step * b / 4 + (0.03 if step % 2 else 0)
-
-    # Fmaj9, Em7, Am9, Dm9 over G: a bright, bouncy loop.
-    chords = [(29, [57, 60, 64, 67]), (28, [55, 59, 62, 64]), (33, [55, 59, 60, 64]), (31, [57, 60, 62, 65])]
-    hook_a = [(0, 76, .5), (.5, 79, .5), (1, 81, .75), (2, 79, .5), (2.5, 76, .5), (3, 74, .9)]
-    hook_b = [(.5, 72, .5), (1, 74, .5), (1.5, 76, 1.25), (3, 79, .9)]
-    hook_bars = {4, 5, 11, 12, 13, 20, 21, 22}
-
-    m.add(0, crackle(dur), 0.05)
-    for bar in range(23):
-        root, ch = chords[bar % 4]
-        t0 = bar * BAR
-        intro, hire, ask = bar <= 1, bar in (8, 9), bar in (14, 15)
-        breakdown, build = bar == 16, bar == 17
-        soft = 0.55 if (hire or ask) else 1.0   # room for the typing
-        # Keys: on the one, a push on the "and" of 2, a stab on 4.
-        bright = 1100 if intro else 4200
-        for beat, length, vel in ((0, 1.4 * b, 1.0), (1.5, 0.45 * b, .7), (2.75, 0.4 * b, .65), (3.25, .7 * b, .8)):
-            if intro and t0 + beat * b >= 3.75:
-                continue
-            x = lp(keys_chord(ch, length, vel), bright)
-            tt = t0 + beat * b + (0.03 if (beat * 4) % 2 else 0)
-            m.add(tt, x, 0.34 * soft, -0.3)
-            m.add(tt + 0.012, x, 0.3 * soft, 0.3)
-        if intro:
-            for step in (4, 12):
-                if st(bar, step) < 3.75:
-                    m.add(st(bar, step), snap(), 0.45, 0.2)
-            continue
-        # Drums.
-        kicks = [0, 7, 10] + ([13] if bar % 2 else [])
-        if hire or ask:
-            kicks = [0, 10]
-        if breakdown:
-            kicks = []
-        if build:
-            kicks = [0, 8]
-        for i, s in enumerate(kicks):
-            m.add(st(bar, s), boom(), 0.95)
-            nxt = kicks[i + 1] if i + 1 < len(kicks) else 16
-            bass_note = root + (7 if (s == 13) else 0)
-            m.add(st(bar, s), sub808(bass_note, (nxt - s) * b / 4 + 0.02), 0.62 * soft)
-        if breakdown:
-            m.add(t0, sub808(root, BAR), 0.4)
-        for s in (4, 12):
-            if hire or ask:
-                m.add(st(bar, s), snap(), 0.55, 0.15)
-            elif not (build and s == 12):
-                m.add(st(bar, s), snare(), 0.6)
-        if bar % 2 == 0 and not (hire or ask or breakdown):
-            m.add(st(bar, 15), snare(), 0.16)
-        if build:   # snare roll into the drop at 45 s
-            for k in range(8):
-                m.add(t0 + 3 * b + k * b / 8, snare(), 0.18 + 0.05 * k)
-        # Hats: swung 8ths and 16ths, with rolls at the end of phrases.
-        roll = bar % 4 == 3 and not build
-        for s in range(16):
-            if roll and s >= 12:
-                continue
-            if s % 2 == 0:
-                m.add(st(bar, s), hh(0.9 if s % 4 == 2 else 0.6), 1.0, 0.25)
-            elif s in (3, 11) or (s == 15 and not ask):
-                m.add(st(bar, s), hh(0.4), 1.0, 0.25)
-        if roll:
-            for k in range(12):
-                m.add(t0 + 3 * b + k * b / 12, hh(0.35 + 0.05 * k), 1.0, -0.2 + 0.04 * k)
-        elif bar % 4 == 1 and not (hire or ask):
-            for k in range(6):
-                m.add(t0 + 3.5 * b + k * b / 12, hh(0.4 + 0.08 * k), 1.0, 0.3)
-        if bar % 2 and not (hire or ask):
-            m.add(st(bar, 6), hh(0.5, True), 1.0, -0.25)
-        # Whistle hook.
-        if bar in hook_bars:
-            for beat, mn, ln in (hook_a if bar % 2 == 0 else hook_b):
-                m.add(t0 + beat * b, whistle(mn, ln * b), 0.24, 0.1)
-
-    # Ending: last chord rings out with the final whistle note.
-    t_end = 23 * BAR
-    m.add(t_end, boom(), 1.0)
-    m.add(t_end, sub808(29, 2.0), 0.6)
-    m.add(t_end, lp(keys_chord([57, 60, 64, 67, 72], 2.2, 1.0), 4000), 0.4, -0.3)
-    m.add(t_end + 0.012, lp(keys_chord([57, 60, 64, 67, 72], 2.2, 1.0), 4000), 0.36, 0.3)
-    m.add(t_end, whistle(76, 1.6), 0.2)
-    m.add(t_end, chime(84), 0.35)
-
-    # ---- Sound design on the picture.
     # Typing and clicks (same keystroke formula as saas-launch.html).
     for s in cues['typing']:
         n = len(s['text'])
         dt = (s['t1'] - s['t0']) / n
         for i, ch in enumerate(s['text']):
-            k = s['t0'] + dt * (i + 0.3 * np.sin(i * 7.3))
-            m.add(k, keytap(ch == ' '), 0.85, 0.15 * np.sin(i))
+            m.add(s['t0'] + dt * (i + 0.3 * np.sin(i * 7.3)), keytap(ch == ' '), 0.9, 0.15 * np.sin(i))
     for c in cues['clicks']:
         m.add(c - 0.01, mouse(), 1.1)
-    # "You can't." stop and the drop.
-    m.add(3.75, slam(), 0.7)
-    m.add(3.75, riser(1.25), 0.4)
-    m.add(5.0, impact(), 0.5)
-    for i in range(8):                      # one slam per word
-        m.add(5.0 + i * b, slam(), 0.35, -0.3 + 0.08 * i)
-    for t in (10.0, 27.5, 50.0):            # scratches into new sections
-        m.add(t, scratch(), 0.42, -0.15)
-    m.add(10.625, slam(), 0.3)
-    m.add(11.25, impact(), 0.6)
-    m.add(11.875, pop(800), 0.45)
-    m.add(13.125, pop(1000), 0.3)
-    for t in (14.45, 20.0, 35.0, 40.0, 52.3):
-        m.add(t - 0.3, whoosh(0.6), 0.35)
-    m.add(14.9, whoosh(0.9), 0.4)           # laptop rises
-    for i in range(6):                      # team tags
-        m.add(16.25 + i * b, pop(850 + i * 60), 0.42, -0.5 if i % 2 == 0 else 0.5)
-    m.add(24.85, whoosh(0.5), 0.3)          # card flip
-    m.add(25.0, sparkle(), 0.5)
-    m.add(25.0, impact(), 0.35)
-    for i in range(6):                      # confetti pops
-        m.add(25.02 + i * 0.05, pop(1100 + i * 90), 0.22, -0.6 + 0.24 * i)
-    m.add(25.625, slam(), 0.3)
-    for i in range(6):                      # carousel steps
-        m.add(27.5 + i * 2 * b - 0.05, whoosh(0.35), 0.22, 0.3 if i % 2 else -0.3)
-    m.add(37.6, whoosh(0.3), 0.25)          # message sent
-    for t in (38.125, 38.75, 39.375):
-        m.add(t, pop(950), 0.4, -0.3)
-    m.add(40.0, slam(), 0.4)
-    m.add(40.625, slam(), 0.35)
-    for i in range(4):                      # ticks
-        m.add(41.875 + i * b, ding(86 + [0, 2, 4, 7][i]), 0.3, -0.3 + 0.2 * i)
-    m.add(42.5, riser(2.5), 0.28)
-    m.add(45.0, impact(), 0.4)
-    m.add(46.0, whoosh(0.9), 0.3)           # day to night
-    for i in range(4):                      # notifications
-        m.add(46.875 + i * b, ding(91), 0.28, 0.45)
-    m.add(50.0, slam(), 0.4)
-    m.add(51.25, slam(), 0.35)
-    m.add(52.5, impact(), 0.5)
-    m.add(53.125, pop(800), 0.35)
-    m.add(53.75, pop(1000), 0.35)
-    m.add(55.7, chime(88), 0.35)
-    m.add(55.7, sparkle(), 0.3)
+    for i in range(3):                                   # "searching" dots
+        m.add(bt(3, 1 + i), pop(900 + i * 120), 0.35)
+    for i in range(6):                                   # team name tags
+        m.add(bt(9, 2 + i), pop(850 + i * 60), 0.4, -0.5 if i % 2 == 0 else 0.5)
+    for i in range(4):                                   # overnight notifications
+        m.add(bt(17, 1 + 2 * i), ding(91), 0.3, 0.45)
+    hire = cues['clicks'][3]
+    m.add(hire + 0.05, whoosh(0.45), 0.25)               # card flip
+    m.add(hire + 0.15, sparkle(), 0.45)
+    for i in range(6):                                   # confetti pops
+        m.add(hire + 0.17 + i * 0.05, pop(1100 + i * 90), 0.2, -0.6 + 0.24 * i)
+    m.add(cues['clicks'][5] + 0.02, whoosh(0.3), 0.22)   # message sent
+    for i in range(3):                                   # replies
+        m.add(bt(22, 1 + i), pop(950), 0.38, -0.3)
+    for i in range(4):                                   # ticks
+        m.add(bt(26, i), ding(86 + [0, 2, 4, 7][i]), 0.28, -0.3 + 0.2 * i)
+    m.add(cues['clicks'][6] + 0.05, sparkle(), 0.3)      # trial button
+
+    # The beat, dipped about 5 dB under each typing run.
+    L, R = load_audio(os.path.join(here, cues['beat']))
+    n = int(dur * SR)
+    L, R = np.pad(L, (0, max(0, n - len(L))))[:n], np.pad(R, (0, max(0, n - len(R))))[:n]
+    t = np.arange(n) / SR
+    duck = np.ones(n)
+    for s in cues['typing']:
+        a, z = s['t0'] - 0.25, s['t1'] + 0.1
+        duck -= 0.45 * np.clip(np.minimum((t - a) / 0.08, (z - t) / 0.15), 0, 1)
+    sfxL, sfxR = m.L[:n], m.R[:n]
+    outL, outR = L * duck * 0.92 + sfxL, R * duck * 0.92 + sfxR
+    # Peak limiter: only the few samples that would clip are turned down (2 ms lookahead, 60 ms release).
+    from scipy.ndimage import minimum_filter1d
+    need = np.minimum(1.0, 0.97 / np.maximum(np.maximum(np.abs(outL), np.abs(outR)), 1e-9))
+    need = minimum_filter1d(need, int(0.004 * SR))
+    gain, g, rel = np.empty_like(need), 1.0, np.exp(-1 / (0.06 * SR))
+    for i, v in enumerate(need):
+        g = v if v < g else v + (g - v) * rel
+        gain[i] = g
+    outL, outR = outL * gain, outR * gain
+    m.L[:n], m.R[:n] = outL, outR
+    m.raw = True
     return m
 
 

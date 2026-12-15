@@ -10,35 +10,38 @@
   .abs { position: absolute; }
   .mid { position: absolute; left: 0; right: 0; text-align: center; }
   .lime { color: var(--neon); }
+  .dark { color: #101211; }
   .stage { transform-origin: 50% 50%; }
+  .flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; z-index: 30; }
+  .sub { font: 600 26px "Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
 
-  /* cursor */
   #cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 45; display: none; transform-origin: 6px 4px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
 
-  /* S1 search */
-  #s1 .bg { background: #f2f3ef; }
+  /* search */
+  #s1 .bg, #scant .bg { background: #f2f3ef; }
   .pill { position: absolute; left: 410px; top: 478px; width: 1100px; height: 124px; border-radius: 999px; background: #fff; box-shadow: 0 30px 70px -30px rgba(16,18,17,.35), inset 0 0 0 2px rgba(16,18,17,.07); display: flex; align-items: center; padding: 0 24px 0 40px; gap: 24px; }
   .pill .q { flex: 1; font: 600 46px "Manrope"; color: #101211; letter-spacing: -.02em; white-space: nowrap; }
   .pill .q::after, .field .txt::after, .askbar .txt::after { content: ""; display: inline-block; width: 4px; height: 1em; margin-left: 4px; vertical-align: -.12em; background: currentColor; opacity: var(--caret, 0); }
   .pill .go { width: 80px; height: 80px; border-radius: 50%; background: #101211; color: var(--neon); display: grid; place-items: center; font: 800 38px "Manrope"; }
   .pill svg.mag { width: 44px; height: 44px; stroke: #78807a; }
-  #cant { top: 320px; font-size: 300px; color: #101211; }
-  #cant small { display: block; margin-top: 50px; font: 600 34px "Mono"; letter-spacing: .14em; color: #78807a; text-transform: uppercase; }
+  .dots { position: absolute; top: 650px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; background: #101211; opacity: 0; }
+  #cant { top: 340px; font-size: 300px; color: #101211; }
+  #cantsub { top: 700px; color: #78807a; font-size: 34px; }
 
-  /* S2 words */
-  #word { top: 50%; font-size: 260px; transform-origin: 50% 50%; white-space: nowrap; }
-  #wcount { top: 110px; font: 600 26px "Mono"; letter-spacing: .24em; }
+  /* word slams */
+  .word { top: 50%; font-size: 260px; white-space: nowrap; }
+  .wcount { top: 110px; }
 
-  /* S3 meet */
-  #s3 .bg { background: #101211; }
+  /* meet / logo */
+  #s3 .bg, #s10 .bg { background: #101211; }
   #meet1 { top: 330px; font-size: 190px; }
   #meet2 { top: 520px; font-size: 190px; }
   #mlogo { left: 50%; top: 250px; width: 760px; margin-left: -380px; color: var(--soft); }
   #mname { top: 560px; font-size: 200px; }
   #mtag { top: 820px; font: 500 52px "Manrope"; color: var(--ink2); letter-spacing: -.01em; }
-  .flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; }
 
-  /* S4 laptop */
+  /* laptop + team */
   #s4 .bg { background: radial-gradient(1100px 700px at 50% 55%, #23301f 0%, #101211 70%); }
   .persp { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 30%; }
   .laptop { position: absolute; left: 50%; top: 220px; width: 1240px; margin-left: -620px; transform-origin: 50% 100%; }
@@ -47,10 +50,38 @@
   .lid img { width: 100%; display: block; }
   .base { width: 1420px; margin-left: -90px; height: 30px; background: linear-gradient(#d9ddd5, #878c85); border-radius: 0 0 44px 44px; }
   #s4h { top: 70px; font-size: 92px; }
-  .tag { position: absolute; display: flex; align-items: center; gap: 16px; padding: 14px 28px 14px 14px; border-radius: 999px; background: #f2f3ef; color: #101211; font: 700 32px "Manrope"; letter-spacing: -.01em; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); z-index: 3; }
-  .tag i { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font: 800 26px "Manrope"; font-style: normal; color: #101211; }
+  .tag { position: absolute; display: flex; align-items: center; gap: 16px; padding: 12px 28px 12px 12px; border-radius: 999px; background: #f2f3ef; color: #101211; font: 700 30px "Manrope"; letter-spacing: -.01em; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); z-index: 3; opacity: 0; }
+  .tag i { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 800 26px "Manrope"; font-style: normal; color: #101211; }
+  .tag small { font: 600 20px "Mono"; letter-spacing: .1em; text-transform: uppercase; color: #5b625d; margin-left: 4px; }
 
-  /* S5 hire */
+  /* carousel */
+  #s6 .bg, #s6b .bg { background: radial-gradient(1200px 700px at 50% 45%, #1f281d 0%, #101211 70%); }
+  .rail { position: absolute; inset: 0; perspective: 2200px; }
+  .shot { position: absolute; left: 50%; top: 120px; width: 980px; height: 600px; margin-left: -490px; border-radius: 28px; overflow: hidden; background: #131614; box-shadow: 0 60px 110px -40px rgba(0,0,0,.95), inset 0 0 0 2px rgba(233,236,231,.1); }
+  .shot img { width: 100%; display: block; }
+  .shot img.wide { width: auto; height: 100%; }
+  #cap { top: 790px; font-size: 112px; }
+  #capsub { top: 930px; color: var(--lime); }
+
+  /* never tired */
+  #s7t .bg { background: #0a0c0b; }
+  #tired { top: 50%; font-size: 200px; }
+  #tired span { display: inline-block; margin: 0 .12em; }
+
+  /* night */
+  #sky { position: absolute; inset: 0; background: linear-gradient(180deg, #0b1030 0%, #1b2350 100%); }
+  .star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+  #moon { position: absolute; left: 160px; top: 110px; width: 190px; height: 190px; border-radius: 50%; box-shadow: inset -46px 20px 0 0 #f4f1e4; filter: drop-shadow(0 0 40px rgba(244,241,228,.4)); }
+  #clock { left: 140px; top: 420px; font: 600 64px "Mono"; letter-spacing: .06em; color: var(--neon); }
+  #away { left: 130px; top: 540px; font-size: 128px; color: #fff; }
+  .notes { position: absolute; left: 1080px; width: 720px; top: 230px; height: 760px; }
+  .note { position: absolute; left: 0; right: 0; top: 0; height: 150px; border-radius: 34px; background: rgba(246,247,244,.94); color: #101211; display: flex; align-items: center; gap: 24px; padding: 0 30px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); opacity: 0; }
+  .note .ic { width: 84px; height: 84px; border-radius: 22px; background: #101211; display: grid; place-items: center; flex: none; color: var(--soft); padding: 14px; }
+  .note b { display: block; font: 700 32px "Manrope"; letter-spacing: -.01em; }
+  .note span { font: 500 26px "Manrope"; color: #5b625d; }
+  .note em { margin-left: auto; align-self: flex-start; margin-top: 30px; font: 500 22px "Mono"; font-style: normal; color: #78807a; }
+
+  /* hire */
   #s5 .bg { background: #f2f3ef; }
   #s5h { top: 80px; font-size: 104px; color: #101211; }
   .flipwrap { position: absolute; left: 360px; top: 290px; width: 1200px; height: 640px; perspective: 2600px; }
@@ -58,27 +89,19 @@
   .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 34px; background: #151917; box-shadow: 0 60px 120px -50px rgba(16,18,17,.7), inset 0 0 0 2px #262c27; padding: 54px 60px; color: var(--soft); }
   .face.back { transform: rotateY(180deg); display: grid; place-items: center; text-align: center; }
   .face h3 { font: 700 52px "Manrope"; letter-spacing: -.02em; }
-  .face p.sub { font: 500 28px "Manrope"; color: var(--sage); margin-top: 10px; }
+  .face p.sub2 { font: 500 28px "Manrope"; color: var(--sage); margin-top: 10px; }
   .face .lab { margin-top: 38px; font: 600 22px "Mono"; letter-spacing: .16em; color: var(--sage); }
   .field { margin-top: 16px; height: 220px; border-radius: 20px; background: #0f1211; box-shadow: inset 0 0 0 2px var(--fb, #2a302b); padding: 28px 32px; }
-  .field .txt { font: 500 38px/1.35 "Manrope"; color: var(--soft); }
+  .field .txt { font: 500 40px/1.35 "Manrope"; color: var(--soft); }
   .hbtn { position: absolute; right: 60px; bottom: 50px; padding: 26px 44px; border-radius: 18px; background: #2fa36b; color: #fff; font: 700 32px "Manrope"; }
   .agent { width: 160px; height: 160px; border-radius: 50%; margin: 0 auto 26px; background: linear-gradient(140deg, #a6ff4d, #2fa36b); display: grid; place-items: center; font: 800 80px "Manrope"; color: #101211; }
   .back h3 { font-size: 72px; }
   .back .chip { margin-top: 26px; }
-  .back p.sub { margin: 26px auto 0; max-width: 900px; font-size: 32px; }
+  .back p.sub2 { margin: 26px auto 0; max-width: 900px; font-size: 32px; }
   #confetti { position: absolute; inset: 0; z-index: 6; }
   .conf { position: absolute; left: 0; top: 0; width: 18px; height: 26px; border-radius: 4px; opacity: 0; }
 
-  /* S6 carousel */
-  #s6 .bg { background: radial-gradient(1200px 700px at 50% 45%, #1f281d 0%, #101211 70%); }
-  .rail { position: absolute; inset: 0; perspective: 2200px; }
-  .shot { position: absolute; left: 50%; top: 160px; width: 980px; height: 600px; margin-left: -490px; border-radius: 28px; overflow: hidden; background: #131614; box-shadow: 0 60px 110px -40px rgba(0,0,0,.95), inset 0 0 0 2px rgba(233,236,231,.1); }
-  .shot img { width: 100%; display: block; }
-  #cap { top: 830px; font-size: 104px; }
-  #capk { top: 80px; font: 600 24px "Mono"; letter-spacing: .24em; color: var(--lime); text-transform: uppercase; }
-
-  /* S7 ask */
+  /* ask */
   #s7 .bg { background: #0e110f; }
   #s7h { top: 70px; font-size: 120px; }
   .orb { position: absolute; left: 50%; top: 225px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #e4ffc9 0%, #a6ff4d 22%, #3f8f3a 58%, rgba(30,60,30,0) 72%); }
@@ -92,7 +115,14 @@
   .askbar .ph { position: absolute; left: 40px; font: 500 36px "Manrope"; color: #5b625d; }
   .askbar .go { width: 70px; height: 70px; border-radius: 50%; background: var(--neon); color: #101211; display: grid; place-items: center; font: 800 32px "Manrope"; }
 
-  /* S8 private */
+  /* meetings */
+  #meetcard { position: absolute; left: 50%; top: 300px; width: 1100px; height: 640px; margin-left: -550px; border-radius: 28px; overflow: hidden; box-shadow: 0 60px 110px -40px rgba(0,0,0,.95), inset 0 0 0 2px rgba(233,236,231,.1); }
+  #meetcard img { width: 100%; display: block; }
+  #meeth { top: 90px; font-size: 130px; }
+
+  /* best part / computer */
+  #s8a .bg { background: #101211; }
+  #bp1, #bp2 { top: 50%; font-size: 220px; }
   #s8 .bg { background: #f2f3ef; }
   #p1 { top: 150px; font-size: 200px; color: #101211; }
   #p2 { top: 340px; font-size: 200px; color: #101211; }
@@ -100,22 +130,7 @@
   .tick { display: flex; align-items: center; gap: 24px; padding: 26px 34px; border-radius: 26px; background: #fff; box-shadow: 0 20px 50px -30px rgba(16,18,17,.4); font: 700 42px "Manrope"; color: #101211; letter-spacing: -.02em; opacity: 0; }
   .tick b { width: 60px; height: 60px; border-radius: 50%; background: #101211; color: var(--neon); display: grid; place-items: center; font: 800 32px "Manrope"; flex: none; }
 
-  /* S9 away */
-  #sky { position: absolute; inset: 0; }
-  .star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
-  #sun { position: absolute; left: 160px; top: 120px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #ffc24a 60%, #ff9a3c); box-shadow: 0 0 120px 30px rgba(255,190,80,.55); }
-  #moon { position: absolute; left: 160px; top: 120px; width: 190px; height: 190px; border-radius: 50%; box-shadow: inset -46px 20px 0 0 #f4f1e4; filter: drop-shadow(0 0 40px rgba(244,241,228,.4)); }
-  #clock { left: 140px; top: 420px; font: 600 64px "Mono"; letter-spacing: .06em; }
-  #away { left: 130px; top: 530px; font-size: 150px; }
-  .notes { position: absolute; left: 1080px; width: 720px; top: 230px; height: 760px; }
-  .note { position: absolute; left: 0; right: 0; top: 0; height: 150px; border-radius: 34px; background: rgba(246,247,244,.94); color: #101211; display: flex; align-items: center; gap: 24px; padding: 0 30px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); opacity: 0; }
-  .note .ic { width: 84px; height: 84px; border-radius: 22px; background: #101211; display: grid; place-items: center; flex: none; color: var(--soft); padding: 14px; }
-  .note b { display: block; font: 700 32px "Manrope"; letter-spacing: -.01em; }
-  .note span { font: 500 26px "Manrope"; color: #5b625d; }
-  .note em { margin-left: auto; align-self: flex-start; margin-top: 30px; font: 500 22px "Mono"; font-style: normal; color: #78807a; }
-
-  /* S10 end */
-  #s10 .bg { background: #101211; }
+  /* outro */
   #e1 { top: 300px; font-size: 200px; }
   #e2 { top: 510px; font-size: 200px; }
   #elogo { left: 50%; top: 190px; width: 560px; margin-left: -280px; color: var(--soft); }
@@ -138,13 +153,15 @@
       <div class="q" id="q"></div>
       <div class="go">&#8594;</div>
     </div>
-    <div class="mid h" id="cant">You can't.<small>but you can hire a team</small></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
   </section>
 
-  <section class="sc" id="s2"><div class="bg" id="wbg"></div>
-    <div class="mid" id="wcount"></div>
-    <div class="mid h" id="word"></div>
+  <section class="sc" id="scant"><div class="bg"></div>
+    <div class="mid h" id="cant">You can't.</div>
+    <div class="mid sub" id="cantsub">but you can hire a team</div>
   </section>
+
+  <section class="sc" id="s2"><div class="bg"></div><div class="mid sub wcount"></div><div class="mid h word"></div></section>
 
   <section class="sc" id="s3"><div class="bg"></div>
     <div class="mid h" id="meet1">Meet your</div>
@@ -156,11 +173,30 @@
   </section>
 
   <section class="sc" id="s4"><div class="bg"></div>
-    <h2 class="mid h" id="s4h">A whole team. <span class="lime">On your computer.</span></h2>
+    <h2 class="mid h" id="s4h">Say hi to <span class="lime">the team.</span></h2>
     <div class="persp"><div class="laptop" id="laptop">
       <div class="lid"><div class="scr"><img id="officeimg" src="/public/media/products/grit-ai-office/office.webp" alt=""></div></div>
       <div class="base"></div>
     </div></div>
+  </section>
+
+  <section class="sc" id="s6"><div class="bg"></div>
+    <div class="rail" id="rail"></div>
+    <div class="mid h" id="cap"></div>
+    <div class="mid sub" id="capsub"></div>
+  </section>
+
+  <section class="sc" id="s7t"><div class="bg"></div>
+    <div class="mid h" id="tired"><span>They</span><span>never</span><span>get</span><span class="lime">tired.</span></div>
+  </section>
+
+  <section class="sc" id="s9"><div id="sky"></div>
+    <div id="stars"></div>
+    <div id="moon"></div>
+    <div class="abs" id="clock"></div>
+    <div class="abs h" id="away">They work<br>while you <span class="lime">sleep.</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="flash" id="nflash"></div>
   </section>
 
   <section class="sc" id="s5"><div class="bg"></div>
@@ -168,34 +204,28 @@
     <div class="flipwrap"><div class="flip" id="flip">
       <div class="face front">
         <h3>New hire</h3>
-        <p class="sub">Describe the job like you'd brief a new employee.</p>
+        <p class="sub2">Describe the job like you'd brief a new employee.</p>
         <div class="lab">WHAT SHOULD THEY DO?</div>
         <div class="field" id="hfield"><div class="txt" id="htxt"></div></div>
         <div class="hbtn" id="hbtn">Design this hire</div>
       </div>
       <div class="face back">
         <div>
-          <div class="agent">L</div>
-          <h3>Lena · Video maker</h3>
-          <div class="chip on">Hired · starts Monday</div>
-          <p class="sub">Finds 5 trending food topics every Monday and makes a short video from the best one.</p>
+          <div class="agent">A</div>
+          <h3>Aiko · Café lead finder</h3>
+          <div class="chip on">Hired · starts now</div>
+          <p class="sub2">Finds cafés near you that need a new website.</p>
         </div>
       </div>
     </div></div>
     <div id="confetti"></div>
   </section>
 
-  <section class="sc" id="s6"><div class="bg"></div>
-    <div class="mid" id="capk">Your office does the work</div>
-    <div class="rail" id="rail"></div>
-    <div class="mid h" id="cap"></div>
-  </section>
-
   <section class="sc" id="s7"><div class="bg"></div>
-    <h2 class="mid h" id="s7h">Just <span class="lime">ask.</span></h2>
+    <h2 class="mid h" id="s7h">Just <span class="lime">talk to them.</span></h2>
     <div class="orb" id="orb"></div>
     <div class="bubbles">
-      <div class="bub me">James, what did the team do today?</div>
+      <div class="bub me">What did the team do today?</div>
       <div class="bub"><i style="background:#ffb020">R</i>Roohi found 5 trending topics.</div>
       <div class="bub"><i style="background:#ff7aa8">X</i>Xi Chen wrote 3 posts.</div>
       <div class="bub"><i style="background:#7aa8ff">M</i>Mateo drafted 12 emails.</div>
@@ -203,24 +233,29 @@
     <div class="askbar" id="askbar"><div class="ph" id="askph">Ask your office anything…</div><div class="txt" id="asktxt"></div><div class="go">&#8593;</div></div>
   </section>
 
+  <section class="sc" id="s6b"><div class="bg"></div>
+    <div class="mid h" id="meeth">They even hold <span class="lime">meetings.</span></div>
+    <div id="meetcard"><img src="/public/media/products/grit-ai-office/meeting.webp" alt=""></div>
+  </section>
+
+  <section class="sc" id="s8a"><div class="bg"></div>
+    <div class="mid h" id="bp1">Best part?</div>
+    <div class="mid h lime" id="bp2">They live…</div>
+  </section>
+
   <section class="sc" id="s8"><div class="bg"></div>
-    <div class="mid h" id="p1">Runs on</div>
-    <div class="mid h" id="p2">your computer.</div>
+    <div class="mid h" id="p1">…on your</div>
+    <div class="mid h" id="p2">computer.</div>
     <div class="ticks">
-      <div class="tick"><b>&#10003;</b>Open-source AI models</div>
+      <div class="tick"><b>&#10003;</b>Private and local</div>
       <div class="tick"><b>&#10003;</b>Your files stay with you</div>
       <div class="tick"><b>&#10003;</b>No per-message fees</div>
       <div class="tick"><b>&#10003;</b>Mac &amp; Windows</div>
     </div>
+    <div class="flash" id="pflash"></div>
   </section>
 
-  <section class="sc" id="s9"><div id="sky"></div>
-    <div id="stars"></div>
-    <div id="sun"></div><div id="moon"></div>
-    <div class="abs" id="clock"></div>
-    <div class="abs h" id="away">Works while<br>you're <span class="lime">away.</span></div>
-    <div class="notes" id="notes"></div>
-  </section>
+  <section class="sc" id="s2b"><div class="bg"></div><div class="mid sub wcount"></div><div class="mid h word"></div></section>
 
   <section class="sc" id="s10"><div class="bg"></div>
     <div class="mid h" id="e1">Your own AI office.</div>
@@ -228,7 +263,7 @@
     <div class="abs logo" id="elogo"></div>
     <div class="mid h" id="ename">AI <span class="lime">Office</span></div>
     <div class="mid" id="etag">Your own AI office, fully staffed.</div>
-    <div class="cta" id="cta"><div class="btn" id="trial">Start free 7-day trial<div class="ring" id="ring"></div></div><div class="btn ghost">Mac &amp; Windows</div></div>
+    <div class="cta" id="cta"><div class="btn" id="trial">Now download for FREE<div class="ring" id="ring"></div></div><div class="btn ghost">Mac &amp; Windows</div></div>
     <div class="mid" id="eurl">GRITTECH.IO</div>
   </section>
 
@@ -240,27 +275,29 @@
 <script src="engine.js"></script>
 <script>
 const { p, E, $, $$, set, scene, clamp, lerp } = M;
-// Cue times shared with music.py, so each keystroke and click sound lands on its frame.
+// Shared with music.py: the beat grid of the track, plus every keystroke and click.
 const xhr = new XMLHttpRequest(); xhr.open('GET', 'saas-launch.cues.json', false); xhr.send();
 const CUES = JSON.parse(xhr.responseText);
-const B = 60 / CUES.bpm;   // 0.625 s a beat, 2.5 s a bar
+const B = 60 / CUES.bpm;                                  // 0.4286 s a beat
+const bt = (bar, beat = 0) => CUES.offset + (bar * 4 + beat) * B;   // time of a bar (and beat in it)
+const KICKS = (CUES.kicks || []).filter(k => k >= bt(4) - .01);   // no camera bumps in the calm intro
 const T = Object.fromEntries(CUES.typing.map(s => [s.id, s]));
-// Keystroke times: music.py uses the same formula.
 const keys = s => { const n = s.text.length, dt = (s.t1 - s.t0) / n; return [...s.text].map((_, i) => s.t0 + dt * (i + .3 * Math.sin(i * 7.3))); };
 const typedAt = (s, t) => s.text.slice(0, keys(s).filter(k => k <= t).length);
 const bump = (t, at, d = .15) => (t < at ? 0 : Math.exp(-(t - at) / d));
 const caret = t => (Math.floor(t * 2.2) % 2 ? 0 : 1);
 const rnd = (s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296)(42);
-function mix(a, b, k) { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k))).join(',')})`; }
+const pop = (t, at, d = .3) => p(t, at, at + d, E.back);   // 0 → 1 with overshoot
+const fadeIn = (t, at) => clamp((t - at) * 10);
 
-// ---- Cursor: path of [time, x, y]; shown only inside its windows; dips on each click.
+// ---- Cursor: [time, x, y]; shown only inside its windows; dips on each click.
 const PATH = [
-  [0.3, 1560, 980], [0.9, 640, 560], [1.4, 700, 650], [3.0, 1180, 700], [3.38, 1450, 552],
-  [20.1, 1760, 1040], [20.6, 760, 590], [21.2, 840, 760], [24.0, 1180, 900], [24.6, 1408, 862],
-  [35.0, 1700, 1080], [35.3, 760, 935], [35.8, 820, 1010], [37.2, 1240, 1020], [37.55, 1418, 935],
-  [54.0, 1600, 1100], [55.5, 700, 785], [58.5, 730, 810],
+  [0.25, 1560, 980], [0.8, 640, 560], [1.3, 700, 650], [3.9, 1150, 700], [5.1, 1450, 552],
+  [32.55, 1760, 1040], [32.8, 760, 590], [33.2, 840, 760], [34.1, 1180, 900], [34.33, 1408, 862],
+  [35.95, 1700, 1080], [36.2, 760, 935], [36.5, 820, 1010], [37.5, 1240, 1020], [37.76, 1418, 935],
+  [53.3, 1600, 1100], [54.85, 700, 785], [57.94, 730, 810],
 ];
-const SHOW = [[0.3, 3.8], [20.1, 25.0], [35.0, 37.9], [54.0, 60]];
+const SHOW = [[0.25, 5.6], [32.55, 34.8], [35.95, 38.1], [53.3, 58]];
 function cursorAt(t) {
   let i = 0; while (i < PATH.length - 1 && PATH[i + 1][0] <= t) i++;
   const a = PATH[i], b = PATH[Math.min(i + 1, PATH.length - 1)];
@@ -269,155 +306,185 @@ function cursorAt(t) {
   return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 }
 
-// ---- S1 (0–5): "how do I clone myself?" → "You can't."
-scene(0, 5, '#s1', (lt, t) => {
-  const inK = p(t, .15, .6, E.back), up = p(t, 3.5, 3.9, E.inOut);
-  set($('#pill'), { opacity: t < 3.5 ? p(t, .15, .45) : 1 - p(t, 3.55, 3.85), transform: `translateY(${(1 - inK) * 40 - up * 330}px) scale(${(.94 + .06 * inK) * (1 - .25 * up)})` });
+// ---- Bars 0–3: "how do I clone myself?"
+scene(0, bt(4), '#s1', (lt, t) => {
+  const inK = p(t, .15, .6, E.back), up = p(t, 6.55, 6.95, E.in);
+  set($('#pill'), { opacity: p(t, .15, .45) * (1 - up), transform: `translateY(${(1 - inK) * 40 - up * 300}px) scale(${.94 + .06 * inK})` });
   $('#q').textContent = typedAt(T.q, t);
-  $('#q').style.setProperty('--caret', t > .95 && t < 3.45 ? (t > T.q.t0 && t < T.q.t1 + .05 ? 1 : caret(t)) : 0);
-  const c = p(t, 3.75, 4.0, E.out5);
-  set($('#cant'), { opacity: c, transform: `scale(${1.35 - .35 * c})` });
-  set($('#cant small'), { opacity: p(t, 4.375, 4.6), transform: `translateY(${(1 - p(t, 4.375, 4.6)) * 20}px)` });
+  $('#q').style.setProperty('--caret', t > .85 && t < 5.24 ? (t > T.q.t0 && t < T.q.t1 + .05 ? 1 : caret(t)) : 0);
+  $$('#dots i').forEach((d, i) => { const at = bt(3, 1 + i); set(d, { opacity: (t > at ? 1 : 0) * (1 - up), transform: `scale(${1 + .5 * bump(t, at, .12)})` }); });
 });
 
-// ---- S2 (5–10): one word per beat, each on its own colour.
-const WORDS = [
+// ---- Bar 4: "You can't." on the four-on-the-floor.
+scene(bt(4), bt(5), '#scant', (lt, t) => {
+  const c = p(t, bt(4), bt(4) + .22, E.out5);
+  set($('#cant'), { opacity: c, transform: `scale(${(1.35 - .35 * c) * (1 + .03 * [0, 1, 2, 3].reduce((s, i) => s + bump(t, bt(4, i), .1), 0))})` });
+  set($('#cantsub'), { opacity: p(t, bt(4, 2), bt(4, 2) + .2), transform: `translateY(${(1 - p(t, bt(4, 2), bt(4, 2) + .25)) * 20}px)` });
+});
+
+// ---- Word slams: one word per step on its own colour.
+function words(sel, a, step, list, label) {
+  const el = $(sel), w = $('.word', el), c = $('.wcount', el), bg = $('.bg', el);
+  scene(a, a + step * list.length, el, lt => {
+    const i = clamp(Math.floor(lt / step), 0, list.length - 1), k = Math.max(0, lt - i * step) / step;
+    const [txt, back, fg] = list[i];
+    bg.style.background = back; w.innerHTML = txt; w.style.color = fg;
+    const s = p(k, 0, .3, E.out5);
+    set(w, { transform: `translateY(-50%) scale(${1.5 - .5 * s}) rotate(${(i % 2 ? 1 : -1) * 3 * (1 - s)}deg)`, opacity: clamp(k * 10), filter: `blur(${(1 - s) * 6}px)` });
+    c.textContent = `${label} · ${String(i + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`; c.style.color = fg; c.style.opacity = .6;
+  });
+}
+words('#s2', bt(5), B, [
   ['Research.', '#a6ff4d', '#101211'], ['Posts.', '#101211', '#f2f3ef'], ['Videos.', '#f2f3ef', '#101211'], ['Leads.', '#ff5c8a', '#101211'],
   ['Emails.', '#3d6bff', '#f2f3ef'], ['Follow-ups.', '#ffb020', '#101211'], ['Competitors.', '#83a94b', '#101211'], ['Reports.', '#101211', '#a6ff4d'],
-];
-scene(5, 10, '#s2', lt => {
-  const i = Math.min(7, Math.floor(lt / B)), k = (lt - i * B) / B;
-  const [w, bg, fg] = WORDS[i];
-  $('#wbg').style.background = bg;
-  const wd = $('#word'); wd.textContent = w; wd.style.color = fg;
-  const s = p(k, 0, .35, E.out5);
-  set(wd, { transform: `translateY(-50%) scale(${1.5 - .5 * s}) rotate(${(i % 2 ? 1 : -1) * 3 * (1 - s)}deg)`, opacity: clamp(k * 8), filter: `blur(${(1 - s) * 6}px)` });
-  const wc = $('#wcount'); wc.textContent = `YOUR TO-DO LIST · ${String(i + 1).padStart(2, '0')}/08`; wc.style.color = fg; wc.style.opacity = .6;
-});
+], 'Your to-do list');
 
-// ---- S3 (10–15): Meet your new team → logo slam.
-scene(10, 15, '#s3', (lt, t) => {
-  const out = p(t, 11.1, 11.35, E.in);
-  set($('#meet1'), { opacity: p(t, 10, 10.25) * (1 - out), transform: `translateY(${(1 - p(t, 10, 10.35, E.out5)) * 120 - out * 200}px)` });
-  set($('#meet2'), { opacity: p(t, 10.625, 10.85) * (1 - out), transform: `translateY(${(1 - p(t, 10.625, 10.95, E.out5)) * 120 - out * 200}px) scale(${1 + .06 * bump(t, 10.625, .2)})` });
-  const L = p(t, 11.25, 11.5, E.out5), z = p(t, 14.45, 15, E.in);
+// ---- Bar 7 riser: Meet your new team. Bar 8 drop: logo slam.
+scene(bt(7), bt(9), '#s3', (lt, t) => {
+  const out = p(t, bt(8) - .12, bt(8), E.in);
+  set($('#meet1'), { opacity: p(t, bt(7), bt(7) + .2) * (1 - out), transform: `translateY(${(1 - p(t, bt(7), bt(7) + .3, E.out5)) * 120}px) scale(${1 + p(t, bt(7), bt(8), x => x) * .08})` });
+  set($('#meet2'), { opacity: p(t, bt(7, 2), bt(7, 2) + .2) * (1 - out), transform: `translateY(${(1 - p(t, bt(7, 2), bt(7, 2) + .3, E.out5)) * 120}px) scale(${1 + p(t, bt(7, 2), bt(8), x => x) * .1})` });
+  const L = p(t, bt(8), bt(8) + .25, E.out5), z = p(t, bt(9) - .3, bt(9), E.in);
   set($('#mlogo'), { opacity: L * (1 - z), transform: `scale(${(2.2 - 1.2 * L) * (1 + z * 2)})` });
-  set($('#mflash'), { opacity: .85 * bump(t, 11.25, .12) });
-  set($('#mname'), { opacity: p(t, 11.875, 12.1) * (1 - z), transform: `translateY(${(1 - p(t, 11.875, 12.3, E.back)) * 80}px) scale(${1 + z})` });
-  set($('#mtag'), { opacity: p(t, 13.125, 13.5) * (1 - z), transform: `translateY(${(1 - p(t, 13.125, 13.6)) * 30}px)` });
+  set($('#mflash'), { opacity: .9 * bump(t, bt(8), .12) });
+  set($('#mname'), { opacity: p(t, bt(8, 2), bt(8, 2) + .2) * (1 - z), transform: `translateY(${(1 - pop(t, bt(8, 2), .35)) * 80}px) scale(${1 + z})` });
+  set($('#mtag'), { opacity: p(t, bt(8, 3), bt(8, 3) + .25) * (1 - z) });
 });
 
-// ---- S4 (15–20): laptop rises, team tags pop on the beat.
-const TAGS = [['Researcher', '#ffb020', 'R', 70, 330], ['Writer', '#ff7aa8', 'X', 1470, 400], ['Video maker', '#a6ff4d', 'L', 40, 600], ['Lead finder', '#7aa8ff', 'A', 1480, 660], ['Outreach', '#c9a6ff', 'M', 110, 860], ['Boss', '#f2f3ef', 'J', 1560, 900]];
+// ---- Bars 9–10: laptop rises, the team pops up on the beat.
+const TAGS = [['Roohi', 'Researcher', '#ffb020', 70, 330], ['Xi Chen', 'Writer', '#ff7aa8', 1430, 400], ['Lena', 'Video maker', '#a6ff4d', 30, 600], ['Aiko', 'Lead finder', '#7aa8ff', 1440, 660], ['Mateo', 'Outreach', '#c9a6ff', 90, 860], ['James', 'Boss', '#f2f3ef', 1520, 900]];
 const s4 = $('#s4');
-TAGS.forEach(([n, c, l, x, y]) => { const d = document.createElement('div'); d.className = 'tag'; d.innerHTML = `<i style="background:${c}">${l}</i>${n}`; set(d, { left: x + 'px', top: y + 'px' }); s4.appendChild(d); });
-scene(15, 20, '#s4', (lt, t) => {
-  const r = p(t, 15, 16.1, E.out5);
-  set($('#laptop'), { transform: `translateY(${(1 - r) * 700}px) rotateX(${(1 - r) * 75 + 6}deg) scale(${.92 + .1 * p(t, 16, 20, E.inOut)})` });
-  $('#officeimg').style.transform = `translateY(${-p(t, 16.5, 20, E.inOut) * 260}px)`;
-  set($('#s4h'), { opacity: p(t, 15.6, 15.9), transform: `translateY(${(1 - p(t, 15.6, 16, E.out5)) * 40}px)` });
-  $$('.tag', s4).forEach((d, i) => {
-    const at = 16.25 + i * B, k = p(t, at, at + .35, E.back);
-    set(d, { opacity: clamp((t - at) * 10), transform: `scale(${k}) translateY(${Math.sin(t * 2.4 + i) * 8}px)` });
-  });
+TAGS.forEach(([n, r, c, x, y]) => { const d = document.createElement('div'); d.className = 'tag'; d.innerHTML = `<i style="background:${c}">${n[0]}</i>${n}<small>${r}</small>`; set(d, { left: x + 'px', top: y + 'px' }); s4.appendChild(d); });
+scene(bt(9), bt(11), '#s4', (lt, t) => {
+  const r = p(t, bt(9), bt(9) + .6, E.out5);
+  set($('#laptop'), { transform: `translateY(${(1 - r) * 700}px) rotateX(${(1 - r) * 75 + 6}deg) scale(${.92 + .1 * p(t, bt(9), bt(11), E.inOut)})` });
+  $('#officeimg').style.transform = `translateY(${-p(t, bt(9, 2), bt(11), E.inOut) * 260}px)`;
+  set($('#s4h'), { opacity: p(t, bt(9, 1), bt(9, 1) + .2), transform: `translateY(${(1 - p(t, bt(9, 1), bt(9, 1) + .3, E.out5)) * 40}px)` });
+  $$('.tag', s4).forEach((d, i) => { const at = bt(9, 2 + i); set(d, { opacity: fadeIn(t, at), transform: `scale(${pop(t, at)}) translateY(${Math.sin(t * 3 + i) * 8}px)` }); });
 });
 
-// ---- S5 (20–27.5): hire by typing a job; the card flips to the new teammate.
-const CONF = Array.from({ length: 46 }, () => ({ a: -Math.PI / 2 + (rnd() - .5) * 2.4, v: 900 + rnd() * 900, r: rnd() * 720 - 360, c: ['#a6ff4d', '#ff5c8a', '#3d6bff', '#ffb020', '#101211', '#2fa36b'][Math.floor(rnd() * 6)] }));
-CONF.forEach(c => { const d = document.createElement('div'); d.className = 'conf'; d.style.background = c.c; $('#confetti').appendChild(d); c.el = d; });
-scene(20, 27.5, '#s5', (lt, t) => {
-  const h = $('#s5h'), after = t >= 25.625;
-  h.innerHTML = after ? 'Hired. <span style="color:#2fa36b">Just like that.</span>' : 'Need a hand? <span style="color:#2fa36b">Describe it.</span>';
-  const hk = after ? p(t, 25.625, 25.9, E.out5) : p(t, 20.3, 20.6, E.out5);
-  set(h, { opacity: after ? hk : hk * (1 - p(t, 25.2, 25.5)), transform: `translateY(${(1 - hk) * 50}px)` });
-  const cin = p(t, 20, 20.5, E.out5), fl = p(t, 24.85, 25.35, E.inOut);
-  set($('#flip'), { transform: `translateY(${(1 - cin) * 700}px) rotateX(${(1 - cin) * 20}deg) rotateY(${fl * 180}deg) scale(${1 + .04 * Math.sin(fl * Math.PI)})` });
-  $('#htxt').textContent = typedAt(T.hire, t);
-  $('#htxt').style.setProperty('--caret', t > 20.65 && t < 24.7 ? (t > T.hire.t0 && t < T.hire.t1 + .05 ? 1 : caret(t)) : 0);
-  $('#hfield').style.setProperty('--fb', t > 20.65 ? '#2fa36b' : '#2a302b');
-  set($('#hbtn'), { transform: `scale(${1 - .08 * bump(t, 24.7, .12)})`, filter: `brightness(${1 + .3 * bump(t, 24.7, .2)})` });
-  for (const c of CONF) {
-    const dt = t - 25.0;
-    if (dt < 0) { c.el.style.opacity = 0; continue; }
-    const x = 960 + Math.cos(c.a) * c.v * dt, y = 600 + Math.sin(c.a) * c.v * dt + 1300 * dt * dt;
-    set(c.el, { opacity: 1 - p(t, 26.6, 27.3), transform: `translate(${x}px, ${y}px) rotate(${c.r * dt}deg)` });
-  }
-});
-
-// ---- S6 (27.5–35): rolling carousel of real app screens, one every two beats.
-const SHOTS = [['outreach', 'Writes your emails.'], ['spy', 'Watches competitors.'], ['video', 'Makes the videos.'], ['team', 'Works as a team.'], ['meeting', 'Holds its own meetings.'], ['looks', 'Looks how you like.']];
-SHOTS.forEach(([n]) => { const d = document.createElement('div'); d.className = 'shot'; d.innerHTML = `<img src="/public/media/products/grit-ai-office/${n}.webp" alt="">`; $('#rail').appendChild(d); });
-const STEP = 2 * B;
-scene(27.5, 35, '#s6', (lt, t) => {
-  const k = Math.floor(lt / STEP), f = (lt - k * STEP) / STEP;
-  const scroll = Math.min(k - 1 + E.out5(clamp(f / .4)), 5);
+// ---- Bars 11–15: they research, write, make videos, chase leads, spy. One a bar.
+const SHOTS = [
+  ['spy-youtube', 'They research.', 'Roohi · Researcher'], ['team', 'They write.', 'Xi Chen · Writer'],
+  ['styles', 'They make videos.', 'Lena · Video maker', true], ['outreach', 'They chase leads.', 'Mateo · Outreach'],
+  ['spy', 'They spy on competitors.', 'Every day · websites & YouTube'],
+];
+SHOTS.forEach(([n, , , wide]) => { const d = document.createElement('div'); d.className = 'shot'; d.innerHTML = `<img ${wide ? 'class="wide"' : ''} src="/public/media/products/grit-ai-office/${n}.webp" alt="">`; $('#rail').appendChild(d); });
+scene(bt(11), bt(16), '#s6', (lt, t) => {
+  const BAR = 4 * B, k = Math.floor(lt / BAR), f = (lt - k * BAR) / BAR;
+  const scroll = Math.min(k - 1 + E.out5(clamp(f / .22)), SHOTS.length - 1);
   $$('.shot').forEach((d, i) => {
     const o = i - scroll, ao = Math.abs(o);
-    set(d, { transform: `translateX(${o * 1060}px) translateZ(${-ao * 380}px) rotateY(${-o * 22}deg)`, opacity: clamp(1.6 - ao * .7), zIndex: 10 - Math.round(ao) });
+    set(d, { transform: `translateX(${o * 1060}px) translateZ(${-ao * 380}px) rotateY(${-o * 22}deg) scale(${1 + .02 * bump(t, bt(11 + i, 2), .12)})`, opacity: clamp(1.6 - ao * .7), zIndex: 10 - Math.round(ao) });
   });
-  const ci = clamp(Math.round(scroll), 0, 5);
-  const cap = $('#cap'); cap.textContent = SHOTS[ci][1];
-  set(cap, { opacity: p(t, 27.7, 28), transform: `scale(${1 + .05 * bump(lt, ci * STEP + .1, .18)})` });
-  set($('#capk'), { opacity: p(t, 27.6, 27.9) });
+  const ci = clamp(k, 0, SHOTS.length - 1), at = bt(11 + ci);
+  const cap = $('#cap'); cap.innerHTML = SHOTS[ci][1].replace(/(\S+\.)$/, '<span class="lime">$1</span>');
+  set(cap, { opacity: fadeIn(t, at), transform: `scale(${1.25 - .25 * p(t, at, at + .25, E.out5)})` });
+  const cs = $('#capsub'); cs.textContent = SHOTS[ci][2];
+  set(cs, { opacity: p(t, at + B, at + B + .2) });
 });
 
-// ---- S7 (35–40): ask the office; replies pop in.
-scene(35, 40, '#s7', (lt, t) => {
-  const sent = t >= 37.6;
-  $('#asktxt').textContent = sent ? '' : typedAt(T.ask, t);
-  $('#askph').style.opacity = t < T.ask.t0 || sent ? 1 : 0;
-  $('#asktxt').style.setProperty('--caret', t > 35.35 && !sent ? (t > T.ask.t0 && t < T.ask.t1 + .05 ? 1 : caret(t)) : 0);
-  $('#askbar').style.setProperty('--fb', t > 35.35 ? '#a6ff4d' : '#2a302b');
-  const at = [37.65, 38.125, 38.75, 39.375];
-  $$('.bub').forEach((b, i) => { const k = p(t, at[i], at[i] + .3, E.back); set(b, { opacity: clamp((t - at[i]) * 8), transform: `scale(${.6 + .4 * k}) translateY(${(1 - k) * 30}px)` }); });
-  const talk = at.slice(1).reduce((s, a) => s + bump(t, a, .25), 0);
-  set($('#orb'), { transform: `scale(${(.8 + .2 * p(t, 35, 35.4, E.back)) * (1 + .12 * talk + .02 * Math.sin(t * 6))}) rotate(${t * 40}deg)` });
-  $('#s7h').style.opacity = p(t, 35, 35.3);
+// ---- Bar 16 breakdown: They never get tired.
+scene(bt(16), bt(17), '#s7t', (lt, t) => {
+  $$('#tired span').forEach((s, i) => { const at = bt(16, i); set(s, { opacity: p(t, at, at + .15), transform: `translateY(${(1 - p(t, at, at + .3, E.out5)) * 60}px)` }); });
+  set($('#tired'), { transform: `translateY(-50%) scale(${1 + p(t, bt(16), bt(17), x => x) * .12})` });
 });
 
-// ---- S8 (40–45): runs on your computer, ticks on the beat.
-scene(40, 45, '#s8', (lt, t) => {
-  set($('#p1'), { opacity: p(t, 40, 40.2), transform: `translateY(${(1 - p(t, 40, 40.35, E.out5)) * 100}px)` });
-  set($('#p2'), { opacity: p(t, 40.625, 40.85), transform: `translateY(${(1 - p(t, 40.625, 41, E.out5)) * 100}px)` });
-  $$('.tick').forEach((d, i) => { const at = 41.875 + i * B, k = p(t, at, at + .35, E.back); set(d, { opacity: clamp((t - at) * 8), transform: `scale(${.7 + .3 * k})` }); set($('b', d), { transform: `scale(${1 + .4 * bump(t, at + .05, .15)})` }); });
-});
-
-// ---- S9 (45–50): day turns to night; the work keeps arriving.
+// ---- Bars 17–18 drop: night falls, the work keeps arriving.
 const NOTES = [['Daily brief is ready', '7 ideas for this week', '23:40'], ['12 new leads saved', 'Cafés in Dubai · Leads.xlsx', '01:15'], ['Video ready · 37 s', 'Keep your bread fresh', '03:52'], ['Competitor update', 'Sweet Crumbs added an offer', '06:30']];
 for (let i = 0; i < 70; i++) { const s = document.createElement('div'); s.className = 'star'; set(s, { left: (rnd() * 1920) + 'px', top: (rnd() * 700) + 'px' }); $('#stars').appendChild(s); }
 NOTES.forEach(([a, b, c]) => { const d = document.createElement('div'); d.className = 'note'; d.innerHTML = `<div class="ic"></div><div><b>${a}</b><span>${b}</span></div><em>${c}</em>`; $('#notes').appendChild(d); });
-scene(45, 50, '#s9', (lt, t) => {
-  const n = p(t, 46.0, 46.8, E.inOut);
-  $('#sky').style.background = `linear-gradient(180deg, ${mix('#ffb36b', '#0b1030', n)} 0%, ${mix('#ffe2a8', '#1b2350', n)} 100%)`;
-  $$('.star').forEach((s, i) => { s.style.opacity = n * (.4 + .6 * Math.abs(Math.sin(t * 2 + i))); });
-  set($('#sun'), { transform: `translateY(${n * 800}px)`, opacity: 1 - n });
-  set($('#moon'), { opacity: p(t, 46.2, 46.5), transform: `translateY(${(1 - p(t, 46.25, 47.2, E.out5)) * 700}px)` });
-  const mins = 18 * 60 + Math.floor(p(t, 45, 49.5, x => x) * (13 * 60 - 20));
-  const ck = $('#clock'); ck.textContent = `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; ck.style.color = n > .5 ? '#a6ff4d' : '#101211';
-  $('#away span').style.color = n > .5 ? '#a6ff4d' : '#2f7a1f';
-  set($('#away'), { color: n > .5 ? '#fff' : '#101211', opacity: p(t, 45, 45.3), transform: `translateY(${(1 - p(t, 45, 45.4, E.out5)) * 60}px)` });
-  const ns = $$('.note');
+scene(bt(17), bt(19), '#s9', (lt, t) => {
+  set($('#nflash'), { opacity: .7 * bump(t, bt(17), .14) });
+  $$('.star').forEach((s, i) => { s.style.opacity = .4 + .6 * Math.abs(Math.sin(t * 2 + i)); });
+  set($('#moon'), { transform: `translateY(${(1 - p(t, bt(17), bt(17) + .5, E.out5)) * 500}px)` });
+  const mins = 22 * 60 + Math.floor(p(t, bt(17), bt(19) - .2, x => x) * (9 * 60 - 1));
+  $('#clock').textContent = `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+  set($('#away'), { opacity: fadeIn(t, bt(17)), transform: `translateY(${(1 - p(t, bt(17), bt(17) + .3, E.out5)) * 60}px)` });
+  const ns = $$('.note'), at = i => bt(17, 1 + i * 2);
   ns.forEach((d, i) => {
-    const at = 46.875 + i * B, k = p(t, at, at + .4, E.back);
-    const slide = ns.reduce((s, _, j) => s + (j > i ? p(t, 46.875 + j * B, 46.875 + j * B + .35, E.out5) : 0), 0);
-    set(d, { top: `${slide * 172}px`, opacity: clamp((t - at) * 8), transform: `scale(${.8 + .2 * k}) translateY(${(1 - k) * -40}px)` });
+    const slide = ns.reduce((s, _, j) => s + (j > i ? p(t, at(j), at(j) + .25, E.out5) : 0), 0);
+    set(d, { top: `${slide * 172}px`, opacity: fadeIn(t, at(i)), transform: `scale(${.8 + .2 * pop(t, at(i))}) translateY(${(1 - pop(t, at(i))) * -40}px)` });
   });
 });
 
-// ---- S10 (50–60): end card; the cursor clicks the trial button.
-scene(50, 60, '#s10', (lt, t) => {
-  const o = p(t, 52.3, 52.6, E.in);
-  set($('#e1'), { opacity: p(t, 50, 50.2) * (1 - o), transform: `translateY(${(1 - p(t, 50, 50.35, E.out5)) * 90 - o * 120}px)` });
-  set($('#e2'), { opacity: p(t, 51.25, 51.45) * (1 - o), transform: `translateY(${(1 - p(t, 51.25, 51.6, E.out5)) * 90 - o * 120}px) scale(${1 + .05 * bump(t, 51.25, .2)})` });
-  const L = p(t, 52.5, 52.8, E.out5);
+// ---- Bars 19–20: hire one more by describing the job.
+const CONF = Array.from({ length: 46 }, () => ({ a: -Math.PI / 2 + (rnd() - .5) * 2.4, v: 900 + rnd() * 900, r: rnd() * 720 - 360, c: ['#a6ff4d', '#ff5c8a', '#3d6bff', '#ffb020', '#101211', '#2fa36b'][Math.floor(rnd() * 6)] }));
+CONF.forEach(c => { const d = document.createElement('div'); d.className = 'conf'; d.style.background = c.c; $('#confetti').appendChild(d); c.el = d; });
+const CLICK_HIRE = CUES.clicks[3];
+scene(bt(19), bt(21), '#s5', (lt, t) => {
+  const h = $('#s5h'), hired = bt(20, 1), after = t >= hired;
+  h.innerHTML = after ? 'Hired. <span style="color:#2fa36b">Just like that.</span>' : 'Need one more? <span style="color:#2fa36b">Describe it.</span>';
+  const hk = after ? p(t, hired, hired + .25, E.out5) : p(t, bt(19), bt(19) + .3, E.out5);
+  set(h, { opacity: after ? hk : hk * (1 - p(t, hired - .2, hired)), transform: `translateY(${(1 - hk) * 50}px)` });
+  const cin = p(t, bt(19), bt(19) + .35, E.out5), fl = p(t, CLICK_HIRE + .03, CLICK_HIRE + .4, E.inOut);
+  set($('#flip'), { transform: `translateY(${(1 - cin) * 700}px) rotateX(${(1 - cin) * 20}deg) rotateY(${fl * 180}deg) scale(${1 + .04 * Math.sin(fl * Math.PI)})` });
+  $('#htxt').textContent = typedAt(T.hire, t);
+  $('#htxt').style.setProperty('--caret', t > CUES.clicks[2] && t < CLICK_HIRE ? (t > T.hire.t0 && t < T.hire.t1 + .05 ? 1 : caret(t)) : 0);
+  $('#hfield').style.setProperty('--fb', t > CUES.clicks[2] ? '#2fa36b' : '#2a302b');
+  set($('#hbtn'), { transform: `scale(${1 - .08 * bump(t, CLICK_HIRE, .12)})` });
+  for (const c of CONF) {
+    const dt = t - (CLICK_HIRE + .15);
+    if (dt < 0) { c.el.style.opacity = 0; continue; }
+    const x = 960 + Math.cos(c.a) * c.v * dt, y = 600 + Math.sin(c.a) * c.v * dt + 1300 * dt * dt;
+    set(c.el, { opacity: 1 - p(t, bt(21) - .6, bt(21) - .1), transform: `translate(${x}px, ${y}px) rotate(${c.r * dt}deg)` });
+  }
+});
+
+// ---- Bars 21–22: just talk to them.
+const SEND = CUES.clicks[5];
+scene(bt(21), bt(23), '#s7', (lt, t) => {
+  const sent = t >= SEND;
+  $('#asktxt').textContent = sent ? '' : typedAt(T.ask, t);
+  $('#askph').style.opacity = t < T.ask.t0 || sent ? 1 : 0;
+  $('#asktxt').style.setProperty('--caret', t > CUES.clicks[4] && !sent ? (t > T.ask.t0 && t < T.ask.t1 + .05 ? 1 : caret(t)) : 0);
+  $('#askbar').style.setProperty('--fb', t > CUES.clicks[4] ? '#a6ff4d' : '#2a302b');
+  const at = [SEND + .04, bt(22, 1), bt(22, 2), bt(22, 3)];
+  $$('.bub').forEach((b, i) => { const k = pop(t, at[i], .25); set(b, { opacity: fadeIn(t, at[i]), transform: `scale(${.6 + .4 * k}) translateY(${(1 - k) * 30}px)` }); });
+  const talk = at.slice(1).reduce((s, a) => s + bump(t, a, .2), 0);
+  set($('#orb'), { transform: `scale(${(.8 + .2 * p(t, bt(21), bt(21) + .3, E.back)) * (1 + .12 * talk + .02 * Math.sin(t * 6))}) rotate(${t * 40}deg)` });
+  set($('#s7h'), { opacity: fadeIn(t, bt(21)), transform: `translateY(${(1 - p(t, bt(21), bt(21) + .3, E.out5)) * 40}px)` });
+});
+
+// ---- Bar 23: they even hold meetings.
+scene(bt(23), bt(24), '#s6b', (lt, t) => {
+  set($('#meeth'), { opacity: fadeIn(t, bt(23)), transform: `scale(${1.2 - .2 * p(t, bt(23), bt(23) + .25, E.out5)})` });
+  set($('#meetcard'), { opacity: fadeIn(t, bt(23, 1)), transform: `translateY(${(1 - p(t, bt(23, 1), bt(23, 1) + .4, E.out5)) * 400}px) rotate(${(1 - p(t, bt(23, 1), bt(23, 1) + .4, E.out5)) * -6}deg) scale(${1 + .03 * bump(t, bt(23, 3), .12)})` });
+});
+
+// ---- Bar 24 break: Best part? They live… Bar 25 drop: …on your computer.
+scene(bt(24), bt(25), '#s8a', (lt, t) => {
+  const sw = p(t, bt(24, 2) - .08, bt(24, 2), E.in);
+  set($('#bp1'), { opacity: fadeIn(t, bt(24)) * (1 - sw), transform: `translateY(-50%) scale(${1.2 - .2 * p(t, bt(24), bt(24) + .25, E.out5)})` });
+  set($('#bp2'), { opacity: fadeIn(t, bt(24, 2)), transform: `translateY(-50%) scale(${(1.2 - .2 * p(t, bt(24, 2), bt(24, 2) + .25, E.out5)) * (1 + p(t, bt(24, 2), bt(25), x => x) * .15)})` });
+});
+scene(bt(25), bt(27), '#s8', (lt, t) => {
+  set($('#pflash'), { opacity: .9 * bump(t, bt(25), .12) });
+  set($('#p1'), { opacity: fadeIn(t, bt(25)), transform: `translateY(${(1 - p(t, bt(25), bt(25) + .3, E.out5)) * 100}px)` });
+  set($('#p2'), { opacity: fadeIn(t, bt(25, 1)), transform: `translateY(${(1 - p(t, bt(25, 1), bt(25, 1) + .3, E.out5)) * 100}px) scale(${1 + .05 * bump(t, bt(25, 1), .2)})` });
+  $$('.tick').forEach((d, i) => { const at = bt(26, i); set(d, { opacity: fadeIn(t, at), transform: `scale(${.7 + .3 * pop(t, at)})` }); set($('b', d), { transform: `scale(${1 + .4 * bump(t, at + .05, .15)})` }); });
+});
+
+// ---- Bars 27–28: recap, two beats each.
+words('#s2b', bt(27), 2 * B, [
+  ['They work.', '#a6ff4d', '#101211'], ['They create.', '#ff5c8a', '#101211'], ['They research.', '#3d6bff', '#f2f3ef'], ['They spy.', '#101211', '#a6ff4d'],
+], 'Your AI team');
+
+// ---- Bars 29–33: outro; the cursor clicks the trial button on the last downbeat.
+const CLICK_TRIAL = CUES.clicks[6];
+scene(bt(29), 60, '#s10', (lt, t) => {
+  const o = p(t, bt(30) - .2, bt(30), E.in);
+  set($('#e1'), { opacity: fadeIn(t, bt(29)) * (1 - o), transform: `translateY(${(1 - p(t, bt(29), bt(29) + .3, E.out5)) * 90 - o * 120}px)` });
+  set($('#e2'), { opacity: fadeIn(t, bt(29, 2)) * (1 - o), transform: `translateY(${(1 - p(t, bt(29, 2), bt(29, 2) + .3, E.out5)) * 90 - o * 120}px) scale(${1 + .05 * bump(t, bt(29, 2), .2)})` });
+  const L = p(t, bt(30), bt(30) + .25, E.out5);
   set($('#elogo'), { opacity: L, transform: `scale(${1.6 - .6 * L})` });
-  set($('#ename'), { opacity: p(t, 53.125, 53.35), transform: `translateY(${(1 - p(t, 53.125, 53.5, E.back)) * 60}px)` });
-  set($('#etag'), { opacity: p(t, 53.4, 53.8) });
-  set($('#cta'), { opacity: p(t, 53.75, 54), transform: `translateY(${(1 - p(t, 53.75, 54.2, E.back)) * 50}px)` });
-  set($('#trial'), { transform: `scale(${1 - .07 * bump(t, 55.65, .12)})` });
-  const r = clamp((t - 55.7) / .6);
-  set($('#ring'), { opacity: t > 55.7 ? 1 - r : 0, transform: `scale(${1 + r * .35})` });
-  set($('#eurl'), { opacity: p(t, 54.4, 54.8) });
+  set($('#ename'), { opacity: fadeIn(t, bt(30, 1)), transform: `translateY(${(1 - pop(t, bt(30, 1), .35)) * 60}px)` });
+  set($('#etag'), { opacity: p(t, bt(30, 2), bt(30, 2) + .3) });
+  set($('#cta'), { opacity: fadeIn(t, bt(31)), transform: `translateY(${(1 - pop(t, bt(31), .35)) * 50}px)` });
+  set($('#trial'), { transform: `scale(${1 - .07 * bump(t, CLICK_TRIAL, .12)})` });
+  const r = clamp((t - CLICK_TRIAL - .05) / .6);
+  set($('#ring'), { opacity: t > CLICK_TRIAL + .05 ? 1 - r : 0, transform: `scale(${1 + r * .35})` });
+  set($('#eurl'), { opacity: p(t, bt(31, 1), bt(31, 1) + .3) });
 });
 
 fetch('logo.svg').then(r => r.text()).then(svg => { $('#mlogo').innerHTML = svg; $('#elogo').innerHTML = svg; $$('.note .ic').forEach(d => { d.innerHTML = svg; }); });
@@ -430,13 +497,12 @@ window.onFrame = t => {
     const press = CUES.clicks.reduce((s, k) => s + (t >= k - .04 && t < k + .2 ? Math.sin(clamp((t - k + .04) / .24) * Math.PI) : 0), 0);
     c.style.transform = `translate(${x - 6}px, ${y - 4}px) scale(${1 - .2 * press})`;
   }
-  // A small camera kick on every beat while the drums play.
-  const beat = t - Math.floor(t / B) * B;
-  const drums = (t > 5 && t < 20) || (t > 25 && t < 35) || (t > 45 && t < 57.5);
-  $('#stage').style.transform = drums ? `scale(${1 + .008 * Math.exp(-beat / .09)})` : '';
-  $('#fade').style.opacity = p(t, 58.8, 60, E.inOut);
+  // Camera kick on the track's real kick drum hits.
+  let k = 0; for (const h of KICKS) { if (h > t) break; k = Math.max(k, Math.exp(-(t - h) / .08)); }
+  $('#stage').style.transform = k ? `scale(${1 + .009 * k})` : '';
+  $('#fade').style.opacity = p(t, CUES.duration - .9, CUES.duration, E.inOut);
 };
-M.setDuration(60);
+M.setDuration(CUES.duration);
 </script>
 </body>
 </html>
