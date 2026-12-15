@@ -153,6 +153,10 @@ function shoots() {
 const VIDEO_TITLES = {
   'saas-launch': 'SaaS launch · GRIT AI Office',
   'product-shoot-explainer': 'Explainer · How an AI product shoot works',
+  'schengen-visa': 'Schengen visa · GRIT Visa',
+  'japan-visa-anime': 'Japan visa, anime style · GRIT Visa',
+  'japan-with-friends': 'Japan with friends · GRIT Visa',
+  'japan-cinematic': 'Cinematic Japan · travel reel',
 };
 
 function videos(folder) {
