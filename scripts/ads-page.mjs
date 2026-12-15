@@ -149,12 +149,18 @@ function shoots() {
   }).filter(s => s.before && s.after.length);
 }
 
+// Captions for videos, by file name without the number and extension. Others use their file name.
+const VIDEO_TITLES = {
+  'saas-launch': 'SaaS launch · GRIT AI Office',
+  'product-shoot-explainer': 'Explainer · How an AI product shoot works',
+};
+
 function videos(folder) {
   const files = list(`${DIR}/${folder}`);
   return files.filter(f => /\.(mp4|webm)$/i.test(f)).map(f => {
     const base = f.replace(/\.[a-z0-9]+$/i, '');
     const poster = files.find(p => p.startsWith(base + '.') && IMG.test(p));
-    return { name: label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '' };
+    return { name: VIDEO_TITLES[base.replace(/^\d+[-_ ]*/, '')] || label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '' };
   });
 }
 

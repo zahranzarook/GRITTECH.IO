@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Motion: how an AI product shoot works</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  .img { position: absolute; object-fit: cover; display: block; }
+  .phone { position: absolute; width: 430px; height: 860px; border-radius: 64px; background: #0b0c0b; padding: 16px; box-shadow: 0 0 0 2px rgba(233,236,231,.14), 0 70px 120px -40px rgba(0,0,0,.95); }
+  .phone__scr { position: relative; width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: #f4f4f2; }
+  .phone__scr img { position: absolute; left: 0; right: 0; top: 150px; width: 100%; height: 500px; object-fit: cover; }
+  .phone__top { position: absolute; left: 24px; right: 24px; top: 70px; display: flex; align-items: center; gap: 14px; color: #111; font: 700 22px "Manrope"; }
+  .phone__top i { width: 52px; height: 52px; border-radius: 50%; background: #ddd; }
+  .phone__meta { position: absolute; left: 24px; right: 24px; top: 670px; color: #333; font: 500 20px "Manrope"; line-height: 1.5; }
+  .phone__meta b { color: #111; }
+  .h1 { position: absolute; font-size: 128px; }
+  .sub { position: absolute; font: 500 36px "Manrope"; color: var(--ink2); }
+  .tag { position: absolute; font: 700 20px "Mono"; letter-spacing: .14em; text-transform: uppercase; padding: 12px 18px; border-radius: 999px; }
+  .tag--bad { background: rgba(226,104,92,.18); color: #ec8074; }
+  .tag--good { background: var(--lime); color: #101211; }
+  /* B2 cards */
+  .stack { position: absolute; left: 0; right: 0; top: 380px; height: 360px; }
+  .need { position: absolute; left: 50%; top: 0; width: 520px; height: 300px; margin-left: -260px; border-radius: 30px; background: #181d19; box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.1), 0 40px 80px -30px rgba(0,0,0,.9); display: grid; place-items: center; align-content: center; gap: 18px; text-align: center; }
+  .need svg { width: 70px; height: 70px; color: var(--sage); }
+  .need b { font: 700 44px "Manrope"; }
+  .need s { position: absolute; left: 40px; right: 40px; top: calc(50% + 46px); height: 5px; background: #ec8074; border-radius: 5px; transform-origin: left; }
+  /* Steps */
+  .step { position: absolute; left: 140px; top: 120px; display: flex; align-items: baseline; gap: 26px; }
+  .step__n { font: 600 28px "Mono"; color: var(--lime); letter-spacing: .14em; }
+  .step__t { font-size: 96px; }
+  .upload { position: absolute; left: 1060px; top: 330px; width: 640px; height: 470px; border-radius: 32px; border: 3px dashed rgba(131,169,75,.55); display: grid; place-items: center; }
+  .ring { width: 180px; height: 180px; }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .bg { stroke: rgba(233,236,231,.1); } .ring .fg { stroke: var(--lime); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .upload__lbl { position: absolute; bottom: 60px; font: 600 24px "Mono"; color: var(--lime); letter-spacing: .1em; }
+  .fly { position: absolute; width: 360px; height: 200px; border-radius: 18px; object-fit: cover; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9); }
+  /* B4 direction */
+  .frame { position: absolute; left: 140px; top: 260px; width: 1000px; height: 558px; border-radius: 26px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0,0,0,.95); }
+  .frame img { width: 100%; height: 100%; object-fit: cover; }
+  .vf { position: absolute; inset: 0; pointer-events: none; }
+  .vf i { position: absolute; width: 70px; height: 70px; border: 0 solid var(--neon); }
+  .vf .a { left: 40px; top: 40px; border-top-width: 5px; border-left-width: 5px; }
+  .vf .b { right: 40px; top: 40px; border-top-width: 5px; border-right-width: 5px; }
+  .vf .c { left: 40px; bottom: 40px; border-bottom-width: 5px; border-left-width: 5px; }
+  .vf .d { right: 40px; bottom: 40px; border-bottom-width: 5px; border-right-width: 5px; }
+  .vf .focus { position: absolute; width: 170px; height: 170px; border: 4px solid var(--neon); border-radius: 14px; }
+  .vf .rec { position: absolute; left: 50px; bottom: 54px; font: 600 20px "Mono"; color: #fff; letter-spacing: .1em; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+  .moods { position: absolute; left: 1210px; top: 270px; display: grid; gap: 18px; width: 560px; }
+  .moods .chip { font-size: 24px; padding: 20px 28px; justify-content: space-between; }
+  .moods .chip svg { width: 26px; height: 26px; }
+  /* B5 result */
+  .reveal { position: absolute; left: 260px; top: 230px; width: 1400px; height: 781px; border-radius: 28px; overflow: hidden; box-shadow: 0 60px 120px -40px rgba(0,0,0,.95); }
+  .reveal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reveal .after { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  .shot { position: absolute; width: 560px; height: 313px; border-radius: 20px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.95); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .shot span { position: absolute; left: 16px; bottom: 14px; font: 700 17px "Mono"; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); padding: 8px 12px; border-radius: 999px; }
+  /* B6 perfume split */
+  .split { position: absolute; left: 140px; top: 250px; width: 1000px; height: 558px; border-radius: 26px; overflow: hidden; box-shadow: 0 50px 100px -40px rgba(0,0,0,.95); }
+  .split img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .split .line { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--lime); box-shadow: 0 0 24px rgba(131,169,75,.8); }
+  .any { position: absolute; left: 1210px; top: 260px; width: 580px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .any .chip { font-size: 22px; }
+  /* B7 end */
+  .price { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 200px; }
+  .end-sub { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font: 500 42px "Manrope"; color: var(--ink2); }
+  .end-logo { position: absolute; left: 50%; top: 700px; width: 300px; transform: translateX(-50%); }
+  .end-url { position: absolute; left: 0; right: 0; top: 860px; text-align: center; font: 600 30px "Mono"; letter-spacing: .2em; color: var(--lime); }
+  .bgshots { position: absolute; inset: 0; opacity: .14; }
+  .bgshots img { position: absolute; width: 420px; height: 235px; object-fit: cover; border-radius: 16px; filter: grayscale(.4); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M9 3h6l2 2v4l-2 2H9L7 9V5z M3 21v-3l3-4h12l3 4v3z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M3 12h18 M12 3c-3.5 4-3.5 14 0 18 M12 3c3.5 4 3.5 14 0 18"/></symbol>
+  <symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z M12 7v10 M7 12h10"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3 6h11 M18 6h3 M14 3.5v5 M3 12h3 M10 12h11 M6 9.5v5 M3 18h13 M20 18h1 M16 15.5v5"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M3 3h18v18H3z M3 8h18 M9 8v13"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z M15 2v4h4 M8 12h8 M8 16h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M10 8.5l5 3.5-5 3.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="glow"></div>
+
+  <!-- B1 0–7.2: the problem -->
+  <section class="sc" id="b1">
+    <p class="h1 serif" style="left:140px;top:330px" id="b1a">Great product.</p>
+    <p class="h1 serif" style="left:140px;top:470px" id="b1b"><b>Plain photo.</b></p>
+    <p class="sub" style="left:140px;top:650px;width:760px" id="b1c">Online, the photo is the product. And this one gets scrolled past.</p>
+    <div class="phone" style="left:1260px;top:110px" id="b1p"><div class="phone__scr">
+      <div class="phone__top"><i></i>yourbrand</div>
+      <img src="/public/media/services/ads/shoots/01-jewellery/before.webp" alt="" />
+      <p class="phone__meta"><b>yourbrand</b> New emerald set, now in stock ✨<br /><span style="color:#999">2 likes</span></p>
+    </div></div>
+    <span class="tag tag--bad" style="left:1130px;top:560px;z-index:5" id="b1t">Scrolled past</span>
+  </section>
+
+  <!-- B2 7.2–14.4: what a shoot needs -->
+  <section class="sc" id="b2">
+    <p class="kick" style="position:absolute;left:0;right:0;top:200px;text-align:center" id="b2k">A real photo shoot means</p>
+    <div class="stack" id="needs"></div>
+    <p class="h1 serif" style="left:0;right:0;top:470px;text-align:center;font-size:130px" id="b2o">…or <b>one photo.</b></p>
+  </section>
+
+  <!-- B3 14.4–21.6: send one photo -->
+  <section class="sc" id="b3">
+    <div class="step" id="b3s"><span class="step__n">STEP 01</span><span class="step__t serif">Send one photo.</span></div>
+    <p class="sub" style="left:140px;top:300px;width:800px" id="b3c">Taken on your phone is fine. One clear photo of the product, nothing covering it.</p>
+    <div class="phone" style="left:240px;top:420px;transform-origin:top left" id="b3p"><div class="phone__scr"><img src="/public/media/services/ads/shoots/01-jewellery/before.webp" alt="" style="top:0;height:100%" /></div></div>
+    <div class="upload" id="b3u"><svg class="ring" viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="80" /><circle class="fg" cx="100" cy="100" r="80" stroke-dasharray="502.6" id="b3r" /></svg>
+      <span class="upload__lbl" id="b3l">UPLOADING 0%</span></div>
+    <img class="fly" src="/public/media/services/ads/shoots/01-jewellery/before.webp" alt="" id="b3f" />
+  </section>
+
+  <!-- B4 21.6–31.2: we direct the shoot -->
+  <section class="sc" id="b4">
+    <div class="step" id="b4s"><span class="step__n">STEP 02</span><span class="step__t serif">We direct the shoot.</span></div>
+    <div class="frame" id="b4f"><img src="/public/media/services/ads/shoots/01-jewellery/before.webp" alt="" id="b4i" />
+      <div class="vf"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span class="focus" id="b4fo"></span><span class="rec" id="b4rec">● ART DIRECTION</span></div></div>
+    <div class="moods" id="moods"></div>
+  </section>
+
+  <!-- B5 31.2–43.2: five shots -->
+  <section class="sc" id="b5">
+    <div class="step" id="b5s" style="top:80px"><span class="step__n">STEP 03</span><span class="step__t serif">Get <b>five</b> campaign shots.</span></div>
+    <div class="reveal" id="b5r"><img src="/public/media/services/ads/shoots/01-jewellery/before.webp" alt="" /><img class="after" id="b5a" src="/public/media/services/ads/shoots/01-jewellery/1.webp" alt="" /></div>
+    <div id="shots"></div>
+  </section>
+
+  <!-- B6 43.2–50.4: any product -->
+  <section class="sc" id="b6">
+    <p class="h1 serif" style="left:140px;top:90px;font-size:100px" id="b6h">Works for <b>anything you sell.</b></p>
+    <div class="split" id="b6s"><img src="/public/media/services/ads/shoots/02-perfume/before.webp" alt="" /><img id="b6a" src="/public/media/services/ads/shoots/02-perfume/1.webp" alt="" /><span class="line" id="b6l"></span></div>
+    <div class="any" id="any"></div>
+  </section>
+
+  <!-- B7 50.4–60: price -->
+  <section class="sc" id="b7">
+    <div class="bgshots" id="bgs"></div>
+    <p class="kick" style="position:absolute;left:0;right:0;top:220px;text-align:center" id="b7k">AI product shoots</p>
+    <p class="price serif" id="b7p">5 images. <b>$29.</b></p>
+    <p class="end-sub" id="b7s">No studio. No model. No photographer.</p>
+    <div class="end-logo logo" id="logo"></div>
+    <p class="end-url" id="b7u">GRITTECH.IO</p>
+  </section>
+
+  <div class="wipe" id="wipe"></div>
+  <div class="grain"></div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+const { p, io, E, $, $$, set, scene, lerp } = M;
+M.setDuration(60);
+const IMG = (k, n) => `/public/media/services/ads/shoots/${k}/${n}.webp`;
+fetch('logo.svg').then(r => r.text()).then(s => { $('#logo').innerHTML = s; });
+
+const NEEDS = [['i-user', 'A photographer'], ['i-globe', 'A studio'], ['i-user', 'A model'], ['i-shape', 'A stylist'], ['i-tools', 'Lighting kit'], ['i-theme', 'Retouching'], ['i-file', 'Weeks of planning']];
+$('#needs').innerHTML = NEEDS.map(([ic, t]) => `<div class="need"><svg class="ico"><use href="#${ic}"/></svg><b>${t}</b><s></s></div>`).join('');
+const MOODS = ['Luxury', 'On a model', 'Black silk & studio light', 'Golden hour, Dubai', 'Macro detail'];
+$('#moods').innerHTML = MOODS.map(m => `<span class="chip">${m}<svg class="ico"><use href="#i-check"/></svg></span>`).join('');
+const SHOTS = [['1', 'Campaign portrait'], ['2', 'Macro detail'], ['3', 'Marble & water'], ['4', 'Golden hour, Dubai'], ['5', 'Beauty profile']];
+$('#shots').innerHTML = SHOTS.map(([n, t]) => `<div class="shot"><img src="${IMG('01-jewellery', n)}" alt="" /><span>${t}</span></div>`).join('');
+const ANY = ['Jewellery', 'Perfume', 'Watches', 'Skincare', 'Fashion', 'Bags', 'Shoes', 'Food & drink', 'Home decor', 'Tech'];
+$('#any').innerHTML = ANY.map(a => `<span class="chip">${a}</span>`).join('');
+const BG = [['01-jewellery', 1, 80, 80], ['02-perfume', 1, 1420, 70], ['01-jewellery', 4, 60, 760], ['02-perfume', 4, 1440, 780], ['02-perfume', 2, 760, 20], ['01-jewellery', 3, 760, 830]];
+$('#bgs').innerHTML = BG.map(([k, n, x, y]) => `<img src="${IMG(k, n)}" style="left:${x}px;top:${y}px" alt="" />`).join('');
+
+// Bar = 2.4 s (100 BPM). Wipes on bar lines between scenes.
+const WIPES = [14.4, 31.2, 50.4];
+window.onFrame = t => {
+  let x = -101;
+  for (const w of WIPES) if (t >= w - .35 && t < w + .35) { const k = (t - (w - .35)) / .7; x = k < .5 ? lerp(-101, 0, E.inOut(k * 2)) : lerp(0, 101, E.inOut((k - .5) * 2)); }
+  $('#wipe').style.transform = `translateX(${x}%)`;
+};
+const rise = (el, l, a, d = .6, dist = 50) => { const k = p(l, a, a + d, E.out5); set(el, { opacity: k, transform: `translateY(${(1 - k) * dist}px)` }); return k; };
+
+// B1
+scene(0, 7.2, '#b1', l => {
+  rise($('#b1a'), l, .3); rise($('#b1b'), l, 1.5); rise($('#b1c'), l, 2.6, .6, 30);
+  const k = p(l, .1, 1.2, E.out5);
+  // The feed keeps scrolling past the post.
+  const scroll = p(l, 3.6, 6.6, E.inOut) * -260;
+  set($('#b1p'), { opacity: k, transform: `translateY(${(1 - k) * 200 + scroll}px) rotate(${(1 - k) * 6}deg)` });
+  const tg = p(l, 3.8, 4.3, E.back);
+  set($('#b1t'), { opacity: Math.min(1, tg * 1.3), transform: `scale(${tg}) rotate(-6deg)` });
+  set($('#b1'), { opacity: 1 - p(l, 6.8, 7.2) });
+});
+
+// B2
+scene(7.2, 14.4, '#b2', l => {
+  rise($('#b2k'), l, .1, .5, 20);
+  $$('#needs .need').forEach((c, i) => {
+    const a = .3 + i * .6, k = p(l, a, a + .45, E.back);
+    // Pile up, then spread into two readable rows (4 + 3) before they are crossed out.
+    const fan = p(l, 4.4, 5, E.inOut);
+    const row = i < 4 ? 0 : 1, col = row ? i - 4 : i, n = row ? 3 : 4;
+    const x = lerp(0, (col - (n - 1) / 2) * 400, fan);
+    const yFan = lerp(0, row ? 130 : -110, fan);
+    const strike = p(l, 4.9 + i * .08, 5.3 + i * .08, E.out);
+    const away = p(l, 5.8, 6.6, E.in);
+    set(c, { opacity: Math.min(1, k * 1.3) * (1 - away), transform: `translate(${x}px, ${(1 - k) * 120 + i * -8 * (1 - fan) + yFan + away * 200}px) rotate(${(i % 2 ? 1 : -1) * (2 + i) * (1 - fan)}deg) scale(${(.85 + .15 * k) * (1 - fan * .32)})`, zIndex: i });
+    set($('s', c), { transform: `scaleX(${strike})` });
+    set($('svg', c), { color: l > 4.9 ? '#78807a' : '' });
+  });
+  const o = p(l, 6.2, 6.8, E.out5);
+  set($('#b2o'), { opacity: o, transform: `scale(${1.3 - .3 * o})` });
+});
+
+// B3
+scene(14.4, 21.6, '#b3', l => {
+  set($('#b3s'), { opacity: p(l, .3, .8), transform: `translateX(${(1 - p(l, .3, .9, E.out5)) * -60}px)` });
+  rise($('#b3c'), l, .9, .6, 20);
+  const ph = p(l, .5, 1.2, E.out5);
+  set($('#b3p'), { opacity: ph, transform: `translateY(${(1 - ph) * 200}px) scale(.62)` });
+  set($('#b3u'), { opacity: p(l, 1.2, 1.7) });
+  // Fly the photo from the phone into the upload box.
+  const f = p(l, 2, 3.2, E.inOut);
+  set($('#b3f'), { opacity: f > 0 && f < 1 ? 1 : 0, left: lerp(280, 1200, f) + 'px', top: lerp(560, 460, f) - Math.sin(f * Math.PI) * 160 + 'px', transform: `rotate(${Math.sin(f * Math.PI) * -8}deg) scale(${1 - .3 * f})` });
+  const up = p(l, 3, 5.4, E.inOut);
+  $('#b3r').style.strokeDashoffset = 502.6 * (1 - up);
+  $('#b3l').textContent = up >= 1 ? '✓ PHOTO RECEIVED' : `UPLOADING ${Math.round(up * 100)}%`;
+  set($('#b3u'), { borderColor: up >= 1 ? 'var(--lime)' : '', background: up >= 1 ? 'rgba(131,169,75,.08)' : '' });
+  set($('#b3'), { opacity: 1 - p(l, 6.9, 7.2) });
+});
+
+// B4
+scene(21.6, 31.2, '#b4', l => {
+  set($('#b4s'), { opacity: p(l, .2, .7), transform: `translateX(${(1 - p(l, .2, .8, E.out5)) * -60}px)` });
+  const f = p(l, .4, 1.2, E.out5);
+  set($('#b4f'), { opacity: f, transform: `perspective(1800px) rotateY(${(1 - f) * 14}deg) scale(${.92 + .08 * f})` });
+  // The focus box hunts, then locks on the pendant.
+  const hunt = p(l, 1.2, 3.4, E.inOut);
+  set($('#b4fo'), { left: lerp(620, 395, hunt) + Math.sin(l * 6) * 20 * (1 - hunt) + 'px', top: lerp(120, 255, hunt) + 'px', borderColor: hunt >= 1 ? 'var(--lime)' : '', opacity: p(l, 1.1, 1.4) });
+  set($('#b4rec'), { opacity: Math.floor(l * 2) % 2 ? .4 : 1 });
+  // Slow push-in.
+  set($('#b4i'), { transform: `scale(${1 + p(l, 0, 9.6, k => k) * .12})` });
+  $$('#moods .chip').forEach((c, i) => {
+    const a = 1.5 + i * .6, k = p(l, a, a + .45, E.back);
+    const on = l > a + 1.2 && i !== 3;  // four picked, one left out
+    c.classList.toggle('on', on);
+    set(c, { opacity: Math.min(1, k * 1.3) * (i === 3 && l > 6 ? .35 : 1), transform: `translateX(${(1 - k) * 80}px)` });
+    set($('svg', c), { opacity: on ? 1 : 0 });
+  });
+  set($('#b4'), { opacity: 1 - p(l, 9.2, 9.6) });
+});
+
+// B5
+scene(31.2, 43.2, '#b5', l => {
+  set($('#b5s'), { opacity: p(l, .4, .9), transform: `translateX(${(1 - p(l, .4, 1, E.out5)) * -60}px)` });
+  const w = p(l, 1, 2.6, E.inOut);
+  const x1 = w * 140, x2 = w * 140 - 40;
+  $('#b5a').style.clipPath = `polygon(0 0, ${x1}% 0, ${x2}% 100%, 0 100%)`;
+  // Then shrink the hero shot and fan out all five.
+  const fan = p(l, 4.2, 5.4, E.inOut);
+  set($('#b5r'), { opacity: 1 - fan, transform: `scale(${1 - .35 * fan})` });
+  const POS = [[100, 300], [680, 300], [1260, 300], [390, 660], [970, 660]];
+  $$('#shots .shot').forEach((s, i) => {
+    const a = 4.6 + i * .3, k = p(l, a, a + .7, E.out5);
+    const [x, y] = POS[i];
+    set(s, { opacity: k, left: lerp(680, x, k) + 'px', top: lerp(450, y, k) + 'px', transform: `rotate(${(1 - k) * (i - 2) * 8}deg) scale(${.7 + .3 * k})` });
+    set($('span', s), { opacity: p(l, a + .7, a + 1) });
+  });
+  set($('#b5'), { opacity: 1 - p(l, 11.6, 12) });
+});
+
+// B6
+scene(43.2, 50.4, '#b6', l => {
+  rise($('#b6h'), l, .2, .6, 40);
+  const f = p(l, .3, 1, E.out5);
+  set($('#b6s'), { opacity: f, transform: `scale(${.94 + .06 * f})` });
+  const pos = 100 - p(l, 1.4, 3.6, E.inOut) * 100;
+  $('#b6a').style.clipPath = `inset(0 0 0 ${pos}%)`;
+  set($('#b6l'), { left: `calc(${pos}% - 2px)`, opacity: pos > 0 && pos < 100 ? 1 : 0 });
+  $$('#any .chip').forEach((c, i) => { const k = p(l, 1 + i * .25, 1.4 + i * .25, E.back); set(c, { opacity: Math.min(1, k * 1.3), transform: `scale(${.7 + .3 * k})` }); if (i === 0 || i === 1) c.classList.toggle('on', l > 3.8); });
+  set($('#b6'), { opacity: 1 - p(l, 6.8, 7.2) });
+});
+
+// B7
+scene(50.4, 60.01, '#b7', l => {
+  set($('#bgs'), { opacity: .14 * p(l, 0, 1.2), transform: `scale(${1.08 - .08 * p(l, 0, 9.6, k => k)})` });
+  rise($('#b7k'), l, .3, .5, 20);
+  const k = p(l, .6, 1.4, E.out5);
+  set($('#b7p'), { opacity: k, transform: `scale(${1.25 - .25 * k})` });
+  rise($('#b7s'), l, 1.6, .6, 30);
+  const g = p(l, 2.4, 3.2, E.out5);
+  set($('#logo'), { opacity: g, clipPath: `inset(0 ${100 - g * 100}% 0 0)` });
+  set($('#b7u'), { opacity: p(l, 3, 3.6), letterSpacing: `${lerp(.5, .2, p(l, 3, 4))}em` });
+  set($('.stage'), { opacity: 1 - p(l, 9, 9.6, E.in) });
+});
+</script>
+</body>
+</html>
