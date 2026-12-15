@@ -7,8 +7,8 @@
 // `faq` feeds both the visible FAQ and the FAQPage structured data, so keep them in step with what the tool really does.
 // `upgrade` points at the Grit Studio desktop app that does the same job in more depth (optional).
 
-export const FREE_TOOLS_TITLE = 'Free Online Tools: PDF, Image, Calculators & More | GRIT';
-export const FREE_TOOLS_DESC = '100% free online tools: convert images, audio, video and documents, merge and compress PDFs, QR codes, invoices and calculators. No sign-up, no limits, no watermark, no uploads.';
+export const FREE_TOOLS_TITLE = '45+ Free Online Tools: PDF, Image, Calculators & More | GRIT';
+export const FREE_TOOLS_DESC = '45+ free online tools: convert files, edit PDFs and images, calculators, QR codes, passwords, barcodes and invoices. No sign-up, no limits, no uploads.';
 
 export const CATEGORIES = [
   { key: 'converters', name: 'File converters', icon: 'i-tools', line: 'Drop a file on a format and download. Image, audio, video and documents.',
@@ -17,18 +17,18 @@ export const CATEGORIES = [
   { key: 'pdf', name: 'PDF tools', icon: 'i-file', line: 'Merge, split, compress and convert PDF files.',
     title: 'Free PDF Tools Online: Merge, Split, Compress | GRIT',
     desc: 'Free PDF tools in your browser: merge, split and compress PDFs, convert PDF to JPG and images to PDF. Your files are not uploaded. No sign-up.' },
-  { key: 'image', name: 'Image tools', icon: 'i-theme', line: 'Compress, resize and convert pictures.',
-    title: 'Free Image Tools Online: Compress, Resize, Convert | GRIT',
-    desc: 'Compress, resize and convert JPG, PNG and WebP images for free, right in your browser. Your pictures stay on your device. No sign-up.' },
-  { key: 'calculators', name: 'Calculators', icon: 'i-grid', line: 'Quick answers for money and numbers.',
-    title: 'Free Online Calculators: Profit, Percentage, Loan | GRIT',
+  { key: 'image', name: 'Image tools', icon: 'i-theme', line: 'Crop, resize, compress, watermark and edit pictures.',
+    title: 'Free Image Tools Online: Crop, Resize, Compress | GRIT',
+    desc: 'Crop, resize, rotate, compress and watermark images, remove white backgrounds and pick colours. Free in your browser, no upload, no sign-up.' },
+  { key: 'calculators', name: 'Calculators', icon: 'i-grid', line: 'Quick answers for money, dates, health and numbers.',
+    title: 'Free Online Calculators: Age, Date, Loan, Tip & More | GRIT',
     desc: 'Free calculators for money and everyday sums: profit margin, percentages, loans, tips, discounts, dates, age, BMI, GPA and unit conversion. No sign-up.' },
-  { key: 'generators', name: 'Generators', icon: 'i-shape', line: 'Make QR codes, invoices and colour palettes.',
-    title: 'Free Generators: QR Codes, Invoices, Colour Palettes | GRIT',
-    desc: 'Make QR codes, PDF invoices and colour palettes for free in your browser. Download straight to your device. No sign-up, no watermark.' },
-  { key: 'developer', name: 'Text & developer', icon: 'i-prompt', line: 'Format JSON, count words and more.',
-    title: 'Free Text & Developer Tools: JSON Formatter, Word Counter | GRIT',
-    desc: 'Free text and developer tools that run in your browser: format and validate JSON, count words and characters. Nothing you paste is sent anywhere.' },
+  { key: 'generators', name: 'Generators', icon: 'i-shape', line: 'QR codes, barcodes, passwords, favicons, invoices and more.',
+    title: 'Free Generators: QR Code, Barcode, Password & More | GRIT',
+    desc: 'Make QR codes, barcodes, passwords, UUIDs, favicons, memes, email signatures, UTM links, invoices and palettes. Free, no sign-up, no watermark.' },
+  { key: 'developer', name: 'Text & developer', icon: 'i-prompt', line: 'JSON, Base64, hashes, regex, CSV and more.',
+    title: 'Free Developer Tools: JSON, Base64, Hash, Regex | GRIT',
+    desc: 'Free developer tools in your browser: JSON formatter, Base64 and URL encoding, hashes, regex tester, CSV to JSON and word counter. Nothing is uploaded.' },
 ];
 
 // Next steps: the quiet strip at the bottom of each tool page that points to the rest of GRIT. No prices here:
@@ -361,8 +361,7 @@ export const FREE_TOOLS = [
     ],
     related: ['json-formatter', 'percentage-calculator', 'invoice-generator'], upgrade: studio('gritwriter', 'GritWriter') },
 
-  // ---- Pack: image & design -------------------------------------------------
-  // @@PACK-IMAGE@@
+  // ---- More image & design --------------------------------------------------
   { slug: 'crop-image', cat: 'image', icon: 'i-theme', name: 'Crop Image',
     short: 'Cut out the part you want, free or to an exact ratio.',
     title: 'Crop Image Free: Cut Photos to 1:1, 16:9 & More | GRIT',
@@ -486,8 +485,7 @@ export const FREE_TOOLS = [
     ],
     related: ['json-formatter', 'favicon-generator', 'image-converter'], upgrade: studio('gritcode', 'GritCode') },
 
-  // ---- Pack: everyday calculators -------------------------------------------
-  // @@PACK-CALC@@
+  // ---- More calculators ---------------------------------------------------
   { slug: 'age-calculator', cat: 'calculators', icon: 'i-grid', name: 'Age Calculator',
     short: 'Exact age in years, months and days, plus your next birthday.',
     title: 'Age Calculator: Exact Age in Years, Months, Days | GRIT',
@@ -636,8 +634,7 @@ export const FREE_TOOLS = [
     ],
     related: ['compound-interest-calculator', 'tip-calculator', 'percentage-calculator'], upgrade: studio('gritaccounts', 'GritAccounts') },
 
-  // ---- Pack: developer & business -------------------------------------------
-  // @@PACK-DEV@@
+  // ---- More developer & business ------------------------------------------
   { slug: 'password-generator', cat: 'generators', next: 'automate', icon: 'i-shape', name: 'Password Generator',
     short: 'Strong random passwords and passphrases.',
     title: 'Password Generator: Strong Random Passwords Free | GRIT',

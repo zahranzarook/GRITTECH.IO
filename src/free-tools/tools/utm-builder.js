@@ -9,7 +9,7 @@ const PARAMS = [
   ['source', 'Source', 'utm_source', 'Where the traffic comes from: google, facebook, newsletter', true],
   ['medium', 'Medium', 'utm_medium', 'The type of traffic: cpc, social, email', true],
   ['campaign', 'Campaign', 'utm_campaign', 'The campaign name: summer_sale', true],
-  ['term', 'Term (optional)', 'utm_term', 'Paid keywords: running+shoes', false],
+  ['term', 'Term (optional)', 'utm_term', 'Paid keywords: running_shoes', false],
   ['content', 'Content (optional)', 'utm_content', 'Tells ads or links apart: banner_a', false],
 ];
 const PRESETS = [
