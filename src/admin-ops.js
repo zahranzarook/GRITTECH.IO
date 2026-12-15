@@ -148,13 +148,11 @@ function ordersView() {
 // One ticket per enquiry. The guided flow (src/enquiry-flow.js) saves structured fields (path, need, budget, timeline,
 // reply_via, reply_time, phone, source, details); older leads only have topic / need / timeline / message.
 // firestore.rules let staff change only status, notes and updatedAt, and status must be one of
-// new · replied · quoted · paid · won · lost. "Call booked" has no stored value of its own yet: it saves as 'replied'
-// (change CALL_BOOKED to 'call' once the rules accept it). 'paid' is set by the payments server after a deposit.
+// new · replied · call · quoted · paid · won · lost · archived. 'paid' is set by the payments server after a deposit.
 const isEnquiry = l => ['enquiry', 'contact'].includes(l.kind) || !!(l.message && String(l.message).trim());
-const CALL_BOOKED = 'replied';
-const PIPELINE = [['new', 'New'], ['replied', 'Replied'], [CALL_BOOKED, 'Call booked', 'call'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost']];
-const STATUS_LABEL = { new: 'New', replied: 'Replied', call: 'Call booked', quoted: 'Proposal sent', paid: 'Paid', won: 'Won', lost: 'Lost' };
-const OPEN = ['new', 'replied', 'quoted'];
+const PIPELINE = [['new', 'New'], ['replied', 'Replied'], ['call', 'Call booked'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost'], ['archived', 'Archive']];
+const STATUS_LABEL = { new: 'New', replied: 'Replied', call: 'Call booked', quoted: 'Proposal sent', paid: 'Paid', won: 'Won', lost: 'Lost', archived: 'Archived' };
+const OPEN = ['new', 'replied', 'call', 'quoted'];
 const leadStatus = l => l.status || 'new';
 // Website revamp / new website / app / other, from the flow's `path` + `need`, or the old topic / need text.
 function leadPath(l) {
@@ -199,8 +197,8 @@ function enquiriesView() {
       field('Source', esc(l.source || '')), field('Page', esc(l.page || '')),
     ].join('');
     const pipe = `<div class="mt-seg ad-pipe" role="group" aria-label="Status">${PIPELINE.map(([v, t, k]) => {
-      const on = k ? false : v === s || (v === 'won' && s === 'paid');
-      return `<button type="button" data-act="lead-status" data-id="${esc(l.id)}" data-val="${v}"${k ? ` data-label="${k}" title="Saved as Replied until the rules accept a Call booked status"` : ''} aria-selected="${on}" ${edit ? '' : 'disabled'}>${t}</button>`;
+      const on = v === s || (v === 'won' && s === 'paid');
+      return `<button type="button" data-act="lead-status" data-id="${esc(l.id)}" data-val="${v}" aria-selected="${on}" ${edit ? '' : 'disabled'}>${t}</button>`;
     }).join('')}</div>`;
     return `<article class="ad-card ad-ticket" data-lead="${esc(l.id)}">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -231,7 +229,7 @@ function enquiriesView() {
     + plate(`${fmt(openCount)} open`, 'Move each ticket along the pipeline, keep private notes, reply, and send a secure payment link for a deposit or invoice.',
       `<div class="flex flex-wrap items-center gap-2 mb-3">
         <input id="ops-lq" data-input="lq" type="search" value="${esc(S.ui.lq)}" placeholder="Search name, email or need" class="mt-input !py-2 !text-sm max-w-[260px]" />
-        ${seg('leads', S.ui.leads, [['open', 'Open'], ['new', 'New'], ['replied', 'Replied'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost'], ['all', 'All']])}
+        ${seg('leads', S.ui.leads, [['open', 'Open'], ['new', 'New'], ['replied', 'Replied'], ['call', 'Call booked'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost'], ['archived', 'Archived'], ['all', 'All']])}
         ${seg('lpath', S.ui.lpath, PATHS)}</div>
        <p class="font-mono text-[11px] text-industrialSage mb-3">${fmt(list.length)} ticket${list.length === 1 ? '' : 's'} in this view</p>
        <div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No enquiries yet. The guided enquiry flow lands here.')}</div>`);
@@ -571,9 +569,9 @@ async function act(a, el) {
   }
   if (a === 'replied') { const l = S.data.leads.find(x => x.id === id); if (l && (l.status || 'new') === 'new') { l.status = 'replied'; save(() => updateDoc(doc(db, 'leads', id), { status: 'replied', updatedAt: serverTimestamp() }), 'Marked as replied.').then(render); } return; }
   if (a === 'lead-status') {
-    const l = S.data.leads.find(x => x.id === id), v = el.dataset.val, label = el.dataset.label === 'call' ? ' (Call booked is saved as Replied for now)' : '';
-    if (!l || (leadStatus(l) === v && !label)) return;
-    if (await save(() => updateDoc(doc(db, 'leads', id), { status: v, updatedAt: serverTimestamp() }), `Status saved: ${STATUS_LABEL[v]}${label}.`)) { l.status = v; render(); }
+    const l = S.data.leads.find(x => x.id === id), v = el.dataset.val;
+    if (!l || leadStatus(l) === v) return;
+    if (await save(() => updateDoc(doc(db, 'leads', id), { status: v, updatedAt: serverTimestamp() }), `Status saved: ${STATUS_LABEL[v]}.`)) { l.status = v; render(); }
     return;
   }
   if (a === 'save-notes') { const notes = document.querySelector(`[data-notes="${id}"]`).value; const l = S.data.leads.find(x => x.id === id); if (l) l.notes = notes; return save(() => updateDoc(doc(db, 'leads', id), { notes, updatedAt: serverTimestamp() }), 'Notes saved.'); }

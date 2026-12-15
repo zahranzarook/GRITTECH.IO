@@ -129,7 +129,7 @@ service cloud.firestore {
       // Enquiries inbox: status and private notes.
       allow update: if staff(['manager', 'sales'])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
-        && request.resource.data.get('status', 'new') in ['new', 'replied', 'quoted', 'paid', 'won', 'lost']
+        && request.resource.data.get('status', 'new') in ['new', 'replied', 'call', 'quoted', 'paid', 'won', 'lost', 'archived']
         && optStr(request.resource.data, 'notes', 4000);
       // path … enquiry_id: structured answers from the guided enquiry flow (src/enquiry-flow.js).
       allow create: if request.resource.data.keys().hasOnly(['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page', 'createdAt',
