@@ -53,7 +53,7 @@ const ACCESS = {
   support: ['overview', 'orders', 'customers', 'support', 'keys'],
   viewer: ['overview', 'marketing', 'health'],
 };
-const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', tickets: 'Open', cq: '', customer: null, payFor: null, refund: null, links: null, kq: '', kst: 'all', made: null } };
+const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', lq: '', lpath: 'all', tickets: 'Open', cq: '', customer: null, payFor: null, refund: null, links: null, kq: '', kst: 'all', made: null } };
 const can = (...roles) => S.role === 'owner' || roles.includes(S.role);
 const range = () => window.gritAdmin?.range || 30;
 const toast = m => window.gritAdmin?.toast(m);
@@ -145,29 +145,79 @@ function ordersView() {
 }
 
 // ---------------------------------------------------------------- Enquiries
+// One ticket per enquiry. The guided flow (src/enquiry-flow.js) saves structured fields (path, need, budget, timeline,
+// reply_via, reply_time, phone, source, details); older leads only have topic / need / timeline / message.
+// firestore.rules let staff change only status, notes and updatedAt, and status must be one of
+// new · replied · quoted · paid · won · lost. "Call booked" has no stored value of its own yet: it saves as 'replied'
+// (change CALL_BOOKED to 'call' once the rules accept it). 'paid' is set by the payments server after a deposit.
 const isEnquiry = l => ['enquiry', 'contact'].includes(l.kind) || !!(l.message && String(l.message).trim());
-const LEAD_STATUS = [['new', 'New'], ['replied', 'Replied'], ['quoted', 'Quoted'], ['paid', 'Paid'], ['won', 'Won'], ['lost', 'Lost']];
+const CALL_BOOKED = 'replied';
+const PIPELINE = [['new', 'New'], ['replied', 'Replied'], [CALL_BOOKED, 'Call booked', 'call'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost']];
+const STATUS_LABEL = { new: 'New', replied: 'Replied', call: 'Call booked', quoted: 'Proposal sent', paid: 'Paid', won: 'Won', lost: 'Lost' };
+const OPEN = ['new', 'replied', 'quoted'];
+const leadStatus = l => l.status || 'new';
+// Website revamp / new website / app / other, from the flow's `path` + `need`, or the old topic / need text.
+function leadPath(l) {
+  const need = String(l.need || ''), path = String(l.path || ''), text = `${need} ${path} ${l.topic || ''}`.toLowerCase();
+  if (path) return /^website/i.test(need) ? (/revamp/i.test(path) ? 'revamp' : 'website') : /app|platform/i.test(need) ? 'app' : 'other';
+  if (/revamp|redesign/.test(text)) return 'revamp';
+  if (/^website/i.test(need) || (!need && /web ?site/.test(text))) return 'website';
+  if (/\bapp\b|platform/.test(text)) return 'app';
+  return 'other';
+}
+const PATHS = [['all', 'All'], ['revamp', 'Website revamp'], ['website', 'New website'], ['app', 'App'], ['other', 'Other']];
+// Same email within 10 minutes of the newest submit = one ticket ("×N duplicate submits"). Display only.
+function leadGroups(list) {
+  const groups = [], byEmail = new Map();
+  for (const l of list) { // newest first
+    const key = String(l.email || l.id).toLowerCase(), g = byEmail.get(key), t = toD(l.createdAt)?.getTime() || 0;
+    if (g && g.at - t <= 10 * 60e3) { g.dupes.push(l); continue; }
+    const ng = { lead: l, dupes: [], at: t }; groups.push(ng); byEmail.set(key, ng);
+  }
+  return groups;
+}
+const telHref = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
 function enquiriesView() {
   const all = (S.data.leads || []).filter(isEnquiry);
-  const open = l => ['new', 'replied', 'quoted'].includes(l.status || 'new');
-  const list = all.filter(l => S.ui.leads === 'all' || (S.ui.leads === 'open' ? open(l) : S.ui.leads === 'closed' ? !open(l) : (l.status || 'new') === S.ui.leads));
-  const cards = list.slice(0, 200).map(l => {
-    const s = l.status || 'new';
-    const pay = S.ui.payFor === l.id;
+  const groups = leadGroups(all);
+  const f = S.ui.leads, q = S.ui.lq.trim().toLowerCase();
+  const list = groups.filter(({ lead: l }) => {
+    const s = leadStatus(l);
+    const okS = f === 'all' || (f === 'open' ? OPEN.includes(s) : f === 'won' ? ['won', 'paid'].includes(s) : s === f);
+    return okS && (S.ui.lpath === 'all' || leadPath(l) === S.ui.lpath)
+      && (!q || [l.name, l.email, l.need, l.path, l.topic].join(' ').toLowerCase().includes(q));
+  });
+  const edit = can('manager', 'sales');
+  const cards = list.slice(0, 200).map(({ lead: l, dupes }) => {
+    const s = leadStatus(l), pay = S.ui.payFor === l.id;
     const subject = `Re: ${l.topic || l.need || 'your enquiry'} — GRIT Technologies`;
-    return `<article class="ad-card" data-lead="${esc(l.id)}">
+    const reply = [l.reply_via, l.reply_time].filter(Boolean).join(' · ');
+    const field = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+    const facts = [
+      field('Path', esc(l.path || '')), field('Need', esc(l.need || (l.path ? '' : l.topic || ''))), field('Budget / package', esc(l.budget || '')),
+      field('Timeline', esc(l.timeline || '')), field('Reply by', esc(reply)), field('Phone', l.phone ? `<a class="ad-link" href="${esc(telHref(l.phone))}">${esc(l.phone)}</a>` : ''),
+      field('Source', esc(l.source || '')), field('Page', esc(l.page || '')),
+    ].join('');
+    const pipe = `<div class="mt-seg ad-pipe" role="group" aria-label="Status">${PIPELINE.map(([v, t, k]) => {
+      const on = k ? false : v === s || (v === 'won' && s === 'paid');
+      return `<button type="button" data-act="lead-status" data-id="${esc(l.id)}" data-val="${v}"${k ? ` data-label="${k}" title="Saved as Replied until the rules accept a Call booked status"` : ''} aria-selected="${on}" ${edit ? '' : 'disabled'}>${t}</button>`;
+    }).join('')}</div>`;
+    return `<article class="ad-card ad-ticket" data-lead="${esc(l.id)}">
       <div class="flex flex-wrap items-start justify-between gap-3">
-        <div><b class="text-softWhite">${esc(l.name || l.email)}</b> <span class="text-xs text-industrialSage">${esc(l.email)} · ${when(l.createdAt)}</span>
-          <span class="block text-xs text-industrialSage mt-1">${[l.kind && l.kind !== 'enquiry' ? l.kind : null, l.topic, l.need, l.timeline, l.page].filter(Boolean).map(esc).join(' · ')}</span></div>
-        <div class="flex items-center gap-2">${st(s, LEAD_STATUS.find(x => x[0] === s)?.[1])}
-          ${can('manager', 'sales') ? `<select class="mt-input ad-mini !w-auto" data-change="lead-status" data-id="${esc(l.id)}" aria-label="Status">${LEAD_STATUS.map(([v, t]) => `<option value="${v}" ${v === s ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>
+        <div class="min-w-0"><b class="text-softWhite">${esc(l.name || l.email)}</b> ${st(s, STATUS_LABEL[s])}${l.kind === 'contact' ? ' <span class="ui-kind">Contact form</span>' : ''}
+          <span class="flex flex-wrap items-center gap-2 text-xs text-industrialSage mt-1"><a class="ad-link" href="${mailto(l.email, subject)}">${esc(l.email)}</a>${btn('copy', 'Copy', 'ad-mini', `data-text="${esc(l.email)}" data-what="Email"`)}<span>Received ${when(l.createdAt)} · Dubai</span></span>
+          ${l.topic && l.path ? `<span class="block text-xs text-softWhite/70 mt-1">${esc(l.topic)}</span>` : ''}</div>
+        ${pipe}
       </div>
-      ${l.message ? `<p class="text-sm text-softWhite/85 whitespace-pre-wrap">${esc(l.message)}</p>` : ''}
+      ${facts ? `<dl class="ad-facts">${facts}</dl>` : ''}
+      ${l.message ? `<div class="mt-well px-3 py-2"><span class="mt-label block mb-1">Message</span><p class="text-sm text-softWhite/85 whitespace-pre-wrap">${esc(l.message)}</p></div>` : ''}
+      ${dupes.length ? `<details class="text-xs text-industrialSage"><summary class="cursor-pointer">×${dupes.length + 1} duplicate submits within 10 minutes (showing the newest)</summary><ul class="mt-2 space-y-1">${dupes.map(d => `<li>${when(d.createdAt)} · ${esc(d.topic || d.need || '')} ${st(leadStatus(d), STATUS_LABEL[leadStatus(d)])}</li>`).join('')}</ul></details>` : ''}
       <textarea class="mt-input !text-sm" rows="2" placeholder="Private notes (only staff see these)" data-notes="${esc(l.id)}">${esc(l.notes || '')}</textarea>
       <div class="flex flex-wrap gap-2">
         <a class="mt-btn mt-btn--sm mt-btn--primary" href="${mailto(l.email, subject, `Hi ${(l.name || '').split(' ')[0] || 'there'},\n\nThanks for getting in touch with GRIT.\n\n`)}" data-act="replied" data-id="${esc(l.id)}">Reply by email</a>
+        ${l.phone ? `<a class="mt-btn mt-btn--sm" href="${esc(telHref(l.phone))}">Call</a>` : ''}
         ${btn('save-notes', 'Save notes', '', `data-id="${esc(l.id)}"`)}
-        ${can('manager', 'sales') ? btn('pay-form', pay ? 'Close' : 'Request payment', '', `data-id="${esc(l.id)}"`) : ''}
+        ${edit ? btn('pay-form', pay ? 'Close' : 'Request payment', '', `data-id="${esc(l.id)}"`) : ''}
       </div>
       ${pay ? `<form class="mt-well p-3 grid sm:grid-cols-[1fr_120px_auto] gap-2 items-end" data-payform="${esc(l.id)}">
         <label class="text-xs text-industrialSage">What is it for<input class="mt-input !text-sm mt-1" name="title" required maxlength="120" value="${esc(l.topic || l.need || 'Website project')} — deposit" /></label>
@@ -176,10 +226,15 @@ function enquiriesView() {
         <div class="sm:col-span-3 text-sm" data-payresult></div></form>` : ''}
     </article>`;
   });
-  return head('Enquiries', 'Project enquiries and contact messages', btn('reload', 'Refresh') + btn('xlsx-leads', 'Export to Excel', 'mt-btn--primary'))
-    + plate(`${fmt(all.filter(open).length)} open`, 'Set a status, keep notes, reply, and send a secure payment link for a deposit or invoice.',
-      `<div class="mb-3">${seg('leads', S.ui.leads, [['open', 'Open'], ['new', 'New'], ['quoted', 'Quoted'], ['closed', 'Won / lost / paid'], ['all', 'All']])}</div>
-       <div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No enquiries yet. The project form and contact form land here.')}</div>`);
+  const openCount = groups.filter(g => OPEN.includes(leadStatus(g.lead))).length;
+  return head('Enquiries', 'Every enquiry is a ticket · newest first · Dubai time', btn('reload', 'Refresh') + btn('xlsx-leads', 'Export to Excel', 'mt-btn--primary'))
+    + plate(`${fmt(openCount)} open`, 'Move each ticket along the pipeline, keep private notes, reply, and send a secure payment link for a deposit or invoice.',
+      `<div class="flex flex-wrap items-center gap-2 mb-3">
+        <input id="ops-lq" data-input="lq" type="search" value="${esc(S.ui.lq)}" placeholder="Search name, email or need" class="mt-input !py-2 !text-sm max-w-[260px]" />
+        ${seg('leads', S.ui.leads, [['open', 'Open'], ['new', 'New'], ['replied', 'Replied'], ['quoted', 'Proposal sent'], ['won', 'Won'], ['lost', 'Lost'], ['all', 'All']])}
+        ${seg('lpath', S.ui.lpath, PATHS)}</div>
+       <p class="font-mono text-[11px] text-industrialSage mb-3">${fmt(list.length)} ticket${list.length === 1 ? '' : 's'} in this view</p>
+       <div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No enquiries yet. The guided enquiry flow lands here.')}</div>`);
 }
 
 // ---------------------------------------------------------------- Customers
@@ -479,8 +534,9 @@ const EXPORT = {
     rows: (S.data.licences || []).map(k => [xd(k.issuedAt), k.keyId, k.edition, k.expires || null, k.name || null, k.email || null, k.orderId || null, KEY_ST[k.status] || k.status, k.device?.name || null, xd(k.device?.lastSeen), k.note || null, k.key]) }]),
   orders: () => excel('GRIT orders', [{ sheet: 'Orders', cols: [18, 18, 22, 30, 44, 10, 10, 11, 9, 9, 16], head: ['Date', 'Order', 'Name', 'Email', 'Items', 'Amount', 'Refunded', 'Status', 'Type', 'Test', 'Paid at'],
     rows: (S.data.orders || []).map(o => [xd(o.createdAt), o.id, o.name || null, o.email || null, (o.items || []).map(i => i.title).join(', '), xm(o.amount), o.refunded ? xm(o.refunded) : null, o.status, o.kind || 'store', o.test ? 'Yes' : 'No', xd(o.paidAt)]) }]),
-  leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 18, 10, 60, 40], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Timeline', 'Status', 'Message', 'Notes'],
-    rows: (S.data.leads || []).filter(isEnquiry).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.timeline || null, l.status || 'new', l.message || null, l.notes || null]) }]),
+  leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 24, 22, 18, 16, 18, 18, 22, 22, 14, 60, 50, 40, 34], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Path', 'Budget / package', 'Timeline', 'Reply via', 'Reply time', 'Phone', 'Source', 'Page', 'Status', 'Message', 'Details', 'Notes', 'Enquiry ID'],
+    rows: (S.data.leads || []).filter(isEnquiry).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.path || null, l.budget || null, l.timeline || null, l.reply_via || null, l.reply_time || null, l.phone || null, l.source || null, l.page || null,
+      STATUS_LABEL[l.status || 'new'] || l.status, l.message || null, l.details || null, l.notes || null, l.enquiry_id || null]) }]),
   customers: () => {
     const spent = {}; (S.data.orders || []).filter(o => o.uid && o.status === 'paid' && !o.test).forEach(o => { spent[o.uid] = (spent[o.uid] || 0) + o.amount - (o.refunded || 0); });
     return excel('GRIT customers', [{ sheet: 'Members', cols: [22, 32, 8, 18, 12], head: ['Name', 'Email', 'Plan', 'Joined', 'Spent'], rows: (S.data.users || []).map(u => [u.name || null, u.email, u.plan || 'free', xd(u.createdAt), xm(spent[u.id])]) }]);
@@ -506,7 +562,7 @@ async function act(a, el) {
   const id = el.dataset.id;
   if (a === 'reload') { const tab = S.tab; (NEEDS[tab] || []).forEach(n => delete S.data[n]); if (tab === 'health' || tab === 'settings') loadHealth(); return openTab(tab, true); }
   if (a.startsWith('xlsx-')) return EXPORT[a.slice(5)]?.();
-  if (a === 'copy' || a === 'copy-utm') { const t = a === 'copy' ? el.dataset.text : $('utm-out').textContent; try { await navigator.clipboard.writeText(t); toast('Link copied.'); } catch { toast(t); } return; }
+  if (a === 'copy' || a === 'copy-utm') { const t = a === 'copy' ? el.dataset.text : $('utm-out').textContent; try { await navigator.clipboard.writeText(t); toast(`${el.dataset.what || 'Link'} copied.`); } catch { toast(t); } return; }
   if (a === 'refund') {
     if (S.ui.refund !== id) { S.ui.refund = id; return render(); }
     S.ui.refund = null; el.disabled = true;
@@ -514,6 +570,12 @@ async function act(a, el) {
     catch (e) { toast(e.message); return render(); }
   }
   if (a === 'replied') { const l = S.data.leads.find(x => x.id === id); if (l && (l.status || 'new') === 'new') { l.status = 'replied'; save(() => updateDoc(doc(db, 'leads', id), { status: 'replied', updatedAt: serverTimestamp() }), 'Marked as replied.').then(render); } return; }
+  if (a === 'lead-status') {
+    const l = S.data.leads.find(x => x.id === id), v = el.dataset.val, label = el.dataset.label === 'call' ? ' (Call booked is saved as Replied for now)' : '';
+    if (!l || (leadStatus(l) === v && !label)) return;
+    if (await save(() => updateDoc(doc(db, 'leads', id), { status: v, updatedAt: serverTimestamp() }), `Status saved: ${STATUS_LABEL[v]}${label}.`)) { l.status = v; render(); }
+    return;
+  }
   if (a === 'save-notes') { const notes = document.querySelector(`[data-notes="${id}"]`).value; const l = S.data.leads.find(x => x.id === id); if (l) l.notes = notes; return save(() => updateDoc(doc(db, 'leads', id), { notes, updatedAt: serverTimestamp() }), 'Notes saved.'); }
   if (a === 'pay-form') { S.ui.payFor = S.ui.payFor === id ? null : id; return render(); }
   if (a === 'close-customer') { S.ui.customer = null; return render(); }
@@ -700,6 +762,13 @@ const DEMO = (() => {
   });
   orders.splice(2, 0, { id: 'G261203-DEMOSERV', email: 'hello@cafe-luna.ae', name: 'Cafe Luna', items: [{ id: 'service', title: 'Website project — deposit', price: 75000 }], amount: 75000, status: 'paid', kind: 'service', createdAt: ago(2), paidAt: ago(2) });
   const leads = [
+    { id: 'l4', kind: 'enquiry', name: 'Hana Yusuf', email: 'hana@bloomclinic.ae', topic: 'Website revamp · Growth', need: 'Website', path: 'Revamp existing website', details: "Current site / product: bloomclinic.ae · What isn't working: Slow, Not mobile-friendly · Business type: Clinic or healthcare", timeline: '1–2 months', budget: 'Growth · $499', reply_via: 'Phone or WhatsApp call', reply_time: 'Weekdays after 4pm', phone: '+971 50 123 4567', source: 'instagram · december-websites', enquiry_id: 'demo4', page: '/services/websites/',
+      message: "Need: Website\nStarting point: Revamp existing website\nCurrent site / product: bloomclinic.ae\nWhat isn't working: Slow, Not mobile-friendly\nBusiness type: Clinic or healthcare\nTimeline: 1–2 months\nPackage: Growth · $499\nPhone / WhatsApp: +971 50 123 4567\nReply via: Phone or WhatsApp call (Weekdays after 4pm)\n\nMessage:\nWe want online booking for two doctors.", status: 'new', createdAt: ago(0.05) },
+    { id: 'l4b', kind: 'enquiry', name: 'Hana Yusuf', email: 'hana@bloomclinic.ae', topic: 'Website revamp · Growth', need: 'Website', path: 'Revamp existing website', timeline: '1–2 months', budget: 'Growth · $499', message: 'Need: Website', status: 'new', createdAt: ago(0.05 + 3 / 1440) },
+    { id: 'l5', kind: 'enquiry', name: 'Yusuf Ali', email: 'yusuf@fitloop.app', topic: 'Mobile app · New idea', need: 'Mobile app', path: 'New idea', details: 'Main pages / features: User accounts, Payments · Platforms: Both', timeline: '3+ months', budget: '$5,000+', reply_via: 'Google Meet', reply_time: 'Sunday morning', source: 'google.com', enquiry_id: 'demo5', page: '/',
+      message: 'Need: Mobile app\nStarting point: New idea\nMain pages / features: User accounts, Payments\nPlatforms: Both\nTimeline: 3+ months\nBudget: $5,000+\nReply via: Google Meet (Sunday morning)', status: 'quoted', notes: 'Proposal v1 sent 14 Dec.', createdAt: ago(1.2) },
+    { id: 'l6', kind: 'enquiry', name: 'Dana Kareem', email: 'dana@studio-k.com', topic: 'New website · Launch', need: 'Website', path: 'New build', timeline: 'ASAP', budget: 'Launch · $99', reply_via: 'Email', source: 'direct', enquiry_id: 'demo6', page: '/',
+      message: 'Need: Website\nStarting point: New build\nBusiness type: Creative or portfolio\nTimeline: ASAP\nPackage: Launch · $99\nReply via: Email', status: 'replied', createdAt: ago(0.8) },
     { id: 'l1', kind: 'enquiry', name: 'Cafe Luna', email: 'hello@cafe-luna.ae', topic: 'Start a project', need: 'Website', timeline: 'This month', message: 'We need a new site with online ordering for our two branches.', status: 'paid', createdAt: ago(5) },
     { id: 'l2', kind: 'enquiry', name: 'Rami Haddad', email: 'rami@haddad-realty.com', topic: 'Start a project', need: 'Website + AI', timeline: '1–3 months', message: 'Real estate site with WhatsApp bot for leads.', status: 'new', createdAt: ago(0.4) },
     { id: 'l3', kind: 'contact', name: 'Priya Nair', email: 'priya@example.com', topic: 'Mobile app', message: 'How much for a booking app for a salon?', status: 'replied', notes: 'Sent the app pricing PDF.', createdAt: ago(1.5) },
