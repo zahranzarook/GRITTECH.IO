@@ -107,6 +107,38 @@ const STEPS = [
 
 export const WEB_FAQ = SERVICE_FAQS.websites;
 
+// The guide: SEO questions people search for, grouped by topic, then the questions about working with us.
+// AED amounts use the fixed USD peg (1 USD = 3.6725 AED), rounded.
+export const GUIDE = [
+  ['build', 'Building a website', 'The practical steps, costs and timings, for a small business or a growing brand.', [
+    ['How do I build a website for my business?', 'Start with the goal: enquiries, bookings, sales or credibility. List the pages you need, gather your logo, photos and text, then choose how to build it: a website builder, a template, or a custom website from a studio. A custom build starts with a short discovery call, then design, development, testing and launch on your own domain.'],
+    ['How much does a website cost in the UAE?', 'It depends on pages, features and how custom the design is. At GRIT, packages are one-time fees: Launch $99 (about AED 365), Growth $499 (about AED 1,835), Professional $1,499 (about AED 5,505) and Enterprise from $4,999 (about AED 18,360). Domains, paid hosting plans and third-party services are billed separately.'],
+    ['How long does it take to build a website?', 'A simple 5 to 10 page website usually takes 1 to 3 weeks once the content is ready. Online stores, booking systems and custom dashboards often take 4 to 8 weeks. Large web applications are planned in phases, with dates agreed in writing.'],
+    ['Should I use a website builder or hire a web developer?', 'A builder is fine for a quick personal page. A developer is worth it when the website has to win customers: a design made for your brand, faster loading, better search visibility, and features such as bookings, payments or a dashboard that builders handle poorly or charge extra for each month.'],
+    ['What pages does a small business website need?', 'Most need a home page, a page for each main service or product range, an about page, a contact page with a map and WhatsApp, and a page for reviews or past work. A blog or guides section helps you show up in Google for the questions your customers ask.'],
+  ]],
+  ['3d', 'Modern & 3D websites', 'What immersive websites are, and when they are worth it.', [
+    ['What is a 3D website?', 'A 3D website uses real-time 3D graphics in the browser (with technologies such as WebGL and Three.js) so visitors can rotate a product, walk through a space or watch scenes react as they scroll. Done well, it feels like an app or a brand film rather than a page of text and photos.'],
+    ['Do 3D and animated websites load slowly?', 'They don\'t have to. Models are compressed, loaded only when they are about to appear, and replaced with a still image on slow phones or when a visitor prefers reduced motion. The rest of the page stays light, so it can still load quickly and score well on Core Web Vitals.'],
+    ['Are 3D websites good for SEO?', 'Yes, if they are built properly. Search engines read the text, headings and structured data, not the 3D scene. A good immersive site keeps real text on the page, fast loading and clear page titles, and uses 3D as an extra layer on top.'],
+    ['Which businesses benefit most from an immersive website?', 'Brands where the look sells: fashion, beauty, furniture, real estate, cars, hospitality, events and product launches. A rotating product, a 3D floor plan or a scroll-driven story keeps visitors on the page longer and makes the brand feel premium.'],
+    ['What makes a website feel modern?', 'Bold typography, large high-quality photography, smooth scrolling and motion that responds to the visitor, a clear layout on phones first, and fast loading. Modern also means easy to update, accessible to everyone and ready for AI search.'],
+  ]],
+  ['2027', 'Websites in 2027', 'What is changing, and what still matters.', [
+    ['Do I still need a website in 2027 if I am active on social media?', 'Yes. Social platforms decide who sees your posts and can change the rules at any time. A website is the one place you own: it appears in Google and AI answers, takes bookings and payments, and gives customers a trustworthy place to check you out before they call.'],
+    ['What are the web design trends for 2027?', 'Immersive 3D and scroll-driven storytelling, bold editorial typography, rich real photography over stock images, AI-powered search and chat on the site, personalised content, and pages built to load instantly on phones. Underneath it all: clear structure that both people and AI can understand.'],
+    ['How do I get my website found in AI search like ChatGPT, Gemini or Google AI Overviews?', 'Answer the real questions your customers ask in plain language, keep your business details consistent everywhere, add structured data (such as Organization, Service and FAQ), build genuine reviews and mentions, and keep pages fast and crawlable. This is often called AEO or GEO, and it builds on good SEO.'],
+    ['How often should I redesign my website?', 'Most businesses refresh the design every 2 to 4 years, and update content every month. Redesign sooner if the site is slow, hard to use on a phone, hard for you to update, or no longer matches your brand or prices.'],
+  ]],
+  ['uae', 'Websites in the UAE', 'Languages, domains and payments for businesses in Dubai, Abu Dhabi and across the Emirates.', [
+    ['Do I need an Arabic version of my website in the UAE?', 'Not always, but it helps if many of your customers prefer Arabic or you work with government and larger local companies. A proper bilingual website has Arabic written by a person, a mirrored right-to-left layout, and separate pages so each language can rank in search.'],
+    ['Can I get a .ae domain for my business?', 'Yes. .ae domains are registered through accredited registrars and need UAE details, usually a trade licence for companies. Many UAE businesses use a .com, or own both and point one to the other. We connect whichever you choose.'],
+    ['How can I accept online payments on a UAE website?', 'Use a payment gateway that works in the UAE, such as Network International, Telr, Stripe or Ziina. The gateway handles card details on its own secure page, so your website never stores them. Most need a trade licence and a business bank account to approve you.'],
+    ['Do you build websites for businesses in Dubai and Abu Dhabi?', 'Yes. GRIT Technologies is based in the UAE and builds for businesses across the Emirates and worldwide. We can meet online or arrange a call at a time that suits you.'],
+  ]],
+  ['grit', 'Working with GRIT', 'Ownership, hosting, updates and support.', SERVICE_FAQS.websites.filter(([q]) => !/^How long/.test(q))],
+];
+
 const usd = n => '$' + n.toLocaleString('en-US');
 // Full-size widths of the images (the -800 copies are 800 wide).
 const WIDTH = { pkg: 1376, cat: 1200, 'hero-scene': 1200, 'build-divider': 1584, 'care-plans': 1584, 'dashboard-hero': 1264, 'cta-studio': 1376 };
@@ -239,40 +271,8 @@ export function websitesBody({ esc, ico, crumb }) {
           ${[['i-theme', 'Upload and manage images'], ['i-bag', 'Add and edit products or services'], ['i-file', 'Publish blog posts'], ['i-web', 'Update website content'], ['i-mail', 'Manage enquiries'], ['i-grid', 'Manage your business information']].map(([ic, t]) => `<li>${ico(ic, 'ico')}<span>${t}</span></li>`).join('')}
         </ul>
         <p class="ws-note">The Launch package is a static website and does not include a dashboard.</p>
-        <figure class="ws-shot">${pic('dashboard-hero', 'An admin dashboard on a tablet and laptop', '(min-width: 1024px) 40vw, 100vw')}</figure>
       </div>
-      <div class="ws-app" data-ws-app data-rv aria-label="Example admin dashboard" role="region">
-        <div class="ws-app__bar"><i></i><i></i><i></i><span>admin.yourbusiness.com</span><em>Example</em></div>
-        <div class="ws-app__main">
-          <nav class="ws-app__nav" aria-label="Example dashboard sections">
-            <b class="ws-app__brand">Okra<span>.</span></b>
-            ${[['overview', 'i-grid', 'Overview'], ['products', 'i-bag', 'Products'], ['posts', 'i-file', 'Blog'], ['enquiries', 'i-mail', 'Enquiries'], ['media', 'i-theme', 'Media']].map(([k, ic, t], i) => `<button type="button" data-app="${k}" aria-pressed="${i ? 'false' : 'true'}">${ico(ic, 'ico')}<span>${t}</span></button>`).join('')}
-          </nav>
-          <div class="ws-app__view">
-            <div data-app-view="overview">
-              <h4>Good morning, Sara</h4>
-              <div class="ws-app__kpis"><div><small>Visitors this week</small><b>2,418</b><em>+12%</em></div><div><small>New enquiries</small><b>18</b><em>+4</em></div><div><small>Orders</small><b>63</b><em>+9%</em></div></div>
-              <div class="ws-app__chart" aria-hidden="true">${[38, 52, 44, 61, 58, 72, 66, 80, 74, 88, 83, 95].map(h => `<i style="--h:${h}%"></i>`).join('')}</div>
-            </div>
-            <div data-app-view="products" hidden>
-              <h4>Products <button type="button" class="ws-app__add" tabindex="-1">+ Add product</button></h4>
-              <table class="ws-app__table"><tbody>${[['Sourdough loaf', '$7.50', 'In stock'], ['Olive focaccia', '$9.00', 'In stock'], ['Seasonal tart', '$24.00', 'Pre-order'], ['Coffee beans 250g', '$14.00', 'Low stock']].map(([a, b, c]) => `<tr><td><i class="ws-app__thumb"></i>${a}</td><td>${b}</td><td><span class="ws-app__pill">${c}</span></td></tr>`).join('')}</tbody></table>
-            </div>
-            <div data-app-view="posts" hidden>
-              <h4>Blog <button type="button" class="ws-app__add" tabindex="-1">+ New post</button></h4>
-              <ul class="ws-app__posts">${[['How we bake our sourdough', 'Published'], ['Five breads for the weekend', 'Draft'], ['Meet our new pastry chef', 'Scheduled']].map(([a, b]) => `<li><i class="ws-app__thumb"></i><span>${a}</span><span class="ws-app__pill">${b}</span></li>`).join('')}</ul>
-            </div>
-            <div data-app-view="enquiries" hidden>
-              <h4>Enquiries</h4>
-              <ul class="ws-app__posts">${[['Catering for 40 people', 'Lina M.', 'New'], ['Wholesale bread order', 'Ahmed K.', 'Replied'], ['Birthday cake, Saturday', 'Priya S.', 'New']].map(([a, b, c]) => `<li><i class="ws-app__avatar">${b[0]}</i><span>${a}<small>${b}</small></span><span class="ws-app__pill">${c}</span></li>`).join('')}</ul>
-            </div>
-            <div data-app-view="media" hidden>
-              <h4>Media <button type="button" class="ws-app__add" tabindex="-1">Upload</button></h4>
-              <div class="ws-app__media">${Array.from({ length: 8 }, (_, i) => `<i style="--m:${i}"></i>`).join('')}</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <figure class="ws-dash__shot" data-rv data-tilt>${pic('dashboard-hero', 'An admin dashboard on a tablet and laptop: products, enquiries and sales at a glance', '(min-width: 1024px) 56vw, 100vw')}</figure>
     </section>
 
     <!-- CARE PLANS -->
@@ -314,15 +314,27 @@ export function websitesBody({ esc, ico, crumb }) {
       </ol>
     </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="ws-sec grid grid-cols-1 lg:grid-cols-12 gap-10" aria-labelledby="ws-faq-h">
-      <div class="lg:col-span-4 space-y-4" data-rv>
-        <span class="ws-kicker">07 // Questions</span>
-        <h2 id="ws-faq-h" class="ws-h2">Straight answers.</h2>
-        <p class="ws-sec__sub">Anything else? Ask in the form below or see our <a href="/faq/" class="text-industrialLime hover:text-softWhite">guides &amp; FAQ</a>.</p>
-      </div>
-      <div class="lg:col-span-8 space-y-3">${WEB_FAQ.map(([q, a], i) => `
-        <details class="mt-faq mt-well p-5"${i === 0 ? ' open' : ''}><summary><h3 class="font-display font-bold text-softWhite text-base">${esc(q)}</h3></summary><p class="text-sm sm:text-base text-softWhite/75 leading-relaxed pt-3">${esc(a)}</p></details>`).join('')}
+    <!-- GUIDE + FAQ -->
+    <section id="faq" class="ws-sec" aria-labelledby="ws-faq-h">
+      <header class="ws-sec__head ws-sec__head--split" data-rv>
+        <div><span class="ws-kicker">07 // Website guide &amp; FAQ</span>
+        <h2 id="ws-faq-h" class="ws-h2">Everything you wanted to ask about building a website.</h2></div>
+        <p class="ws-sec__sub">How websites are built, what they cost in the UAE, what modern and 3D websites can do, and what matters for websites in 2027. Can't find it? Ask in the form below.</p>
+      </header>
+      <div class="ws-guide" data-ws-guide>
+        <nav class="ws-guide__nav" aria-label="Question topics">
+          <label class="ws-guide__search"><span class="sr-only">Search questions</span>${ico('i-search', 'ico')}<input type="search" placeholder="Search questions" data-guide-q autocomplete="off" /></label>
+          ${GUIDE.map(([id, name, , qa], i) => `<a href="#faq-${id}" class="ws-guide__tab${i ? '' : ' is-on'}" data-guide-tab="${id}"><span>${esc(name)}</span><small>${qa.length}</small></a>`).join('')}
+        </nav>
+        <div class="ws-guide__body">
+          ${GUIDE.map(([id, name, intro, qa]) => `
+          <div class="ws-guide__group" id="faq-${id}" data-guide-group>
+            <h3 class="ws-guide__h">${esc(name)}</h3>
+            <p class="ws-guide__intro">${esc(intro)}</p>
+            ${qa.map(([q, a]) => `<details class="ws-q" data-q><summary><h4>${esc(q)}</h4></summary><div class="ws-q__a"><p>${esc(a)}</p></div></details>`).join('')}
+          </div>`).join('')}
+          <p class="ws-guide__none" data-guide-none hidden>No question matches that. Ask us in the form below and we'll answer it.</p>
+        </div>
       </div>
     </section>
 
@@ -403,6 +415,6 @@ export function websitesLd(SITE) {
         ...CARE.map(c => ({ '@type': 'Offer', name: `${c.name} website care plan`, description: c.line, url: `${url}#care-${c.key}`,
           priceSpecification: { '@type': 'UnitPriceSpecification', price: c.price, priceCurrency: 'USD', unitText: 'MONTH' } })),
       ] } },
-    { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: WEB_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: GUIDE.flatMap(g => g[3]).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
 }
