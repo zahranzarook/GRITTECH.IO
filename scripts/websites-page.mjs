@@ -3,7 +3,7 @@
 // Package and category images: public/media/services/websites/ (made by tools/web-service-art/render.mjs).
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 const M = '/media/services/websites';
-const V = '?v=1';  // bump when the images change
+const V = '?v=2';  // bump when the images change
 
 export const WEB_TITLE = 'Website Development Packages from $99 | GRIT Technologies';
 export const WEB_DESC = 'Bespoke websites and web platforms built around your business. One-time packages from $99, optional monthly care plans, and a custom admin dashboard on selected packages.';
@@ -108,8 +108,10 @@ const STEPS = [
 export const WEB_FAQ = SERVICE_FAQS.websites;
 
 const usd = n => '$' + n.toLocaleString('en-US');
+// Full-size widths of the images (the -800 copies are 800 wide).
+const WIDTH = { pkg: 1376, cat: 1200, 'hero-scene': 1200, 'build-divider': 1584, 'care-plans': 1584, 'dashboard-hero': 1264, 'cta-studio': 1376 };
 const pic = (name, alt, sizes, cls = '', eager = false) =>
-  `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} 1600w" sizes="${sizes}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`;
+  `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} ${WIDTH[name] || WIDTH[name.split('-')[0]]}w" sizes="${sizes}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`;
 
 export function websitesBody({ esc, ico, crumb }) {
   const tick = ico('i-check', 'ico');
@@ -152,9 +154,7 @@ export function websitesBody({ esc, ico, crumb }) {
           <li><b>Yours</b><span>you own the site</span></li>
         </ul>
       </div>
-      <div class="ws-hero__stack" aria-hidden="true">
-        ${['ecommerce', 'booking', 'business'].map((c, i) => `<figure class="ws-hero__card ws-hero__card--${i + 1}">${pic('cat-' + c, '', '(min-width: 1024px) 34vw, 70vw', '', i === 2)}</figure>`).join('')}
-      </div>
+      <figure class="ws-hero__shot">${pic('hero-scene', 'A laptop, tablet and phone showing bold, modern websites', '(min-width: 1024px) 46vw, 100vw', '', true)}</figure>
     </section>
 
     <!-- WHAT WE BUILD -->
@@ -179,6 +179,8 @@ export function websitesBody({ esc, ico, crumb }) {
         </div>
       </div>
     </section>
+
+    <figure class="ws-band" data-rv>${pic('build-divider', 'One website shown on a monitor, laptop, tablet and phone', '(min-width: 1280px) 1216px, 100vw')}</figure>
 
     <!-- PACKAGES -->
     <section id="packages" class="ws-sec" aria-labelledby="ws-pkg-h">
@@ -237,6 +239,7 @@ export function websitesBody({ esc, ico, crumb }) {
           ${[['i-theme', 'Upload and manage images'], ['i-bag', 'Add and edit products or services'], ['i-file', 'Publish blog posts'], ['i-web', 'Update website content'], ['i-mail', 'Manage enquiries'], ['i-grid', 'Manage your business information']].map(([ic, t]) => `<li>${ico(ic, 'ico')}<span>${t}</span></li>`).join('')}
         </ul>
         <p class="ws-note">The Launch package is a static website and does not include a dashboard.</p>
+        <figure class="ws-shot">${pic('dashboard-hero', 'An admin dashboard on a tablet and laptop', '(min-width: 1024px) 40vw, 100vw')}</figure>
       </div>
       <div class="ws-app" data-ws-app data-rv aria-label="Example admin dashboard" role="region">
         <div class="ws-app__bar"><i></i><i></i><i></i><span>admin.yourbusiness.com</span><em>Example</em></div>
@@ -279,6 +282,7 @@ export function websitesBody({ esc, ico, crumb }) {
         <h2 id="ws-care-h" class="ws-h2">Your website doesn't stop at launch.</h2></div>
         <p class="ws-sec__sub">We can take care of the technical side while you focus on running your business. Optional and billed monthly.</p>
       </header>
+      <figure class="ws-band ws-band--care" data-rv>${pic('care-plans', 'A website health centre on a laptop and phone: uptime, security and backups', '(min-width: 1280px) 1216px, 100vw')}</figure>
       <div class="ws-care">
         ${CARE.map((c, i) => `
         <article class="ws-plan" id="care-${c.key}" data-rv style="--rd:${i * 80}ms">
@@ -332,6 +336,7 @@ export function websitesBody({ esc, ico, crumb }) {
           <a href="#ws-form" class="mt-btn mt-btn--primary" data-focus-form>Start a Project →</a>
           <a href="#ws-form" class="mt-btn" data-pick-meet="call">Schedule a Call</a>
         </div>
+        <figure class="ws-shot">${pic('cta-studio', 'A website taking shape, from wireframe to finished design', '(min-width: 1024px) 40vw, 100vw')}</figure>
         <div class="ws-enq__hint">${ico('i-voice', 'ico')}<p>Not sure which package is right for you? Tell us what you're planning, and we'll help you figure it out.</p></div>
         <ul class="ws-enq__direct">
           <li><a href="mailto:hello@grittech.io">${ico('i-mail', 'ico')}hello@grittech.io</a></li>

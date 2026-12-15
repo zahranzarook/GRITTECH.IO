@@ -15,14 +15,6 @@ if (!calm && 'IntersectionObserver' in window) {
   rv.forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('ws-rv'); io.observe(el); } });
 }
 
-// Hero cards drift apart a little as you scroll past.
-const stack = $('.ws-hero__stack');
-if (stack && !calm) {
-  let raf = 0;
-  const move = () => { raf = 0; const y = Math.min(scrollY, 700); stack.style.setProperty('--sy', (y / 700).toFixed(3)); };
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(move); }, { passive: true });
-}
-
 // ---- What we build: tabs with arrow keys, auto-advance until the visitor picks one ----
 const show = $('[data-ws-show]');
 if (show) {
