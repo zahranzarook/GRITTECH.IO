@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Motion: GRIT AI Office launch</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  /* S1 */
+  .s1-line { position: absolute; left: 50%; top: 50%; height: 3px; width: 0; background: var(--lime); transform: translate(-50%, -50%); box-shadow: 0 0 30px rgba(131,169,75,.6); border-radius: 3px; }
+  .s1-txt { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
+  .s1-txt p { font-size: 132px; }
+  .s1-txt .w { display: inline-block; opacity: 0; }
+  /* S2 */
+  .s2-grid { position: absolute; left: 160px; right: 160px; top: 250px; display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
+  .s2-grid .chip { font-size: 26px; padding: 22px 34px; background: rgba(233,236,231,.05); color: var(--soft); opacity: 0; }
+  .s2-grid .chip svg { width: 28px; height: 28px; color: var(--lime); }
+  .s2-count { position: absolute; left: 0; right: 0; top: 110px; text-align: center; }
+  .s2-count b { font: 800 30px "Mono"; color: var(--soft); letter-spacing: .1em; }
+  .s2-big { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 150px; }
+  .s2-big .w { display: inline-block; opacity: 0; margin: 0 .12em; }
+  /* S3 */
+  .s3-meet { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+  .s3-logo { position: absolute; left: 50%; top: 380px; width: 640px; transform: translateX(-50%); }
+  .s3-logo svg { width: 100%; height: auto; display: block; }
+  .s3-name { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-size: 150px; }
+  .s3-tag { position: absolute; left: 0; right: 0; top: 780px; text-align: center; font: 500 40px "Manrope"; color: var(--ink2); }
+  /* App window */
+  .win { position: absolute; left: 140px; right: 140px; top: 90px; bottom: 210px; border-radius: 32px; background: #121513; box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.1), 0 60px 120px -40px rgba(0,0,0,.9); overflow: hidden; }
+  .win__bar { display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 28px; border-bottom: 1.5px solid rgba(233,236,231,.07); font: 600 20px "Mono"; color: var(--sage); letter-spacing: .08em; }
+  .win__bar i { width: 15px; height: 15px; border-radius: 50%; background: rgba(233,236,231,.14); }
+  .win__bar .live { margin-left: auto; color: var(--lime); }
+  .win__body { position: absolute; top: 72px; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 32px; }
+  .agent { position: relative; padding: 26px; border-radius: 22px; background: rgba(233,236,231,.04); box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.08); opacity: 0; overflow: hidden; }
+  .agent__top { display: flex; align-items: center; gap: 16px; }
+  .agent__av { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; background: rgba(131,169,75,.14); color: var(--lime); }
+  .agent__av svg { width: 32px; height: 32px; }
+  .agent__name { font: 700 28px "Manrope"; }
+  .agent__role { font: 500 17px "Mono"; color: var(--sage); letter-spacing: .06em; text-transform: uppercase; margin-top: 4px; }
+  .agent__st { margin-left: auto; font: 600 16px "Mono"; letter-spacing: .1em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; background: rgba(131,169,75,.16); color: var(--lime); }
+  .agent__log { margin-top: 22px; font: 500 19px "Mono"; color: var(--ink2); min-height: 52px; line-height: 1.4; }
+  .agent__bar { position: absolute; left: 26px; right: 26px; bottom: 24px; height: 6px; border-radius: 6px; background: rgba(233,236,231,.08); }
+  .agent__bar i { display: block; height: 100%; border-radius: 6px; background: var(--lime); width: 0; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 76px; }
+  /* S5 */
+  .prompt { position: absolute; left: 260px; right: 260px; top: 300px; height: 130px; border-radius: 30px; background: #151916; box-shadow: inset 0 0 0 2px rgba(131,169,75,.5), 0 40px 90px -30px rgba(0,0,0,.9); display: flex; align-items: center; gap: 24px; padding: 0 30px 0 40px; }
+  .prompt__txt { flex: 1; font: 500 36px "Manrope"; color: var(--soft); white-space: nowrap; overflow: hidden; }
+  .prompt__caret { display: inline-block; width: 3px; height: 40px; background: var(--lime); vertical-align: middle; margin-left: 4px; }
+  .prompt__btn { font: 700 24px "Mono"; letter-spacing: .1em; text-transform: uppercase; padding: 24px 34px; border-radius: 20px; background: var(--lime); color: #101211; }
+  .prompt__lbl { position: absolute; left: 260px; top: 240px; font: 600 22px "Mono"; letter-spacing: .16em; color: var(--sage); text-transform: uppercase; }
+  .hired { position: absolute; left: 50%; top: 520px; width: 720px; transform: translateX(-50%); padding: 34px; border-radius: 28px; background: rgba(131,169,75,.1); box-shadow: inset 0 0 0 2px rgba(131,169,75,.6); display: flex; align-items: center; gap: 26px; opacity: 0; }
+  .hired .agent__av { width: 84px; height: 84px; background: var(--lime); color: #101211; }
+  .hired .agent__av svg { width: 42px; height: 42px; }
+  .hired b { font: 700 38px "Manrope"; display: block; }
+  .hired span { font: 500 20px "Mono"; color: var(--lime); letter-spacing: .1em; text-transform: uppercase; }
+  .ray { position: absolute; left: 50%; top: 610px; width: 4px; height: 60px; background: var(--lime); border-radius: 4px; transform-origin: 50% 0; opacity: 0; }
+  /* S6 */
+  .clock { position: absolute; left: 230px; top: 190px; width: 560px; height: 560px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(233,236,231,.12), 0 50px 100px -40px rgba(0,0,0,.9); background: radial-gradient(circle, #181d19, #121513); }
+  .clock i { position: absolute; left: 50%; top: 50%; width: 6px; border-radius: 6px; background: var(--soft); transform-origin: 50% 0; }
+  .clock .h { height: 150px; } .clock .m { height: 220px; width: 4px; background: var(--lime); }
+  .clock .dot { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--lime); }
+  .clock .tick { position: absolute; left: 50%; top: 14px; width: 4px; height: 26px; margin-left: -2px; background: rgba(233,236,231,.25); transform-origin: 50% 266px; }
+  .clock__lbl { position: absolute; left: 230px; width: 560px; top: 790px; text-align: center; font: 600 34px "Mono"; color: var(--lime); letter-spacing: .1em; }
+  .notes { position: absolute; left: 930px; right: 140px; top: 200px; display: grid; gap: 22px; }
+  .note { display: flex; align-items: center; gap: 22px; padding: 26px 30px; border-radius: 24px; background: rgba(233,236,231,.05); box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.09); opacity: 0; }
+  .note .agent__av { width: 60px; height: 60px; }
+  .note b { font: 700 30px "Manrope"; display: block; }
+  .note small { font: 500 19px "Mono"; color: var(--sage); letter-spacing: .06em; }
+  /* S7 */
+  .lap { position: absolute; left: 50%; top: 170px; width: 760px; height: 470px; transform: translateX(-50%); }
+  .lap__scr { position: absolute; left: 60px; right: 60px; top: 0; bottom: 40px; border-radius: 24px 24px 6px 6px; background: #141815; box-shadow: inset 0 0 0 3px rgba(233,236,231,.14); display: grid; place-items: center; }
+  .lap__base { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-radius: 0 0 30px 30px; background: #1d221e; box-shadow: inset 0 0 0 3px rgba(233,236,231,.12); }
+  .lap__lock { width: 170px; height: 170px; color: var(--lime); }
+  .lap__files { position: absolute; inset: 0; }
+  .lap__files span { position: absolute; font: 600 20px "Mono"; color: var(--ink2); padding: 10px 16px; border-radius: 12px; background: rgba(233,236,231,.06); }
+  .s7-txt { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-size: 76px; }
+  .s7-chips { position: absolute; left: 0; right: 0; top: 860px; display: flex; gap: 18px; justify-content: center; }
+  /* S8 */
+  .s8 .s3-logo { top: 250px; width: 520px; }
+  .s8-name { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-size: 170px; }
+  .s8-tag { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 500 44px "Manrope"; color: var(--ink2); }
+  .s8-chips { position: absolute; left: 0; right: 0; top: 760px; display: flex; gap: 20px; justify-content: center; }
+  .s8-url { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font: 600 30px "Mono"; letter-spacing: .2em; color: var(--lime); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M9 3h6l2 2v4l-2 2H9L7 9V5z M3 21v-3l3-4h12l3 4v3z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z M15 2v4h4 M8 12h8 M8 16h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M15.2 15.2L21 21"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 5l9 7 9-7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M4 11h16v10H4z M8 11V6l2-3h4l2 3v5 M12 15v2"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M7 4v16 M17 4v16 M3 9h4 M3 15h4 M17 9h4 M17 15h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M3 12h18 M12 3c-3.5 4-3.5 14 0 18 M12 3c3.5 4 3.5 14 0 18"/></symbol>
+  <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M12 15h5"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 14h7v7h-7z M10 6.5h4l3.5 3.5V14"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="glow"></div>
+  <!-- S1: hook -->
+  <section class="sc" id="s1">
+    <div class="s1-line"></div>
+    <div class="s1-txt"><p class="serif"><span class="w">You</span> <span class="w">started</span> <span class="w">a</span> <span class="w">business.</span></p><p class="serif"><b><span class="w">Not</span> <span class="w">a</span> <span class="w">to-do</span> <span class="w">list.</span></b></p></div>
+  </section>
+
+  <!-- S2: the pile of work -->
+  <section class="sc" id="s2">
+    <div class="s2-count"><span class="kick">Today's tasks</span>&nbsp;&nbsp;<b id="cnt">0</b></div>
+    <div class="s2-grid">
+      <span class="chip"><svg class="ico"><use href="#i-search"/></svg>Research competitors</span>
+      <span class="chip"><svg class="ico"><use href="#i-file"/></svg>Write 5 posts</span>
+      <span class="chip"><svg class="ico"><use href="#i-film"/></svg>Script the video</span>
+      <span class="chip"><svg class="ico"><use href="#i-user"/></svg>Find 20 leads</span>
+      <span class="chip"><svg class="ico"><use href="#i-mail"/></svg>Send follow-ups</span>
+      <span class="chip"><svg class="ico"><use href="#i-globe"/></svg>Check the market</span>
+      <span class="chip"><svg class="ico"><use href="#i-file"/></svg>Daily report</span>
+      <span class="chip"><svg class="ico"><use href="#i-mail"/></svg>Reply to emails</span>
+      <span class="chip"><svg class="ico"><use href="#i-auto"/></svg>Plan next week</span>
+    </div>
+    <p class="s2-big serif"><span class="w">Every.</span><span class="w">Single.</span><span class="w"><b>Day.</b></span></p>
+  </section>
+
+  <!-- S3: meet -->
+  <section class="sc" id="s3">
+    <p class="s3-meet kick">Introducing</p>
+    <div class="s3-logo logo" id="logo3"></div>
+    <p class="s3-name serif">AI <b>Office</b></p>
+    <p class="s3-tag">Your own AI office. Fully staffed.</p>
+  </section>
+
+  <!-- S4: the office -->
+  <section class="sc" id="s4">
+    <div class="win">
+      <div class="win__bar"><i></i><i></i><i></i>&nbsp;&nbsp;YOUR OFFICE<span class="live" id="live">● 6 AT WORK</span></div>
+      <div class="win__body" id="agents"></div>
+    </div>
+    <p class="cap serif">Specialist AI teammates. <b>Working together.</b></p>
+  </section>
+
+  <!-- S5: hire -->
+  <section class="sc" id="s5">
+    <p class="prompt__lbl">New hire</p>
+    <div class="prompt"><span class="prompt__txt"><span id="ptxt"></span><span class="prompt__caret" id="caret"></span></span><span class="prompt__btn" id="pbtn">Hire</span></div>
+    <div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div>
+    <div class="hired" id="hired"><span class="agent__av"><svg class="ico"><use href="#i-user"/></svg></span><div><b>Café Lead Finder</b><span>Hired · starting now</span></div></div>
+    <p class="cap serif">Describe the job. <b>Your new teammate is ready.</b></p>
+  </section>
+
+  <!-- S6: works while you're away -->
+  <section class="sc" id="s6">
+    <div class="clock" id="clock"><i class="h"></i><i class="m"></i><span class="dot"></span></div>
+    <p class="clock__lbl" id="clk">09:00</p>
+    <div class="notes">
+      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-file"/></svg></span><div><b>Your daily brief is ready</b><small>07:00 · ASSISTANT</small></div></div>
+      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-user"/></svg></span><div><b>18 new leads found</b><small>02:40 · LEAD FINDER</small></div></div>
+      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-film"/></svg></span><div><b>3 video scripts written</b><small>23:15 · VIDEO PRODUCER</small></div></div>
+      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-search"/></svg></span><div><b>A competitor changed their prices</b><small>20:05 · COMPETITOR WATCH</small></div></div>
+    </div>
+    <p class="cap serif">Set the hours. <b>They work while you're away.</b></p>
+  </section>
+
+  <!-- S7: private -->
+  <section class="sc" id="s7">
+    <div class="lap">
+      <div class="lap__scr"><svg class="ico lap__lock"><use href="#i-lock"/></svg>
+        <div class="lap__files"><span style="left:40px;top:40px">brief.docx</span><span style="right:40px;top:60px">leads.xlsx</span><span style="left:60px;bottom:50px">scripts/</span><span style="right:50px;bottom:40px">report.pdf</span></div>
+      </div>
+      <div class="lap__base"></div>
+    </div>
+    <p class="s7-txt serif">Runs on your computer. <b>Your files stay with you.</b></p>
+    <div class="s7-chips"><span class="chip">Private &amp; local</span><span class="chip">Real files, your folders</span><span class="chip">No pay-per-message</span></div>
+  </section>
+
+  <!-- S8: end card -->
+  <section class="sc s8" id="s8">
+    <div class="s3-logo logo" id="logo8"></div>
+    <p class="s8-name serif">AI <b>Office</b></p>
+    <p class="s8-tag">Your own AI office, fully staffed.</p>
+    <div class="s8-chips"><span class="chip on">Free 7-day trial</span><span class="chip">Mac &amp; Windows</span></div>
+    <p class="s8-url">GRITTECH.IO</p>
+  </section>
+
+  <div class="wipe" id="wipe"></div>
+  <div class="grain"></div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+const { p, io, E, $, $$, set, scene, lerp, clamp } = M;
+M.setDuration(60);
+fetch('logo.svg').then(r => r.text()).then(svg => { $('#logo3').innerHTML = svg; $('#logo8').innerHTML = svg; }).catch(() => {});
+
+// Agents for the office scene
+const AGENTS = [
+  ['i-search', 'Researcher', 'Market research', 'Comparing 12 competitors…', 'Report saved to /research'],
+  ['i-file', 'Writer', 'Content', 'Drafting post 3 of 5…', '5 posts ready for review'],
+  ['i-film', 'Video Producer', 'Video', 'Writing the hook…', 'Script + shot list done'],
+  ['i-user', 'Lead Finder', 'Sales', 'Found 14 of 20 leads…', '20 leads added to leads.xlsx'],
+  ['i-mail', 'Outreach', 'Email', 'Personalising emails…', '8 emails ready to send'],
+  ['i-globe', 'Competitor Watch', 'Daily checks', 'Checking 6 websites…', 'Ideas for you in the brief'],
+];
+$('#agents').innerHTML = AGENTS.map(([ic, n, r]) => `<div class="agent"><div class="agent__top"><span class="agent__av"><svg class="ico"><use href="#${ic}"/></svg></span><div><div class="agent__name">${n}</div><div class="agent__role">${r}</div></div><span class="agent__st">Working</span></div><p class="agent__log"></p><div class="agent__bar"><i></i></div></div>`).join('');
+
+// Lime wipe transitions (on the beat)
+const WIPES = [14, 20, 32, 48, 54];
+window.onFrame = t => {
+  let x = -101;
+  for (const w of WIPES) {
+    if (t >= w - .35 && t < w + .35) { const k = (t - (w - .35)) / .7; x = k < .5 ? lerp(-101, 0, E.inOut(k * 2)) : lerp(0, 101, E.inOut((k - .5) * 2)); }
+  }
+  $('#wipe').style.transform = `translateX(${x}%)`;
+};
+
+// S1 0–6
+scene(0, 6, '#s1', (l) => {
+  const line = p(l, .2, 1.6, E.inOut) * 1200 * (1 - p(l, 1.6, 2.1, E.in));
+  set($('.s1-line'), { width: line + 'px', opacity: 1 - p(l, 1.8, 2.1) });
+  $$('#s1 .w').forEach((w, i) => {
+    const a = 2 + i * .25 + (i > 3 ? .5 : 0);
+    const k = p(l, a, a + .55, E.out5);
+    set(w, { opacity: k * (1 - p(l, 5.5, 6)), transform: `translateY(${(1 - k) * 70}px)`, filter: `blur(${(1 - k) * 10}px)` });
+  });
+});
+
+// S2 6–14
+scene(6, 14, '#s2', (l) => {
+  $$('#s2 .chip').forEach((c, i) => {
+    const a = .3 + i * .5, k = p(l, a, a + .45, E.back);
+    const shake = l > 5 ? Math.sin(l * 70 + i) * 6 * p(l, 5, 5.6) : 0;
+    const fall = p(l, 7.2, 8, E.in);
+    set(c, { opacity: Math.min(1, k * 1.4) * (1 - fall), transform: `translate(${shake}px, ${(1 - k) * 60 + fall * 300}px) scale(${.7 + .3 * k})` });
+  });
+  $('#cnt').textContent = Math.round(lerp(0, 47, p(l, .3, 5, E.inOut)));
+  set($('.s2-count'), { opacity: 1 - p(l, 7.2, 7.8) });
+  $$('#s2 .s2-big .w').forEach((w, i) => {
+    const a = 5 + i * .5, k = p(l, a, a + .35, E.out5);
+    set(w, { opacity: k * (1 - p(l, 7.5, 8)), transform: `scale(${1.6 - .6 * k})` });
+  });
+});
+
+// S3 14–20
+scene(14, 20, '#s3', (l) => {
+  set($('.s3-meet'), { opacity: io(l, .3, 5.8, .5), transform: `translateY(${(1 - p(l, .3, .9)) * 20}px)` });
+  const k = p(l, .7, 1.6, E.out5);
+  set($('#logo3'), { opacity: io(l, .7, 5.8, .6), clipPath: `inset(0 ${100 - k * 100}% 0 0)` });
+  const n = p(l, 1.4, 2.2, E.out5);
+  set($('.s3-name'), { opacity: n * (1 - p(l, 5.5, 6)), transform: `translateY(${(1 - n) * 60}px)`, letterSpacing: `${lerp(.05, -.035, n)}em` });
+  set($('.s3-tag'), { opacity: io(l, 2.6, 5.9, .6), transform: `translateY(${(1 - p(l, 2.6, 3.2)) * 30}px)` });
+});
+
+// S4 20–32
+scene(20, 32, '#s4', (l) => {
+  const w = p(l, 0, .8, E.out5);
+  set($('#s4 .win'), { opacity: w, transform: `perspective(2000px) rotateX(${(1 - w) * 18}deg) translateY(${(1 - w) * 80}px) scale(${.94 + .06 * w})` });
+  $$('#agents .agent').forEach((a, i) => {
+    const s = .6 + i * .5, k = p(l, s, s + .5, E.back);
+    set(a, { opacity: Math.min(1, k * 1.3), transform: `translateY(${(1 - k) * 40}px) scale(${.9 + .1 * k})` });
+    const [, , , working, done] = AGENTS[i];
+    const doneAt = 7 + i * .55;
+    const log = $('.agent__log', a);
+    log.textContent = l < doneAt ? typed(working, p(l, s + .4, s + 1.8, k => k)) + (Math.floor(l * 3) % 2 ? '' : '▍') : '✓ ' + done;
+    log.style.color = l < doneAt ? '' : 'var(--soft)';
+    $('.agent__st', a).textContent = l < doneAt ? 'Working' + '.'.repeat(1 + Math.floor(l * 4) % 3) : 'Done';
+    $('.agent__bar i', a).style.width = (p(l, s + .4, doneAt, E.inOut) * 100) + '%';
+  });
+  const doneCount = AGENTS.filter((_, i) => l >= 7 + i * .55).length;
+  $('#live').textContent = doneCount === 6 ? '✓ ALL DONE' : `● ${6 - doneCount} AT WORK`;
+  set($('#s4 .cap'), { opacity: io(l, 1.5, 11.8, .6), transform: `translateY(${(1 - p(l, 1.5, 2.1)) * 30}px)` });
+});
+
+// S5 32–40
+scene(32, 40, '#s5', (l) => {
+  const msg = 'Find cafés in Dubai that need a new website';
+  set($('.prompt'), { opacity: p(l, 0, .5), transform: `translateY(${(1 - p(l, 0, .6)) * 40}px)` });
+  set($('.prompt__lbl'), { opacity: p(l, .2, .7) });
+  $('#ptxt').textContent = typed(msg, p(l, .6, 3.4, k => k));
+  $('#caret').style.opacity = l > 3.6 ? 0 : (Math.floor(l * 2.5) % 2 ? .2 : 1);
+  const press = l > 3.8 && l < 4.1 ? .92 : 1;
+  set($('#pbtn'), { transform: `scale(${press})`, background: l > 3.8 ? 'var(--neon)' : '' });
+  const h = p(l, 4.1, 4.7, E.back);
+  set($('#hired'), { opacity: Math.min(1, h * 1.3), transform: `translateX(-50%) translateY(${(1 - h) * 50}px) scale(${.85 + .15 * h})` });
+  $$('#s5 .ray').forEach((r, i) => {
+    const k = p(l, 4.2, 5, E.out);
+    set(r, { opacity: (1 - k) * (k > 0 ? 1 : 0), transform: `translateX(-50%) rotate(${i * 45}deg) translateY(${150 + k * 220}px) scaleY(${1 - k * .6})` });
+  });
+  set($('#s5 .cap'), { opacity: io(l, 4.6, 7.8, .6) });
+});
+
+// S6 40–48
+scene(40, 48, '#s6', (l) => {
+  const c = p(l, 0, .6, E.back);
+  set($('#clock'), { opacity: Math.min(1, c * 1.3), transform: `scale(${.8 + .2 * c})` });
+  const hours = 9 + 24 * p(l, .8, 7.2, E.inOut);  // one full day, 09:00 → 09:00
+  const hh = Math.floor(hours) % 24, mm = Math.floor((hours % 1) * 60);
+  $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  set($('#clock .h'), { transform: `rotate(${180 + hours * 30}deg)` });
+  set($('#clock .m'), { transform: `rotate(${180 + hours * 360}deg)` });
+  set($('.clock__lbl'), { opacity: p(l, .4, .9) });
+  $$('#s6 .note').forEach((n, i) => {
+    const a = 1.4 + i * 1.1, k = p(l, a, a + .5, E.back);
+    set(n, { opacity: Math.min(1, k * 1.3), transform: `translateX(${(1 - k) * 120}px)` });
+  });
+  set($('#s6 .cap'), { opacity: io(l, 1, 7.8, .6) });
+});
+
+// S7 48–54
+scene(48, 54, '#s7', (l) => {
+  const k = p(l, 0, .8, E.out5);
+  set($('.lap'), { opacity: k, transform: `translateX(-50%) translateY(${(1 - k) * 60}px)` });
+  const lk = p(l, .6, 1.3, E.back);
+  set($('.lap__lock'), { transform: `scale(${lk})` });
+  $$('.lap__files span').forEach((s, i) => set(s, { opacity: p(l, 1 + i * .2, 1.5 + i * .2) }));
+  set($('.s7-txt'), { opacity: io(l, 1.2, 5.8, .6), transform: `translateY(${(1 - p(l, 1.2, 1.8)) * 30}px)` });
+  $$('.s7-chips .chip').forEach((c, i) => { const q = p(l, 2.2 + i * .3, 2.7 + i * .3, E.back); set(c, { opacity: Math.min(1, q * 1.3) * (1 - p(l, 5.6, 6)), transform: `scale(${.8 + .2 * q})` }); });
+});
+
+// S8 54–60
+scene(54, 60.01, '#s8', (l) => {
+  const k = p(l, .2, 1.1, E.out5);
+  set($('#logo8'), { opacity: k, clipPath: `inset(0 ${100 - k * 100}% 0 0)` });
+  const n = p(l, .7, 1.5, E.out5);
+  set($('.s8-name'), { opacity: n, transform: `translateY(${(1 - n) * 50}px)` });
+  set($('.s8-tag'), { opacity: p(l, 1.3, 1.9) });
+  $$('.s8-chips .chip').forEach((c, i) => { const q = p(l, 1.8 + i * .25, 2.3 + i * .25, E.back); set(c, { opacity: Math.min(1, q * 1.3), transform: `scale(${.8 + .2 * q})` }); });
+  set($('.s8-url'), { opacity: p(l, 2.6, 3.2), letterSpacing: `${lerp(.5, .2, p(l, 2.6, 3.6))}em` });
+  set($('.stage'), { opacity: 1 - p(l, 5.4, 6, E.in) });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Shared look for the motion-graphics videos: GRIT matte palette, 1920×1080 stage. */
+@font-face { font-family: "Fraunces"; font-weight: 300; src: url(../../node_modules/@fontsource/fraunces/files/fraunces-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 400; src: url(../../node_modules/@fontsource/fraunces/files/fraunces-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 600; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 700; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 800; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Mono"; font-weight: 600; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2) format("woff2"); }
+
+:root {
+  --bg: #101211; --deep: #171c18; --graphite: #252a26; --soft: #e9ece7; --sage: #78807a; --lime: #83a94b; --neon: #a6ff4d; --ink2: #c5cbc3;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+body { font-family: "Manrope", system-ui, sans-serif; color: var(--soft); -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(1200px 800px at 75% 20%, #1b211c 0%, transparent 60%), linear-gradient(150deg, #171c18 0%, #101211 55%, #0d0f0e 100%); }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); z-index: 50; }
+.sc { position: absolute; inset: 0; display: none; }
+.center { display: grid; place-items: center; text-align: center; }
+.kick { font: 600 22px "Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--lime); }
+.serif { font-family: "Fraunces", Georgia, serif; font-weight: 300; letter-spacing: -.035em; line-height: .98; }
+.serif b { font-weight: 400; color: var(--lime); }
+.ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.card { background: rgba(233,236,231,.04); border-radius: 28px; box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.09), 0 40px 80px -40px rgba(0,0,0,.8); }
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border-radius: 999px; font: 600 20px "Mono", monospace; letter-spacing: .08em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.16); color: var(--ink2); }
+.chip.on { background: var(--lime); color: #101211; box-shadow: none; }
+.logo { color: var(--soft); }
+.wipe { position: absolute; inset: 0; background: var(--lime); z-index: 40; transform: translateX(-101%); }
+.glow { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; background: radial-gradient(circle, rgba(131,169,75,.13), transparent 62%); pointer-events: none; z-index: 0; }
+.sc { z-index: 1; }
