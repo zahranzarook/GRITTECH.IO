@@ -18,7 +18,7 @@ export function notify(subject, fields = {}) {
   const body = { _subject: (PREVIEW ? '[Preview] ' : '') + subject, _template: 'table', _captcha: 'false', page: location.href };
   for (const [k, v] of Object.entries(fields)) if (v != null && String(v).trim() !== '') body[k] = String(v).slice(0, 4000);
   if (fields.email) body._replyto = fields.email;
-  return fetch(`https://formsubmit.co/ajax/${OWNER_EMAIL}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+  return fetch(`https://formsubmit.co/ajax/${OWNER_EMAIL}`, { method: 'POST', keepalive: true, signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
     .then(r => r.ok).catch(() => false);
 }
 const KIND_SUBJECT = { enquiry: 'New project enquiry', contact: 'New contact message', waitlist: 'New waitlist sign-up', newsletter: 'New newsletter sign-up', support: 'New support request' };
@@ -31,7 +31,7 @@ export const dayKey = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { tim
 const clean = (s, max = 60) => String(s || '').replace(/[^A-Za-z0-9_.~-]/g, '_').slice(0, max) || 'unknown';
 const field = (map, key) => `${map}.\`${clean(key)}\``;
 const inc = path => ({ fieldPath: path, increment: { integerValue: '1' } });
-const commit = writes => fetch(API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes }) });
+const commit = writes => fetch(API, { method: 'POST', keepalive: true, signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes }) });
 
 function device() {
   const ua = navigator.userAgent;
