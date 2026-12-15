@@ -88,8 +88,8 @@ function render() {
   trend(cur);
 
   const countries = toCountries(a.zones);
-  bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors');
-  bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views');
+  bars('countries', countries, cc => cc === '??' ? '🌐 Unknown' : `${flag(cc)} ${regionName(cc)}`, 'visitors', Infinity);
+  bars('pages', a.pages, p => p === 'home' ? 'Homepage' : '/' + p.replace(/~/g, '/') + '/', 'views', Infinity);
   bars('sources', a.sources, s => s === 'direct' ? 'Direct / typed in' : s, 'visitors');
   bars('devices', a.devices, d => d[0].toUpperCase() + d.slice(1), 'visitors');
 
@@ -106,17 +106,14 @@ function bars(id, obj, label, unit, limit = 8) {
   const rows = Object.entries(obj).sort((x, y) => y[1] - x[1]);
   const total = rows.reduce((s, r) => s + r[1], 0);
   if (!total) { $(id).innerHTML = empty('No data in this period yet.'); return; }
-  const max = rows[0][1];
-  const row = ([k, n]) => {
-    const name = label(k), pct = Math.round(n / total * 100);
+  const top = rows.slice(0, limit), rest = rows.slice(limit).reduce((s, r) => s + r[1], 0);
+  if (rest) top.push(['__other', rest]);
+  const max = top[0][1];
+  $(id).innerHTML = `<ul class="ad-bars">${top.map(([k, n]) => {
+    const name = k === '__other' ? `Other (${rows.length - limit})` : label(k);
+    const pct = Math.round(n / total * 100);
     return `<li tabindex="0" data-tip="${esc(name)}|${fmt(n)} ${unit} · ${pct}%"><span class="ad-bars__name">${esc(name)}</span><span class="ad-bars__track"><i style="width:${Math.max(2, n / max * 100)}%"></i></span><b>${fmt(n)}</b></li>`;
-  };
-  const top = rows.slice(0, limit), rest = rows.slice(limit);
-  // Everything past the top N sits behind one dropdown row, so the card stays short.
-  const more = rest.length
-    ? `<details class="ad-bars-more"><summary class="ad-bars-more__sum">Show ${rest.length} more · ${fmt(rest.reduce((s, r) => s + r[1], 0))} ${unit}</summary><ul class="ad-bars">${rest.map(row).join('')}</ul></details>`
-    : '';
-  $(id).innerHTML = `<ul class="ad-bars">${top.map(row).join('')}</ul>${more}`;
+  }).join('')}</ul>`;
 }
 
 // Line chart: visitors + page views, one axis, crosshair tooltip.
