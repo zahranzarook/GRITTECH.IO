@@ -1,3 +1,4 @@
+import { UI_ELEMENT_COUNT } from './counts.js';
 // Search and AI-answer copy for each Market product page (/market/<category>/<id>/), from the SEO + AEO plan:
 // - brand (optional) and phrase: the H1 is "brand: phrase" ("Velo Drive: Car Rental Website Template"), or just the phrase.
 // - title: the <title>, 60 characters or fewer, ending "| GRIT".
@@ -136,10 +137,10 @@ export const PRODUCT_SEO = {
   },
   'grit-ui-bundle': {
     brand: 'GRIT UI Bundle',
-    phrase: '36+ Animated and 3D UI Elements',
-    title: '36+ Animated & 3D UI Elements Bundle | GRIT',
-    desc: 'UI bundle of 36+ interactive and 3D elements with GSAP scroll effects, for HTML, React, Vue, WordPress, Webflow and Shopify. {price} per 30 days.',
-    answer: 'The GRIT UI Bundle is 36+ interactive and 3D UI elements, from booking pickers and calculators to 3D cards and GSAP scroll effects. Each one comes for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more, and is Figma-ready (SVG + PNG). {price} unlocks everything for 30 days, including new elements.',
+    phrase: `${UI_ELEMENT_COUNT}+ Animated and 3D UI Elements`,
+    title: `${UI_ELEMENT_COUNT}+ Animated & 3D UI Elements Bundle | GRIT`,
+    desc: `UI bundle of ${UI_ELEMENT_COUNT}+ interactive and 3D elements with GSAP scroll effects, for HTML, React, Vue, WordPress, Webflow and Shopify. {price} per 30 days.`,
+    answer: `The GRIT UI Bundle is ${UI_ELEMENT_COUNT}+ interactive and 3D UI elements, from booking pickers and calculators to 3D cards and GSAP scroll effects. Each one comes for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more, and is Figma-ready (SVG + PNG). {price} unlocks everything for 30 days, including new elements.`,
     faq: [
       ['Which platforms does it work with?', 'HTML, React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress, Webflow, Shopify, Wix, Framer and Squarespace.'],
       ['Do the elements depend on your servers?', 'No. Photos and libraries are included, so the elements work offline and on your own hosting.'],
