@@ -12,6 +12,7 @@ import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
 import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
+import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -171,6 +172,23 @@ for (const s of SERVICES) {
     writeFileSync('services/websites/index.html', page({ title: WEB_TITLE, desc: WEB_DESC, route: 'services', body,
       extra: '  <script type="module" src="/src/websites-service.js"></script>',
       head: `  <link rel="canonical" href="${SITE}/services/websites/" />\n  <meta property="og:image" content="${SITE}${WEB_OG.img}" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="896" />\n  <meta property="og:image:alt" content="${esc(WEB_OG.alt)}" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+    continue;
+  }
+  if (s.slug === 'ads-video') {  // its own page: product shoots, video ads, motion graphics, content engine (scripts/ads-page.mjs)
+    const body = adsBody({ esc, ico, crumb }) + `
+
+    <section class="pt-6">
+      <span class="mt-label block mb-4">Other services</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(SERVICES, '/services', s.slug)}
+      </div>
+    </section>`;
+    const m = adsMediaStatus();
+    if (!m.shoots || !m.videoAds || !m.motion) console.warn(`ads page: real work missing in public/media/services/ads/ (shoots ${m.shoots}, video ads ${m.videoAds}, motion ${m.motion}); empty frames shown.`);
+    mkdirSync('services/ads-video', { recursive: true });
+    const ld = { '@context': 'https://schema.org', '@graph': [...adsLd(SITE), breadcrumbLd([['Services', '/services/'], [s.name, '/services/ads-video/']])] };
+    writeFileSync('services/ads-video/index.html', page({ title: ADS_TITLE, desc: ADS_DESC, route: 'services', body,
+      extra: '  <script type="module" src="/src/ads-service.js"></script>',
+      head: `  <link rel="canonical" href="${SITE}/services/ads-video/" />\n  <meta property="og:image" content="${SITE}/media/work/ad-campaign.webp" />\n  <meta property="og:image:width" content="1376" />\n  <meta property="og:image:height" content="768" />\n  <meta property="og:image:alt" content="A perfume campaign made with AI by GRIT Technologies" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
     continue;
   }
   const body = `${crumb('Services', '/services/', s.name)}

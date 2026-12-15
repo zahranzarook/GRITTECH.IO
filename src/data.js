@@ -83,16 +83,14 @@ export const SERVICES = [
   },
   {
     slug: 'ads-video', key: 'creative', icon: 'i-play', name: 'AI Ads & Content', media: slides('ads-video'),
-    title: 'AI ads and content, made fast.',
-    tagline: 'Product ads, promo videos, presenters and social content, made with AI and art-directed by our team.',
-    card: 'AI product ads, promo videos and content.',
+    title: 'One product photo. A whole campaign.',
+    tagline: 'AI product shoots, video ads and motion graphics from $29, or a monthly content engine for $199. Art-directed by our team.',
+    card: 'AI product shoots, video ads and motion graphics.',
     build: [
-      ['i-play', 'Product ads', 'Scroll-stopping ads for launches and offers.'],
-      ['i-film', 'Promo & explainer videos', 'Show what you do in under a minute.'],
-      ['i-voice', 'Digital presenters', 'A consistent on-screen face for your brand.'],
-      ['i-theme', 'Social video packs', 'A batch of short videos for the month.'],
-      ['i-shape', 'AI product visuals', 'Studio-style product shots without the studio.'],
-      ['i-grid', 'Brand visuals', 'Banners, covers and campaign graphics.'],
+      ['i-shape', 'AI product shoots', 'One product photo turned into 5 luxury images. $29.'],
+      ['i-play', 'AI video ads', '45–60 second ads built around your product. $29.'],
+      ['i-film', 'Motion graphics', '1–2 minute videos for brands, SaaS and launches. $29.'],
+      ['i-auto', 'Monthly content engine', 'Strategy, pillars and content every month. $199.'],
     ],
     steps: [
       ['Brief', 'Your product, audience, message and where the ads will run.'],
