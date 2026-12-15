@@ -683,68 +683,8 @@
 
           <div class="lg:col-span-7">
             <div class="mt-plate p-6 sm:p-10">
-              <div class="mb-7 pb-6 border-b border-softWhite/10">
-                <span class="mt-label block mb-3">I'm getting in touch about</span>
-                <div class="mt-seg" role="tablist">
-                  <button type="button" role="tab" aria-selected="true" onclick="setEnquiryPathway('New project', this)">A New Project</button>
-                  <button type="button" role="tab" aria-selected="false" onclick="setEnquiryPathway('Market support', this)">Market Support</button>
-                  <button type="button" role="tab" aria-selected="false" onclick="setEnquiryPathway('Partnership', this)">Partnership</button>
-                </div>
-              </div>
-
-              <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-5">
-                <input type="hidden" name="pathway" id="enquiry-pathway" value="New project" />
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div><label for="c-name" class="mt-label block mb-2">Name *</label><input id="c-name" name="name" type="text" required autocomplete="name" placeholder="Your name" class="mt-input" /></div>
-                  <div><label for="c-email" class="mt-label block mb-2">Email *</label><input id="c-email" name="email" type="email" required autocomplete="email" placeholder="you@business.com" class="mt-input" /></div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label for="c-need" class="mt-label block mb-2">I need</label>
-                    <select id="c-need" name="need" class="mt-input">
-                      <option>A website</option>
-                      <option>A mobile app</option>
-                      <option>AI or automation</option>
-                      <option>AI ads or content</option>
-                      <option>GRIT AI Office</option>
-                      <option>Help with a Market purchase</option>
-                      <option>Something else</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="c-when" class="mt-label block mb-2">When</label>
-                    <select id="c-when" name="timeline" class="mt-input">
-                      <option>As soon as possible</option>
-                      <option>In 1–2 months</option>
-                      <option>Later this year</option>
-                      <option>Just exploring</option>
-                    </select>
-                  </div>
-                </div>
-                <div><label for="c-msg" class="mt-label block mb-2">Tell us about it *</label><textarea id="c-msg" name="message" rows="4" required placeholder="What are you building? Who is it for?" class="mt-input"></textarea></div>
-
-                <div class="mt-row justify-between">
-                  <div>
-                    <span class="font-display font-bold text-sm text-softWhite block">Need an NDA?</span>
-                    <span class="text-xs text-industrialSage">We'll send one with our reply.</span>
-                  </div>
-                  <label class="mt-hw" aria-label="Request an NDA">
-                    <input type="checkbox" name="nda" role="switch">
-                    <span class="mt-hw__track"></span>
-                    <span class="mt-hw__slider"><span class="mt-hw__led"></span><i></i><i></i><i></i></span>
-                  </label>
-                </div>
-
-                <button type="submit" class="w-full mt-btn mt-btn--primary">Send Message →</button>
-              </form>
-
-              <div id="contact-loader" class="hidden py-14 flex flex-col items-center justify-center space-y-6">
-                <div class="mt-dots" role="status" aria-label="Sending">
-                  <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i>
-                  <i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
-                  <span class="mt-dots__label">Sending</span>
-                </div>
-              </div>
+              <!-- Guided enquiry flow (src/enquiry-flow.js) -->
+              <div data-enquiry-flow data-label="Contact GRIT"></div>
             </div>
           </div>
 
@@ -828,42 +768,6 @@
   <!-- =========================================================
        MODALS, CART, TOAST
   ========================================================== -->
-
-  <!-- Start a Project -->
-  <div id="project-modal" class="mt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="project-title">
-    <div class="mt-plate max-w-xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto" data-lenis-prevent>
-      <div class="flex items-center justify-between pb-4 mb-6 border-b border-softWhite/10">
-        <div>
-          <span class="mt-label text-industrialLime block">Free quote</span>
-          <h3 id="project-title" class="font-display font-bold text-2xl text-softWhite">Start a Project</h3>
-        </div>
-        <button type="button" onclick="closeModal('project-modal')" class="mt-key mt-key--round !w-10" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
-      </div>
-      <form onsubmit="handleModalProjectSubmit(event)" class="space-y-4">
-        <div>
-          <label for="p-type" class="mt-label block mb-1.5">What do you need? *</label>
-          <select id="p-type" name="type" class="mt-input">
-            <option value="web">A website</option>
-            <option value="app">A mobile app</option>
-            <option value="saas">A web platform or client portal</option>
-            <option value="nyra">NYRA AI receptionist</option>
-            <option value="ai">AI agent or automation</option>
-            <option value="creative">AI ads or content</option>
-            <option value="other">Something else</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label for="p-name" class="mt-label block mb-1.5">Name *</label><input id="p-name" name="name" type="text" required autocomplete="name" placeholder="Your name" class="mt-input" /></div>
-          <div><label for="p-email" class="mt-label block mb-1.5">Email *</label><input id="p-email" name="email" type="email" required autocomplete="email" placeholder="you@business.com" class="mt-input" /></div>
-        </div>
-        <div><label for="p-msg" class="mt-label block mb-1.5">Tell us about it *</label><textarea id="p-msg" name="message" rows="3" required placeholder="What's the business, and what should it do?" class="mt-input"></textarea></div>
-        <div class="pt-3 flex justify-end gap-3">
-          <button type="button" onclick="closeModal('project-modal')" class="mt-btn mt-btn--sm">Cancel</button>
-          <button type="submit" class="mt-btn mt-btn--primary mt-btn--sm">Get My Quote →</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Notify / waitlist / free downloads -->
   <div id="notify-modal" class="mt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="notify-title">
@@ -1040,10 +944,10 @@
       document.getElementById(id).classList.add('hidden');
     }
 
+    // Start a Project: the guided enquiry flow in a dialog (src/enquiry-flow.js)
     function openProjectModal(key = '') {
-      const select = document.getElementById('p-type');
-      if (key && [...select.options].some(o => o.value === key)) select.value = key;
-      openModal('project-modal');
+      if (window.gritEnquiry) window.gritEnquiry.open(key ? { start: key } : {});
+      else scrollToSection('contact');
     }
 
     function openNotifyModal(topic, title) {
@@ -1052,25 +956,10 @@
       openModal('notify-modal');
     }
 
-    function setEnquiryPathway(pathway, btn) {
-      document.getElementById('enquiry-pathway').value = pathway;
-      btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
-    }
-
-    // Forms are simulated until the backend is connected.
-    // Forms save to the email list (leads) via src/track.js. Email delivery comes later.
+    // Sign-up forms save to the email list (leads) via src/track.js. Enquiries use the guided flow in src/enquiry-flow.js.
     const formData = form => Object.fromEntries(new FormData(form));
     const save = data => (window.saveLead ? window.saveLead(data) : Promise.reject(new Error('not ready')));
     const failed = () => showToast('Could not send. Please try again, or call +971 54 560 5512.');
-
-    function handleModalProjectSubmit(e) {
-      e.preventDefault();
-      const f = e.target, d = formData(f);
-      const type = f.querySelector('[name=type]');
-      save({ kind: 'enquiry', email: d.email, name: d.name, message: d.message, need: type.options[type.selectedIndex].text, topic: 'Start a project' })
-        .then(() => { closeModal('project-modal'); f.reset(); showToast('Got it! We will reply within 24 hours.'); })
-        .catch(failed);
-    }
 
     function handleNotifySubmit(e) {
       e.preventDefault();
@@ -1078,22 +967,6 @@
       save({ kind: /free/i.test(d.topic) ? 'newsletter' : 'waitlist', email: d.email, topic: d.topic })
         .then(() => { closeModal('notify-modal'); f.reset(); showToast("You're on the list. Check your inbox."); })
         .catch(failed);
-    }
-
-    function handleContactSubmit(e) {
-      e.preventDefault();
-      const form = document.getElementById('contact-form');
-      const loader = document.getElementById('contact-loader');
-      const d = formData(form);
-      form.classList.add('hidden');
-      loader.classList.remove('hidden');
-      const done = ok => {
-        loader.classList.add('hidden');
-        form.classList.remove('hidden');
-        if (ok) { form.reset(); showToast('Message sent. We will reply within 24 hours.'); } else failed();
-      };
-      save({ kind: 'contact', email: d.email, name: d.name, message: d.message, need: d.need, timeline: d.timeline, topic: d.pathway + (d.nda ? ' · NDA requested' : '') })
-        .then(() => done(true)).catch(() => done(false));
     }
 
     let toastTimeout;
@@ -1113,20 +986,6 @@
       updateCartUI();
       window.addEventListener('storage', updateCartUI);
 
-      // Links from other pages: /?start=web opens the project form with that service chosen
-      const start = new URLSearchParams(location.search).get('start');
-      if (start !== null) {
-        openProjectModal(start);
-        // "Build it for me" from a theme/app: pre-write the message with its name and link
-        const q = new URLSearchParams(location.search), name = q.get('name'), ref = q.get('ref');
-        const msg = document.getElementById('p-msg');
-        if (name && msg && !msg.value) {
-          const link = ref && ref.startsWith('/') ? location.origin + ref.replace(/^\/store\//, '/market/') : '';
-          const isApp = start === 'app';
-          msg.value = `Hi GRIT team, I came across your ${name}${link ? ' (' + link + ')' : ''} and I'd like ${isApp ? 'an app' : 'a website'} built in a similar style for my business.\n\nAbout my business: \nWhat I'd like it to do: \nTimeline / budget: `;
-        }
-        history.replaceState(null, '', location.pathname);
-      }
       selectAreaDial('all');
 
       // Expanding cards (.mt-xcard)
@@ -1182,5 +1041,6 @@
   </script>
   <script type="module" src="/src/slides.js"></script>
   <script type="module" src="/src/pay.js"></script>
+  <script type="module" src="/src/enquiry-flow.js"></script>
 </body>
 </html>

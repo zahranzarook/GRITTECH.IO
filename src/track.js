@@ -63,17 +63,25 @@ export function trackView() {
 
 // Email list: saves a sign-up / enquiry to leads/{id} and emails the owner. kind: newsletter | waitlist | enquiry | contact
 // Resolves when at least one of the two (saved to the dashboard, emailed to you) worked.
+// The guided enquiry flow (src/enquiry-flow.js) adds structured fields: path, details, budget, reply_via, reply_time,
+// phone, source, enquiry_id. If the live firestore.rules don't allow them yet, the lead is saved with the core fields
+// only (its `message` still holds every answer).
+const CORE_LEAD = ['email', 'name', 'kind', 'topic', 'message', 'need', 'timeline', 'page'];
 async function storeLead(data) {
   const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '');
   const fields = {};
   for (const [k, v] of Object.entries({ ...data, page: location.pathname })) {
-    if (v != null && String(v).trim() !== '') fields[k] = { stringValue: String(v).trim().slice(0, k === 'message' ? 4000 : 200) };
+    if (v != null && String(v).trim() !== '') fields[k] = { stringValue: String(v).trim().slice(0, k === 'message' ? 4000 : k === 'details' ? 1000 : 200) };
   }
-  const res = await commit([{
-    update: { name: `${DOCS}/leads/${id}`, fields },
+  const write = f => commit([{
+    update: { name: `${DOCS}/leads/${id}`, fields: f },
     updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
     currentDocument: { exists: false },
   }]);
+  let res = await write(fields);
+  if (!res.ok && Object.keys(fields).some(k => !CORE_LEAD.includes(k))) {
+    res = await write(Object.fromEntries(Object.entries(fields).filter(([k]) => CORE_LEAD.includes(k))));
+  }
   return res.ok;
 }
 export async function saveLead(data) {

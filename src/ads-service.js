@@ -1,6 +1,8 @@
 // AI Ads & Content page (/services/ads-video/).
 // Hero before/after, the switchable feed, the "old way" list crossed out on scroll, the pinned transformation story,
-// the order builder (with a floating total) and the request form (saved through window.saveLead, like the other forms).
+// the order builder (with a floating total), which pre-fills the guided enquiry flow (src/enquiry-flow.js).
+import './enquiry-flow.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,27 +201,26 @@ $$('[data-use]').forEach(b => b.addEventListener('click', () => {
   motionUse = $('b', b).textContent;
 }));
 
-// ---- Send the order into the form ------------------------------------------------------
-const form = $('#ad-form');
+// ---- Send the order into the guided enquiry flow (src/enquiry-flow.js, mounted on #ad-flow) -------------
+const flow = () => $('#ad-flow')?.enquiry;
 const fillForm = () => {
   const L = lines();
-  if (!L.length || !form) return false;
+  if (!L.length || !flow()) return false;
   const text = L.map(([t, v, per = '']) => `${t}: ${usd(v)}${per}`).join(' · ') + (state.motion && motionUse ? ` · Motion graphics for: ${motionUse}` : '');
-  $('[data-order-text]', form).textContent = text;
-  $('[data-order-input]', form).value = text;
-  $('[data-order-box]', form).hidden = false;
-  $('[data-offer-field]', form).hidden = true;
+  const picked = ['shoot', 'video', 'motion'].filter(k => state[k]).concat(state.engine ? ['engine'] : []);
+  flow().set({ need: 'creative', order: text, creative: picked }, { focus: false });
   return true;
 };
 $('[data-send-order]')?.addEventListener('click', e => {
   if (!fillForm()) { e.preventDefault(); $('[data-row="shoot"] [data-inc]')?.focus(); return; }
-  setTimeout(() => $('#a-name')?.focus({ preventScroll: true }), calm ? 0 : 900);
+  setTimeout(() => flow()?.focus(), calm ? 0 : 900);
 });
 // Links in from elsewhere: /services/ads-video/?offer=shoot
 const offerParam = new URLSearchParams(location.search).get('offer');
-if (form && offerParam && offerParam in PRICE) {
+if (order && offerParam && offerParam in PRICE) {
   if (offerParam === 'engine') state.engine = true; else state[offerParam] = 1;
   render();
+  flow()?.set({ need: 'creative', creative: [offerParam] }, { focus: false });
 }
 
 // ---- Floating pill: after the hero, hidden while the builder or the form is on screen ------
@@ -266,51 +267,4 @@ if (guide) {
     });
     none.hidden = shown > 0;
   });
-}
-
-// ---- Request form ---------------------------------------------------------------------
-if (form) {
-  const err = $('[data-form-err]', form);
-  const done = $('[data-form-done]');
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    err.hidden = true;
-    const d = Object.fromEntries(new FormData(form));
-    const bad = !d.name.trim() ? 'a-name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'a-email' : '';
-    if (bad) {
-      err.textContent = bad === 'a-name' ? 'Please add your name.' : 'Please add a valid email address so we can reply.';
-      err.hidden = false; $('#' + bad).focus(); return;
-    }
-    const sel = form.elements.offer;
-    const need = d.order || (d.offer ? sel.options[sel.selectedIndex].text.split(' · ')[0] : 'Not sure yet');
-    const meet = { email: 'Email reply', whatsapp: 'WhatsApp', meeting: 'Zoom or online meeting' }[d.meet] || 'Email reply';
-    const message = [
-      d.business && `Brand: ${d.business}`,
-      d.phone && `Phone / WhatsApp: ${d.phone}`,
-      d.type && `Sells: ${d.type}`,
-      `Order: ${need}`,
-      d.link && `Product photos: ${d.link}`,
-      `Reply by: ${meet}`,
-      d.message && `\n${d.message}`,
-    ].filter(Boolean).join('\n');
-    const btn = form.querySelector('[type=submit]');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    try {
-      if (!window.saveLead) throw new Error('not ready');
-      await window.saveLead({
-        kind: 'enquiry', name: d.name.trim(), email: d.email.trim(), message,
-        need: need.slice(0, 200),
-        timeline: meet.slice(0, 200),
-        topic: `AI ads & content · ${d.order ? 'Order builder' : need}`.slice(0, 200),
-      });
-      form.hidden = true;
-      $('[data-done-name]', done).textContent = ', ' + d.name.trim().split(' ')[0];
-      done.hidden = false; done.focus();
-      form.reset();
-    } catch {
-      err.textContent = 'Could not send. Please try again, or message us on WhatsApp at +971 54 560 5512.';
-      err.hidden = false;
-    } finally { btn.disabled = false; btn.textContent = 'Send Request →'; }
-  });
-  $('[data-form-again]')?.addEventListener('click', () => { done.hidden = true; form.hidden = false; $('#a-name').focus(); });
 }

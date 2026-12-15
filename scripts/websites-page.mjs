@@ -355,8 +355,8 @@ export function websitesBody({ esc, ico, crumb }) {
         <h2 id="ws-enq-h" class="ws-display ws-display--md">Have something in mind? <span>Let's build it.</span></h2>
         <p class="ws-sec__sub">Tell us a little about your business and what you're looking to create. We'll help you figure out the right approach.</p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <a href="#ws-form" class="mt-btn mt-btn--primary" data-focus-form>Start a Project →</a>
-          <a href="#ws-form" class="mt-btn" data-pick-meet="call">Schedule a Call</a>
+          <a href="#ws-flow" class="mt-btn mt-btn--primary" data-focus-form>Start a Project →</a>
+          <a href="#ws-flow" class="mt-btn" data-pick-meet="call">Schedule a Call</a>
         </div>
         <figure class="ws-shot">${pic('cta-studio', 'A website taking shape, from wireframe to finished design', '(min-width: 1024px) 40vw, 100vw')}</figure>
         <div class="ws-enq__hint">${ico('i-voice', 'ico')}<p>Not sure which package is right for you? Tell us what you're planning, and we'll help you figure it out.</p></div>
@@ -366,49 +366,8 @@ export function websitesBody({ esc, ico, crumb }) {
         </ul>
       </div>
       <div class="mt-plate ws-form-wrap" data-rv>
-        <form id="ws-form" class="ws-form" novalidate>
-          <div class="ws-form__grid">
-            <div><label for="w-name" class="mt-label block mb-2">Name *</label><input id="w-name" name="name" required autocomplete="name" maxlength="120" class="mt-input" placeholder="Your name" /></div>
-            <div><label for="w-biz" class="mt-label block mb-2">Business name</label><input id="w-biz" name="business" autocomplete="organization" maxlength="120" class="mt-input" placeholder="Your business" /></div>
-            <div><label for="w-email" class="mt-label block mb-2">Email *</label><input id="w-email" name="email" type="email" required autocomplete="email" maxlength="200" class="mt-input" placeholder="you@business.com" /></div>
-            <div><label for="w-phone" class="mt-label block mb-2">Phone / WhatsApp</label><input id="w-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" class="mt-input" placeholder="+971 …" /></div>
-            <div><label for="w-pkg" class="mt-label block mb-2">Package</label>
-              <select id="w-pkg" name="package" class="mt-input">
-                <option value="">Not sure yet</option>
-                ${PACKAGES.map(p => `<option value="${p.key}">${p.name} · ${p.from ? 'from ' : ''}${usd(p.price)}</option>`).join('')}
-              </select></div>
-            <div><label for="w-care" class="mt-label block mb-2">Monthly care plan</label>
-              <select id="w-care" name="care" class="mt-input">
-                <option value="">No care plan / decide later</option>
-                ${CARE.map(c => `<option value="${c.key}">${c.name} · ${usd(c.price)}/month</option>`).join('')}
-              </select></div>
-            <div><label for="w-type" class="mt-label block mb-2">Business type</label>
-              <select id="w-type" name="type" class="mt-input">
-                ${['Choose one', 'Restaurant or café', 'Retail or online shop', 'Clinic or healthcare', 'Beauty or wellness', 'Real estate', 'Professional services', 'Education or training', 'Hospitality or travel', 'Creative or portfolio', 'Startup or tech', 'Other'].map((t, i) => `<option${i ? '' : ' value=""'}>${t}</option>`).join('')}
-              </select></div>
-            <div><label for="w-need" class="mt-label block mb-2">What do you need?</label>
-              <select id="w-need" name="need" class="mt-input">
-                ${['A new website', 'A redesign of my current website', 'An online store', 'A booking or reservation system', 'A business management platform', 'A custom web application', 'Not sure yet'].map(t => `<option>${t}</option>`).join('')}
-              </select></div>
-          </div>
-          <div><label for="w-msg" class="mt-label block mb-2">Additional requirements</label><textarea id="w-msg" name="message" rows="4" maxlength="3000" class="mt-input" placeholder="Pages, features, examples you like, timeline, anything that helps."></textarea></div>
-          <fieldset class="ws-meet">
-            <legend class="mt-label mb-2">How should we get back to you?</legend>
-            <div class="ws-meet__opts">
-              ${[['email', 'i-mail', 'Email reply'], ['call', 'i-phone', 'Phone / WhatsApp call'], ['meeting', 'i-globe', 'Zoom or online meeting']].map(([v, ic, t], i) => `<label class="ws-meet__opt"><input type="radio" name="meet" value="${v}"${i ? '' : ' checked'} />${ico(ic, 'ico')}<span>${t}</span></label>`).join('')}
-            </div>
-            <div class="ws-meet__when" data-meet-when hidden><label for="w-when" class="mt-label block mb-2">Preferred day and time (with time zone)</label><input id="w-when" name="when" maxlength="120" class="mt-input" placeholder="e.g. Tuesday afternoon, Dubai time" /></div>
-          </fieldset>
-          <p class="ws-form__err" data-form-err role="alert" hidden></p>
-          <button type="submit" class="w-full mt-btn mt-btn--primary">Send Enquiry →</button>
-          <p class="ws-note text-center">We reply within 24 hours. No spam, no obligation.</p>
-        </form>
-        <div class="ws-done" data-form-done hidden tabindex="-1">
-          <span class="mt-key !w-14 text-industrialLime">${tick}</span>
-          <h3 class="ws-h2 !text-2xl">Thank you<span data-done-name></span>.</h3>
-          <p class="text-softWhite/75" data-done-line>We have your enquiry and will reply within 24 hours.</p>
-          <button type="button" class="mt-btn mt-btn--sm" data-form-again>Send another enquiry</button>
-        </div>
+        <!-- Guided enquiry flow (src/enquiry-flow.js); package and care-plan buttons above pre-fill it -->
+        <div id="ws-flow" data-enquiry-flow data-need="website" data-label="Website enquiry"></div>
       </div>
     </section>`;
 }
