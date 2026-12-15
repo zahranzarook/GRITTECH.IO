@@ -63,7 +63,7 @@ function infer(v) {
 }
 
 function csvToJson(text, o) {
-  text = text.replace(/^﻿/, '');
+  text = text.replace(/^\uFEFF/, '');
   const d = o.delim === 'auto' ? detect(text) : o.delim;
   const rows = parseCsv(text, d);
   if (!rows.length) return { json: '', rows: 0, cols: 0, d };
@@ -129,6 +129,7 @@ function jsonToCsv(text, o) {
 // ---- UI -------------------------------------------------------------------------------------------------
 let opt = { mode: 'csv2json', delim: 'auto', header: true, types: true, indent: '2', ...store.get('csv-json', {}) };
 let fileName = 'data';
+let result = ''; // kept separately: a textarea turns CRLF line ends into LF
 
 const root = mount(`
   <div class="space-y-4">
@@ -183,16 +184,19 @@ function run() {
   status.textContent = '';
   status.className = 'text-sm';
   const text = inp.value;
+  result = '';
   if (!text.trim()) { out.value = ''; return; }
   try {
     if (toJson()) {
       const r = csvToJson(text, { ...opt, delim: opt.delim === 'auto' ? 'auto' : delimVal() });
-      out.value = r.json;
+      result = r.json;
+      out.value = result;
       status.className = 'text-sm text-industrialLime';
       status.textContent = `${r.rows.toLocaleString()} ${r.rows === 1 ? 'row' : 'rows'} · ${r.cols} ${r.cols === 1 ? 'column' : 'columns'} · ${NAMES[r.d]}-separated${opt.delim === 'auto' ? ' (detected)' : ''}${r.ragged ? ' · some rows have a different number of columns' : ''}`;
     } else {
       const r = jsonToCsv(text, { ...opt, delim: delimVal() });
-      out.value = r.csv;
+      result = r.csv;
+      out.value = result;
       status.className = 'text-sm text-industrialLime';
       status.textContent = `${r.rows.toLocaleString()} ${r.rows === 1 ? 'row' : 'rows'} · ${r.cols} ${r.cols === 1 ? 'column' : 'columns'} · ${NAMES[r.d]}-separated`;
     }
@@ -216,24 +220,24 @@ let timer;
 inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, inp.value.length > 200_000 ? 400 : 120); });
 
 $('[data-swap]', root).addEventListener('click', () => {
-  if (!out.value) { flash(status, 'There is no result to use yet.'); return; }
-  inp.value = out.value;
+  if (!result) { flash(status, 'There is no result to use yet.'); return; }
+  inp.value = result;
   opt.mode = toJson() ? 'json2csv' : 'csv2json';
   save(); syncForm(); run();
 });
 $('[data-clear]', root).addEventListener('click', () => { inp.value = ''; fileName = 'data'; run(); inp.focus(); });
-$('[data-copy]', root).addEventListener('click', e => { if (out.value) copyText(out.value, e.currentTarget); });
+$('[data-copy]', root).addEventListener('click', e => { if (result) copyText(result, e.currentTarget); });
 $('[data-download]', root).addEventListener('click', () => {
-  if (!out.value) { flash(status, 'There is nothing to download yet.'); return; }
-  if (toJson()) download(new Blob([out.value], { type: 'application/json' }), `${fileName}.json`);
+  if (!result) { flash(status, 'There is nothing to download yet.'); return; }
+  if (toJson()) download(new Blob([result], { type: 'application/json' }), `${fileName}.json`);
   // A BOM helps Excel open UTF-8 CSV files with accents and other scripts correctly.
-  else download(new Blob(['﻿', out.value, '\r\n'], { type: 'text/csv' }), `${fileName}.csv`);
+  else download(new Blob(['\uFEFF', result, '\r\n'], { type: 'text/csv' }), `${fileName}.csv`);
 });
 
 async function openFile(f) {
   if (!f) return;
   try {
-    const text = (await f.text()).replace(/^﻿/, '');
+    const text = (await f.text()).replace(/^\uFEFF/, '');
     fileName = baseName(f.name) || 'data';
     const isJson = /\.json$/i.test(f.name) || /^\s*[[{]/.test(text);
     if (isJson !== !toJson()) { opt.mode = isJson ? 'json2csv' : 'csv2json'; save(); syncForm(); }
