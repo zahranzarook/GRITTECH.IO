@@ -44,7 +44,7 @@ export const SERVICE_FAQS = {
   ],
   'ads-video': [
     ['What kind of ads and content does GRIT make?',
-      'Four things: AI product shoots that turn one product photo into 5 photorealistic campaign images, AI video ads of 45 to 60 seconds, motion graphics videos of 1 to 2 minutes for brands, software and launches, and a monthly content engine that plans and makes a mix of all three.'],
+      'Four things: AI product shoots that turn one product photo into 5 photorealistic campaign images, AI video ads of 15 to 60 seconds, motion graphics videos of 1 to 2 minutes for brands, software and launches, and a monthly content engine that plans and makes a mix of all three.'],
     ['Are the ads made with AI?',
       'Yes. We produce scenes, visuals and presenters with AI, and our team writes the script, art-directs every scene and edits the result, so it stays on-brand and accurate.'],
     ['Do I approve the idea before production?',
@@ -54,6 +54,6 @@ export const SERVICE_FAQS = {
     ['Who are AI ads and content for?',
       'Product brands, startups, e-commerce stores and marketing teams that need a steady flow of ads and social content without the cost and time of a studio shoot.'],
     ['How much do AI ads and videos cost?',
-      'An AI product shoot is $29 for 5 images, an AI video ad is $29 per video (45 to 60 seconds), and a motion graphics video is $29 (1 to 2 minutes). The Monthly Content Engine is $199 per month. The price is confirmed in writing before we start.'],
+      'An AI product shoot is $29 for 5 images, an AI video ad is $29 per video (15 to 60 seconds), and a motion graphics video is $29 (1 to 2 minutes). The Monthly Content Engine is $199 per month. The price is confirmed in writing before we start.'],
   ],
 };
