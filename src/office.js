@@ -94,9 +94,14 @@ form?.addEventListener('submit', async e => {
 // and the buy section shows when at least one is.
 const buy = document.querySelector('[data-office-buy]');
 if (buy) {
+  // The price set in Admin replaces the built-in one, so the number stays hidden until it arrives (no flash of the old
+  // price). If the payments server doesn't answer within 3 seconds, the built-in price shows instead.
+  const showPrices = () => buy.querySelectorAll('[data-buy-price]').forEach(e => { e.style.visibility = ''; });
+  setTimeout(showPrices, 3000);
   fetch(`${PAY_API}/licence/offer`).then(r => r.json()).then(o => {
     const all = o?.options || [{ ...o, id: 'grit-ai-office', edition: 'Standard' }];
     for (const x of all) if (x.price > 0) buy.querySelectorAll(`[data-office-opt="${x.id}"] [data-buy-price]`).forEach(e => { e.textContent = '$' + (Math.round(x.price * 100) / 100); });
+    showPrices();
     const opts = all.filter(x => x.selling && x.price > 0);
     if (!opts.length) return;
     const toast = msg => { const box = document.getElementById('toast-box'); const t = document.getElementById('toast-message'); if (box && t) { t.textContent = msg; box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 3800); } else alert(msg); };
@@ -114,7 +119,7 @@ if (buy) {
     }
     const to = { '#buy': buy, '#office': buy, '#office-standard': null, '#office-developer': null }[location.hash];
     if (to !== undefined) (to || document.querySelector(location.hash) || buy).closest('[id]')?.scrollIntoView();
-  }).catch(() => {});
+  }).catch(() => {}).finally(showPrices);
 }
 
 // Free trial: sign in, then the account's trial key shows here (made and emailed the first time) and the downloads open.
