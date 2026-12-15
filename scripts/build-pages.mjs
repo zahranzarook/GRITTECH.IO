@@ -747,45 +747,68 @@ const legalPage = ({ slug, title, intro, sections, updated }) => {
       ${sections.map(([h, paras]) => legalSection(h, paras)).join('')}
     </article>` }));
 };
-const LEGAL_UPDATED = '5 December 2026';
+const LEGAL_UPDATED = '15 December 2026';
 
 legalPage({
   slug: 'privacy',
   title: 'Privacy Policy',
   updated: LEGAL_UPDATED,
-  intro: 'This explains what GRIT Technologies FZE LLC collects when you use grittech.io, what we do with it, and how to ask us about it.',
+  intro: 'This Privacy Policy explains what GRIT Technologies FZE LLC collects when you visit grittech.io, create an account, buy a product or contact us, how we use it, who we share it with, and the choices and rights you have over it.',
   sections: [
-    ['Who we are', [
-      'grittech.io is operated by GRIT Technologies FZE LLC, United Arab Emirates. For any privacy question or request, write to ' + LEGAL_CONTACT + '.',
+    ['1. Who we are', [
+      'grittech.io and the GRIT products sold on it are operated by GRIT Technologies FZE LLC, a company registered in the United Arab Emirates. In this policy, "GRIT", "we", "us" and "our" mean GRIT Technologies FZE LLC.',
+      'For any question about this policy or your personal data, write to ' + LEGAL_CONTACT + '. We answer every privacy request, wherever you live.',
     ]],
-    ['What we collect', [
-      'Account details you give us: name, email address, and the sign-in method you choose (email and password, or Google).',
-      'Order details: the products you buy or download, order numbers, amounts and dates. Card details are never sent to us; payment is taken by Ziina.',
-      'Messages you send us: support requests, project enquiries, and contact form messages.',
-      'Usage information: pages viewed, products viewed, cart activity, searches and errors. This is used in aggregate to run the store and fix problems.',
-      'Device data we need to work: a session identifier, and the cart and preferences you save in your browser.',
+    ['2. Information you give us', [
+      'Account details: when you create an account, we collect your name, email address and how you sign in (email and password, or Google). If you verify your email address, we record that the address was confirmed.',
+      'Purchase details: when you buy a product, we record what you bought, the order number, the amount, the currency, the date and the status of the payment, plus your name and email address so we can send your receipt and your download access.',
+      'Messages and enquiries: when you send a support request, a project enquiry, a contact form message or an application, we keep what you wrote, your name, your email address and any other details you choose to share, such as a phone or WhatsApp number, a preferred meeting time or a business name.',
+      'Preferences: whether you want marketing emails, and any products you save to your account.',
     ]],
-    ['How we use it', [
-      'To create and run your account, deliver your downloads, send order and support emails, answer your messages, prevent fraud and misuse, and improve the site and products.',
+    ['3. Information collected automatically', [
+      'Visit counts: the site counts page views, visitors, the pages and products viewed, the country based on your browser time zone, the device type and the referring site or campaign. These counts are added up for each day. They are not linked to your name, email address or account.',
+      'Browser storage: the site keeps a few items in your browser, such as your cart, your saved preferences, and a short-lived record that lets a visit count only once a day. You can clear these at any time through your browser settings.',
+      'Error and performance records: if a page fails to load or a form does not send, we record which page it happened on, so we can fix it. These records do not include the content you typed into a form.',
+      'Technical records: our servers keep standard technical information, such as the time of a request and the type of request, for security and to diagnose faults.',
     ]],
-    ['Who we share it with', [
-      'We use service providers to run the site: Google Firebase (accounts and data), Cloudflare (hosting, storage and downloads), Ziina (payments), and FormSubmit (email delivery). They process data only to provide their service to us.',
-      'We do not sell your personal data. We may disclose data if the law requires it.',
+    ['4. Payments', [
+      'We do not receive or store your full card number, expiry date or security code. Card payments are taken by Ziina, which processes the card details under its own privacy policy. We receive confirmation of the payment, the amount and the order status from Ziina.',
     ]],
-    ['How long we keep it', [
-      'We keep account and order records for as long as your account exists and for the period needed for accounting and legal obligations. Usage data is kept in aggregate.',
+    ['5. How we use your information', [
+      'We use your information to create and run your account; to take payment, issue receipts and give you access to the products you buy; to send order, licence and account emails; to answer your messages and enquiries; to provide support; to prevent fraud, abuse and unauthorised downloads; to keep the site working and fix problems; to understand which products and pages are useful; and to meet our legal and accounting duties.',
+      'We send marketing emails only to people who have chosen to receive them, and you can unsubscribe at any time from the link in any marketing email.',
+      'Where the law requires a legal basis for this processing, our basis is the contract between you and us (for purchases, accounts and support), our legitimate interest in running and protecting a business (for security, fraud prevention and improving the site), and your consent (for marketing emails).',
     ]],
-    ['Your choices and rights', [
-      'You can view and update your account details, and you can ask us to access, correct or delete your personal data by writing to ' + LEGAL_CONTACT + '. Some records must be kept for legal reasons and cannot be deleted.',
+    ['6. Who we share it with', [
+      'We share information only with the service providers that run our business, and only to the extent they need it to do their job for us. These are: Google Firebase, which hosts accounts, orders and site data and handles sign-in; Cloudflare, which runs our payments server and secure downloads; Ziina, which processes card payments; Brevo, which sends our account and order emails and manages our mailing lists; Zoho Mail, which hosts our hello@grittech.io mailbox; and FormSubmit, which delivers the owner alert emails for new enquiries and accounts. Each provider processes data under its own terms and security measures.',
+      'We may also share information when the law requires it, to respond to a valid legal request, or to protect our rights, customers or the public.',
+      'We do not sell your personal information.',
     ]],
-    ['Security', [
-      'We protect data with access controls and encryption in transit. No online service is perfectly secure, so please use a strong password and keep your sign-in details private.',
+    ['7. International transfers', [
+      'Our service providers operate servers in several countries, including countries outside the UAE and outside your own country. Where your information is transferred, we rely on those providers\' safeguards and contracts to protect it to a standard consistent with this policy.',
     ]],
-    ['Children', [
-      'grittech.io is not directed at children under 18, and we do not knowingly collect their data.',
+    ['8. How long we keep it', [
+      'Account details are kept while your account is active. When you delete your account, we remove your personal details, except where we must keep them for accounting, tax or legal reasons.',
+      'Order and payment records are kept for the period required by UAE accounting and tax law, and then deleted or anonymised.',
+      'Enquiries and messages are kept while they are being handled and for a reasonable period after, so we can refer back to earlier conversations.',
+      'Visit counts are kept only as daily totals, without personal identifiers.',
     ]],
-    ['Changes', [
-      'We may update this policy. The date at the top shows the latest version.',
+    ['9. Your rights and choices', [
+      'You can view and update your name in your account at any time. You can ask us for a copy of the personal information we hold about you, ask us to correct it, ask us to delete it, object to or restrict some uses, and withdraw consent for marketing emails. To make a request, write to ' + LEGAL_CONTACT + ' from the email address linked to your account. We may ask you to confirm your identity first.',
+      'Some information must be kept for legal and accounting reasons, and we will tell you if that applies to your request. You also have the right to complain to the data protection authority in your country.',
+    ]],
+    ['10. Security', [
+      'We protect your information with access controls that limit staff to the information they need, encrypted connections (HTTPS) and secure storage with our providers. Download links expire.',
+      'No online service can be guaranteed completely secure. Keep your password private, use a unique password for your GRIT account, and tell us straight away if you think someone else has access to it.',
+    ]],
+    ['11. Children', [
+      'The site and our products are not aimed at children under 18. We do not knowingly collect personal information from anyone under 18. If you believe a child has given us information, write to ' + LEGAL_CONTACT + ' and we will delete it.',
+    ]],
+    ['12. Links and third-party sites', [
+      'Our site may link to other websites, including demos and sites built with our products. This policy does not cover those sites, so please read their privacy policies before giving them information.',
+    ]],
+    ['13. Changes to this policy', [
+      'We may update this policy as our services change. The date at the top shows when it was last revised. The date at the top shows when it was last revised.',
     ]],
   ],
 });
@@ -793,56 +816,88 @@ legalPage({
 legalPage({
   slug: 'terms',
   title: 'Terms & Conditions',
-  updated: '12 December 2026',
-  intro: 'These terms govern your use of grittech.io and the products, licences and services sold by GRIT Technologies FZE LLC.',
+  updated: LEGAL_UPDATED,
+  intro: 'These Terms & Conditions govern your use of grittech.io and the products, licences, courses and services sold by GRIT Technologies FZE LLC. Please read them before you buy, download or use anything from GRIT.',
   sections: [
-    ['Who we are', [
-      'grittech.io is operated by GRIT Technologies FZE LLC, United Arab Emirates. GRIT Technologies FZE LLC is legally permitted to create software, AI developments, websites, apps and related digital products and services.',
-      'All communication, including disputes, goes to one address for everyone worldwide: ' + LEGAL_CONTACT + '.',
+    ['1. About these terms', [
+      'grittech.io is operated by GRIT Technologies FZE LLC, a company registered in the United Arab Emirates. GRIT Technologies FZE LLC creates software, AI systems, websites, apps and related digital products and services. In these terms, "GRIT", "we", "us" and "our" mean GRIT Technologies FZE LLC, and "you" means the person or business using the site or buying from us.',
+      'By creating an account, buying a product, downloading a file or using the site, you agree to these terms. If you do not agree, please do not use the site.',
+      'All communication about these terms, including disputes, goes to ' + LEGAL_CONTACT + '.',
     ]],
-    ['Who can buy', [
-      'Anyone, anywhere in the world, can create an account and buy from grittech.io. You must be able to form a binding contract under the law where you live.',
+    ['2. Who can buy', [
+      'Anyone can create an account and buy from grittech.io, wherever they live, provided they can enter a binding contract under the law that applies to them. If you buy on behalf of a business, you confirm that you are authorised to accept these terms for it.',
     ]],
-    ['Licence to use products', [
-      'This section covers Market products such as themes, templates, UI elements and assets. GRIT AI Office has its own licence terms below.',
-      'When you buy a product, you receive a licence for personal and commercial use. You may use the product in your own projects and for your clients.',
-      'You may not resell, redistribute, or list the product, its files or any copy of it on another marketplace or platform, whether modified or not.',
+    ['3. Accounts', [
+      'You must give accurate information when you create an account and keep your sign-in details private. You are responsible for activity under your account. Tell us straight away if you think your account has been accessed without permission.',
+      'We may suspend or close an account that breaks these terms, is used to commit fraud, or is used to share or resell products.',
     ]],
-    ['GRIT AI Office software licences', [
-      'GRIT AI Office is designed, developed and owned by GRIT Technologies FZE LLC, United Arab Emirates. It is licensed to you, not sold. Each licence comes with one product key that works on one computer at a time. You can move it to another computer by releasing it first. The free trial lasts 7 days, with one trial per account and one per computer.',
-      'Standard licence: you may install and use the official GRIT AI Office app for your personal work and for your own business, including commercial work and videos you make with it. You may not change, decompile or reverse-engineer the app or its code; remove, hide or replace the GRIT AI Office name, logo or GRIT Technologies credits; or present the app as your own product.',
-      'Developer licence: everything in the Standard licence, plus developer mode. You may change the app\'s code, features and look, including putting your own name and branding on your copy, for use by you and your own business on the computer the key is active on. Changed copies don\'t receive official updates, and we can\'t support problems caused by your changes.',
-      'With either licence, you may not sell, resell, sublicense, rent, share, give away or distribute the app, its installers, its code or any copy of it, changed or not, or offer it to others as your own product or service under any name. You may not get around the trial, product key or licence checks, or share your product key.',
-      'The work you create with GRIT AI Office, such as documents, scripts and videos, belongs to you.',
-      'If these licence terms are broken, we may switch off the product key without a refund.',
+    ['4. Products and licences', [
+      'Market products are digital products such as website themes, templates, UI elements, design systems, icons, starter kits, prompt packs and workflow resources. When you buy a Market product, we give you a non-exclusive licence to use it for your own personal and commercial projects, including projects for your clients, for as long as you keep the product.',
+      'You may customise a product for your own projects and combine it with your own work. The final websites, apps and designs you build with a product belong to you, but the product itself, in its original or modified form, remains GRIT\'s property.',
+      'You may not resell, redistribute, sublicense or share a product or its files; upload it to another marketplace, template library, file-sharing site or AI training dataset; or offer it as a competing product, whether modified or not.',
+      'Each product page states what is included, the formats and the compatibility. Where a product has a specific licence or extra terms, those apply in addition to this section.',
     ]],
-    ['Courses and learning materials', [
-      'Courses, lesson plans and learning materials are for self-study to build practical knowledge. We do not issue certificates for them.',
+    ['5. GRIT AI Office licence', [
+      'GRIT AI Office is designed, developed and owned by GRIT Technologies FZE LLC. It is licensed to you, not sold. Your licence comes with a product key that works on one computer at a time. You can move the key to another computer by releasing it on the first one.',
+      'The free trial lasts 7 days. Each account gets one trial, and each computer can run one trial.',
+      'Standard licence: you may install and use the official GRIT AI Office app for your personal work and your own business, including commercial work and any videos or documents you create with it. You may not change, decompile, reverse-engineer or extract the app or its code; remove, hide or replace the GRIT AI Office name, logo or GRIT Technologies credits; or present the app as your own product.',
+      'Developer licence: everything in the Standard licence, plus developer mode. You may change the app\'s code, features and appearance, including adding your own name and branding to your copy, for use by you and your own business on the computer the key is active on. Changed copies do not receive official updates, and we cannot support problems caused by your changes.',
+      'Under either licence, you may not sell, resell, sublicense, rent, lease, share, give away or distribute the app, its installers, its code or any copy of it, changed or not; offer it to others as your own product or service under any name; or get around the trial, product key or licence checks, or share your product key.',
+      'The work you create with GRIT AI Office, such as documents, scripts and videos, belongs to you. Some tools inside the app use third-party components and models, each of which has its own licence. Those licences are shown in the app and apply to those components.',
+      'If you break these licence terms, we may switch off your product key. In that case no refund is due, because the breach is yours.',
     ]],
-    ['Payments', [
-      'Prices are shown at checkout. Payment is taken securely by Ziina. An order is complete when payment is confirmed and the product becomes available in your account.',
+    ['6. Courses and learning materials', [
+      'Courses, lessons and learning materials on GRIT Academy are for your own learning and practice. Free lessons and downloads are provided as they are. Paid courses are licensed to you for your personal learning, and you may not record, copy, share or resell them.',
+      'We do not issue certificates for courses. A course\'s description states what it covers and how long it takes, but results depend on the time and effort you put in, and we do not guarantee any particular outcome.',
     ]],
-    ['Refunds', [
-      'Digital products are not refundable once purchased and downloaded.',
-      'We will refund a product only where it has a technical error that stops it working as described. To request a refund, write to ' + LEGAL_CONTACT + ' with your order number and a description of the problem.',
+    ['7. Prices and payment', [
+      'Prices are shown in the currency at checkout, and they include any tax we are required to charge. We may change prices at any time, but a change does not affect orders you have already paid for.',
+      'Payment is taken securely by Ziina. Your order is complete when payment is confirmed and the product or course appears in your account. We send your receipt by email.',
+      'Subscription and monthly access periods last for the number of days shown on the product page. Access stops at the end of the period unless you renew it. We remind you before it ends.',
     ]],
-    ['Support', [
-      'Human support is provided to customers who have made a purchase. Free members can use the self-help guides on the site and may purchase a product to unlock human support.',
+    ['8. Downloads and access', [
+      'Downloads are available from your account. Download links are personal to you and expire after a set time, after which you can request a fresh link from your account. Please keep your files safe after you download them, because we cannot replace a file you have lost unless you still have access to the product in your account.',
     ]],
-    ['Your content and conduct', [
-      'You are responsible for what you build with our products and for complying with the laws that apply to you. Do not use our products or site for unlawful purposes or to harm others.',
+    ['9. Refunds', [
+      'Digital products are not refundable once they have been purchased and downloaded, because they cannot be returned.',
+      'We will refund a product where it has a technical fault that stops it from working as described on its page, and we cannot fix that fault within a reasonable time. To request a refund, write to ' + LEGAL_CONTACT + ' with your order number and a clear description of the problem, including any error message or screenshot. We will respond within a reasonable time and confirm the outcome by email.',
+      'Where a refund is approved, the access that the order gave you is removed.',
+      'Subscriptions and monthly access can be cancelled at any time from your account. Cancelling stops future renewals; it does not refund the period you have already paid for.',
     ]],
-    ['Intellectual property', [
-      'GRIT Technologies FZE LLC and its licensors own the products, designs, code and content, except where a product says otherwise. These terms grant you the licence described above and no other rights.',
+    ['10. Support', [
+      'Customers who have bought a product can contact us for help with installing and using it. Free members can use the self-help guides on the site. We will respond to support messages within a reasonable time.',
+      'Support covers how to use a product as described. It does not include changing a product for you, custom development or fixing problems caused by third-party software, hosting or changes you have made.',
     ]],
-    ['Disclaimers and liability', [
-      'Products are provided as described on their page. To the fullest extent the law allows, we are not liable for indirect or consequential losses, and our total liability for any claim is limited to the amount you paid for the product in question.',
+    ['11. Your content and conduct', [
+      'You are responsible for what you build with our products and for complying with the laws that apply to you, including laws on advertising, consumer protection, data protection and intellectual property.',
+      'You must not use our products or site to break the law, infringe anyone\'s rights, send spam or malware, collect personal data unlawfully, or harm other people or systems. You must not try to disrupt, test or break the site or its security.',
     ]],
-    ['Disputes and governing law', [
-      'Please contact ' + LEGAL_CONTACT + ' first so we can try to resolve a dispute. These terms are governed by the laws of the United Arab Emirates.',
+    ['12. Intellectual property', [
+      'GRIT Technologies FZE LLC and its licensors own the site, the products, the designs, the code, the trademarks and the content, except where a product page says otherwise. These terms give you only the licences described above, and no other rights.',
+      'Feedback you send us about our products or site may be used by us without payment or obligation to you.',
     ]],
-    ['Changes', [
-      'We may update these terms. Changes apply to purchases made after the date of the update shown at the top.',
+    ['13. Third-party services', [
+      'Some features rely on third-party services, such as Google sign-in, payment processing by Ziina, email delivery, and the AI models and tools that some products connect to. Those services have their own terms, and we are not responsible for their availability or changes they make.',
+    ]],
+    ['14. Availability', [
+      'We work to keep the site and downloads available, but we do not promise that they will be uninterrupted or error-free. We may suspend parts of the site for maintenance, security or improvements, and we will try to give notice where that is practical.',
+    ]],
+    ['15. Limitation of liability', [
+      'Products are provided as described on their page. To the fullest extent the law allows, GRIT is not liable for indirect, incidental or consequential loss, including lost profits, lost data or lost business, arising from the use of a product or the site.',
+      'Our total liability for any claim is limited to the amount you paid for the product in question.',
+      'Nothing in these terms limits liability that cannot be limited under the law.',
+    ]],
+    ['16. Termination', [
+      'You may stop using the site at any time. We may end your access if you break these terms. When access ends, you must stop using the licensed products, except where a licence states otherwise.',
+    ]],
+    ['17. Governing law and disputes', [
+      'These terms are governed by the laws of the United Arab Emirates. Before taking any formal step, please contact ' + LEGAL_CONTACT + ' so we can try to resolve the matter together. Any dispute that cannot be resolved this way will be dealt with by the competent courts of the United Arab Emirates, unless the law where you live gives you the right to bring it in your own courts.',
+    ]],
+    ['18. Changes to these terms', [
+      'We may update these terms. The updated version applies to purchases made, and downloads and access used, after the date shown at the top. The date at the top shows when these terms were last revised.',
+    ]],
+    ['19. Contact', [
+      'For any question about these terms, write to ' + LEGAL_CONTACT + '.',
     ]],
   ],
 });
