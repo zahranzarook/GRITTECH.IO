@@ -1,20 +1,18 @@
 // FAQs shown on each /services/<slug>/ page, and sent to Google as FAQPage structured data.
 // Written as answers to what a business asks before hiring us. Every answer must match what the service page
-// and /faq/ already say: no prices, no guarantees, no promises the service page does not make.
+// and /faq/ already say: no guarantees, no promises the service page does not make. Prices only where the service page publishes them (websites).
 export const SERVICE_FAQS = {
   websites: [
-    ['What kind of websites does GRIT Technologies build?',
-      'Business websites, landing pages for a product or campaign, online stores with secure checkout, booking and client portals, and redesigns of older sites. Every site is mobile-first, fast loading and set up so Google can find and understand it.'],
-    ['How long does it take to build a business website?',
-      'A simple 4 to 6 page website usually takes 1 to 3 weeks once the text and photos are ready. Online stores, booking systems and custom features take longer, often 4 to 8 weeks. The exact timeline is agreed in writing with your quote.'],
-    ['How much does a website cost?',
-      'It depends on the number of pages, languages, online payments, bookings and how custom the design is. Every website gets a fixed written quote before any work begins, and the quote is free.'],
-    ['What is included with a GRIT website?',
-      'Mobile-first design, fast loading, contact and WhatsApp buttons, Google Maps and analytics, domain and hosting setup, and a walkthrough of your new site once it is live.'],
-    ['Will my website show up on Google?',
-      'Every site is built search-friendly: clear page titles, fast mobile loading and a structure search engines can read. Ranking also depends on your Google Business Profile, genuine reviews and useful content, and results usually build over a few months, not days.'],
-    ['Do you work with businesses outside the UAE?',
-      'Yes. GRIT Technologies is based in the UAE and builds for clients worldwide. Your site goes live on your own domain, wherever your business is.'],
+    ['Do you build websites from scratch?', 'Yes. Every website is designed and built for your business. We don\'t resell templates or our own Market themes as client sites.'],
+    ['Can I use my own domain?', 'Yes. If you already own a domain we connect it. If not, we help you register one in your name. Domain renewals are paid to the registrar.'],
+    ['Do I own my website?', 'Yes. Once the project is paid in full, the design, content and code we create for you are yours, and the domain stays in your name.'],
+    ['Can I update my website myself?', 'With Growth, Professional and Enterprise you get an admin dashboard to update content yourself. Launch sites are static, so changes go through us or a care plan.'],
+    ['Is hosting included?', 'We set up hosting and deploy your site in every package. Hosting itself is billed by the provider; for most small sites it costs little or nothing, and we help you choose the right plan.'],
+    ['Do you provide website maintenance?', 'Yes, through optional monthly care plans from $19 a month. Maintenance is only included where a package says so, such as the first month with Professional and Enterprise.'],
+    ['Can I add features later?', 'Yes. We build so your site can grow. New features are quoted separately, and you can move up a package when you need more.'],
+    ['Can we arrange a call before starting?', 'Of course. Choose a call or an online meeting (Zoom or Google Meet) in the form below and we\'ll find a time that suits you.'],
+    ['How long does development take?', 'A simple Launch website usually takes 1 to 3 weeks once the text and photos are ready. Platforms with stores, bookings or dashboards often take 4 to 8 weeks. The timeline is agreed in writing before we start.'],
+    ['Do you provide content and images?', 'Launch uses content you supply. Growth includes initial content planning, and Professional and Enterprise add content strategy and monthly AI-assisted creatives. Professional photography and copywriting can be quoted separately.'],
   ],
   'mobile-apps': [
     ['Do you build apps for both iPhone and Android?',
