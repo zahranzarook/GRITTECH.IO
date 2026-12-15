@@ -529,6 +529,8 @@ async function act(a, el) {
     return;
   }
   if (a === 'ticket-status') { const [uid, tid] = id.split('/'), t = S.data.tickets.find(x => x.uid === uid && x.id === tid), v = el.dataset.val; if (await save(() => updateDoc(doc(db, 'users', uid, 'tickets', tid), { status: v, updatedAt: serverTimestamp() }), v === 'Closed' ? 'Closed.' : 'Reopened.')) { t.status = v; render(); } return; }
+  // The site and checkout read a cached copy of the catalog from the payments server; refresh it after a save.
+  const refreshSiteCatalog = () => { if (!S.demo) payApi('/admin/catalog-refresh', { method: 'POST' }).catch(() => {}); };
   if (a === 'save-product') {
     const row = document.querySelector(`[data-prow="${id}"]`), p = prod(id);
     const price = row.querySelector('[data-f=price]').value, sale = row.querySelector('[data-f=salePrice]').value, hidden = row.querySelector('[data-f=hidden]').checked;
@@ -536,7 +538,7 @@ async function act(a, el) {
     if (sale !== '' && +sale >= +price) { toast('The sale price should be lower than the price.'); return; }
     if (+price > 0 && +price < 2 || sale !== '' && +sale > 0 && +sale < 2) { toast('Card payments start at $2 (or set 0 for free).'); return; }
     const data = { price: +price, salePrice: sale === '' ? null : +sale, hidden, pass: row.querySelector('[data-f=pass]').checked, updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
-    if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${p.title} saved. The site shows it within a minute.`)) S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data };
+    if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${p.title} saved. The site shows it within a minute.`)) { S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data }; refreshSiteCatalog(); }
     return;
   }
   if (a === 'save-plan') {
@@ -544,7 +546,7 @@ async function act(a, el) {
     const price = +row.querySelector('[data-f=price]').value, selling = row.querySelector('[data-f=selling]').checked;
     if (!(price >= 2)) { toast('Plans start at $2.'); return; }
     const data = { price, ...(pl.soon ? { live: selling } : { hidden: !selling }), updatedAt: serverTimestamp(), updatedBy: S.user?.email || '' };
-    if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${pl.title} saved.`)) S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data };
+    if (await save(() => setDoc(doc(db, 'catalog', id), data, { merge: true }), `${pl.title} saved.`)) { S.data.catalog[id] = { ...(S.data.catalog[id] || {}), ...data }; refreshSiteCatalog(); }
     return;
   }
   if (a === 'plan-fix' || a === 'suspend') {

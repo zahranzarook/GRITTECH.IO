@@ -3,9 +3,8 @@ import './stale-reload.js';
 import { PRODUCTS, STORE, PLANS } from './data.js';
 import { applyAccess } from './access-ui.js';
 import './slides.js';
-import { startCheckout } from './pay.js';
+import { startCheckout, PAY_API } from './pay.js';
 import { trackEvent } from './track.js';
-import { firebaseConfig } from './firebase-config.js';
 
 const $ = id => document.getElementById(id);
 const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -252,18 +251,19 @@ watchVideos();
 // ---- Prices, sales and hidden products set in the admin (Firestore catalog/{id}, public read) ----
 const money = n => (n === 0 ? 'Free' : `$${n}`);
 async function applyCatalog() {
+  // The Admin overrides come from the payments server's cached copy (one Firestore read an hour, not one per visitor).
   let docs = [];
   try {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/catalog?pageSize=300&key=${firebaseConfig.apiKey}`);
-    docs = (await r.json()).documents || [];
+    const r = await fetch(`${PAY_API}/catalog`);
+    docs = (await r.json()).map(({ id, ...f }) => ({ id, f }));
   } catch { return; }
-  const num = v => v && ('integerValue' in v || 'doubleValue' in v) ? Number(v.integerValue ?? v.doubleValue) : undefined;
+  const num = v => typeof v === 'number' ? v : undefined;
   let changed = false;
   const files = new Set(), live = new Set();
   for (const d of docs) {
-    const id = d.name.split('/').pop(), f = d.fields || {};
-    if (f.files?.arrayValue?.values?.length) files.add(id);
-    if (f.live?.booleanValue) live.add(id);
+    const { id, f } = d;
+    if (f.files?.length) files.add(id);
+    if (f.live) live.add(id);
   }
   // Products not built yet (placeholder) can't be bought until their files are uploaded; Grit Studio's all-apps
   // bundle waits for every app (or is switched on in Admin). Same rule as the payments server.
@@ -272,12 +272,12 @@ async function applyCatalog() {
     p.comingSoon = p.id === 'grit-studio-complete' ? !live.has(p.id) && !studioApps.every(x => files.has(x.id)) : !files.has(p.id);
   }
   for (const d of docs) {
-    const p = PRODUCTS.find(x => x.id === d.name.split('/').pop()); if (!p) continue;
-    const f = d.fields || {};
+    const p = PRODUCTS.find(x => x.id === d.id); if (!p) continue;
+    const { f } = d;
     const base = num(f.price) ?? p.price, sale = num(f.salePrice);
     const price = sale ?? base;
-    if (price !== p.price || f.hidden?.booleanValue) changed = true;
-    Object.assign(p, { price, wasPrice: sale != null && sale < base ? base : undefined, hidden: !!f.hidden?.booleanValue, passOff: f.pass?.booleanValue === false });
+    if (price !== p.price || f.hidden) changed = true;
+    Object.assign(p, { price, wasPrice: sale != null && sale < base ? base : undefined, hidden: !!f.hidden, passOff: f.pass === false });
     document.querySelectorAll(`[data-price-of="${p.id}"]`).forEach(el => {
       el.textContent = money(price);
       if (p.wasPrice) el.insertAdjacentHTML('beforeend', ` <s class="text-industrialSage text-[0.55em] font-mono">$${p.wasPrice}</s>`);
