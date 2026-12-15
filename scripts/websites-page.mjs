@@ -5,8 +5,9 @@ import { SERVICE_FAQS } from '../src/service-faqs.js';
 const M = '/media/services/websites';
 const V = '?v=3';  // bump when the images change
 
-export const WEB_TITLE = 'Website Development Packages from $99 | GRIT Technologies';
-export const WEB_DESC = 'Bespoke websites and web platforms built around your business. One-time packages from $99, optional monthly care plans, and a custom admin dashboard on selected packages.';
+export const WEB_TITLE = 'Website Design & Development in the UAE from $99 | GRIT Technologies';
+export const WEB_DESC = 'Bespoke websites, online stores and web platforms for businesses in Dubai, the UAE and worldwide. One-time packages from $99, plus optional care plans.';
+export const WEB_OG = { img: '/media/services/websites/hero-scene.webp', alt: 'A laptop, tablet and phone showing bold, modern websites by GRIT Technologies' };
 
 export const PACKAGES = [
   { key: 'launch', n: '01', name: 'Launch', price: 99, per: 'One-time', tone: 'launch',
@@ -142,8 +143,10 @@ export const GUIDE = [
 const usd = n => '$' + n.toLocaleString('en-US');
 // Full-size widths of the images (the -800 copies are 800 wide).
 const WIDTH = { pkg: 1376, cat: 1200, 'hero-scene': 1200, 'build-divider': 1584, 'care-plans': 1584, 'dashboard-hero': 1264, 'cta-studio': 1376, 'dashboard-detail': 1600 };
+const HEIGHT = { pkg: 768, cat: 896, 'hero-scene': 896, 'build-divider': 672, 'care-plans': 672, 'dashboard-hero': 848, 'cta-studio': 768, 'dashboard-detail': 900 };
+const dim = (map, name) => map[name] || map[name.split('-')[0]];
 const pic = (name, alt, sizes, cls = '', eager = false) =>
-  `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} ${WIDTH[name] || WIDTH[name.split('-')[0]]}w" sizes="${sizes}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`;
+  `<img src="${M}/${name}.webp${V}" srcset="${M}/${name}-800.webp${V} 800w, ${M}/${name}.webp${V} ${dim(WIDTH, name)}w" sizes="${sizes}" width="${dim(WIDTH, name)}" height="${dim(HEIGHT, name)}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" class="${cls}" />`;
 
 export function websitesBody({ esc, ico, crumb }) {
   const tick = ico('i-check', 'ico');
@@ -247,17 +250,21 @@ export function websitesBody({ esc, ico, crumb }) {
           <ul class="ws-upgrade__adds">${adds.map(x => `<li><i>+</i>${esc(x)}</li>`).join('')}</ul>
         </div>`).join('')}
       </div>
-      <div class="ws-cmp" data-rv>
-        <div class="ws-cmp__head" aria-hidden="true"><span></span>${PACKAGES.map(p => `<span class="ws-cmp__col ws-cmp__col--${p.tone}">${p.name}<small>${p.from ? 'from ' : ''}${usd(p.price)}</small></span>`).join('')}</div>
+      <div class="ws-cmp" data-rv data-ws-cmp data-show="growth">
+        <div class="ws-cmp__pick" role="group" aria-label="Package to show">
+          <span class="mt-label">Show</span>
+          ${PACKAGES.map(p => `<button type="button" data-cmp-pick="${p.key}" aria-pressed="${p.pick ? 'true' : 'false'}" class="ws-cmp__pickbtn ws-cmp__pickbtn--${p.tone}">${p.name}</button>`).join('')}
+        </div>
+        <div class="ws-cmp__head" aria-hidden="true"><span></span>${PACKAGES.map(p => `<span class="ws-cmp__col ws-cmp__col--${p.tone}" data-col="${p.key}">${p.name}<small>${p.from ? 'from ' : ''}${usd(p.price)}</small></span>`).join('')}</div>
         ${COMPARE.map(([group, ic, rows], gi) => `
         <details class="ws-cmp__group"${gi < 2 ? ' open' : ''}>
           <summary><span class="ws-cmp__gname">${ico(ic, 'ico')}${group}</span><span class="ws-cmp__count">${rows.length} features</span></summary>
           <div class="ws-cmp__rows" role="table" aria-label="${group}">
             <div class="sr-only" role="row"><span role="columnheader">Feature</span>${PACKAGES.map(p => `<span role="columnheader">${p.name}</span>`).join('')}</div>
-            ${rows.map(([name, ...v]) => `<div class="ws-cmp__row" role="row"><span class="ws-cmp__feat" role="rowheader">${esc(name)}</span>${v.map((x, j) => `<span role="cell" data-col="${PACKAGES[j].name}">${cell(x)}</span>`).join('')}</div>`).join('')}
+            ${rows.map(([name, ...v]) => `<div class="ws-cmp__row" role="row"><span class="ws-cmp__feat" role="rowheader">${esc(name)}</span>${v.map((x, j) => `<span role="cell" data-col="${PACKAGES[j].key}">${cell(x)}</span>`).join('')}</div>`).join('')}
           </div>
         </details>`).join('')}
-        <div class="ws-cmp__foot"><span></span>${PACKAGES.map(p => `<span><a href="#enquire" class="mt-btn mt-btn--sm ${p.pick ? 'mt-btn--primary' : ''}" data-pick-package="${p.key}">${p.tone === 'ent' ? 'Get a quote' : 'Choose'}<span class="sr-only"> ${p.name}</span></a></span>`).join('')}</div>
+        <div class="ws-cmp__foot"><span></span>${PACKAGES.map(p => `<span data-col="${p.key}"><a href="#enquire" class="mt-btn mt-btn--sm ${p.pick ? 'mt-btn--primary' : ''}" data-pick-package="${p.key}">${p.tone === 'ent' ? 'Get a quote' : 'Choose'}<span class="sr-only"> ${p.name}</span></a></span>`).join('')}</div>
       </div>
     </section>
 
@@ -411,11 +418,12 @@ export function websitesLd(SITE) {
   const url = `${SITE}/services/websites/`;
   return [
     { '@type': 'Service', '@id': `${url}#service`, name: 'Website development', serviceType: 'Website development', description: WEB_DESC, url,
-      provider: { '@id': `${SITE}/#organization` }, areaServed: 'Worldwide',
+      provider: { '@id': `${SITE}/#organization` }, image: SITE + WEB_OG.img,
+      areaServed: [{ '@type': 'Country', name: 'United Arab Emirates' }, { '@type': 'Place', name: 'Worldwide' }],
       hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Website development packages and care plans', itemListElement: [
-        ...PACKAGES.map(p => ({ '@type': 'Offer', name: `${p.name} website package`, description: p.desc, url: `${url}#pkg-${p.key}`,
+        ...PACKAGES.map(p => ({ '@type': 'Offer', name: `${p.name} website package`, description: p.desc, url: `${url}#pkg-${p.key}`, price: p.price, priceCurrency: 'USD',
           priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'USD', ...(p.from ? { minPrice: p.price } : {}) } })),
-        ...CARE.map(c => ({ '@type': 'Offer', name: `${c.name} website care plan`, description: c.line, url: `${url}#care-${c.key}`,
+        ...CARE.map(c => ({ '@type': 'Offer', name: `${c.name} website care plan`, description: c.line, url: `${url}#care-${c.key}`, price: c.price, priceCurrency: 'USD',
           priceSpecification: { '@type': 'UnitPriceSpecification', price: c.price, priceCurrency: 'USD', unitText: 'MONTH' } })),
       ] } },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: GUIDE.flatMap(g => g[3]).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
