@@ -1,0 +1,10 @@
+{
+  "note": "Shared by saas-launch.html (what you see) and music.py (what you hear) so every keystroke and click lands on its frame.",
+  "bpm": 96,
+  "typing": [
+    { "id": "q", "t0": 1.25, "t1": 2.95, "text": "how do I clone myself?" },
+    { "id": "hire", "t0": 21.0, "t1": 24.1, "text": "Every Monday, find 5 trending food topics and make a short video." },
+    { "id": "ask", "t0": 35.6, "t1": 37.3, "text": "James, what did the team do today?" }
+  ],
+  "clicks": [0.95, 3.45, 20.65, 24.7, 35.35, 37.6, 55.65]
+}

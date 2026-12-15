@@ -1,331 +1,442 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<title>Motion: GRIT AI Office launch</title>
-<link rel="stylesheet" href="base.css" />
+<meta charset="utf-8">
+<title>Motion: GRIT AI Office launch ad</title>
+<link rel="stylesheet" href="base.css">
 <style>
-  /* S1 */
-  .s1-line { position: absolute; left: 50%; top: 50%; height: 3px; width: 0; background: var(--lime); transform: translate(-50%, -50%); box-shadow: 0 0 30px rgba(131,169,75,.6); border-radius: 3px; }
-  .s1-txt { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
-  .s1-txt p { font-size: 132px; }
-  .s1-txt .w { display: inline-block; opacity: 0; }
-  /* S2 */
-  .s2-grid { position: absolute; left: 160px; right: 160px; top: 250px; display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
-  .s2-grid .chip { font-size: 26px; padding: 22px 34px; background: rgba(233,236,231,.05); color: var(--soft); opacity: 0; }
-  .s2-grid .chip svg { width: 28px; height: 28px; color: var(--lime); }
-  .s2-count { position: absolute; left: 0; right: 0; top: 110px; text-align: center; }
-  .s2-count b { font: 800 30px "Mono"; color: var(--soft); letter-spacing: .1em; }
-  .s2-big { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 150px; }
-  .s2-big .w { display: inline-block; opacity: 0; margin: 0 .12em; }
-  /* S3 */
-  .s3-meet { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
-  .s3-logo { position: absolute; left: 50%; top: 380px; width: 640px; transform: translateX(-50%); }
-  .s3-logo svg { width: 100%; height: auto; display: block; }
-  .s3-name { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-size: 150px; }
-  .s3-tag { position: absolute; left: 0; right: 0; top: 780px; text-align: center; font: 500 40px "Manrope"; color: var(--ink2); }
-  /* App window */
-  .win { position: absolute; left: 140px; right: 140px; top: 90px; bottom: 210px; border-radius: 32px; background: #121513; box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.1), 0 60px 120px -40px rgba(0,0,0,.9); overflow: hidden; }
-  .win__bar { display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 28px; border-bottom: 1.5px solid rgba(233,236,231,.07); font: 600 20px "Mono"; color: var(--sage); letter-spacing: .08em; }
-  .win__bar i { width: 15px; height: 15px; border-radius: 50%; background: rgba(233,236,231,.14); }
-  .win__bar .live { margin-left: auto; color: var(--lime); }
-  .win__body { position: absolute; top: 72px; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 32px; }
-  .agent { position: relative; padding: 26px; border-radius: 22px; background: rgba(233,236,231,.04); box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.08); opacity: 0; overflow: hidden; }
-  .agent__top { display: flex; align-items: center; gap: 16px; }
-  .agent__av { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; background: rgba(131,169,75,.14); color: var(--lime); }
-  .agent__av svg { width: 32px; height: 32px; }
-  .agent__name { font: 700 28px "Manrope"; }
-  .agent__role { font: 500 17px "Mono"; color: var(--sage); letter-spacing: .06em; text-transform: uppercase; margin-top: 4px; }
-  .agent__st { margin-left: auto; font: 600 16px "Mono"; letter-spacing: .1em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; background: rgba(131,169,75,.16); color: var(--lime); }
-  .agent__log { margin-top: 22px; font: 500 19px "Mono"; color: var(--ink2); min-height: 52px; line-height: 1.4; }
-  .agent__bar { position: absolute; left: 26px; right: 26px; bottom: 24px; height: 6px; border-radius: 6px; background: rgba(233,236,231,.08); }
-  .agent__bar i { display: block; height: 100%; border-radius: 6px; background: var(--lime); width: 0; }
-  .cap { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 76px; }
-  /* S5 */
-  .prompt { position: absolute; left: 260px; right: 260px; top: 300px; height: 130px; border-radius: 30px; background: #151916; box-shadow: inset 0 0 0 2px rgba(131,169,75,.5), 0 40px 90px -30px rgba(0,0,0,.9); display: flex; align-items: center; gap: 24px; padding: 0 30px 0 40px; }
-  .prompt__txt { flex: 1; font: 500 36px "Manrope"; color: var(--soft); white-space: nowrap; overflow: hidden; }
-  .prompt__caret { display: inline-block; width: 3px; height: 40px; background: var(--lime); vertical-align: middle; margin-left: 4px; }
-  .prompt__btn { font: 700 24px "Mono"; letter-spacing: .1em; text-transform: uppercase; padding: 24px 34px; border-radius: 20px; background: var(--lime); color: #101211; }
-  .prompt__lbl { position: absolute; left: 260px; top: 240px; font: 600 22px "Mono"; letter-spacing: .16em; color: var(--sage); text-transform: uppercase; }
-  .hired { position: absolute; left: 50%; top: 520px; width: 720px; transform: translateX(-50%); padding: 34px; border-radius: 28px; background: rgba(131,169,75,.1); box-shadow: inset 0 0 0 2px rgba(131,169,75,.6); display: flex; align-items: center; gap: 26px; opacity: 0; }
-  .hired .agent__av { width: 84px; height: 84px; background: var(--lime); color: #101211; }
-  .hired .agent__av svg { width: 42px; height: 42px; }
-  .hired b { font: 700 38px "Manrope"; display: block; }
-  .hired span { font: 500 20px "Mono"; color: var(--lime); letter-spacing: .1em; text-transform: uppercase; }
-  .ray { position: absolute; left: 50%; top: 610px; width: 4px; height: 60px; background: var(--lime); border-radius: 4px; transform-origin: 50% 0; opacity: 0; }
-  /* S6 */
-  .clock { position: absolute; left: 230px; top: 190px; width: 560px; height: 560px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(233,236,231,.12), 0 50px 100px -40px rgba(0,0,0,.9); background: radial-gradient(circle, #181d19, #121513); }
-  .clock i { position: absolute; left: 50%; top: 50%; width: 6px; border-radius: 6px; background: var(--soft); transform-origin: 50% 0; }
-  .clock .h { height: 150px; } .clock .m { height: 220px; width: 4px; background: var(--lime); }
-  .clock .dot { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--lime); }
-  .clock .tick { position: absolute; left: 50%; top: 14px; width: 4px; height: 26px; margin-left: -2px; background: rgba(233,236,231,.25); transform-origin: 50% 266px; }
-  .clock__lbl { position: absolute; left: 230px; width: 560px; top: 790px; text-align: center; font: 600 34px "Mono"; color: var(--lime); letter-spacing: .1em; }
-  .notes { position: absolute; left: 930px; right: 140px; top: 200px; display: grid; gap: 22px; }
-  .note { display: flex; align-items: center; gap: 22px; padding: 26px 30px; border-radius: 24px; background: rgba(233,236,231,.05); box-shadow: inset 0 0 0 1.5px rgba(233,236,231,.09); opacity: 0; }
-  .note .agent__av { width: 60px; height: 60px; }
-  .note b { font: 700 30px "Manrope"; display: block; }
-  .note small { font: 500 19px "Mono"; color: var(--sage); letter-spacing: .06em; }
-  /* S7 */
-  .lap { position: absolute; left: 50%; top: 170px; width: 760px; height: 470px; transform: translateX(-50%); }
-  .lap__scr { position: absolute; left: 60px; right: 60px; top: 0; bottom: 40px; border-radius: 24px 24px 6px 6px; background: #141815; box-shadow: inset 0 0 0 3px rgba(233,236,231,.14); display: grid; place-items: center; }
-  .lap__base { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-radius: 0 0 30px 30px; background: #1d221e; box-shadow: inset 0 0 0 3px rgba(233,236,231,.12); }
-  .lap__lock { width: 170px; height: 170px; color: var(--lime); }
-  .lap__files { position: absolute; inset: 0; }
-  .lap__files span { position: absolute; font: 600 20px "Mono"; color: var(--ink2); padding: 10px 16px; border-radius: 12px; background: rgba(233,236,231,.06); }
-  .s7-txt { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-size: 76px; }
-  .s7-chips { position: absolute; left: 0; right: 0; top: 860px; display: flex; gap: 18px; justify-content: center; }
-  /* S8 */
-  .s8 .s3-logo { top: 250px; width: 520px; }
-  .s8-name { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-size: 170px; }
-  .s8-tag { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 500 44px "Manrope"; color: var(--ink2); }
-  .s8-chips { position: absolute; left: 0; right: 0; top: 760px; display: flex; gap: 20px; justify-content: center; }
-  .s8-url { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font: 600 30px "Mono"; letter-spacing: .2em; color: var(--lime); }
+  .h { font-family: "Manrope", sans-serif; font-weight: 800; letter-spacing: -.055em; line-height: .9; }
+  .bg { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .mid { position: absolute; left: 0; right: 0; text-align: center; }
+  .lime { color: var(--neon); }
+  .stage { transform-origin: 50% 50%; }
+
+  /* cursor */
+  #cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 45; display: none; transform-origin: 6px 4px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+
+  /* S1 search */
+  #s1 .bg { background: #f2f3ef; }
+  .pill { position: absolute; left: 410px; top: 478px; width: 1100px; height: 124px; border-radius: 999px; background: #fff; box-shadow: 0 30px 70px -30px rgba(16,18,17,.35), inset 0 0 0 2px rgba(16,18,17,.07); display: flex; align-items: center; padding: 0 24px 0 40px; gap: 24px; }
+  .pill .q { flex: 1; font: 600 46px "Manrope"; color: #101211; letter-spacing: -.02em; white-space: nowrap; }
+  .pill .q::after, .field .txt::after, .askbar .txt::after { content: ""; display: inline-block; width: 4px; height: 1em; margin-left: 4px; vertical-align: -.12em; background: currentColor; opacity: var(--caret, 0); }
+  .pill .go { width: 80px; height: 80px; border-radius: 50%; background: #101211; color: var(--neon); display: grid; place-items: center; font: 800 38px "Manrope"; }
+  .pill svg.mag { width: 44px; height: 44px; stroke: #78807a; }
+  #cant { top: 320px; font-size: 300px; color: #101211; }
+  #cant small { display: block; margin-top: 50px; font: 600 34px "Mono"; letter-spacing: .14em; color: #78807a; text-transform: uppercase; }
+
+  /* S2 words */
+  #word { top: 50%; font-size: 260px; transform-origin: 50% 50%; white-space: nowrap; }
+  #wcount { top: 110px; font: 600 26px "Mono"; letter-spacing: .24em; }
+
+  /* S3 meet */
+  #s3 .bg { background: #101211; }
+  #meet1 { top: 330px; font-size: 190px; }
+  #meet2 { top: 520px; font-size: 190px; }
+  #mlogo { left: 50%; top: 250px; width: 760px; margin-left: -380px; color: var(--soft); }
+  #mname { top: 560px; font-size: 200px; }
+  #mtag { top: 820px; font: 500 52px "Manrope"; color: var(--ink2); letter-spacing: -.01em; }
+  .flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; }
+
+  /* S4 laptop */
+  #s4 .bg { background: radial-gradient(1100px 700px at 50% 55%, #23301f 0%, #101211 70%); }
+  .persp { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 30%; }
+  .laptop { position: absolute; left: 50%; top: 220px; width: 1240px; margin-left: -620px; transform-origin: 50% 100%; }
+  .lid { width: 1240px; height: 770px; background: #0b0c0c; border-radius: 34px 34px 12px 12px; padding: 26px; box-shadow: inset 0 0 0 3px #2c322d, 0 80px 140px -50px rgba(0,0,0,.95); }
+  .lid .scr { width: 100%; height: 100%; border-radius: 10px; overflow: hidden; background: #111; }
+  .lid img { width: 100%; display: block; }
+  .base { width: 1420px; margin-left: -90px; height: 30px; background: linear-gradient(#d9ddd5, #878c85); border-radius: 0 0 44px 44px; }
+  #s4h { top: 70px; font-size: 92px; }
+  .tag { position: absolute; display: flex; align-items: center; gap: 16px; padding: 14px 28px 14px 14px; border-radius: 999px; background: #f2f3ef; color: #101211; font: 700 32px "Manrope"; letter-spacing: -.01em; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); z-index: 3; }
+  .tag i { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font: 800 26px "Manrope"; font-style: normal; color: #101211; }
+
+  /* S5 hire */
+  #s5 .bg { background: #f2f3ef; }
+  #s5h { top: 80px; font-size: 104px; color: #101211; }
+  .flipwrap { position: absolute; left: 360px; top: 290px; width: 1200px; height: 640px; perspective: 2600px; }
+  .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 34px; background: #151917; box-shadow: 0 60px 120px -50px rgba(16,18,17,.7), inset 0 0 0 2px #262c27; padding: 54px 60px; color: var(--soft); }
+  .face.back { transform: rotateY(180deg); display: grid; place-items: center; text-align: center; }
+  .face h3 { font: 700 52px "Manrope"; letter-spacing: -.02em; }
+  .face p.sub { font: 500 28px "Manrope"; color: var(--sage); margin-top: 10px; }
+  .face .lab { margin-top: 38px; font: 600 22px "Mono"; letter-spacing: .16em; color: var(--sage); }
+  .field { margin-top: 16px; height: 220px; border-radius: 20px; background: #0f1211; box-shadow: inset 0 0 0 2px var(--fb, #2a302b); padding: 28px 32px; }
+  .field .txt { font: 500 38px/1.35 "Manrope"; color: var(--soft); }
+  .hbtn { position: absolute; right: 60px; bottom: 50px; padding: 26px 44px; border-radius: 18px; background: #2fa36b; color: #fff; font: 700 32px "Manrope"; }
+  .agent { width: 160px; height: 160px; border-radius: 50%; margin: 0 auto 26px; background: linear-gradient(140deg, #a6ff4d, #2fa36b); display: grid; place-items: center; font: 800 80px "Manrope"; color: #101211; }
+  .back h3 { font-size: 72px; }
+  .back .chip { margin-top: 26px; }
+  .back p.sub { margin: 26px auto 0; max-width: 900px; font-size: 32px; }
+  #confetti { position: absolute; inset: 0; z-index: 6; }
+  .conf { position: absolute; left: 0; top: 0; width: 18px; height: 26px; border-radius: 4px; opacity: 0; }
+
+  /* S6 carousel */
+  #s6 .bg { background: radial-gradient(1200px 700px at 50% 45%, #1f281d 0%, #101211 70%); }
+  .rail { position: absolute; inset: 0; perspective: 2200px; }
+  .shot { position: absolute; left: 50%; top: 160px; width: 980px; height: 600px; margin-left: -490px; border-radius: 28px; overflow: hidden; background: #131614; box-shadow: 0 60px 110px -40px rgba(0,0,0,.95), inset 0 0 0 2px rgba(233,236,231,.1); }
+  .shot img { width: 100%; display: block; }
+  #cap { top: 830px; font-size: 104px; }
+  #capk { top: 80px; font: 600 24px "Mono"; letter-spacing: .24em; color: var(--lime); text-transform: uppercase; }
+
+  /* S7 ask */
+  #s7 .bg { background: #0e110f; }
+  #s7h { top: 70px; font-size: 120px; }
+  .orb { position: absolute; left: 50%; top: 225px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #e4ffc9 0%, #a6ff4d 22%, #3f8f3a 58%, rgba(30,60,30,0) 72%); }
+  .orb::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; border: 3px dotted rgba(166,255,77,.4); }
+  .bubbles { position: absolute; left: 460px; right: 460px; top: 440px; display: flex; flex-direction: column; gap: 16px; }
+  .bub { display: flex; align-items: center; gap: 20px; padding: 12px 28px 12px 12px; border-radius: 24px; background: #1a1f1b; font: 600 32px "Manrope"; color: var(--soft); box-shadow: inset 0 0 0 2px #252b26; transform-origin: 0 50%; align-self: flex-start; opacity: 0; }
+  .bub.me { align-self: flex-end; background: var(--neon); color: #101211; box-shadow: none; transform-origin: 100% 50%; padding: 18px 30px; }
+  .bub i { width: 56px; height: 56px; border-radius: 50%; font: 800 26px "Manrope"; font-style: normal; display: grid; place-items: center; color: #101211; flex: none; }
+  .askbar { position: absolute; left: 460px; width: 1000px; top: 880px; height: 100px; border-radius: 999px; background: #1a1f1b; box-shadow: inset 0 0 0 2px var(--fb, #2a302b); display: flex; align-items: center; padding: 0 16px 0 40px; }
+  .askbar .txt { flex: 1; font: 500 36px "Manrope"; color: var(--soft); white-space: nowrap; }
+  .askbar .ph { position: absolute; left: 40px; font: 500 36px "Manrope"; color: #5b625d; }
+  .askbar .go { width: 70px; height: 70px; border-radius: 50%; background: var(--neon); color: #101211; display: grid; place-items: center; font: 800 32px "Manrope"; }
+
+  /* S8 private */
+  #s8 .bg { background: #f2f3ef; }
+  #p1 { top: 150px; font-size: 200px; color: #101211; }
+  #p2 { top: 340px; font-size: 200px; color: #101211; }
+  .ticks { position: absolute; left: 240px; right: 240px; top: 650px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+  .tick { display: flex; align-items: center; gap: 24px; padding: 26px 34px; border-radius: 26px; background: #fff; box-shadow: 0 20px 50px -30px rgba(16,18,17,.4); font: 700 42px "Manrope"; color: #101211; letter-spacing: -.02em; opacity: 0; }
+  .tick b { width: 60px; height: 60px; border-radius: 50%; background: #101211; color: var(--neon); display: grid; place-items: center; font: 800 32px "Manrope"; flex: none; }
+
+  /* S9 away */
+  #sky { position: absolute; inset: 0; }
+  .star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+  #sun { position: absolute; left: 160px; top: 120px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #ffc24a 60%, #ff9a3c); box-shadow: 0 0 120px 30px rgba(255,190,80,.55); }
+  #moon { position: absolute; left: 160px; top: 120px; width: 190px; height: 190px; border-radius: 50%; box-shadow: inset -46px 20px 0 0 #f4f1e4; filter: drop-shadow(0 0 40px rgba(244,241,228,.4)); }
+  #clock { left: 140px; top: 420px; font: 600 64px "Mono"; letter-spacing: .06em; }
+  #away { left: 130px; top: 530px; font-size: 150px; }
+  .notes { position: absolute; left: 1080px; width: 720px; top: 230px; height: 760px; }
+  .note { position: absolute; left: 0; right: 0; top: 0; height: 150px; border-radius: 34px; background: rgba(246,247,244,.94); color: #101211; display: flex; align-items: center; gap: 24px; padding: 0 30px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); opacity: 0; }
+  .note .ic { width: 84px; height: 84px; border-radius: 22px; background: #101211; display: grid; place-items: center; flex: none; color: var(--soft); padding: 14px; }
+  .note b { display: block; font: 700 32px "Manrope"; letter-spacing: -.01em; }
+  .note span { font: 500 26px "Manrope"; color: #5b625d; }
+  .note em { margin-left: auto; align-self: flex-start; margin-top: 30px; font: 500 22px "Mono"; font-style: normal; color: #78807a; }
+
+  /* S10 end */
+  #s10 .bg { background: #101211; }
+  #e1 { top: 300px; font-size: 200px; }
+  #e2 { top: 510px; font-size: 200px; }
+  #elogo { left: 50%; top: 190px; width: 560px; margin-left: -280px; color: var(--soft); }
+  #ename { top: 390px; font-size: 150px; }
+  #etag { top: 570px; font: 500 46px "Manrope"; color: var(--ink2); }
+  .cta { position: absolute; top: 710px; left: 0; right: 0; display: flex; justify-content: center; gap: 26px; }
+  .btn { padding: 30px 54px; border-radius: 999px; background: var(--neon); color: #101211; font: 800 38px "Manrope"; letter-spacing: -.01em; position: relative; }
+  .btn.ghost { background: transparent; color: var(--soft); box-shadow: inset 0 0 0 2.5px rgba(233,236,231,.3); font-weight: 700; }
+  .ring { position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 0 5px var(--neon); opacity: 0; }
+  #eurl { top: 900px; font: 600 34px "Mono"; letter-spacing: .3em; color: var(--lime); }
+  #fade { position: absolute; inset: 0; background: #000; z-index: 60; opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="i-user" viewBox="0 0 24 24"><path d="M9 3h6l2 2v4l-2 2H9L7 9V5z M3 21v-3l3-4h12l3 4v3z"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z M15 2v4h4 M8 12h8 M8 16h5"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M15.2 15.2L21 21"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 5l9 7 9-7"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M4 11h16v10H4z M8 11V6l2-3h4l2 3v5 M12 15v2"/></symbol>
-  <symbol id="i-film" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M7 4v16 M17 4v16 M3 9h4 M3 15h4 M17 9h4 M17 15h4"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M3 12h18 M12 3c-3.5 4-3.5 14 0 18 M12 3c3.5 4 3.5 14 0 18"/></symbol>
-  <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M12 15h5"/></symbol>
-  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 14h7v7h-7z M10 6.5h4l3.5 3.5V14"/></symbol>
-</svg>
+<div class="stage" id="stage">
 
-<div class="stage">
-  <div class="glow"></div>
-  <!-- S1: hook -->
-  <section class="sc" id="s1">
-    <div class="s1-line"></div>
-    <div class="s1-txt"><p class="serif"><span class="w">You</span> <span class="w">started</span> <span class="w">a</span> <span class="w">business.</span></p><p class="serif"><b><span class="w">Not</span> <span class="w">a</span> <span class="w">to-do</span> <span class="w">list.</span></b></p></div>
-  </section>
-
-  <!-- S2: the pile of work -->
-  <section class="sc" id="s2">
-    <div class="s2-count"><span class="kick">Today's tasks</span>&nbsp;&nbsp;<b id="cnt">0</b></div>
-    <div class="s2-grid">
-      <span class="chip"><svg class="ico"><use href="#i-search"/></svg>Research competitors</span>
-      <span class="chip"><svg class="ico"><use href="#i-file"/></svg>Write 5 posts</span>
-      <span class="chip"><svg class="ico"><use href="#i-film"/></svg>Script the video</span>
-      <span class="chip"><svg class="ico"><use href="#i-user"/></svg>Find 20 leads</span>
-      <span class="chip"><svg class="ico"><use href="#i-mail"/></svg>Send follow-ups</span>
-      <span class="chip"><svg class="ico"><use href="#i-globe"/></svg>Check the market</span>
-      <span class="chip"><svg class="ico"><use href="#i-file"/></svg>Daily report</span>
-      <span class="chip"><svg class="ico"><use href="#i-mail"/></svg>Reply to emails</span>
-      <span class="chip"><svg class="ico"><use href="#i-auto"/></svg>Plan next week</span>
+  <section class="sc" id="s1"><div class="bg"></div>
+    <div class="pill" id="pill">
+      <svg class="mag ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <div class="q" id="q"></div>
+      <div class="go">&#8594;</div>
     </div>
-    <p class="s2-big serif"><span class="w">Every.</span><span class="w">Single.</span><span class="w"><b>Day.</b></span></p>
+    <div class="mid h" id="cant">You can't.<small>but you can hire a team</small></div>
   </section>
 
-  <!-- S3: meet -->
-  <section class="sc" id="s3">
-    <p class="s3-meet kick">Introducing</p>
-    <div class="s3-logo logo" id="logo3"></div>
-    <p class="s3-name serif">AI <b>Office</b></p>
-    <p class="s3-tag">Your own AI office. Fully staffed.</p>
+  <section class="sc" id="s2"><div class="bg" id="wbg"></div>
+    <div class="mid" id="wcount"></div>
+    <div class="mid h" id="word"></div>
   </section>
 
-  <!-- S4: the office -->
-  <section class="sc" id="s4">
-    <div class="win">
-      <div class="win__bar"><i></i><i></i><i></i>&nbsp;&nbsp;YOUR OFFICE<span class="live" id="live">● 6 AT WORK</span></div>
-      <div class="win__body" id="agents"></div>
-    </div>
-    <p class="cap serif">Specialist AI teammates. <b>Working together.</b></p>
+  <section class="sc" id="s3"><div class="bg"></div>
+    <div class="mid h" id="meet1">Meet your</div>
+    <div class="mid h lime" id="meet2">new team.</div>
+    <div class="abs logo" id="mlogo"></div>
+    <div class="mid h" id="mname">AI <span class="lime">Office</span></div>
+    <div class="mid" id="mtag">Your own AI office, fully staffed.</div>
+    <div class="flash" id="mflash"></div>
   </section>
 
-  <!-- S5: hire -->
-  <section class="sc" id="s5">
-    <p class="prompt__lbl">New hire</p>
-    <div class="prompt"><span class="prompt__txt"><span id="ptxt"></span><span class="prompt__caret" id="caret"></span></span><span class="prompt__btn" id="pbtn">Hire</span></div>
-    <div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div><div class="ray"></div>
-    <div class="hired" id="hired"><span class="agent__av"><svg class="ico"><use href="#i-user"/></svg></span><div><b>Café Lead Finder</b><span>Hired · starting now</span></div></div>
-    <p class="cap serif">Describe the job. <b>Your new teammate is ready.</b></p>
+  <section class="sc" id="s4"><div class="bg"></div>
+    <h2 class="mid h" id="s4h">A whole team. <span class="lime">On your computer.</span></h2>
+    <div class="persp"><div class="laptop" id="laptop">
+      <div class="lid"><div class="scr"><img id="officeimg" src="/public/media/products/grit-ai-office/office.webp" alt=""></div></div>
+      <div class="base"></div>
+    </div></div>
   </section>
 
-  <!-- S6: works while you're away -->
-  <section class="sc" id="s6">
-    <div class="clock" id="clock"><i class="h"></i><i class="m"></i><span class="dot"></span></div>
-    <p class="clock__lbl" id="clk">09:00</p>
-    <div class="notes">
-      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-file"/></svg></span><div><b>Your daily brief is ready</b><small>07:00 · ASSISTANT</small></div></div>
-      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-user"/></svg></span><div><b>18 new leads found</b><small>02:40 · LEAD FINDER</small></div></div>
-      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-film"/></svg></span><div><b>3 video scripts written</b><small>23:15 · VIDEO PRODUCER</small></div></div>
-      <div class="note"><span class="agent__av"><svg class="ico"><use href="#i-search"/></svg></span><div><b>A competitor changed their prices</b><small>20:05 · COMPETITOR WATCH</small></div></div>
-    </div>
-    <p class="cap serif">Set the hours. <b>They work while you're away.</b></p>
-  </section>
-
-  <!-- S7: private -->
-  <section class="sc" id="s7">
-    <div class="lap">
-      <div class="lap__scr"><svg class="ico lap__lock"><use href="#i-lock"/></svg>
-        <div class="lap__files"><span style="left:40px;top:40px">brief.docx</span><span style="right:40px;top:60px">leads.xlsx</span><span style="left:60px;bottom:50px">scripts/</span><span style="right:50px;bottom:40px">report.pdf</span></div>
+  <section class="sc" id="s5"><div class="bg"></div>
+    <h2 class="mid h" id="s5h"></h2>
+    <div class="flipwrap"><div class="flip" id="flip">
+      <div class="face front">
+        <h3>New hire</h3>
+        <p class="sub">Describe the job like you'd brief a new employee.</p>
+        <div class="lab">WHAT SHOULD THEY DO?</div>
+        <div class="field" id="hfield"><div class="txt" id="htxt"></div></div>
+        <div class="hbtn" id="hbtn">Design this hire</div>
       </div>
-      <div class="lap__base"></div>
+      <div class="face back">
+        <div>
+          <div class="agent">L</div>
+          <h3>Lena · Video maker</h3>
+          <div class="chip on">Hired · starts Monday</div>
+          <p class="sub">Finds 5 trending food topics every Monday and makes a short video from the best one.</p>
+        </div>
+      </div>
+    </div></div>
+    <div id="confetti"></div>
+  </section>
+
+  <section class="sc" id="s6"><div class="bg"></div>
+    <div class="mid" id="capk">Your office does the work</div>
+    <div class="rail" id="rail"></div>
+    <div class="mid h" id="cap"></div>
+  </section>
+
+  <section class="sc" id="s7"><div class="bg"></div>
+    <h2 class="mid h" id="s7h">Just <span class="lime">ask.</span></h2>
+    <div class="orb" id="orb"></div>
+    <div class="bubbles">
+      <div class="bub me">James, what did the team do today?</div>
+      <div class="bub"><i style="background:#ffb020">R</i>Roohi found 5 trending topics.</div>
+      <div class="bub"><i style="background:#ff7aa8">X</i>Xi Chen wrote 3 posts.</div>
+      <div class="bub"><i style="background:#7aa8ff">M</i>Mateo drafted 12 emails.</div>
     </div>
-    <p class="s7-txt serif">Runs on your computer. <b>Your files stay with you.</b></p>
-    <div class="s7-chips"><span class="chip">Private &amp; local</span><span class="chip">Real files, your folders</span><span class="chip">No pay-per-message</span></div>
+    <div class="askbar" id="askbar"><div class="ph" id="askph">Ask your office anything…</div><div class="txt" id="asktxt"></div><div class="go">&#8593;</div></div>
   </section>
 
-  <!-- S8: end card -->
-  <section class="sc s8" id="s8">
-    <div class="s3-logo logo" id="logo8"></div>
-    <p class="s8-name serif">AI <b>Office</b></p>
-    <p class="s8-tag">Your own AI office, fully staffed.</p>
-    <div class="s8-chips"><span class="chip on">Free 7-day trial</span><span class="chip">Mac &amp; Windows</span></div>
-    <p class="s8-url">GRITTECH.IO</p>
+  <section class="sc" id="s8"><div class="bg"></div>
+    <div class="mid h" id="p1">Runs on</div>
+    <div class="mid h" id="p2">your computer.</div>
+    <div class="ticks">
+      <div class="tick"><b>&#10003;</b>Open-source AI models</div>
+      <div class="tick"><b>&#10003;</b>Your files stay with you</div>
+      <div class="tick"><b>&#10003;</b>No per-message fees</div>
+      <div class="tick"><b>&#10003;</b>Mac &amp; Windows</div>
+    </div>
   </section>
 
-  <div class="wipe" id="wipe"></div>
+  <section class="sc" id="s9"><div id="sky"></div>
+    <div id="stars"></div>
+    <div id="sun"></div><div id="moon"></div>
+    <div class="abs" id="clock"></div>
+    <div class="abs h" id="away">Works while<br>you're <span class="lime">away.</span></div>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="sc" id="s10"><div class="bg"></div>
+    <div class="mid h" id="e1">Your own AI office.</div>
+    <div class="mid h lime" id="e2">Fully staffed.</div>
+    <div class="abs logo" id="elogo"></div>
+    <div class="mid h" id="ename">AI <span class="lime">Office</span></div>
+    <div class="mid" id="etag">Your own AI office, fully staffed.</div>
+    <div class="cta" id="cta"><div class="btn" id="trial">Start free 7-day trial<div class="ring" id="ring"></div></div><div class="btn ghost">Mac &amp; Windows</div></div>
+    <div class="mid" id="eurl">GRITTECH.IO</div>
+  </section>
+
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4z" fill="#101211" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
   <div class="grain"></div>
+  <div id="fade"></div>
 </div>
 
 <script src="engine.js"></script>
 <script>
-const { p, io, E, $, $$, set, scene, lerp, clamp } = M;
-M.setDuration(60);
-fetch('logo.svg').then(r => r.text()).then(svg => { $('#logo3').innerHTML = svg; $('#logo8').innerHTML = svg; }).catch(() => {});
+const { p, E, $, $$, set, scene, clamp, lerp } = M;
+// Cue times shared with music.py, so each keystroke and click sound lands on its frame.
+const xhr = new XMLHttpRequest(); xhr.open('GET', 'saas-launch.cues.json', false); xhr.send();
+const CUES = JSON.parse(xhr.responseText);
+const B = 60 / CUES.bpm;   // 0.625 s a beat, 2.5 s a bar
+const T = Object.fromEntries(CUES.typing.map(s => [s.id, s]));
+// Keystroke times: music.py uses the same formula.
+const keys = s => { const n = s.text.length, dt = (s.t1 - s.t0) / n; return [...s.text].map((_, i) => s.t0 + dt * (i + .3 * Math.sin(i * 7.3))); };
+const typedAt = (s, t) => s.text.slice(0, keys(s).filter(k => k <= t).length);
+const bump = (t, at, d = .15) => (t < at ? 0 : Math.exp(-(t - at) / d));
+const caret = t => (Math.floor(t * 2.2) % 2 ? 0 : 1);
+const rnd = (s => () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296)(42);
+function mix(a, b, k) { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k))).join(',')})`; }
 
-// Agents for the office scene
-const AGENTS = [
-  ['i-search', 'Researcher', 'Market research', 'Comparing 12 competitors…', 'Report saved to /research'],
-  ['i-file', 'Writer', 'Content', 'Drafting post 3 of 5…', '5 posts ready for review'],
-  ['i-film', 'Video Producer', 'Video', 'Writing the hook…', 'Script + shot list done'],
-  ['i-user', 'Lead Finder', 'Sales', 'Found 14 of 20 leads…', '20 leads added to leads.xlsx'],
-  ['i-mail', 'Outreach', 'Email', 'Personalising emails…', '8 emails ready to send'],
-  ['i-globe', 'Competitor Watch', 'Daily checks', 'Checking 6 websites…', 'Ideas for you in the brief'],
+// ---- Cursor: path of [time, x, y]; shown only inside its windows; dips on each click.
+const PATH = [
+  [0.3, 1560, 980], [0.9, 640, 560], [1.4, 700, 650], [3.0, 1180, 700], [3.38, 1450, 552],
+  [20.1, 1760, 1040], [20.6, 760, 590], [21.2, 840, 760], [24.0, 1180, 900], [24.6, 1408, 862],
+  [35.0, 1700, 1080], [35.3, 760, 935], [35.8, 820, 1010], [37.2, 1240, 1020], [37.55, 1418, 935],
+  [54.0, 1600, 1100], [55.5, 700, 785], [58.5, 730, 810],
 ];
-$('#agents').innerHTML = AGENTS.map(([ic, n, r]) => `<div class="agent"><div class="agent__top"><span class="agent__av"><svg class="ico"><use href="#${ic}"/></svg></span><div><div class="agent__name">${n}</div><div class="agent__role">${r}</div></div><span class="agent__st">Working</span></div><p class="agent__log"></p><div class="agent__bar"><i></i></div></div>`).join('');
+const SHOW = [[0.3, 3.8], [20.1, 25.0], [35.0, 37.9], [54.0, 60]];
+function cursorAt(t) {
+  let i = 0; while (i < PATH.length - 1 && PATH[i + 1][0] <= t) i++;
+  const a = PATH[i], b = PATH[Math.min(i + 1, PATH.length - 1)];
+  if (t <= a[0] || a === b || b[0] - a[0] > 8) return [a[1], a[2]];
+  const k = E.inOut(clamp((t - a[0]) / (b[0] - a[0])));
+  return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+}
 
-// Lime wipe transitions (on the beat)
-const WIPES = [14, 20, 32, 48, 54];
-window.onFrame = t => {
-  let x = -101;
-  for (const w of WIPES) {
-    if (t >= w - .35 && t < w + .35) { const k = (t - (w - .35)) / .7; x = k < .5 ? lerp(-101, 0, E.inOut(k * 2)) : lerp(0, 101, E.inOut((k - .5) * 2)); }
+// ---- S1 (0–5): "how do I clone myself?" → "You can't."
+scene(0, 5, '#s1', (lt, t) => {
+  const inK = p(t, .15, .6, E.back), up = p(t, 3.5, 3.9, E.inOut);
+  set($('#pill'), { opacity: t < 3.5 ? p(t, .15, .45) : 1 - p(t, 3.55, 3.85), transform: `translateY(${(1 - inK) * 40 - up * 330}px) scale(${(.94 + .06 * inK) * (1 - .25 * up)})` });
+  $('#q').textContent = typedAt(T.q, t);
+  $('#q').style.setProperty('--caret', t > .95 && t < 3.45 ? (t > T.q.t0 && t < T.q.t1 + .05 ? 1 : caret(t)) : 0);
+  const c = p(t, 3.75, 4.0, E.out5);
+  set($('#cant'), { opacity: c, transform: `scale(${1.35 - .35 * c})` });
+  set($('#cant small'), { opacity: p(t, 4.375, 4.6), transform: `translateY(${(1 - p(t, 4.375, 4.6)) * 20}px)` });
+});
+
+// ---- S2 (5–10): one word per beat, each on its own colour.
+const WORDS = [
+  ['Research.', '#a6ff4d', '#101211'], ['Posts.', '#101211', '#f2f3ef'], ['Videos.', '#f2f3ef', '#101211'], ['Leads.', '#ff5c8a', '#101211'],
+  ['Emails.', '#3d6bff', '#f2f3ef'], ['Follow-ups.', '#ffb020', '#101211'], ['Competitors.', '#83a94b', '#101211'], ['Reports.', '#101211', '#a6ff4d'],
+];
+scene(5, 10, '#s2', lt => {
+  const i = Math.min(7, Math.floor(lt / B)), k = (lt - i * B) / B;
+  const [w, bg, fg] = WORDS[i];
+  $('#wbg').style.background = bg;
+  const wd = $('#word'); wd.textContent = w; wd.style.color = fg;
+  const s = p(k, 0, .35, E.out5);
+  set(wd, { transform: `translateY(-50%) scale(${1.5 - .5 * s}) rotate(${(i % 2 ? 1 : -1) * 3 * (1 - s)}deg)`, opacity: clamp(k * 8), filter: `blur(${(1 - s) * 6}px)` });
+  const wc = $('#wcount'); wc.textContent = `YOUR TO-DO LIST · ${String(i + 1).padStart(2, '0')}/08`; wc.style.color = fg; wc.style.opacity = .6;
+});
+
+// ---- S3 (10–15): Meet your new team → logo slam.
+scene(10, 15, '#s3', (lt, t) => {
+  const out = p(t, 11.1, 11.35, E.in);
+  set($('#meet1'), { opacity: p(t, 10, 10.25) * (1 - out), transform: `translateY(${(1 - p(t, 10, 10.35, E.out5)) * 120 - out * 200}px)` });
+  set($('#meet2'), { opacity: p(t, 10.625, 10.85) * (1 - out), transform: `translateY(${(1 - p(t, 10.625, 10.95, E.out5)) * 120 - out * 200}px) scale(${1 + .06 * bump(t, 10.625, .2)})` });
+  const L = p(t, 11.25, 11.5, E.out5), z = p(t, 14.45, 15, E.in);
+  set($('#mlogo'), { opacity: L * (1 - z), transform: `scale(${(2.2 - 1.2 * L) * (1 + z * 2)})` });
+  set($('#mflash'), { opacity: .85 * bump(t, 11.25, .12) });
+  set($('#mname'), { opacity: p(t, 11.875, 12.1) * (1 - z), transform: `translateY(${(1 - p(t, 11.875, 12.3, E.back)) * 80}px) scale(${1 + z})` });
+  set($('#mtag'), { opacity: p(t, 13.125, 13.5) * (1 - z), transform: `translateY(${(1 - p(t, 13.125, 13.6)) * 30}px)` });
+});
+
+// ---- S4 (15–20): laptop rises, team tags pop on the beat.
+const TAGS = [['Researcher', '#ffb020', 'R', 70, 330], ['Writer', '#ff7aa8', 'X', 1470, 400], ['Video maker', '#a6ff4d', 'L', 40, 600], ['Lead finder', '#7aa8ff', 'A', 1480, 660], ['Outreach', '#c9a6ff', 'M', 110, 860], ['Boss', '#f2f3ef', 'J', 1560, 900]];
+const s4 = $('#s4');
+TAGS.forEach(([n, c, l, x, y]) => { const d = document.createElement('div'); d.className = 'tag'; d.innerHTML = `<i style="background:${c}">${l}</i>${n}`; set(d, { left: x + 'px', top: y + 'px' }); s4.appendChild(d); });
+scene(15, 20, '#s4', (lt, t) => {
+  const r = p(t, 15, 16.1, E.out5);
+  set($('#laptop'), { transform: `translateY(${(1 - r) * 700}px) rotateX(${(1 - r) * 75 + 6}deg) scale(${.92 + .1 * p(t, 16, 20, E.inOut)})` });
+  $('#officeimg').style.transform = `translateY(${-p(t, 16.5, 20, E.inOut) * 260}px)`;
+  set($('#s4h'), { opacity: p(t, 15.6, 15.9), transform: `translateY(${(1 - p(t, 15.6, 16, E.out5)) * 40}px)` });
+  $$('.tag', s4).forEach((d, i) => {
+    const at = 16.25 + i * B, k = p(t, at, at + .35, E.back);
+    set(d, { opacity: clamp((t - at) * 10), transform: `scale(${k}) translateY(${Math.sin(t * 2.4 + i) * 8}px)` });
+  });
+});
+
+// ---- S5 (20–27.5): hire by typing a job; the card flips to the new teammate.
+const CONF = Array.from({ length: 46 }, () => ({ a: -Math.PI / 2 + (rnd() - .5) * 2.4, v: 900 + rnd() * 900, r: rnd() * 720 - 360, c: ['#a6ff4d', '#ff5c8a', '#3d6bff', '#ffb020', '#101211', '#2fa36b'][Math.floor(rnd() * 6)] }));
+CONF.forEach(c => { const d = document.createElement('div'); d.className = 'conf'; d.style.background = c.c; $('#confetti').appendChild(d); c.el = d; });
+scene(20, 27.5, '#s5', (lt, t) => {
+  const h = $('#s5h'), after = t >= 25.625;
+  h.innerHTML = after ? 'Hired. <span style="color:#2fa36b">Just like that.</span>' : 'Need a hand? <span style="color:#2fa36b">Describe it.</span>';
+  const hk = after ? p(t, 25.625, 25.9, E.out5) : p(t, 20.3, 20.6, E.out5);
+  set(h, { opacity: after ? hk : hk * (1 - p(t, 25.2, 25.5)), transform: `translateY(${(1 - hk) * 50}px)` });
+  const cin = p(t, 20, 20.5, E.out5), fl = p(t, 24.85, 25.35, E.inOut);
+  set($('#flip'), { transform: `translateY(${(1 - cin) * 700}px) rotateX(${(1 - cin) * 20}deg) rotateY(${fl * 180}deg) scale(${1 + .04 * Math.sin(fl * Math.PI)})` });
+  $('#htxt').textContent = typedAt(T.hire, t);
+  $('#htxt').style.setProperty('--caret', t > 20.65 && t < 24.7 ? (t > T.hire.t0 && t < T.hire.t1 + .05 ? 1 : caret(t)) : 0);
+  $('#hfield').style.setProperty('--fb', t > 20.65 ? '#2fa36b' : '#2a302b');
+  set($('#hbtn'), { transform: `scale(${1 - .08 * bump(t, 24.7, .12)})`, filter: `brightness(${1 + .3 * bump(t, 24.7, .2)})` });
+  for (const c of CONF) {
+    const dt = t - 25.0;
+    if (dt < 0) { c.el.style.opacity = 0; continue; }
+    const x = 960 + Math.cos(c.a) * c.v * dt, y = 600 + Math.sin(c.a) * c.v * dt + 1300 * dt * dt;
+    set(c.el, { opacity: 1 - p(t, 26.6, 27.3), transform: `translate(${x}px, ${y}px) rotate(${c.r * dt}deg)` });
   }
-  $('#wipe').style.transform = `translateX(${x}%)`;
+});
+
+// ---- S6 (27.5–35): rolling carousel of real app screens, one every two beats.
+const SHOTS = [['outreach', 'Writes your emails.'], ['spy', 'Watches competitors.'], ['video', 'Makes the videos.'], ['team', 'Works as a team.'], ['meeting', 'Holds its own meetings.'], ['looks', 'Looks how you like.']];
+SHOTS.forEach(([n]) => { const d = document.createElement('div'); d.className = 'shot'; d.innerHTML = `<img src="/public/media/products/grit-ai-office/${n}.webp" alt="">`; $('#rail').appendChild(d); });
+const STEP = 2 * B;
+scene(27.5, 35, '#s6', (lt, t) => {
+  const k = Math.floor(lt / STEP), f = (lt - k * STEP) / STEP;
+  const scroll = Math.min(k - 1 + E.out5(clamp(f / .4)), 5);
+  $$('.shot').forEach((d, i) => {
+    const o = i - scroll, ao = Math.abs(o);
+    set(d, { transform: `translateX(${o * 1060}px) translateZ(${-ao * 380}px) rotateY(${-o * 22}deg)`, opacity: clamp(1.6 - ao * .7), zIndex: 10 - Math.round(ao) });
+  });
+  const ci = clamp(Math.round(scroll), 0, 5);
+  const cap = $('#cap'); cap.textContent = SHOTS[ci][1];
+  set(cap, { opacity: p(t, 27.7, 28), transform: `scale(${1 + .05 * bump(lt, ci * STEP + .1, .18)})` });
+  set($('#capk'), { opacity: p(t, 27.6, 27.9) });
+});
+
+// ---- S7 (35–40): ask the office; replies pop in.
+scene(35, 40, '#s7', (lt, t) => {
+  const sent = t >= 37.6;
+  $('#asktxt').textContent = sent ? '' : typedAt(T.ask, t);
+  $('#askph').style.opacity = t < T.ask.t0 || sent ? 1 : 0;
+  $('#asktxt').style.setProperty('--caret', t > 35.35 && !sent ? (t > T.ask.t0 && t < T.ask.t1 + .05 ? 1 : caret(t)) : 0);
+  $('#askbar').style.setProperty('--fb', t > 35.35 ? '#a6ff4d' : '#2a302b');
+  const at = [37.65, 38.125, 38.75, 39.375];
+  $$('.bub').forEach((b, i) => { const k = p(t, at[i], at[i] + .3, E.back); set(b, { opacity: clamp((t - at[i]) * 8), transform: `scale(${.6 + .4 * k}) translateY(${(1 - k) * 30}px)` }); });
+  const talk = at.slice(1).reduce((s, a) => s + bump(t, a, .25), 0);
+  set($('#orb'), { transform: `scale(${(.8 + .2 * p(t, 35, 35.4, E.back)) * (1 + .12 * talk + .02 * Math.sin(t * 6))}) rotate(${t * 40}deg)` });
+  $('#s7h').style.opacity = p(t, 35, 35.3);
+});
+
+// ---- S8 (40–45): runs on your computer, ticks on the beat.
+scene(40, 45, '#s8', (lt, t) => {
+  set($('#p1'), { opacity: p(t, 40, 40.2), transform: `translateY(${(1 - p(t, 40, 40.35, E.out5)) * 100}px)` });
+  set($('#p2'), { opacity: p(t, 40.625, 40.85), transform: `translateY(${(1 - p(t, 40.625, 41, E.out5)) * 100}px)` });
+  $$('.tick').forEach((d, i) => { const at = 41.875 + i * B, k = p(t, at, at + .35, E.back); set(d, { opacity: clamp((t - at) * 8), transform: `scale(${.7 + .3 * k})` }); set($('b', d), { transform: `scale(${1 + .4 * bump(t, at + .05, .15)})` }); });
+});
+
+// ---- S9 (45–50): day turns to night; the work keeps arriving.
+const NOTES = [['Daily brief is ready', '7 ideas for this week', '23:40'], ['12 new leads saved', 'Cafés in Dubai · Leads.xlsx', '01:15'], ['Video ready · 37 s', 'Keep your bread fresh', '03:52'], ['Competitor update', 'Sweet Crumbs added an offer', '06:30']];
+for (let i = 0; i < 70; i++) { const s = document.createElement('div'); s.className = 'star'; set(s, { left: (rnd() * 1920) + 'px', top: (rnd() * 700) + 'px' }); $('#stars').appendChild(s); }
+NOTES.forEach(([a, b, c]) => { const d = document.createElement('div'); d.className = 'note'; d.innerHTML = `<div class="ic"></div><div><b>${a}</b><span>${b}</span></div><em>${c}</em>`; $('#notes').appendChild(d); });
+scene(45, 50, '#s9', (lt, t) => {
+  const n = p(t, 46.0, 46.8, E.inOut);
+  $('#sky').style.background = `linear-gradient(180deg, ${mix('#ffb36b', '#0b1030', n)} 0%, ${mix('#ffe2a8', '#1b2350', n)} 100%)`;
+  $$('.star').forEach((s, i) => { s.style.opacity = n * (.4 + .6 * Math.abs(Math.sin(t * 2 + i))); });
+  set($('#sun'), { transform: `translateY(${n * 800}px)`, opacity: 1 - n });
+  set($('#moon'), { opacity: p(t, 46.2, 46.5), transform: `translateY(${(1 - p(t, 46.25, 47.2, E.out5)) * 700}px)` });
+  const mins = 18 * 60 + Math.floor(p(t, 45, 49.5, x => x) * (13 * 60 - 20));
+  const ck = $('#clock'); ck.textContent = `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; ck.style.color = n > .5 ? '#a6ff4d' : '#101211';
+  $('#away span').style.color = n > .5 ? '#a6ff4d' : '#2f7a1f';
+  set($('#away'), { color: n > .5 ? '#fff' : '#101211', opacity: p(t, 45, 45.3), transform: `translateY(${(1 - p(t, 45, 45.4, E.out5)) * 60}px)` });
+  const ns = $$('.note');
+  ns.forEach((d, i) => {
+    const at = 46.875 + i * B, k = p(t, at, at + .4, E.back);
+    const slide = ns.reduce((s, _, j) => s + (j > i ? p(t, 46.875 + j * B, 46.875 + j * B + .35, E.out5) : 0), 0);
+    set(d, { top: `${slide * 172}px`, opacity: clamp((t - at) * 8), transform: `scale(${.8 + .2 * k}) translateY(${(1 - k) * -40}px)` });
+  });
+});
+
+// ---- S10 (50–60): end card; the cursor clicks the trial button.
+scene(50, 60, '#s10', (lt, t) => {
+  const o = p(t, 52.3, 52.6, E.in);
+  set($('#e1'), { opacity: p(t, 50, 50.2) * (1 - o), transform: `translateY(${(1 - p(t, 50, 50.35, E.out5)) * 90 - o * 120}px)` });
+  set($('#e2'), { opacity: p(t, 51.25, 51.45) * (1 - o), transform: `translateY(${(1 - p(t, 51.25, 51.6, E.out5)) * 90 - o * 120}px) scale(${1 + .05 * bump(t, 51.25, .2)})` });
+  const L = p(t, 52.5, 52.8, E.out5);
+  set($('#elogo'), { opacity: L, transform: `scale(${1.6 - .6 * L})` });
+  set($('#ename'), { opacity: p(t, 53.125, 53.35), transform: `translateY(${(1 - p(t, 53.125, 53.5, E.back)) * 60}px)` });
+  set($('#etag'), { opacity: p(t, 53.4, 53.8) });
+  set($('#cta'), { opacity: p(t, 53.75, 54), transform: `translateY(${(1 - p(t, 53.75, 54.2, E.back)) * 50}px)` });
+  set($('#trial'), { transform: `scale(${1 - .07 * bump(t, 55.65, .12)})` });
+  const r = clamp((t - 55.7) / .6);
+  set($('#ring'), { opacity: t > 55.7 ? 1 - r : 0, transform: `scale(${1 + r * .35})` });
+  set($('#eurl'), { opacity: p(t, 54.4, 54.8) });
+});
+
+fetch('logo.svg').then(r => r.text()).then(svg => { $('#mlogo').innerHTML = svg; $('#elogo').innerHTML = svg; $$('.note .ic').forEach(d => { d.innerHTML = svg; }); });
+
+window.onFrame = t => {
+  const c = $('#cursor'), on = SHOW.some(([a, z]) => t >= a && t < z);
+  c.style.display = on ? 'block' : 'none';
+  if (on) {
+    const [x, y] = cursorAt(t);
+    const press = CUES.clicks.reduce((s, k) => s + (t >= k - .04 && t < k + .2 ? Math.sin(clamp((t - k + .04) / .24) * Math.PI) : 0), 0);
+    c.style.transform = `translate(${x - 6}px, ${y - 4}px) scale(${1 - .2 * press})`;
+  }
+  // A small camera kick on every beat while the drums play.
+  const beat = t - Math.floor(t / B) * B;
+  const drums = (t > 5 && t < 20) || (t > 25 && t < 35) || (t > 45 && t < 57.5);
+  $('#stage').style.transform = drums ? `scale(${1 + .008 * Math.exp(-beat / .09)})` : '';
+  $('#fade').style.opacity = p(t, 58.8, 60, E.inOut);
 };
-
-// S1 0–6
-scene(0, 6, '#s1', (l) => {
-  const line = p(l, .2, 1.6, E.inOut) * 1200 * (1 - p(l, 1.6, 2.1, E.in));
-  set($('.s1-line'), { width: line + 'px', opacity: 1 - p(l, 1.8, 2.1) });
-  $$('#s1 .w').forEach((w, i) => {
-    const a = 2 + i * .25 + (i > 3 ? .5 : 0);
-    const k = p(l, a, a + .55, E.out5);
-    set(w, { opacity: k * (1 - p(l, 5.5, 6)), transform: `translateY(${(1 - k) * 70}px)`, filter: `blur(${(1 - k) * 10}px)` });
-  });
-});
-
-// S2 6–14
-scene(6, 14, '#s2', (l) => {
-  $$('#s2 .chip').forEach((c, i) => {
-    const a = .3 + i * .5, k = p(l, a, a + .45, E.back);
-    const shake = l > 5 ? Math.sin(l * 70 + i) * 6 * p(l, 5, 5.6) : 0;
-    const fall = p(l, 7.2, 8, E.in);
-    set(c, { opacity: Math.min(1, k * 1.4) * (1 - fall), transform: `translate(${shake}px, ${(1 - k) * 60 + fall * 300}px) scale(${.7 + .3 * k})` });
-  });
-  $('#cnt').textContent = Math.round(lerp(0, 47, p(l, .3, 5, E.inOut)));
-  set($('.s2-count'), { opacity: 1 - p(l, 7.2, 7.8) });
-  $$('#s2 .s2-big .w').forEach((w, i) => {
-    const a = 5 + i * .5, k = p(l, a, a + .35, E.out5);
-    set(w, { opacity: k * (1 - p(l, 7.5, 8)), transform: `scale(${1.6 - .6 * k})` });
-  });
-});
-
-// S3 14–20
-scene(14, 20, '#s3', (l) => {
-  set($('.s3-meet'), { opacity: io(l, .3, 5.8, .5), transform: `translateY(${(1 - p(l, .3, .9)) * 20}px)` });
-  const k = p(l, .7, 1.6, E.out5);
-  set($('#logo3'), { opacity: io(l, .7, 5.8, .6), clipPath: `inset(0 ${100 - k * 100}% 0 0)` });
-  const n = p(l, 1.4, 2.2, E.out5);
-  set($('.s3-name'), { opacity: n * (1 - p(l, 5.5, 6)), transform: `translateY(${(1 - n) * 60}px)`, letterSpacing: `${lerp(.05, -.035, n)}em` });
-  set($('.s3-tag'), { opacity: io(l, 2.6, 5.9, .6), transform: `translateY(${(1 - p(l, 2.6, 3.2)) * 30}px)` });
-});
-
-// S4 20–32
-scene(20, 32, '#s4', (l) => {
-  const w = p(l, 0, .8, E.out5);
-  set($('#s4 .win'), { opacity: w, transform: `perspective(2000px) rotateX(${(1 - w) * 18}deg) translateY(${(1 - w) * 80}px) scale(${.94 + .06 * w})` });
-  $$('#agents .agent').forEach((a, i) => {
-    const s = .6 + i * .5, k = p(l, s, s + .5, E.back);
-    set(a, { opacity: Math.min(1, k * 1.3), transform: `translateY(${(1 - k) * 40}px) scale(${.9 + .1 * k})` });
-    const [, , , working, done] = AGENTS[i];
-    const doneAt = 7 + i * .55;
-    const log = $('.agent__log', a);
-    log.textContent = l < doneAt ? typed(working, p(l, s + .4, s + 1.8, k => k)) + (Math.floor(l * 3) % 2 ? '' : '▍') : '✓ ' + done;
-    log.style.color = l < doneAt ? '' : 'var(--soft)';
-    $('.agent__st', a).textContent = l < doneAt ? 'Working' + '.'.repeat(1 + Math.floor(l * 4) % 3) : 'Done';
-    $('.agent__bar i', a).style.width = (p(l, s + .4, doneAt, E.inOut) * 100) + '%';
-  });
-  const doneCount = AGENTS.filter((_, i) => l >= 7 + i * .55).length;
-  $('#live').textContent = doneCount === 6 ? '✓ ALL DONE' : `● ${6 - doneCount} AT WORK`;
-  set($('#s4 .cap'), { opacity: io(l, 1.5, 11.8, .6), transform: `translateY(${(1 - p(l, 1.5, 2.1)) * 30}px)` });
-});
-
-// S5 32–40
-scene(32, 40, '#s5', (l) => {
-  const msg = 'Find cafés in Dubai that need a new website';
-  set($('.prompt'), { opacity: p(l, 0, .5), transform: `translateY(${(1 - p(l, 0, .6)) * 40}px)` });
-  set($('.prompt__lbl'), { opacity: p(l, .2, .7) });
-  $('#ptxt').textContent = typed(msg, p(l, .6, 3.4, k => k));
-  $('#caret').style.opacity = l > 3.6 ? 0 : (Math.floor(l * 2.5) % 2 ? .2 : 1);
-  const press = l > 3.8 && l < 4.1 ? .92 : 1;
-  set($('#pbtn'), { transform: `scale(${press})`, background: l > 3.8 ? 'var(--neon)' : '' });
-  const h = p(l, 4.1, 4.7, E.back);
-  set($('#hired'), { opacity: Math.min(1, h * 1.3), transform: `translateX(-50%) translateY(${(1 - h) * 50}px) scale(${.85 + .15 * h})` });
-  $$('#s5 .ray').forEach((r, i) => {
-    const k = p(l, 4.2, 5, E.out);
-    set(r, { opacity: (1 - k) * (k > 0 ? 1 : 0), transform: `translateX(-50%) rotate(${i * 45}deg) translateY(${150 + k * 220}px) scaleY(${1 - k * .6})` });
-  });
-  set($('#s5 .cap'), { opacity: io(l, 4.6, 7.8, .6) });
-});
-
-// S6 40–48
-scene(40, 48, '#s6', (l) => {
-  const c = p(l, 0, .6, E.back);
-  set($('#clock'), { opacity: Math.min(1, c * 1.3), transform: `scale(${.8 + .2 * c})` });
-  const hours = 9 + 24 * p(l, .8, 7.2, E.inOut);  // one full day, 09:00 → 09:00
-  const hh = Math.floor(hours) % 24, mm = Math.floor((hours % 1) * 60);
-  $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  set($('#clock .h'), { transform: `rotate(${180 + hours * 30}deg)` });
-  set($('#clock .m'), { transform: `rotate(${180 + hours * 360}deg)` });
-  set($('.clock__lbl'), { opacity: p(l, .4, .9) });
-  $$('#s6 .note').forEach((n, i) => {
-    const a = 1.4 + i * 1.1, k = p(l, a, a + .5, E.back);
-    set(n, { opacity: Math.min(1, k * 1.3), transform: `translateX(${(1 - k) * 120}px)` });
-  });
-  set($('#s6 .cap'), { opacity: io(l, 1, 7.8, .6) });
-});
-
-// S7 48–54
-scene(48, 54, '#s7', (l) => {
-  const k = p(l, 0, .8, E.out5);
-  set($('.lap'), { opacity: k, transform: `translateX(-50%) translateY(${(1 - k) * 60}px)` });
-  const lk = p(l, .6, 1.3, E.back);
-  set($('.lap__lock'), { transform: `scale(${lk})` });
-  $$('.lap__files span').forEach((s, i) => set(s, { opacity: p(l, 1 + i * .2, 1.5 + i * .2) }));
-  set($('.s7-txt'), { opacity: io(l, 1.2, 5.8, .6), transform: `translateY(${(1 - p(l, 1.2, 1.8)) * 30}px)` });
-  $$('.s7-chips .chip').forEach((c, i) => { const q = p(l, 2.2 + i * .3, 2.7 + i * .3, E.back); set(c, { opacity: Math.min(1, q * 1.3) * (1 - p(l, 5.6, 6)), transform: `scale(${.8 + .2 * q})` }); });
-});
-
-// S8 54–60
-scene(54, 60.01, '#s8', (l) => {
-  const k = p(l, .2, 1.1, E.out5);
-  set($('#logo8'), { opacity: k, clipPath: `inset(0 ${100 - k * 100}% 0 0)` });
-  const n = p(l, .7, 1.5, E.out5);
-  set($('.s8-name'), { opacity: n, transform: `translateY(${(1 - n) * 50}px)` });
-  set($('.s8-tag'), { opacity: p(l, 1.3, 1.9) });
-  $$('.s8-chips .chip').forEach((c, i) => { const q = p(l, 1.8 + i * .25, 2.3 + i * .25, E.back); set(c, { opacity: Math.min(1, q * 1.3), transform: `scale(${.8 + .2 * q})` }); });
-  set($('.s8-url'), { opacity: p(l, 2.6, 3.2), letterSpacing: `${lerp(.5, .2, p(l, 2.6, 3.6))}em` });
-  set($('.stage'), { opacity: 1 - p(l, 5.4, 6, E.in) });
-});
+M.setDuration(60);
 </script>
 </body>
 </html>
