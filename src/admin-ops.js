@@ -109,7 +109,7 @@ function render() {
 }
 function badges() {
   const set = (k, n) => { const e = document.querySelector(`[data-badge="${k}"]`); if (e) e.textContent = n ? String(n) : ''; };
-  if (S.data.leads) set('enquiries', S.data.leads.filter(l => ['enquiry', 'contact'].includes(l.kind) && (l.status || 'new') === 'new').length);
+  if (S.data.leads) set('enquiries', S.data.leads.filter(l => isEnquiry(l) && (l.status || 'new') === 'new').length);
   if (S.data.tickets) set('support', S.data.tickets.filter(t => t.status === 'Open').length);
 }
 
@@ -145,9 +145,10 @@ function ordersView() {
 }
 
 // ---------------------------------------------------------------- Enquiries
+const isEnquiry = l => ['enquiry', 'contact'].includes(l.kind) || !!(l.message && String(l.message).trim());
 const LEAD_STATUS = [['new', 'New'], ['replied', 'Replied'], ['quoted', 'Quoted'], ['paid', 'Paid'], ['won', 'Won'], ['lost', 'Lost']];
 function enquiriesView() {
-  const all = (S.data.leads || []).filter(l => ['enquiry', 'contact'].includes(l.kind));
+  const all = (S.data.leads || []).filter(isEnquiry);
   const open = l => ['new', 'replied', 'quoted'].includes(l.status || 'new');
   const list = all.filter(l => S.ui.leads === 'all' || (S.ui.leads === 'open' ? open(l) : S.ui.leads === 'closed' ? !open(l) : (l.status || 'new') === S.ui.leads));
   const cards = list.slice(0, 200).map(l => {
@@ -157,7 +158,7 @@ function enquiriesView() {
     return `<article class="ad-card" data-lead="${esc(l.id)}">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div><b class="text-softWhite">${esc(l.name || l.email)}</b> <span class="text-xs text-industrialSage">${esc(l.email)} · ${when(l.createdAt)}</span>
-          <span class="block text-xs text-industrialSage mt-1">${[l.topic, l.need, l.timeline, l.page].filter(Boolean).map(esc).join(' · ')}</span></div>
+          <span class="block text-xs text-industrialSage mt-1">${[l.kind && l.kind !== 'enquiry' ? l.kind : null, l.topic, l.need, l.timeline, l.page].filter(Boolean).map(esc).join(' · ')}</span></div>
         <div class="flex items-center gap-2">${st(s, LEAD_STATUS.find(x => x[0] === s)?.[1])}
           ${can('manager', 'sales') ? `<select class="mt-input ad-mini !w-auto" data-change="lead-status" data-id="${esc(l.id)}" aria-label="Status">${LEAD_STATUS.map(([v, t]) => `<option value="${v}" ${v === s ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>
       </div>
@@ -479,7 +480,7 @@ const EXPORT = {
   orders: () => excel('GRIT orders', [{ sheet: 'Orders', cols: [18, 18, 22, 30, 44, 10, 10, 11, 9, 9, 16], head: ['Date', 'Order', 'Name', 'Email', 'Items', 'Amount', 'Refunded', 'Status', 'Type', 'Test', 'Paid at'],
     rows: (S.data.orders || []).map(o => [xd(o.createdAt), o.id, o.name || null, o.email || null, (o.items || []).map(i => i.title).join(', '), xm(o.amount), o.refunded ? xm(o.refunded) : null, o.status, o.kind || 'store', o.test ? 'Yes' : 'No', xd(o.paidAt)]) }]),
   leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 18, 10, 60, 40], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Timeline', 'Status', 'Message', 'Notes'],
-    rows: (S.data.leads || []).filter(l => ['enquiry', 'contact'].includes(l.kind)).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.timeline || null, l.status || 'new', l.message || null, l.notes || null]) }]),
+    rows: (S.data.leads || []).filter(isEnquiry).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.timeline || null, l.status || 'new', l.message || null, l.notes || null]) }]),
   customers: () => {
     const spent = {}; (S.data.orders || []).filter(o => o.uid && o.status === 'paid' && !o.test).forEach(o => { spent[o.uid] = (spent[o.uid] || 0) + o.amount - (o.refunded || 0); });
     return excel('GRIT customers', [{ sheet: 'Members', cols: [22, 32, 8, 18, 12], head: ['Name', 'Email', 'Plan', 'Joined', 'Spent'], rows: (S.data.users || []).map(u => [u.name || null, u.email, u.plan || 'free', xd(u.createdAt), xm(spent[u.id])]) }]);
