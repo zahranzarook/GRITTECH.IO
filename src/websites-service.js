@@ -53,12 +53,62 @@ if (up) $$('[data-up]', up).forEach(b => b.addEventListener('click', () => {
   $$('[data-up-panel]').forEach(p => { p.hidden = p.dataset.upPanel !== b.dataset.up; });
 }));
 
-// ---- Example dashboard -----------------------------------------------------
-const app = $('[data-ws-app]');
-if (app) $$('[data-app]', app).forEach(b => b.addEventListener('click', () => {
-  $$('[data-app]', app).forEach(x => x.setAttribute('aria-pressed', x === b));
-  $$('[data-app-view]', app).forEach(v => { v.hidden = v.dataset.appView !== b.dataset.app; });
-}));
+// ---- Guide & FAQ: topic tabs follow the scroll, search filters the questions ----
+const guide = $('[data-ws-guide]');
+if (guide) {
+  const tabs = $$('[data-guide-tab]', guide), groups = $$('[data-guide-group]', guide);
+  const mark = id => tabs.forEach(t => t.classList.toggle('is-on', t.dataset.guideTab === id));
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id.slice(4)); }), { rootMargin: '-35% 0px -55% 0px' });
+  groups.forEach(g => spy.observe(g));
+  const q = $('[data-guide-q]', guide), none = $('[data-guide-none]', guide);
+  q.addEventListener('input', () => {
+    const s = q.value.trim().toLowerCase();
+    let shown = 0;
+    groups.forEach(g => {
+      let n = 0;
+      $$('[data-q]', g).forEach(d => { const hit = !s || d.textContent.toLowerCase().includes(s); d.hidden = !hit; if (hit) n++; if (s && hit) d.open = true; });
+      g.hidden = !n; shown += n;
+      const tab = tabs.find(t => t.dataset.guideTab === g.id.slice(4)); if (tab) { tab.hidden = !n; tab.querySelector('small').textContent = n; }
+    });
+    none.hidden = shown > 0;
+  });
+}
+
+// ---- 3D scroll: tilt-in reveals, parallax images, the hero device scene follows the pointer ----
+if (!calm) {
+  const par = $$('.ws-pkg__art, .ws-band, .ws-show__frames, .ws-dash__shot, .ws-shot, .ws-hero__shot');
+  const steps = $('[data-ws-steps]');
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight;
+    for (const el of par) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue;
+      const p = (r.top + r.height / 2 - vh / 2) / vh;  // -1 (above) … 0 (centre) … 1 (below)
+      el.style.setProperty('--p', Math.max(-1, Math.min(1, p)).toFixed(3));
+    }
+    if (steps) { const r = steps.getBoundingClientRect(); steps.style.setProperty('--fill', Math.max(0, Math.min(1, (vh * .85 - r.top) / (r.height + vh * .3))).toFixed(3)); }
+  };
+  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  window.__lenis?.on?.('scroll', kick);
+  frame();
+
+  // Pointer tilt on large visuals (mouse only).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('[data-tilt], .ws-hero__shot, .ws-pkg').forEach(el => {
+      const max = el.classList.contains('ws-pkg') ? 3 : 6;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--rx', ((0.5 - (e.clientY - r.top) / r.height) * max).toFixed(2) + 'deg');
+        el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * max).toFixed(2) + 'deg');
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
+}
 
 // ---- Prefill: packages, care plans, call -----------------------------------
 const form = $('#ws-form');
