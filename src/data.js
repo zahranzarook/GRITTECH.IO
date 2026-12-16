@@ -323,6 +323,31 @@ export const TOOLS = [
     ],
     installNote: 'Then open it from your home screen like any app, even offline. Allow the camera and mic the first time.',
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
+  // Free Mac app, downloaded from public/free/ (openLabel/openIcon/installTitle swap "Open" for a download).
+  { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Completely free', open: '/free/GRIT-Film-Studio-mac-1.2.0.zip',
+    openLabel: 'Download for free', openIcon: 'i-down', installTitle: 'Set it up in 3 steps',
+    shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
+    media: '/media/products/grit-film-studio/gallery.webp',
+    line: 'Script in, finished explainer video out. Completely free.',
+    title: 'Your script. 132 styles. A finished film. Free.',
+    tagline: 'Paste a script or a topic, pick one of 132 video styles, and AI writes the scenes, records the voice, checks every frame and renders an MP4 on your Mac. Then ask for changes in plain words. GRIT Film Studio is completely free: no price, no account with us, no watermark.',
+    ways: ['Download', 'Mac'],
+    waysNote: 'Completely free to download and use. Connect Claude for the best films, or make videos at no cost with a free ChatGPT account or free open models.',
+    features: [
+      ['i-film', '132 video styles', 'Paper cut-outs, stick figures, 3D, maps, money charts, documentary and more, each with a live demo.'],
+      ['i-prompt', 'Script or topic', 'Paste your own script, or give a topic and the AI writes one.'],
+      ['i-voice', 'Voice included', 'Ten natural voices, timed to the scenes.'],
+      ['i-search', 'Checks every frame', 'Overlapping or cut-off text is found and fixed before the render.'],
+      ['i-auto', 'Ask for changes', 'Say what to change. Every version is kept.'],
+      ['i-tools', 'Pick your AI', 'Claude (recommended), a free ChatGPT account, or free open models. A Usage tab shows what each video used.'],
+    ],
+    install: [
+      ['Download', 'Unzip and drag GRIT Film Studio into Applications. The first time, macOS asks you to allow it: System Settings › Privacy & Security › Open Anyway.'],
+      ['Install', 'Press Install. The app sets up everything it needs by itself, with no Terminal.'],
+      ['Connect an AI', 'Sign in with Claude, or use a free ChatGPT account or free open models. Then pick a style and make your first video.'],
+    ],
+    installNote: 'Completely free, for Mac (macOS 11 or later). Your videos save to your Movies folder. Styles come from the open-source explainer-video engine (MIT).',
+    idealFor: 'YouTubers, educators, founders and creators who want explainer videos for Shorts, Reels and YouTube without editing by hand.' },
 ];
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:

@@ -610,11 +610,11 @@ for (const t of TOOLS) {
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(t.title)}</h1>
         <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
         <div class="flex flex-wrap gap-3">
-          ${t.open ? `<a href="${t.open}" class="mt-btn mt-btn--primary">${ico('i-play', 'ico')}Open ${esc(t.name)}</a>`
+          ${t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>`
             : t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
         </div>
         ${t.open ? `<div class="mt-well p-4 space-y-2.5 max-w-xl">
-          <span class="mt-label text-industrialLime block">Save it as an app</span>
+          <span class="mt-label text-industrialLime block">${esc(t.installTitle || 'Save it as an app')}</span>
           <ul class="space-y-1.5">${t.install.map(([name, text]) => `<li class="text-sm text-softWhite/80"><b class="font-display text-softWhite">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
           <p class="text-xs text-industrialSage">${esc(t.installNote)}</p>
         </div>` : `<p class="text-sm text-industrialSage max-w-xl">${esc(t.waysNote)}</p>`}
@@ -650,7 +650,7 @@ for (const t of TOOLS) {
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Try ${esc(t.name)} now.</h2>
         <p class="text-sm text-softWhite/70">${esc(t.waysNote)}</p>
-        <a href="${t.open}" class="w-full mt-btn mt-btn--primary">Open ${esc(t.name)} →</a>
+        <a href="${t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>
         <ul class="space-y-1.5">${t.install.map(([name, text]) => `<li class="text-xs text-industrialSage"><b class="text-softWhite/80">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
       </div>` : `<form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
