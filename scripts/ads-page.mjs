@@ -159,12 +159,25 @@ const VIDEO_TITLES = {
   'japan-cinematic': 'Cinematic Japan · travel reel',
 };
 
+// What Google needs to list each video (VideoObject): a description, the date it was published, its length in seconds.
+// Keyed like VIDEO_TITLES. A video without an entry here is still shown on the page but left out of the structured data,
+// because a guessed upload date would be wrong. Add one line when you add a video.
+const VIDEO_META = {
+  'schengen-visa': ['AI video ad for GRIT Visa: a presenter on a vineyard at sunset explains that one Schengen visa opens 29 countries.', '2026-12-15', 18],
+  'japan-visa-anime': ['AI video ad for GRIT Visa in anime style, made to promote Japan visa applications.', '2026-12-15', 23],
+  'japan-with-friends': ['AI video ad for GRIT Visa: friends exploring a Tokyo street, promoting a Japan trip with friends.', '2026-12-15', 23],
+  'japan-cinematic': ['Cinematic AI travel reel of Japan, opening on the Kaminarimon gate at Senso-ji in Tokyo.', '2026-12-15', 15],
+  'saas-launch': ['Motion graphics launch film for GRIT AI Office, a desktop app that runs a team of AI agents on Mac and Windows.', '2026-12-15', 58],
+  'product-shoot-explainer': ['Motion graphics explainer showing how GRIT turns one product photo into five AI campaign shots.', '2026-12-15', 60],
+};
+
 function videos(folder) {
   const files = list(`${DIR}/${folder}`);
   return files.filter(f => /\.(mp4|webm)$/i.test(f)).map(f => {
     const base = f.replace(/\.[a-z0-9]+$/i, '');
     const poster = files.find(p => p.startsWith(base + '.') && IMG.test(p));
-    return { name: VIDEO_TITLES[base.replace(/^\d+[-_ ]*/, '')] || label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '' };
+    const key = base.replace(/^\d+[-_ ]*/, '');
+    return { key, name: VIDEO_TITLES[key] || label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '' };
   });
 }
 
@@ -491,5 +504,11 @@ export function adsLd(SITE) {
           ? { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: 'USD', unitText: 'MONTH' }
           : { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: 'USD', unitText: o.key === 'shoot' ? '5 images' : 'video' } })) } },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: GUIDE.flatMap(g => g[3]).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ...[...videos('video-ads'), ...videos('motion')].filter(v => v.poster && VIDEO_META[v.key]).map(v => {
+      const [description, uploadDate, seconds] = VIDEO_META[v.key];
+      return { '@type': 'VideoObject', '@id': `${url}#video-${v.key}`, name: v.name.replace(/ · /g, ': '), description,
+        thumbnailUrl: SITE + v.poster, contentUrl: SITE + v.src, uploadDate, duration: `PT${Math.floor(seconds / 60) ? `${Math.floor(seconds / 60)}M` : ''}${seconds % 60}S`,
+        publisher: { '@id': `${SITE}/#organization` } };
+    }),
   ];
 }
