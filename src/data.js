@@ -324,7 +324,7 @@ export const TOOLS = [
     installNote: 'Then open it from your home screen like any app, even offline. Allow the camera and mic the first time.',
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
   // Free Mac app, downloaded from public/free/ (openLabel/openIcon/installTitle swap "Open" for a download).
-  { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Completely free', open: '/free/GRIT-Film-Studio-mac-1.2.0.zip',
+  { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Completely free', open: '/free/GRIT-Film-Studio-mac-1.2.1.zip',
     openLabel: 'Download for free', openIcon: 'i-down', installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
