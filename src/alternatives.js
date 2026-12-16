@@ -1,12 +1,13 @@
 // Alternatives pages: /alternatives/ and /alternatives/<slug>/, built by scripts/alternatives-pages.mjs.
 // Rules (from the SEO plan): claim GRIT replaces a tool only for the specific job it really does, list other good
 // options too, and say when the other tool is the better choice. Other brands are named only to describe them,
-// never with their logos. No competitor prices (they change); GRIT facts must match src/data.js and the product pages.
+// never with their logos. image = a GRIT picture for the page (needs a -800.webp copy), never another brand's. No competitor prices (they change); GRIT facts must match src/data.js and the product pages.
 export const ALTERNATIVES_UPDATED = '2026-12-16';
 
 export const ALTERNATIVES = [
   {
     slug: 'remove-background-without-photoshop',
+    image: { src: '/media/alternatives/remove-background.webp', w: 1600, h: 450, alt: 'A logo on a white background, and the same logo after the free tool made the white transparent', caption: 'Made with the free tool: the white background on the left becomes transparent on the right (shown as a checkerboard).' },
     compareH2: 'How does the free tool compare with Photoshop?',
     tool: 'Photoshop',
     job: 'Remove a white background',
@@ -38,6 +39,7 @@ export const ALTERNATIVES = [
   },
   {
     slug: 'private-chatgpt-alternative',
+    image: { src: '/media/products/grit-ai-office/office.webp', w: 1480, h: 1558, alt: 'GRIT AI Office: a 3D office where each AI teammate sits at a desk, with their teams listed below', caption: 'GRIT AI Office: each AI teammate has a desk in a 3D office on your computer.' },
     compareH2: 'How does GRIT AI Office compare with ChatGPT?',
     tool: 'ChatGPT',
     job: 'Run AI agents privately on your computer',
@@ -69,6 +71,7 @@ export const ALTERNATIVES = [
   },
   {
     slug: 'wix-alternative',
+    image: { src: '/media/website-themes-1.webp', w: 1376, h: 768, alt: 'A GRIT website theme shown on a desktop monitor and a laptop', caption: 'A GRIT website theme on desktop and laptop.' },
     compareH2: 'How do GRIT website themes compare with Wix?',
     tool: 'Wix',
     job: 'A business website without a monthly builder fee',

@@ -4,6 +4,7 @@
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { ALTERNATIVES, ALTERNATIVES_UPDATED } from '../src/alternatives.js';
+import { pic } from './pic.mjs';
 
 export function buildAlternativesPages({ page, esc, ico, SITE, breadcrumbLd }) {
   rmSync('alternatives', { recursive: true, force: true }); // start clean, so a removed page leaves nothing behind
@@ -31,7 +32,12 @@ export function buildAlternativesPages({ page, esc, ico, SITE, breadcrumbLd }) {
         <p class="mt-plate p-6 text-lg text-softWhite/85 leading-relaxed">${esc(a.answer)}</p>
         <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">By Zahran, founder of GRIT · Last updated ${updated}</p>
       </header>
-
+${a.image ? `
+      <figure class="mt-plate p-1.5 space-y-2 ${a.image.h > a.image.w ? 'max-w-xl' : ''}">
+        ${pic(a.image.src, a.image.alt, { w: a.image.w, h: a.image.h, cls: 'w-full h-auto rounded-lg', sizes: '(min-width: 1024px) 900px, 100vw' })}
+        <figcaption class="text-sm text-softWhite/65 px-1.5 pb-1">${esc(a.image.caption)}</figcaption>
+      </figure>
+` : ''}
       <section class="space-y-5">
         <h2 class="mt-h2 text-2xl sm:text-3xl text-softWhite">${esc(a.compareH2)}</h2>
         <div class="mt-plate p-1.5 overflow-x-auto">
@@ -69,7 +75,7 @@ ${a.sections.map(([h, p]) => `
       title: a.title, desc: a.desc, route: 'tools', body,
       head: head(path, [
         { '@type': 'Article', '@id': `${SITE}${path}#article`, headline: a.h1, description: a.desc, url: `${SITE}${path}`,
-          datePublished: ALTERNATIVES_UPDATED, dateModified: ALTERNATIVES_UPDATED, author, publisher: { '@id': `${SITE}/#organization` },
+          datePublished: ALTERNATIVES_UPDATED, dateModified: ALTERNATIVES_UPDATED, author, ...(a.image ? { image: SITE + a.image.src } : {}), publisher: { '@id': `${SITE}/#organization` },
           mainEntityOfPage: `${SITE}${path}`, about: [{ '@type': 'Thing', name: a.tool }, { '@type': 'Thing', name: a.product.name }] },
         { '@type': 'FAQPage', '@id': `${SITE}${path}#faq`, mainEntity: a.faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(ans) } })) },
         breadcrumbLd([['Alternatives', '/alternatives/'], [`${a.tool} alternative`, path]]),
@@ -85,11 +91,14 @@ ${a.sections.map(([h, p]) => `
       <p class="text-lg sm:text-xl text-softWhite/75">Where a GRIT product does one job well, we compare it with the tool people usually reach for, and say plainly when the other tool is the better choice.</p>
     </header>
     <section class="py-14 grid grid-cols-1 md:grid-cols-3 gap-4">${ALTERNATIVES.map(a => `
-      <article class="mt-plate mt-lift p-6 flex flex-col gap-3">
+      <article class="mt-plate mt-lift p-1.5 flex flex-col gap-3">
+        ${a.image ? pic(a.image.src, a.image.alt, { w: a.image.w, h: a.image.h, cls: `w-full aspect-video rounded-lg ${a.image.w / a.image.h > 2 ? 'object-contain bg-white' : 'object-cover object-top'}`, sizes: '(min-width: 768px) 33vw, 100vw' }) : ''}
+        <div class="px-4 pb-4 flex flex-col gap-3 flex-1">
         <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">${esc(a.tool)} alternative</span>
         <h2 class="font-display font-bold text-lg leading-snug text-softWhite"><a href="/alternatives/${a.slug}/" class="mt-tile__link">${esc(a.job)}</a></h2>
         <p class="text-sm text-softWhite/70 flex-1">${esc(a.product.blurb)}</p>
         <span class="font-mono text-[10.5px] text-industrialLime">Compare →</span>
+        </div>
       </article>`).join('')}
     </section>`;
   write('alternatives', page({
