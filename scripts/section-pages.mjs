@@ -123,11 +123,6 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     ['GRIT Academy', 'Free lessons and downloads for people who build.', '/learn/', 'Academy'],
   ];
   const about = `${crumb('About')}
-    <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
-      <span class="mt-label text-industrialLime block">About GRIT</span>
-      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">One team. Six ways to build.</h1>
-      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company, licensed in the UAE and founded by Zahran Zarook. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
-    </header>
 ${founderSection({ esc })}
 
     <section class="pt-12 border-t border-softWhite/10 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[

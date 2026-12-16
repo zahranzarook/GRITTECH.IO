@@ -86,7 +86,7 @@ export function founderSection({ esc }) {
             <span class="mt-pill">Entrepreneur</span>
             <span class="mt-pill">12 years in digital</span>
           </div>
-          <h2 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h2>
+          <h1 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h1>
           <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’m the founder of GRIT Technologies FZE LLC, a UAE-licensed company in AI development, web and software, digital content and multimedia, and management consultancy. I’ve spent 12 years building things online, and today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
           <div class="mt-plate fd-badge p-5 flex items-center gap-5 max-w-2xl">
             ${svg('medal', 'w-14 h-14 shrink-0')}
