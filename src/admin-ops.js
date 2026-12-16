@@ -320,7 +320,7 @@ function productsView() {
       <td class="wrap">${files.map(f => `<span class="flex items-center gap-2"><span class="text-softWhite/85">${esc(f.name)}</span><span class="text-industrialSage">${esc(f.size)}</span>${edit ? `<button type="button" class="text-industrialSage hover:text-softWhite" data-act="del-file" data-id="${p.id}" data-key="${esc(f.key)}" aria-label="Remove ${esc(f.name)}">✕</button>` : ''}</span>`).join('') || (p.price > 0 || p.id === 'starter-prompts' ? '<span style="color:var(--ad-down)">No file yet</span>' : '—')}
         ${edit && p.id !== 'grit-studio-complete' ? `<label class="mt-btn mt-btn--sm mt-1 cursor-pointer">Upload<input type="file" class="hidden" data-upload="${p.id}" /></label>${p.cat === 'studio' ? ` <button type="button" class="mt-btn mt-btn--sm mt-1" data-act="link-file" data-id="${p.id}" title="For installers over 95 MB: put the file in the downloads bucket at products/${p.id}/ first">Link big file</button>` : ''}` : ''}</td>
       <td class="font-mono">${fmt(views[p.id])}</td><td class="font-mono">${fmt(carts[p.id])}</td><td class="font-mono">${fmt(sold[p.id])}</td><td class="font-mono text-softWhite">${usd(earned[p.id])}</td>
-      <td>${edit ? btn('save-product', 'Save', 'mt-btn--primary', `data-id="${p.id}"`) : ''}</td></tr>`;
+      <td class="whitespace-nowrap">${btn('dl-me', 'Download', '', `data-id="${p.id}"`)} ${edit ? btn('save-product', 'Save', 'mt-btn--primary', `data-id="${p.id}"`) : ''}</td></tr>`;
   });
   return head('Products', `Store catalogue · sales for the last ${range()} days`, btn('reload', 'Refresh') + btn('xlsx-products', 'Export to Excel', 'mt-btn--primary'))
     + plate('Prices, sales and files', 'A sale price shows with the old price struck through. Hidden products can\'t be bought. Buyers download the files you upload here (private, 15-minute links). To add a brand-new product page, ask for it to be added to the catalogue.',
@@ -618,6 +618,19 @@ async function act(a, el) {
       const u = S.data.users.find(m => m.id === uid); if (u && a === 'suspend') u.suspended = x === 'on';
       delete S.data['member_' + uid]; S.data.memberships = await LOAD.memberships().catch(() => S.data.memberships); return openCustomer(uid);
     } catch (e) { toast(e.message); el.disabled = false; return; }
+  }
+  if (a === 'dl-me') {
+    // Staff download any product for themselves, straight from the store catalogue (not for customers).
+    el.disabled = true;
+    try {
+      if (S.demo) { toast('Demo mode: nothing to download.'); return; }
+      const r = await payApi('/download', { method: 'POST', body: { productId: id } });
+      if (r.apps) { toast('This is the bundle. Download each app from its own row in this list.'); return; }
+      r.files.forEach((f, i) => setTimeout(() => { const l = Object.assign(document.createElement('a'), { href: f.url, download: f.name, rel: 'noopener' }); document.body.append(l); l.click(); l.remove(); }, i * 600));
+      toast(r.files.length > 1 ? `Downloading ${r.files.length} files…` : `Downloading ${r.files[0].name}…`);
+    } catch (e) { toast(e.message); }
+    finally { el.disabled = false; }
+    return;
   }
   if (a === 'link-file') {
     const name = prompt(`File name in the downloads bucket, under products/${id}/ (upload it there first with wrangler r2 object put):`);
