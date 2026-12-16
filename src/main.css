@@ -2366,3 +2366,20 @@ html.lenis .ws-guide__group { scroll-margin-top: 16px; }
   .fd-path::before { left: 21px; right: auto; top: 22px; bottom: 22px; border-top: 0; border-left: 2px dashed rgb(var(--c-soft) / .18); }
   .fd-step { flex-direction: row; text-align: left; padding: 0; }
 }
+.fd-card { display: flex; flex-direction: column; width: 100%; text-align: left; cursor: pointer; border: 0; color: inherit; font: inherit; }
+.fd-card__more { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 8px; font: 700 11px var(--mt-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mt-accent); }
+.fd-card__more i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 15px; box-shadow: inset 0 0 0 1.5px rgb(var(--c-lime) / .6); transition: transform .25s, background .25s, color .25s; }
+.fd-card:hover .fd-card__more i, .fd-card:focus-visible .fd-card__more i { transform: rotate(90deg); background: var(--mt-accent); color: var(--mt-on-accent); }
+.fd-card:focus-visible { outline: 2px solid var(--mt-accent); outline-offset: 3px; }
+.fd-dialog { padding: 0; border: 0; background: transparent; max-width: min(680px, calc(100vw - 24px)); width: 100%; max-height: calc(100dvh - 24px); overflow: visible; color: inherit; }
+.fd-dialog::backdrop { background: rgba(5, 7, 6, .72); backdrop-filter: blur(6px); }
+.fd-dialog[open] { animation: fd-in .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fd-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .fd-dialog[open] { animation: none; } }
+.fd-dialog__box { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 32px 30px 26px; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 40px 120px -30px rgba(0,0,0,.9), inset 0 0 0 1px rgb(var(--c-lime) / .25); }
+.fd-dialog__close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--mt-ink); background: rgb(var(--c-soft) / .06); border: 0; cursor: pointer; }
+.fd-dialog__close:hover { background: rgb(var(--c-soft) / .12); }
+.fd-dialog__close svg { width: 18px; height: 18px; }
+.fd-dialog__foot { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+html.fd-locked { overflow: hidden; }
+@media (max-width: 640px) { .fd-dialog__box { padding: 26px 20px 20px; } }

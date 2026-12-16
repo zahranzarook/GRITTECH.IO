@@ -17,11 +17,32 @@ const draw = {
 };
 const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draw[name]}</svg>`;
 
+// [drawing, title, the short card text (a glance), the full story in the popup (paragraphs)]
 const CHAPTERS = [
-  ['mountain', 'The word', 'I found the word grit at my lowest point, juggling jobs and startup ideas. Long-term courage. The will to keep going. Everything I build carries that name.'],
-  ['passport', '12 years in digital', 'A travel tech platform that takes visa applications online. E-commerce brands. Creators. Campaigns for brands. Twelve years of building, testing and starting again.'],
-  ['tangle', 'Why GRIT, why now', 'With AI, anyone can build something in a day. What’s missing is the plan, the creativity, the work behind the scenes. New apps land every week and people are overwhelmed. GRIT puts it in order.'],
-  ['globe', 'Not a one-man show', 'We’re a team of experts, based in Dubai and working remotely worldwide, with people in 60+ countries using GRIT. AI is our tool. Creativity and experience do the work.'],
+  ['mountain', 'The word', 'I found the word grit at my lowest point, juggling jobs and startup ideas. Long-term courage. The will to keep going. Everything I build carries that name.', [
+    'There was a time I was stretched thin. Multiple jobs. Startup ideas that kept falling short. Days when it felt like I was running hard and getting nowhere.',
+    'That’s when I came across one word: grit. Not talent. Not luck. The long-term courage to keep going when nothing is working yet.',
+    'I didn’t just like the word. I needed it. It carried me through that stretch, and it has stayed with me ever since.',
+    'That’s why everything I build carries the name. It’s a promise I made to myself, and it’s the same one I make to everyone who works with us: we don’t quit halfway.',
+  ]],
+  ['passport', '12 years in digital', 'A travel tech platform that takes visa applications online. E-commerce brands. Creators. Campaigns for brands. Twelve years of building, testing and starting again.', [
+    'I didn’t start with a big office or big money. I started by building.',
+    'First came GRIT Visa, a travel tech platform that helps people get through visa applications online. Then e-commerce brands. Then content creators, and digital marketing campaigns for brands.',
+    'Some of it worked. Some of it didn’t. Every project taught me something no course can: how real customers think, what makes them trust you, and what it takes to keep going after launch day.',
+    'Twelve years of that is what I bring to every project now.',
+  ]],
+  ['tangle', 'Why GRIT, why now', 'With AI, anyone can build something in a day. What’s missing is the plan, the creativity, the work behind the scenes. New apps land every week and people are overwhelmed. GRIT puts it in order.', [
+    'Today, AI lets anyone build an app or a website in a day or two. That’s incredible. But I keep seeing the same thing: people get stuck.',
+    'Hundreds of new tools every week. Endless tutorials. No plan, no creative direction, no idea what to build first. Building got easy. Knowing what to build, and building it well, didn’t.',
+    'That’s the gap GRIT fills. One place where you go from noob to nerd: learn for free, experiment with AI, start from hand-picked designs, and use free tools every day. And if you run a business and just need it done, our experts are here.',
+    'Everybody has something to build. We help you build it right.',
+  ]],
+  ['globe', 'Not a one-man show', 'We’re a team of experts, based in Dubai and working remotely worldwide, with people in 60+ countries using GRIT. AI is our tool. Creativity and experience do the work.', [
+    'Mine is the face on this page, but GRIT isn’t one person.',
+    'We’re a team of experts, based in Dubai and working remotely around the world. People in more than 60 countries already use what we make.',
+    'We use AI every day, and we’re proud of it. But AI is a tool, nothing more. What makes the work good is what AI can’t do on its own: creativity, taste, experience, and caring how it turns out.',
+    'When you work with us, you get real people who think about your project, tell you the truth, and build it like it’s our own.',
+  ]],
 ];
 
 const PATH = [
@@ -71,14 +92,33 @@ export function founderSection({ esc }) {
       </div>
 
       <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${CHAPTERS.map(([d, h, p], i) => `
-        <li class="mt-plate mt-lift p-6 space-y-4">
-          <div class="flex items-start justify-between">${svg(d)}<span class="font-mono text-[11px] text-industrialSage">0${i + 1}</span></div>
-          <h3 class="font-display font-bold text-xl text-softWhite">${esc(h)}</h3>
-          <p class="text-sm text-softWhite/75 leading-relaxed">${esc(p)}</p>
+        <li class="flex">
+          <button type="button" class="fd-card mt-plate mt-lift p-6 space-y-4" data-fd-open="fd-story-${i}" aria-haspopup="dialog">
+            <span class="flex items-start justify-between">${svg(d)}<span class="font-mono text-[11px] text-industrialSage">0${i + 1}</span></span>
+            <span class="block font-display font-bold text-xl text-softWhite">${esc(h)}</span>
+            <span class="block text-sm text-softWhite/75 leading-relaxed">${esc(p)}</span>
+            <span class="fd-card__more">Read the story <i aria-hidden="true">+</i></span>
+          </button>
         </li>`).join('')}
-      </ol>
+      </ol>${CHAPTERS.map(([d, h, , full], i) => `
+      <dialog id="fd-story-${i}" class="fd-dialog" aria-labelledby="fd-story-${i}-h">
+        <div class="fd-dialog__box mt-plate" data-lenis-prevent>
+          <button type="button" class="fd-dialog__close" data-fd-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <div class="flex items-center gap-4 pr-12">${svg(d, 'w-16 h-16 shrink-0')}<span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">Chapter 0${i + 1} of 0${CHAPTERS.length} · Zahran Zarook</span></div>
+          <h3 id="fd-story-${i}-h" class="mt-h2 text-3xl sm:text-4xl text-softWhite">${esc(h)}</h3>
+          ${full.map(t => `<p class="text-base sm:text-lg text-softWhite/85 leading-relaxed">${esc(t)}</p>`).join('\n          ')}
+          <div class="fd-dialog__foot">
+            ${i < CHAPTERS.length - 1
+              ? `<button type="button" class="mt-btn mt-btn--primary" data-fd-open="fd-story-${i + 1}">Next: ${esc(CHAPTERS[i + 1][1])} →</button>`
+              : `<a href="#fd-path" class="mt-btn mt-btn--primary" data-fd-close>See how GRIT works →</a>`}
+            <button type="button" class="mt-btn" data-fd-close>Close</button>
+          </div>
+        </div>
+      </dialog>`).join('')}
 
-      <div class="mt-plate p-6 sm:p-8 space-y-6" data-fd-path>
+      <div id="fd-path" class="mt-plate p-6 sm:p-8 space-y-6" data-fd-path>
         <div class="space-y-2">
           <span class="mt-label text-industrialLime block">How GRIT works</span>
           <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">From noob to nerd.</h3>

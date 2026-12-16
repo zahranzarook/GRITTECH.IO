@@ -31,3 +31,34 @@ if (box) {
     io.observe(box);
   }
 }
+
+// Story popups: each chapter card opens a <dialog> with the full story; "Next" goes to the next chapter.
+// Close with the button, Esc, or a tap outside the box. Smooth scrolling pauses while a story is open.
+const dialogs = [...document.querySelectorAll('.fd-dialog')];
+if (dialogs.length && typeof HTMLDialogElement === 'function') {
+  let opener = null;
+  const open = id => {
+    const d = document.getElementById(id);
+    if (!d) return;
+    dialogs.forEach(x => x.open && x.close());
+    d.showModal();
+    d.querySelector('.fd-dialog__box').scrollTop = 0;
+    window.__lenis?.stop?.();
+    document.documentElement.classList.add('fd-locked');
+  };
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-fd-open]');
+    if (o) { if (!o.closest('.fd-dialog')) opener = o; open(o.dataset.fdOpen); return; }
+    const c = e.target.closest('[data-fd-close]');
+    if (c) { const d = c.closest('.fd-dialog'); if (d) d.close(); return; }
+  });
+  dialogs.forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d) d.close(); }); // the backdrop
+    d.addEventListener('close', () => {
+      if (dialogs.some(x => x.open)) return;
+      window.__lenis?.start?.();
+      document.documentElement.classList.remove('fd-locked');
+      opener?.focus({ preventScroll: true });
+    });
+  });
+}
