@@ -101,7 +101,8 @@ const region = (name, html) => {
   if (!re.test(home)) throw new Error(`build-pages: missing @tiles:${name} markers in index.html`);
   home = home.replace(re, `$1${html}$2`);
 };
-region('services', tiles(SERVICES, '/services', 'Cover soon'));
+// AI Ads & Content is shown by the AI product shoots block under these tiles, so the tile row is the three main services.
+region('services', tiles(SERVICES.filter(s => s.slug !== 'ads-video'), '/services', 'Cover soon'));
 // Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
 region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
 // GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
