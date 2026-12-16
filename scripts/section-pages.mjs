@@ -2,6 +2,7 @@
 // The homepage keeps its own sections; these pages give Google (and AI answer engines) a URL for each topic.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { pic, SERVICE_PIC } from './pic.mjs';
 
 export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd }) {
   const crumb = name => `
@@ -34,8 +35,9 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     </header>
 
     <section class="py-14 grid grid-cols-1 md:grid-cols-2 gap-5">
-      ${SERVICES.map(s => `
+      ${SERVICES.map((s, i) => `
       <article class="mt-plate p-7 space-y-4 flex flex-col">
+        ${SERVICE_PIC[s.slug] ? pic(SERVICE_PIC[s.slug][0], SERVICE_PIC[s.slug][1], { w: 1376, h: 768, eager: i === 0, cls: 'w-full aspect-video object-cover rounded-xl' }) : ''}
         <div class="flex items-center gap-3">
           <span class="mt-key !w-11 shrink-0 text-industrialLime">${ico(s.icon)}</span>
           <h2 class="font-display font-bold text-2xl text-softWhite"><a href="/services/${s.slug}/" class="hover:text-industrialLime">${esc(s.name)}</a></h2>
@@ -125,6 +127,18 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">One team. Six ways to build.</h1>
       <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
     </header>
+
+    <section class="pt-12 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
+      ['/media/websites-1.webp', 'A business website shown on a laptop and a phone', 'GRIT Software'],
+      ['/media/ai-automation-1.webp', 'A phone where an AI assistant books an appointment in chat', 'GRIT Intelligence'],
+      ['/media/ads-video-1.webp', 'An AI-made perfume ad on a plinth and on a phone', 'GRIT Creative'],
+      ['/media/website-themes-1.webp', 'A website theme shown on a monitor and a laptop', 'GRIT Resources'],
+    ].map(([src, alt, label], i) => `
+      <figure class="mt-plate p-1.5 space-y-2">
+        ${pic(src, alt, { w: 1376, h: 768, eager: i < 2, cls: 'w-full aspect-[4/3] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}
+        <figcaption class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage px-1.5 pb-1">${label}</figcaption>
+      </figure>`).join('')}
+    </section>
 
     <section class="py-14 space-y-6">
       <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">What we do</h2>

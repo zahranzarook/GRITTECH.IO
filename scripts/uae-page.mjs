@@ -4,6 +4,7 @@
 // Every price and claim must match the service pages. AED uses the fixed peg (1 USD = 3.6725 AED), rounded.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { pic, SERVICE_PIC } from './pic.mjs';
 
 export const UAE_UPDATED = '2026-12-16';
 
@@ -20,6 +21,16 @@ const SERVICES_UAE = [
   { slug: 'ads-video', name: 'AI ads, photo shoots & video', from: 29, price: 'From $29 (about AED 107)',
     text: 'AI product shoots ($29 for 5 images), AI video ads of 15 to 60 seconds ($29 each), motion graphics videos ($29), and a Monthly Content Engine at $199 (about AED 731) a month.',
     local: ['Scenes such as a Dubai penthouse at sunset or desert dunes at golden hour, with no location shoot', 'Vertical for Reels, TikTok and Stories; square and wide too', 'You approve the script and storyboard first'] },
+];
+
+// Before/after pairs from the AI product shoots on /services/ads-video/ (public/media/services/ads/shoots/).
+const SHOOTS = [
+  ['/media/services/ads/shoots/01-jewellery/before.webp', '/media/services/ads/shoots/01-jewellery/4.webp',
+    'An emerald necklace and earrings photographed on a kitchen table', 'A model wearing the emerald necklace on a penthouse terrace above Dubai',
+    'Jewellery: a phone photo on the kitchen table, then the emerald set on a penthouse terrace above Dubai.'],
+  ['/media/services/ads/shoots/02-perfume/before.webp', '/media/services/ads/shoots/02-perfume/4.webp',
+    'A perfume bottle photographed on an office desk', 'The same perfume bottle on a desert dune at golden hour',
+    'Perfume: a photo on the office desk, then the bottle on the dunes outside Dubai at golden hour.'],
 ];
 
 const FAQ = [
@@ -48,8 +59,26 @@ export function buildUaePage({ page, esc, ico, SITE, breadcrumbLd }) {
       <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">Last updated ${updated}</p>
     </header>
 
+    <section class="pt-14 space-y-5">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">A Dubai photo shoot, from one phone photo</h2>
+        <p class="text-softWhite/75">Two real AI product shoots we made. On the left, what the brand sent us. On the right, one of the five campaign images we made from it, with no studio, models or location.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">${SHOOTS.map(([before, after, beforeAlt, afterAlt, caption]) => `
+        <figure class="mt-plate p-1.5 space-y-2">
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="relative">${pic(before, beforeAlt, { w: 1376, h: 768, cls: 'w-full aspect-[4/5] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}<span class="absolute left-2 top-2 mt-pill !text-[10px]">Before</span></div>
+            <div class="relative">${pic(after, afterAlt, { w: 1376, h: 768, cls: 'w-full aspect-[4/5] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}<span class="absolute left-2 top-2 mt-pill mt-pill--accent !text-[10px]">After</span></div>
+          </div>
+          <figcaption class="text-sm text-softWhite/70 px-1.5 pb-1">${esc(caption)}</figcaption>
+        </figure>`).join('')}
+      </div>
+      <a href="/services/ads-video/" class="mt-btn self-start inline-flex">See all the shoots and video ads →</a>
+    </section>
+
     <section class="py-14 grid grid-cols-1 md:grid-cols-2 gap-5">${SERVICES_UAE.map(s => `
       <article class="mt-plate p-7 space-y-4 flex flex-col">
+        ${SERVICE_PIC[s.slug] ? pic(SERVICE_PIC[s.slug][0], SERVICE_PIC[s.slug][1], { w: 1376, h: 768, cls: 'w-full aspect-video object-cover rounded-xl' }) : ''}
         <h2 class="font-display font-bold text-2xl text-softWhite"><a href="/services/${s.slug}/" class="hover:text-industrialLime">${esc(s.name)}</a></h2>
         <p class="font-mono text-xs text-industrialLime">${esc(s.price)}</p>
         <p class="text-softWhite/80">${esc(s.text)}</p>
