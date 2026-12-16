@@ -32,6 +32,8 @@ const ORG = {
       '@id': `${SITE}/#organization`,
       name: 'GRIT Technologies',
       legalName: 'GRIT Technologies FZE LLC',
+      founder: { '@id': `${SITE}/about/#founder` },
+      knowsAbout: ['AI development', 'Web development', 'Software development', 'Digital content', 'Multimedia production', 'Management consulting'],
       url: `${SITE}/`,
       logo: `${SITE}/favicon.svg`,
       email: 'hello@grittech.io',

@@ -3,6 +3,7 @@
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pic, SERVICE_PIC } from './pic.mjs';
+import { founderSection, founderLd } from './founder-section.mjs';
 
 export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd }) {
   const crumb = name => `
@@ -125,17 +126,18 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
       <span class="mt-label text-industrialLime block">About GRIT</span>
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">One team. Six ways to build.</h1>
-      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
+      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company, licensed in the UAE and founded by Zahran Zarook. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
     </header>
+${founderSection({ esc })}
 
-    <section class="pt-12 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
+    <section class="pt-12 border-t border-softWhite/10 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
       ['/media/websites-1.webp', 'A business website shown on a laptop and a phone', 'GRIT Software'],
       ['/media/ai-automation-1.webp', 'A phone where an AI assistant books an appointment in chat', 'GRIT Intelligence'],
       ['/media/ads-video-1.webp', 'An AI-made perfume ad on a plinth and on a phone', 'GRIT Creative'],
       ['/media/website-themes-1.webp', 'A website theme shown on a monitor and a laptop', 'GRIT Resources'],
     ].map(([src, alt, label], i) => `
       <figure class="mt-plate p-1.5 space-y-2">
-        ${pic(src, alt, { w: 1376, h: 768, eager: i < 2, cls: 'w-full aspect-[4/3] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}
+        ${pic(src, alt, { w: 1376, h: 768, cls: 'w-full aspect-[4/3] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}
         <figcaption class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage px-1.5 pb-1">${label}</figcaption>
       </figure>`).join('')}
     </section>
@@ -158,6 +160,8 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
         <dl class="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3 text-sm">
           <dt class="text-industrialSage">Legal name</dt><dd class="text-softWhite/85">GRIT Technologies FZE LLC</dd>
           <dt class="text-industrialSage">Country</dt><dd class="text-softWhite/85">United Arab Emirates</dd>
+          <dt class="text-industrialSage">Licensed for</dt><dd class="text-softWhite/85">AI development · Web and software · Digital content and multimedia · Management consultancy</dd>
+          <dt class="text-industrialSage">Founder</dt><dd><a href="#founder" class="text-industrialLime hover:text-softWhite">Zahran Zarook</a></dd>
           <dt class="text-industrialSage">Clients</dt><dd class="text-softWhite/85">Worldwide</dd>
           <dt class="text-industrialSage">Email</dt><dd><a href="mailto:hello@grittech.io" class="text-industrialLime hover:text-softWhite">hello@grittech.io</a></dd>
         </dl>
@@ -174,11 +178,12 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
       </div>
     </section>${cta}`;
   write('about', page({
-    title: 'About GRIT Technologies — Independent Technology Company, UAE',
-    desc: 'GRIT Technologies FZE LLC is an independent technology company in the UAE building websites, apps, AI automation and AI ads for clients worldwide, plus its own tools, themes and courses.',
-    route: 'about', body: about,
+    title: 'About GRIT Technologies & Founder Zahran Zarook — UAE',
+    desc: 'Meet Zahran Zarook, founder of GRIT Technologies FZE LLC: a UAE-licensed company in AI development, web and software, digital content and multimedia, serving clients worldwide.',
+    route: 'about', body: about, extra: '  <script type="module" src="/src/founder.js"></script>',
     head: head('/about/', [
-      { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` } },
+      { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` }, mentions: { '@id': `${SITE}/about/#founder` } },
+      founderLd(SITE),
       breadcrumbLd([['About', '/about/']]),
     ]),
   }));

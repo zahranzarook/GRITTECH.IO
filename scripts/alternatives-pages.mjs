@@ -19,7 +19,7 @@ export function buildAlternativesPages({ page, esc, ico, SITE, breadcrumbLd }) {
         : `<a href="${href}" class="hover:text-softWhite">${esc(name)}</a> <span class="mx-2">/</span>`).join('\n      ')}
     </nav>`;
   const updated = new Date(`${ALTERNATIVES_UPDATED}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const author = { '@type': 'Person', name: 'Zahran', jobTitle: 'Founder, GRIT Technologies', url: `${SITE}/about/` };
+  const author = { '@type': 'Person', '@id': `${SITE}/about/#founder`, name: 'Zahran Zarook', jobTitle: 'Founder, GRIT Technologies', url: `${SITE}/about/#founder` };
 
   // --- One page per comparison --------------------------------------------
   for (const a of ALTERNATIVES) {
@@ -30,7 +30,7 @@ export function buildAlternativesPages({ page, esc, ico, SITE, breadcrumbLd }) {
         <span class="mt-label text-industrialLime block">${esc(a.tool)} alternative · ${esc(a.job)}</span>
         <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(a.h1)}</h1>
         <p class="mt-plate p-6 text-lg text-softWhite/85 leading-relaxed">${esc(a.answer)}</p>
-        <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">By Zahran, founder of GRIT · Last updated ${updated}</p>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">By <a href="/about/#founder" class="hover:text-softWhite">Zahran</a>, founder of GRIT · Last updated ${updated}</p>
       </header>
 ${a.image ? `
       <figure class="mt-plate p-1.5 space-y-2 ${a.image.h > a.image.w ? 'max-w-xl' : ''}">
