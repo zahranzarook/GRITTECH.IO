@@ -127,21 +127,28 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     <header class="pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
       <div class="lg:col-span-7 space-y-5">
         <span class="mt-label text-industrialLime block">About GRIT Technologies</span>
-        <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Building what’s next, with anyone who wants to build.</h1>
-        <p class="text-lg sm:text-xl text-softWhite/75">GRIT is a technology company and a platform in one. Learn with GRIT Academy, start from themes, UI kits and AI skills in the Market, use our tools every day, or hand the whole project to our team. People in 60+ countries already build with GRIT.</p>
+        <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps and AI automation, built to grow your business.</h1>
+        <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is a UAE-licensed technology company. Our team designs and builds business websites, web and mobile apps, and AI automation setups, from AI agents and chatbots to workflows that save hours every week, for clients worldwide.</p>
+        <p class="text-base text-softWhite/65">Prefer to build it yourself? Our Academy, Market and tools are here too, and people in 60+ countries already use them.</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="/#contact" class="mt-btn mt-btn--primary">Start a project</a>
+          <a href="/services/websites/" class="mt-btn">Websites</a>
+          <a href="/services/mobile-apps/" class="mt-btn">Mobile apps</a>
+          <a href="/services/ai-automation/" class="mt-btn">AI automation</a>
+        </div>
       </div>
       <div class="lg:col-span-5 mt-plate p-7 space-y-4">
         <div class="flex items-center gap-4">${svg('mountain', 'w-14 h-14 shrink-0')}<span class="mt-label text-industrialLime">Our vision</span></div>
         <p class="font-display font-bold text-2xl text-softWhite leading-snug">Everybody has something to build. We help you build it right.</p>
-        <p class="text-sm text-softWhite/75 leading-relaxed">AI made building fast. Knowing what to build, and building it well, is still hard. We want anyone to go from noob to nerd in one place, and every business to reach real experts without the runaround.</p>
+        <p class="text-sm text-softWhite/75 leading-relaxed">AI made building fast. Building it well still takes a plan, taste and experience. That’s what our team brings to every website, app and automation, and what we share with everyone learning in the Academy.</p>
       </div>
     </header>
 
     <section class="pb-14 space-y-5" aria-labelledby="licence-h">
       <h2 id="licence-h" class="mt-label text-industrialSage">Licensed in the UAE for</h2>
       <ul class="grid grid-cols-2 lg:grid-cols-4 gap-3">${[
-        ['chip', 'AI development', 'AI agents, automation and the AI inside our own tools.'],
-        ['code', 'Web and software', 'Websites, apps, platforms, themes and UI kits.'],
+        ['code', 'Web and software', 'Business websites, web apps and mobile apps.'],
+        ['chip', 'AI development', 'AI agents, chatbots and automation setups for businesses.'],
         ['film', 'Digital content and multimedia', 'AI ads, product video and content for brands.'],
         ['compass', 'Management consultancy', 'Plans and advice on going digital and using AI.'],
       ].map(([d, h, p]) => `
@@ -202,8 +209,8 @@ ${founderSection({ esc })}
       </div>
     </section>${cta}`;
   write('about', page({
-    title: 'About GRIT Technologies — UAE Tech Company & Platform',
-    desc: 'GRIT Technologies FZE LLC is a UAE-licensed company in AI development, web and software, digital content and multimedia. Learn, build and hire experts in one place. Founded by Zahran Zarook.',
+    title: 'About GRIT Technologies — Websites, Apps & AI Automation, UAE',
+    desc: 'GRIT Technologies FZE LLC is a UAE-licensed company that builds websites, apps and AI automation for businesses worldwide. Founded by Zahran Zarook.',
     route: 'about', body: about, extra: '  <script type="module" src="/src/founder.js"></script>',
     head: head('/about/', [
       { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` }, mentions: { '@id': `${SITE}/about/#founder` } },
