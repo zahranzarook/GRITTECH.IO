@@ -323,7 +323,6 @@ function loadDemoData() {
   ];
   state.saved = [
     { id: 'ember-restaurant', title: 'Ember & Salt Restaurant Theme', price: 9.99, href: '/market/website-themes/ember-restaurant/' },
-    { id: 'angular-icons', title: 'GRIT Angular Icons', price: 29, href: '/market/icons-assets/angular-icons/' },
   ];
   state.projects = [{ id: 'p1', title: 'Clinic booking website', type: 'Website', stage: 2, updatedAt: d('2026-11-24'), note: 'Homepage design is ready for your review.' }];
   state.tickets = [{ id: 'T-208', subject: 'Using the UI Bundle in Webflow', status: 'Answered', updatedAt: d('2026-11-29') }];
