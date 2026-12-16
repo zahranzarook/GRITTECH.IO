@@ -1,36 +1,40 @@
 // Mobile app development service page (/services/mobile-apps/).
 // Same layout and styles as the websites page (.ws- in src/main.css) and the same behaviour (src/websites-service.js).
-// LAYOUT DRAFT: package names, prices, inclusions and package images are placeholders until Zahran confirms them.
+// Pricing is a SUGGESTION awaiting Zahran's OK. Running costs (stores, servers, AI, maps, SMS, payments) stay on the client's own accounts.
 // Demo images come from the app themes in the GRIT Market (bite. and GRIT Fit).
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { pic as rpic } from './pic.mjs';
 
-export const APP_TITLE = 'Mobile App Development for iOS & Android | GRIT Technologies';
-export const APP_DESC = 'Custom iOS and Android apps for businesses: ordering, booking, fitness, loyalty and internal tools. Clickable prototype first, then we build and publish to the app stores.';
+export const APP_TITLE = 'Mobile App Development for iOS & Android from $299 | GRIT Technologies';
+export const APP_DESC = 'iOS and Android apps for businesses: bring any idea for a quote, or launch fast with fixed-price packages from $299. Ordering, booking, fitness, loyalty and more.';
 export const APP_OG = { img: '/media/mobile-apps-3.webp', alt: 'Four phones showing food, fitness, salon and delivery apps by GRIT Technologies' };
 
-// price: null shows "Price coming soon" until the real price is set.
+// The open option (any idea, quoted after a short brief) comes first on the page; these are the faster fixed-price routes.
+// price: null shows "Price coming" until a price is set.
 export const APP_PACKAGES = [
-  { key: 'app-starter', n: '01', name: 'Starter App', price: null, per: 'One-time', tone: 'launch', img: '/media/app-themes-1.webp',
-    desc: 'PLACEHOLDER. A simple app to put your business in your customers’ pockets.',
-    inc: ['iOS and Android app', 'Up to 5 core screens', 'Your branding and colours', 'Contact, call and WhatsApp buttons', 'App store submission'],
-    meta: [['Design', 'Based on a GRIT app theme.'], ['Admin dashboard', 'Not included.'], ['Support', 'To be confirmed.']],
-    cta: 'Choose Starter' },
-  { key: 'app-business', n: '02', name: 'Business App', price: null, per: 'One-time', tone: 'growth', pick: true, img: '/media/mobile-apps-1.webp',
-    desc: 'PLACEHOLDER. For businesses that take orders, bookings or memberships in the app.',
-    inc: ['Everything in Starter', 'Custom UI/UX design', 'User accounts and login', 'Bookings or ordering', 'Push notifications', 'Basic admin dashboard', 'Analytics'],
-    meta: [['Design', 'Custom design for your brand.'], ['Admin dashboard', 'Basic dashboard.'], ['Support', 'To be confirmed.']],
-    cta: 'Choose Business' },
-  { key: 'app-pro', n: '03', name: 'Professional App', price: null, per: 'One-time', tone: 'pro', img: '/media/store/grit-fit-app-1.webp', w: 1600, h: 900,
-    desc: 'PLACEHOLDER. For established businesses that want a full product experience.',
-    inc: ['Everything in Business', 'In-app payments', 'Loyalty, rewards or subscriptions', 'Advanced admin dashboard', 'Integrations with your systems', 'Live tracking or real-time updates'],
-    meta: [['Design', 'Fully customised.'], ['Admin dashboard', 'Advanced dashboard.'], ['Support', 'To be confirmed.']],
-    cta: 'Choose Professional' },
-  { key: 'app-custom', n: '04', name: 'Custom Platform', price: null, per: 'Starting price', tone: 'ent', from: true, img: '/media/mobile-apps-4.webp',
-    desc: 'PLACEHOLDER. For startups and companies building a complete app product.',
-    inc: ['Everything in Professional', 'Product planning and MVP scope', 'Multiple user roles (customers, staff, drivers)', 'Custom backend and APIs', 'Scalable architecture', 'Built in stages with releases'],
-    meta: [['Design', 'Bespoke product design.'], ['Admin dashboard', 'Full management system.'], ['Support', 'To be confirmed.']],
-    cta: 'Request a Custom Quote' },
+  { key: 'app-theme', n: '01', name: 'Theme App', price: 299, per: 'One-time', img: '/media/app-themes-1.webp',
+    desc: 'The fastest way to launch. One of our app themes, rebuilt in your brand with your content.',
+    inc: ['iOS and Android app', 'A GRIT app theme of your choice', 'Your logo, colours and content', 'Up to 5 screens', 'Call, WhatsApp and contact buttons', 'App store setup and publishing'],
+    meta: [['Design', 'Based on a GRIT app theme.'], ['Backend', 'None needed: no running costs.'], ['Support', '14 days after launch.']],
+    cta: 'Choose Theme App' },
+  { key: 'app-business', n: '02', name: 'Business App', price: 999, per: 'One-time', pick: true, img: '/media/mobile-apps-1.webp',
+    desc: 'For businesses that take orders, bookings or memberships in the app.',
+    inc: ['Everything in Theme App', 'Design tailored to your brand', 'User accounts and login', 'Bookings or ordering', 'Push notifications', 'Basic admin dashboard', 'Analytics', 'Backend set up on your own account'],
+    meta: [['Design', 'Theme or custom, tailored to you.'], ['Admin dashboard', 'Basic dashboard.'], ['Support', '30 days after launch.']],
+    cta: 'Choose Business App' },
+  { key: 'app-custom', n: '03', name: 'Custom App', price: 2499, per: 'Starting price', from: true, img: '/media/store/grit-fit-app-1.webp', w: 1600, h: 900,
+    desc: 'Your own app, designed from scratch, with the features your business runs on.',
+    inc: ['Everything in Business App', 'Custom UI/UX design', 'In-app payments', 'Loyalty, rewards or subscriptions', 'Integrations with your systems', 'AI features on your own AI account', 'Advanced admin dashboard'],
+    meta: [['Design', 'Fully custom.'], ['Admin dashboard', 'Advanced dashboard.'], ['Support', '30 days after launch.']],
+    cta: 'Choose Custom App' },
+];
+
+// What the client pays for directly, on their own accounts, so no surprise bills land on either side.
+const BILLED = [
+  ['i-app', 'App store accounts', 'In your name: Apple $99 a year, Google Play $25 once. You own the listing.'],
+  ['i-grid', 'Servers and database', 'Hosted on your own account (for example Firebase). Small apps often fit the free tier.'],
+  ['i-auto', 'AI, maps, SMS and payments', 'Usage-based services run on your own keys and accounts, with spending limits set. We never resell usage.'],
+  ['i-file', 'New features later', 'Anything beyond the agreed scope is quoted first, in writing.'],
 ];
 
 // [key, name, line, features, image, w, h, alt]
@@ -70,13 +74,14 @@ const STEPS = [
 export const APP_FAQ = SERVICE_FAQS['mobile-apps'];
 
 const usd = n => '$' + n.toLocaleString('en-US');
+const TONES = ['launch', 'growth', 'pro'];
 const price = p => p.price == null ? '<b>Soon</b><span>Price coming</span>' : `${p.from ? '<small>From</small>' : ''}<b>${usd(p.price)}</b><span>${p.per}</span>`;
 
 export function appsBody({ esc, ico, crumb }) {
   const tick = ico('i-check', 'ico');
   const pkgTile = (p, i) => `
-        <article class="ws-pkg ws-pkg--${p.tone}" id="pkg-${p.key}" data-rv style="--rd:${i * 90}ms">
-          <div class="ws-pkg__art">${rpic(p.img, `Example ${p.name} package apps`, { w: p.w || 1376, h: p.h || 768, sizes: p.tone === 'growth' || p.tone === 'ent' ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 42vw, 100vw' })}
+        <article class="ws-pkg ws-pkg--${TONES[i]}" id="pkg-${p.key}" data-rv style="--rd:${i * 90}ms">
+          <div class="ws-pkg__art">${rpic(p.img, `Example ${p.name} package apps`, { w: p.w || 1376, h: p.h || 768, sizes: '(min-width: 1024px) 33vw, 100vw' })}
             ${p.pick ? '<span class="ws-pkg__flag">Recommended</span>' : ''}</div>
           <div class="ws-pkg__body">
             <div class="ws-pkg__head">
@@ -86,7 +91,7 @@ export function appsBody({ esc, ico, crumb }) {
             <p class="ws-pkg__desc">${esc(p.desc)}</p>
             <ul class="ws-pkg__inc">${p.inc.map((x, j) => `<li${j === 0 && i ? ' class="is-base"' : ''}>${tick}<span>${esc(x)}</span></li>`).join('')}</ul>
             <dl class="ws-pkg__meta">${p.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-            <a href="#enquire" class="mt-btn ${p.pick || p.tone === 'ent' ? 'mt-btn--primary' : ''} ws-pkg__cta" data-pick-package="${p.key}" data-pick-name="${esc(p.name)}">${p.cta} →</a>
+            <a href="#enquire" class="mt-btn ${p.pick ? 'mt-btn--primary' : ''} ws-pkg__cta" data-pick-package="${p.key}" data-pick-name="${esc(p.name)}">${p.cta} →</a>
           </div>
         </article>`;
 
@@ -96,11 +101,11 @@ export function appsBody({ esc, ico, crumb }) {
     <section class="ws-hero" aria-labelledby="ws-title">
       <div class="ws-hero__copy">
         <span class="ws-eyebrow">GRIT Technologies <i>/</i> App Development</span>
-        <h1 id="ws-title" class="ws-display">Apps your customers <span>keep on their home screen.</span></h1>
-        <p class="ws-hero__lead">We design and build iOS and Android apps around your business: ordering, bookings, loyalty, fitness or the tools your team uses every day. You tap through a prototype before we write any code.</p>
+        <h1 id="ws-title" class="ws-display">Building an app is faster than ever. <span>Building the right one takes the right team.</span></h1>
+        <p class="ws-hero__lead">Anyone can put an app together in a weekend now. Getting people to download it, use it and come back is the hard part. We structure it, plan it and design it to win your audience, for iOS and Android.</p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <a href="#packages" class="mt-btn mt-btn--primary">Explore Packages →</a>
-          <a href="#demos" class="mt-btn">Try a Live Demo</a>
+          <a href="#start" class="mt-btn mt-btn--primary">Start with Your Idea →</a>
+          <a href="#packages" class="mt-btn">See Fixed-Price Packages</a>
         </div>
         <ul class="ws-hero__facts">
           <li><b>iOS + Android</b><span>one project</span></li>
@@ -111,10 +116,46 @@ export function appsBody({ esc, ico, crumb }) {
       <figure class="ws-hero__shot">${rpic('/media/mobile-apps-3.webp', APP_OG.alt, { w: 1376, h: 768, eager: true, sizes: '(min-width: 1024px) 46vw, 100vw' })}</figure>
     </section>
 
+    <!-- WAYS TO START: open project first, then fixed-price packages -->
+    <section id="start" class="ws-sec" aria-labelledby="ws-start-h">
+      <header class="ws-sec__head" data-rv>
+        <span class="ws-kicker">01 // Ways to start</span>
+        <h2 id="ws-start-h" class="ws-h2">Bring any idea. Or pick a faster package.</h2>
+      </header>
+      <article class="mt-plate ws-open" data-rv>
+        <figure class="ws-open__art">${rpic('/media/mobile-apps-4.webp', 'An app idea from paper sketch to prototype to a live app on a phone', { w: 1376, h: 768, sizes: '(min-width: 1024px) 50vw, 100vw' })}</figure>
+        <div class="ws-open__body">
+          <span class="ws-pkg__n">Open project · Any size</span>
+          <h3 class="ws-display ws-display--md">Have an amazing idea? <span>Let's build it.</span></h3>
+          <p class="ws-sec__sub">No fixed menu. Tell us what the app should do, who it’s for and when you need it. We’ll ask the right questions, then send a plan and a clear quote, priced to your scope.</p>
+          <ul class="ws-chips">${['Your idea', 'Who it’s for', 'Key features', 'Timeline', 'Budget'].map(x => `<li>${x}</li>`).join('')}</ul>
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="#enquire" class="mt-btn mt-btn--primary" data-pick-package="" data-pick-name="Open project: my own idea">Get a Quote →</a>
+            <a href="/market/app-themes/" class="mt-btn">Explore the Theme Gallery</a>
+          </div>
+          <p class="ws-note">Looking for inspiration? Browse our app themes, or start from one of them to launch faster.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="packages" class="ws-sec" aria-labelledby="ws-pkg-h">
+      <header class="ws-sec__head ws-sec__head--split" data-rv>
+        <div><span class="ws-kicker">02 // Fixed-price packages</span>
+        <h2 id="ws-pkg-h" class="ws-h2">Want it faster? Three packages, clear prices.</h2></div>
+        <p class="ws-sec__sub">One-time fees in USD for design and development. Pick the closest fit and we’ll confirm the scope with you before any work begins.</p>
+      </header>
+      <div class="ws-pkgs ws-pkgs--3">
+        ${APP_PACKAGES.map(pkgTile).join('')}
+      </div>
+      <div class="ws-terms" data-rv>
+        ${BILLED.map(([ic, h, t]) => `<div>${ico(ic, 'ico')}<p><b>${h}.</b> ${t}</p></div>`).join('')}
+      </div>
+    </section>
+
     <!-- WHAT WE BUILD -->
     <section id="build" class="ws-sec" aria-labelledby="ws-build-h">
       <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">01 // What we build</span>
+        <span class="ws-kicker">03 // What we build</span>
         <h2 id="ws-build-h" class="ws-h2">Whatever your customers tap for, we build it.</h2>
         <p class="ws-sec__sub">Six kinds of apps we take on. Every one is planned and designed for the business behind it.</p>
       </header>
@@ -136,7 +177,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- LIVE DEMOS -->
     <section id="demos" class="ws-sec" aria-labelledby="ws-demo-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">02 // Live demos</span>
+        <div><span class="ws-kicker">04 // Live demos</span>
         <h2 id="ws-demo-h" class="ws-h2">Tap through a real app, right in your browser.</h2></div>
         <p class="ws-sec__sub">These demos come from our app theme library. We can build your app from one of them, in your brand, or design one from scratch.</p>
       </header>
@@ -157,22 +198,10 @@ export function appsBody({ esc, ico, crumb }) {
       </div>
     </section>
 
-    <!-- PACKAGES -->
-    <section id="packages" class="ws-sec" aria-labelledby="ws-pkg-h">
-      <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">03 // Packages</span>
-        <h2 id="ws-pkg-h" class="ws-h2">Four ways to start. Clear prices, no surprises.</h2></div>
-        <p class="ws-sec__sub">Pick the closest fit; we’ll confirm the scope with you before any work begins.</p>
-      </header>
-      <div class="ws-pkgs">
-        ${APP_PACKAGES.map(pkgTile).join('')}
-      </div>
-    </section>
-
     <!-- EVERY APP INCLUDES -->
     <section id="included" class="ws-sec" aria-labelledby="ws-inc-h">
       <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">04 // In every app</span>
+        <span class="ws-kicker">05 // In every app</span>
         <h2 id="ws-inc-h" class="ws-h2">The parts every app needs, built in.</h2>
       </header>
       <ul class="grid grid-cols-2 lg:grid-cols-3 gap-3" data-rv>
@@ -184,7 +213,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- PROCESS -->
     <section id="process" class="ws-sec" aria-labelledby="ws-proc-h">
       <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">05 // How we work</span>
+        <span class="ws-kicker">06 // How we work</span>
         <h2 id="ws-proc-h" class="ws-h2">From the first sketch to the app store, and after.</h2>
       </header>
       <ol class="ws-steps" data-ws-steps>
@@ -195,7 +224,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- FAQ -->
     <section id="faq" class="ws-sec" aria-labelledby="ws-faq-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">06 // FAQ</span>
+        <div><span class="ws-kicker">07 // FAQ</span>
         <h2 id="ws-faq-h" class="ws-h2">Everything you wanted to ask about building an app.</h2></div>
         <p class="ws-sec__sub">Can’t find it? Ask in the form below.</p>
       </header>
@@ -207,7 +236,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- FINAL CTA + ENQUIRY -->
     <section id="enquire" class="ws-sec ws-enq" aria-labelledby="ws-enq-h">
       <div class="ws-enq__copy" data-rv>
-        <span class="ws-kicker">07 // Start a project</span>
+        <span class="ws-kicker">08 // Start a project</span>
         <h2 id="ws-enq-h" class="ws-display ws-display--md">Have an app in mind? <span>Let's build it.</span></h2>
         <p class="ws-sec__sub">Tell us who the app is for and what it should do. We’ll come back with a plan, a prototype idea and a clear quote.</p>
         <div class="flex flex-col sm:flex-row gap-3">
@@ -234,7 +263,7 @@ export function appsLd(SITE) {
   return [
     { '@type': 'Service', '@id': `${url}#service`, name: 'Mobile app development', serviceType: 'Mobile app development', description: APP_DESC, url,
       provider: { '@id': `${SITE}/#organization` }, image: SITE + APP_OG.img, areaServed: 'Worldwide',
-      ...(priced.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Mobile app packages', itemListElement: priced.map(p => ({ '@type': 'Offer', name: `${p.name} package`, description: p.desc, url: `${url}#pkg-${p.key}`, price: p.price, priceCurrency: 'USD' })) } } : {}) },
+      ...(priced.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Mobile app packages', itemListElement: priced.map(p => ({ '@type': 'Offer', name: `${p.name} package`, description: p.desc, url: `${url}#pkg-${p.key}`, price: p.price, priceCurrency: 'USD', priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'USD', ...(p.from ? { minPrice: p.price } : {}) } })) } } : {}) },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: APP_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
 }

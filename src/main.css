@@ -2383,3 +2383,15 @@ html.lenis .ws-guide__group { scroll-margin-top: 16px; }
 .fd-dialog__foot { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
 html.fd-locked { overflow: hidden; }
 @media (max-width: 640px) { .fd-dialog__box { padding: 26px 20px 20px; } }
+
+/* Apps page: the open-project card and a three-package row */
+.ws-open { display: grid; overflow: hidden; border-radius: 22px; }
+.ws-open__art img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; }
+.ws-open__body { padding: 28px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+@media (min-width: 1024px) {
+  .ws-open { grid-template-columns: 1fr 1fr; }
+  .ws-open__art img { aspect-ratio: auto; min-height: 100%; }
+  .ws-open__body { padding: 44px; }
+  .ws-pkgs--3 > .ws-pkg { grid-column: span 4; }
+  .ws-pkgs--3 .ws-pkg__inc { grid-template-columns: 1fr; }
+}
