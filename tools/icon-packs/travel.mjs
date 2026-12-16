@@ -13,7 +13,7 @@ export const icons = [
 <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>` },
   { name: 'suitcase', label: 'Suitcase', motion: 'bob', body: `
 <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>` },
-  { name: 'passport', label: 'Passport', motion: 'tick', body: `
+  { name: 'passport', label: 'Passport', motion: 'pulse', body: `
 <rect x="5" y="3" width="14" height="18" rx="2"/><circle class="m" cx="12" cy="10" r="3"/><path d="M9 17h6"/>` },
   { name: 'boarding-pass', label: 'Boarding pass', motion: 'draw', body: `
 <path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path class="d" d="M14 6v12"/><path class="d" d="M6 10h5M6 14h5"/>` },
@@ -47,7 +47,7 @@ export const icons = [
 <path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path class="m" d="M8 2c-1 1.5 1 2.5 0 4"/><path class="m" d="M12 2c-1 1.5 1 2.5 0 4"/>` },
   { name: 'hotel-key', label: 'Room key', motion: 'swing', body: `
 <circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>` },
-  { name: 'taxi', label: 'Taxi sign', motion: 'flicker', body: `
+  { name: 'taxi', label: 'Taxi sign', motion: 'bob', body: `
 <rect x="3" y="9" width="18" height="6" rx="2"/><path d="M8 9V6h8v3"/><path class="m" d="M7 12h10"/>` },
   { name: 'calendar-trip', label: 'Trip calendar', motion: 'tick', body: `
 <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="m" d="M9 15l2 2 4-4"/>` },

@@ -9,28 +9,28 @@
 
 export const MOTIONS = {
   bob: `.mo-bob{transform-box:view-box;transform-origin:12px 12px;animation:gi-bob 2.2s ease-in-out infinite}
-@keyframes gi-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}`,
+@keyframes gi-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}`,
   sway: `.mo-sway{transform-box:view-box;transform-origin:12px 22px;animation:gi-sway 3s ease-in-out infinite}
-@keyframes gi-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}`,
+@keyframes gi-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(7deg)}}`,
   swing: `.mo-swing{transform-box:view-box;transform-origin:12px 2px;animation:gi-swing 2.4s ease-in-out infinite}
-@keyframes gi-swing{0%,100%{transform:rotate(0)}15%{transform:rotate(9deg)}30%{transform:rotate(-7deg)}45%{transform:rotate(4deg)}60%{transform:rotate(0)}}`,
+@keyframes gi-swing{0%,100%{transform:rotate(0)}15%{transform:rotate(15deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(7deg)}60%{transform:rotate(0)}}`,
   spin: `.mo-spin{transform-box:view-box;transform-origin:12px 12px;animation:gi-spin 9s linear infinite}
 @keyframes gi-spin{to{transform:rotate(360deg)}}`,
   bounce: `.mo-bounce{transform-box:view-box;animation:gi-bounce 1.8s cubic-bezier(.4,0,.6,1) infinite}
-@keyframes gi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-2.2px)}55%{transform:translateY(0)}70%{transform:translateY(-.8px)}80%{transform:translateY(0)}}`,
+@keyframes gi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-3.6px)}55%{transform:translateY(0)}70%{transform:translateY(-.8px)}80%{transform:translateY(0)}}`,
   steam: `.mo-steam .m{transform-box:fill-box;transform-origin:center;animation:gi-steam 2.2s ease-out infinite}
 .mo-steam .m:nth-of-type(2){animation-delay:.7s}.mo-steam .m:nth-of-type(3){animation-delay:1.4s}
-@keyframes gi-steam{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-3px);opacity:0}}`,
+@keyframes gi-steam{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px);opacity:0}}`,
   pulse: `.mo-pulse .m{transform-box:fill-box;transform-origin:center;animation:gi-pulse 1.8s ease-in-out infinite}
-@keyframes gi-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}`,
+@keyframes gi-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.24)}}`,
   fly: `.mo-fly .m{animation:gi-fly 2.6s ease-in-out infinite}
-@keyframes gi-fly{0%,100%{transform:translate(0,0)}50%{transform:translate(1.6px,-1.6px)}}`,
+@keyframes gi-fly{0%,100%{transform:translate(0,0)}50%{transform:translate(2.4px,-2.4px)}}`,
   tick: `.mo-tick .m{transform-box:fill-box;transform-origin:center;animation:gi-tick 2.4s ease-in-out infinite}
-@keyframes gi-tick{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}`,
+@keyframes gi-tick{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}`,
   flicker: `.mo-flicker .m{animation:gi-flicker 1.8s linear infinite}
 @keyframes gi-flicker{0%,100%{opacity:1}10%{opacity:.25}16%{opacity:1}30%{opacity:.5}36%{opacity:1}}`,
   wave: `.mo-wave .m{transform-box:fill-box;transform-origin:50% 100%;animation:gi-wave 2s ease-in-out infinite}
-@keyframes gi-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}`,
+@keyframes gi-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}`,
   pop: `.mo-pop .m{transform-box:fill-box;transform-origin:center;animation:gi-pop 2s ease-out infinite both}
 .mo-pop .m:nth-of-type(2){animation-delay:.25s}.mo-pop .m:nth-of-type(3){animation-delay:.5s}
 @keyframes gi-pop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%,100%{transform:scale(1);opacity:1}}`,
@@ -69,7 +69,7 @@ ${items}
 export function showcaseHtml({ pack, icons, buyHref, siteName = 'GRIT Technologies' }) {
   const motionCss = MOTION_NAMES.map(n => MOTIONS[n]).join('\n');
   const cells = icons.map(ic => `<button class="cell" data-n="${ic.name}" data-l="${ic.label.toLowerCase()}" aria-label="${ic.label}">
-  <span class="ico">${iconSvg(ic, { size: 40 }).replace(/<style>[\s\S]*?<\/style>\n?/, '')}</span>
+  <span class="ico">${iconSvg(ic, { size: 48 }).replace(/<style>[\s\S]*?<\/style>\n?/, '')}</span>
   <span class="nm">${ic.label}</span></button>`).join('\n');
   const data = JSON.stringify(icons.map(ic => ({ n: ic.name, l: ic.label, m: ic.motion, b: ic.body.trim() })));
   return `<!DOCTYPE html>
@@ -98,6 +98,8 @@ main{padding:24px}
 svg.ic{display:block;stroke:currentColor;stroke-width:var(--sw);overflow:visible}
 .ico svg.ic{width:40px;height:40px}
 .paused *{animation-play-state:paused!important}
+body.hover-mode svg.ic{animation-play-state:paused}
+body.hover-mode .cell:hover svg.ic{animation-play-state:running}
 ${motionCss}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
 .dlg.on{display:flex}
@@ -116,6 +118,7 @@ footer{color:var(--mut);font-size:12px;padding:0 24px 40px}
   <label>Colour <input type="color" id="col" value="#83a94b" aria-label="Icon colour"></label>
   <label>Line <input type="range" id="sw" min="1" max="3" step=".25" value="1.75" aria-label="Line weight"></label>
   <button class="tg" id="play" aria-pressed="true">Pause all</button>
+  <button class="tg" id="mode" aria-pressed="false">On a loop</button>
   <a href="${buyHref}">Get the pack, $9.99 →</a>
 </header>
 <main>
@@ -143,6 +146,7 @@ $('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();
   $('count').textContent=n+' of ${icons.length} icons'});
 $('col').addEventListener('input',e=>document.documentElement.style.setProperty('--ic',e.target.value));
 $('sw').addEventListener('input',e=>document.documentElement.style.setProperty('--sw',e.target.value));
+$('mode').addEventListener('click',()=>{const h=document.body.classList.toggle('hover-mode');$('mode').textContent=h?'On hover':'On a loop';$('mode').setAttribute('aria-pressed',String(h))});
 $('play').addEventListener('click',()=>{const p=document.body.classList.toggle('paused');$('play').textContent=p?'Play all':'Pause all';$('play').setAttribute('aria-pressed',String(!p))});
 grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const ic=ICONS.find(i=>i.n===c.dataset.n);
   $('big').innerHTML='<svg class="ic mo-'+ic.m+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+ic.b+'</svg>';
