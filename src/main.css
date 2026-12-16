@@ -2395,3 +2395,4 @@ html.fd-locked { overflow: hidden; }
   .ws-pkgs--3 > .ws-pkg { grid-column: span 4; }
   .ws-pkgs--3 .ws-pkg__inc { grid-template-columns: 1fr; }
 }
+@media (min-width: 1200px) { .ws-care--2 { grid-template-columns: 1fr 1fr; } }

@@ -14,7 +14,7 @@ export const APP_OG = { img: '/media/mobile-apps-3.webp', alt: 'Four phones show
 export const APP_PACKAGES = [
   { key: 'app-theme', n: '01', name: 'Theme App', price: 299, per: 'One-time', img: '/media/app-themes-1.webp',
     desc: 'The fastest way to launch. One of our app themes, rebuilt in your brand with your content.',
-    inc: ['iOS and Android app', 'A GRIT app theme of your choice', 'Your logo, colours and content', 'Up to 5 screens', 'Call, WhatsApp and contact buttons', 'App store setup and publishing'],
+    inc: ['iOS and Android app', 'A GRIT app theme of your choice', 'Your logo, colours and content', 'Up to 5 screens', 'Call, WhatsApp and contact buttons', 'Published to the stores in your name'],
     meta: [['Design', 'Based on a GRIT app theme.'], ['Backend', 'None needed: no running costs.'], ['Support', '14 days after launch.']],
     cta: 'Choose Theme App' },
   { key: 'app-business', n: '02', name: 'Business App', price: 999, per: 'One-time', pick: true, img: '/media/mobile-apps-1.webp',
@@ -29,9 +29,19 @@ export const APP_PACKAGES = [
     cta: 'Choose Custom App' },
 ];
 
+// Monthly app care: optional, billed monthly, a fair allowance (never unlimited). Anything bigger is quoted.
+export const APP_CARE = [
+  { key: 'app-care', name: 'App Care', price: 29, line: 'Someone watching your app, and on call when you need us.',
+    inc: ['App monitoring and crash alerts', 'Ongoing consultation', 'Small changes and feature requests that need no paid services', 'Store account and renewal reminders'],
+    exc: ['Yearly iOS and Android updates', 'Features that add running costs', 'Big new features (quoted)'] },
+  { key: 'app-growth', name: 'App Growth', price: 99, line: 'Your app kept current and growing every month.', pick: true,
+    inc: ['Everything in App Care', 'Yearly iOS and Android updates', 'Keeping the store listings compliant', 'Small fixes and content changes', 'A small monthly feature allowance', 'Store listing improvements', 'Priority support', 'Monthly report'],
+    exc: ['Big new features (quoted)', 'AI, server, SMS and maps usage'] },
+];
+
 // What the client pays for directly, on their own accounts, so no surprise bills land on either side.
 const BILLED = [
-  ['i-app', 'App store accounts', 'In your name: Apple $99 a year, Google Play $25 once. You own the listing.'],
+  ['i-app', 'App store accounts', 'Your app is published in your name, as an individual or a business. We help you set up the accounts and get it live. Apple $99 a year, Google Play $25 once.'],
   ['i-grid', 'Servers and database', 'Hosted on your own account (for example Firebase). Small apps often fit the free tier.'],
   ['i-auto', 'AI, maps, SMS and payments', 'Usage-based services run on your own keys and accounts, with spending limits set. We never resell usage.'],
   ['i-file', 'New features later', 'Anything beyond the agreed scope is quoted first, in writing.'],
@@ -67,7 +77,7 @@ const STEPS = [
   ['Clickable prototype', 'You tap through the app on your phone before any code is written.'],
   ['Plan & quote', 'Features, stages, timeline and price, agreed in writing.'],
   ['Build in stages', 'You test each stage as it’s ready, so there are no surprises.'],
-  ['App store launch', 'We prepare the listing and publish to the App Store and Google Play.'],
+  ['App store launch', 'We prepare the listing and help you publish to the App Store and Google Play, in your name.'],
   ['Improve', 'Optional updates and new features as your users grow.'],
 ];
 
@@ -198,10 +208,31 @@ export function appsBody({ esc, ico, crumb }) {
       </div>
     </section>
 
+    <!-- CARE PLANS -->
+    <section id="care" class="ws-sec" aria-labelledby="ws-care-h">
+      <header class="ws-sec__head ws-sec__head--split" data-rv>
+        <div><span class="ws-kicker">05 // Monthly care</span>
+        <h2 id="ws-care-h" class="ws-h2">Your app doesn't stop at launch.</h2></div>
+        <p class="ws-sec__sub">Optional and billed monthly. Anything bigger than a plan covers, we quote first, in writing.</p>
+      </header>
+      <div class="ws-care ws-care--2">
+        ${APP_CARE.map((c, i) => `
+        <article class="ws-plan" id="care-${c.key}" data-rv style="--rd:${i * 80}ms">
+          <div class="ws-plan__top"><span class="ws-plan__n">${String(i + 1).padStart(2, '0')}</span><h3>${c.name}</h3><p>${c.line}</p></div>
+          <div class="ws-plan__price"><b>${usd(c.price)}</b><span>/ month</span></div>
+          <div class="ws-plan__lists">
+            <div><span class="mt-label block mb-2">Included</span><ul class="ws-plan__inc">${c.inc.map(x => `<li>${tick}<span>${esc(x)}</span></li>`).join('')}</ul></div>
+            <div><span class="mt-label block mb-2">Not included</span><ul class="ws-plan__exc">${c.exc.map(x => `<li><i aria-hidden="true">×</i><span>${esc(x)}</span></li>`).join('')}</ul></div>
+          </div>
+          <a href="#enquire" class="mt-btn mt-btn--sm ${c.pick ? 'mt-btn--primary' : ''} ws-plan__cta" data-pick-package="" data-pick-name="${esc(c.name + ' care plan')}">Choose ${c.name} →</a>
+        </article>`).join('')}
+      </div>
+    </section>
+
     <!-- EVERY APP INCLUDES -->
     <section id="included" class="ws-sec" aria-labelledby="ws-inc-h">
       <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">05 // In every app</span>
+        <span class="ws-kicker">06 // In every app</span>
         <h2 id="ws-inc-h" class="ws-h2">The parts every app needs, built in.</h2>
       </header>
       <ul class="grid grid-cols-2 lg:grid-cols-3 gap-3" data-rv>
@@ -213,7 +244,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- PROCESS -->
     <section id="process" class="ws-sec" aria-labelledby="ws-proc-h">
       <header class="ws-sec__head" data-rv>
-        <span class="ws-kicker">06 // How we work</span>
+        <span class="ws-kicker">07 // How we work</span>
         <h2 id="ws-proc-h" class="ws-h2">From the first sketch to the app store, and after.</h2>
       </header>
       <ol class="ws-steps" data-ws-steps>
@@ -224,7 +255,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- FAQ -->
     <section id="faq" class="ws-sec" aria-labelledby="ws-faq-h">
       <header class="ws-sec__head ws-sec__head--split" data-rv>
-        <div><span class="ws-kicker">07 // FAQ</span>
+        <div><span class="ws-kicker">08 // FAQ</span>
         <h2 id="ws-faq-h" class="ws-h2">Everything you wanted to ask about building an app.</h2></div>
         <p class="ws-sec__sub">Can’t find it? Ask in the form below.</p>
       </header>
@@ -236,7 +267,7 @@ export function appsBody({ esc, ico, crumb }) {
     <!-- FINAL CTA + ENQUIRY -->
     <section id="enquire" class="ws-sec ws-enq" aria-labelledby="ws-enq-h">
       <div class="ws-enq__copy" data-rv>
-        <span class="ws-kicker">08 // Start a project</span>
+        <span class="ws-kicker">09 // Start a project</span>
         <h2 id="ws-enq-h" class="ws-display ws-display--md">Have an app in mind? <span>Let's build it.</span></h2>
         <p class="ws-sec__sub">Tell us who the app is for and what it should do. We’ll come back with a plan, a prototype idea and a clear quote.</p>
         <div class="flex flex-col sm:flex-row gap-3">
@@ -263,7 +294,7 @@ export function appsLd(SITE) {
   return [
     { '@type': 'Service', '@id': `${url}#service`, name: 'Mobile app development', serviceType: 'Mobile app development', description: APP_DESC, url,
       provider: { '@id': `${SITE}/#organization` }, image: SITE + APP_OG.img, areaServed: 'Worldwide',
-      ...(priced.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Mobile app packages', itemListElement: priced.map(p => ({ '@type': 'Offer', name: `${p.name} package`, description: p.desc, url: `${url}#pkg-${p.key}`, price: p.price, priceCurrency: 'USD', priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'USD', ...(p.from ? { minPrice: p.price } : {}) } })) } } : {}) },
+      ...(priced.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Mobile app packages', itemListElement: [...priced.map(p => ({ '@type': 'Offer', name: `${p.name} package`, description: p.desc, url: `${url}#pkg-${p.key}`, price: p.price, priceCurrency: 'USD', priceSpecification: { '@type': 'PriceSpecification', price: p.price, priceCurrency: 'USD', ...(p.from ? { minPrice: p.price } : {}) } })), ...APP_CARE.map(c => ({ '@type': 'Offer', name: `${c.name} plan`, description: c.line, url: `${url}#care-${c.key}`, price: c.price, priceCurrency: 'USD', priceSpecification: { '@type': 'UnitPriceSpecification', price: c.price, priceCurrency: 'USD', unitText: 'MONTH' } }))] } } : {}) },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: APP_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
 }
