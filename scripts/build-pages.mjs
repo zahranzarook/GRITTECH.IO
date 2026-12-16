@@ -14,6 +14,7 @@ import { buildJournalPages } from './journal-pages.mjs';
 import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { buildAlternativesPages } from './alternatives-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
+import { appsBody, appsLd, APP_TITLE, APP_DESC, APP_OG } from './apps-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
@@ -178,6 +179,21 @@ for (const s of SERVICES) {
     writeFileSync('services/websites/index.html', page({ title: WEB_TITLE, desc: WEB_DESC, route: 'services', body,
       extra: '  <script type="module" src="/src/websites-service.js"></script>',
       head: `  <link rel="canonical" href="${SITE}/services/websites/" />\n  <meta property="og:image" content="${SITE}${WEB_OG.img}" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="896" />\n  <meta property="og:image:alt" content="${esc(WEB_OG.alt)}" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+    continue;
+  }
+  if (s.slug === 'mobile-apps') {  // its own page: app types, live demos, packages and an enquiry form (scripts/apps-page.mjs)
+    const body = appsBody({ esc, ico, crumb }) + `
+
+    <section class="pt-6">
+      <span class="mt-label block mb-4">Other services</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(SERVICES, '/services', s.slug)}
+      </div>
+    </section>`;
+    mkdirSync('services/mobile-apps', { recursive: true });
+    const ld = { '@context': 'https://schema.org', '@graph': [...appsLd(SITE), breadcrumbLd([['Services', '/services/'], [s.name, '/services/mobile-apps/']])] };
+    writeFileSync('services/mobile-apps/index.html', page({ title: APP_TITLE, desc: APP_DESC, route: 'services', body,
+      extra: '  <script type="module" src="/src/websites-service.js"></script>',
+      head: `  <link rel="canonical" href="${SITE}/services/mobile-apps/" />\n  <meta property="og:image" content="${SITE}${APP_OG.img}" />\n  <meta property="og:image:width" content="1376" />\n  <meta property="og:image:height" content="768" />\n  <meta property="og:image:alt" content="${esc(APP_OG.alt)}" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
     continue;
   }
   if (s.slug === 'ads-video') {  // its own page: product shoots, video ads, motion graphics, content engine (scripts/ads-page.mjs)

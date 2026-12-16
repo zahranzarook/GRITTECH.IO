@@ -314,6 +314,7 @@ export function mountEnquiryFlow(root, opts = {}) {
     if (Array.isArray(p.creative)) a.creative = p.creative.filter(k => CREATIVE.some(c => c[0] === k));
     if (p.reply && REPLY.some(r => r[0] === p.reply)) a.reply = p.reply;
     if (p.ref) a.ref = String(p.ref).slice(0, 300);
+    if (p.extra) a.extra = String(p.extra).slice(0, 200);
     if (p.note && !a.note) a.note = String(p.note).slice(0, 3000);
     const priced = budget !== undefined || p.care !== undefined;
     show(!a.need ? 1 : !a.path ? 2 : priced ? 4 : 3, focus);
