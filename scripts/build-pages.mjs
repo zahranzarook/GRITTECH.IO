@@ -318,7 +318,7 @@ ${(SERVICE_FAQS[s.slug] || []).length ? `
     breadcrumbLd([['Services', '/services/'], [s.name, `/services/${s.slug}/`]]),
     ...((SERVICE_FAQS[s.slug] || []).length ? [{ '@type': 'FAQPage', '@id': `${SITE}/services/${s.slug}/#faq`, mainEntity: SERVICE_FAQS[s.slug].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
   ] };
-  writeFileSync(`services/${s.slug}/index.html`, page({ title: `${s.name} — GRIT Technologies`, desc: s.tagline, route: 'services', body,
+  writeFileSync(`services/${s.slug}/index.html`, page({ title: `${s.name} — GRIT Technologies`, desc: s.seoDesc || s.tagline, route: 'services', body,
     head: `  <link rel="canonical" href="${SITE}/services/${s.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
@@ -452,7 +452,7 @@ ${faq}
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} — GRIT Market`, url: `${SITE}/market/${c.slug}/`,
     mainEntity: itemList(items) };
   mkdirSync(`market/${c.slug}`, { recursive: true });
-  writeFileSync(`market/${c.slug}/index.html`, page({ title: `${c.name} — GRIT Market`, desc: c.tagline, route: 'market', body,
+  writeFileSync(`market/${c.slug}/index.html`, page({ title: `${c.name} — GRIT Market`, desc: c.seoDesc || c.tagline, route: 'market', body,
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
 }
 
@@ -680,10 +680,14 @@ for (const t of TOOLS) {
   const story = isOffice ? officeBody({ esc, ico }) : STORIES[t.slug] ? storyBody(STORIES[t.slug], { esc, ico }) : null;
   const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
   const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
-  writeFileSync(`products/${t.slug}/index.html`, page({ title: `${t.name}: ${t.line} — GRIT Technologies`, desc: t.tagline, route: 'tools',
+  const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
+    applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + (t.media || t.shots[0]), publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
+    ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
+    offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } })}</script>` : '';
+  writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
 }
 
 // --- Grit Studio: the sales page and one page per app ----------------------------
@@ -696,19 +700,21 @@ for (const t of TOOLS) {
       offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
       ...STUDIO_APPS.map(a => ({ '@type': 'SoftwareApplication', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
-  writeFileSync('products/grit-studio/index.html', page({ title: `${STUDIO_TITLE} — GRIT`, desc: STUDIO_DESC, route: 'tools',
+  writeFileSync('products/grit-studio/index.html', page({ title: `Grit Studio: ${STUDIO_APPS.length} pro desktop apps you own — GRIT`, desc: `${STUDIO_APPS.length} desktop apps for photo, video, 3D, office and AI. Alternatives to Photoshop, Premiere Pro, Word and Excel. $${STUDIO_PRICE} each, no subscription.`, route: 'tools',
     body: studioBody({ esc, ico, crumb: (...x) => crumb(...x) + updatedLine('grit-studio') }), extra: '  <script type="module" src="/src/studio.js"></script>',
     head: `  <link rel="canonical" href="${url}" />\n${ogFor(STUDIO_TITLE, STUDIO_DESC, url, `${SITE}/media/products/grit-studio/studio-all.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
   for (const a of STUDIO_APPS) {
     const u = SITE + studioHref(a.gid);
-    const title = `${a.name}: ${a.what}. An alternative to ${a.alt}`;
-    const desc = `${a.pitch} $${STUDIO_PRICE} once, yours forever. Part of Grit Studio.`;
+    const title = `${a.name}: ${a.what}. An alternative to ${a.alt}`; // og:title (social cards show longer titles)
+    const seoTitle = `${a.name}: ${a.alt} alternative — Grit Studio`.length <= 62 ? `${a.name}: ${a.alt} alternative — Grit Studio` : `${a.name}: ${a.alt} alternative`;
+    const tail = ` $${STUDIO_PRICE} once, yours forever.`;
+    const desc = (a.pitch + tail + ' Part of Grit Studio.').length <= 158 ? a.pitch + tail + ' Part of Grit Studio.' : (a.pitch + tail).length <= 158 ? a.pitch + tail : a.pitch.slice(0, 157 - tail.length).replace(/[\s,;:]+\S*$/, '') + '…' + tail;
     const ald = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, description: a.pitch, url: u,
       applicationCategory: 'DesignApplication', operatingSystem: 'macOS, Windows, Linux', image: `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`,
       publisher: { '@type': 'Organization', name: 'GRIT Technologies' },
       offers: { '@type': 'Offer', price: String(STUDIO_PRICE), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url: u } };
     mkdirSync(`products/grit-studio/${a.gid}`, { recursive: true });
-    writeFileSync(`products/grit-studio/${a.gid}/index.html`, page({ title: `${title} — Grit Studio`, desc, route: 'tools',
+    writeFileSync(`products/grit-studio/${a.gid}/index.html`, page({ title: seoTitle, desc, route: 'tools',
       body: studioAppBody(a, { esc, ico, crumb, media, updated: new Date(PAGE_UPDATED['grit-studio'] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) }), extra: '  <script type="module" src="/src/studio.js"></script>',
       head: `  <link rel="canonical" href="${u}" />\n${ogFor(title, desc, u, `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ald)}</script>` }));
   }
@@ -741,7 +747,7 @@ writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Acad
   extra: '  <script type="module" src="/src/office.js"></script>' }));  // GRIT AI Office: the price and buy button when it's on sale
 
 mkdirSync('licence', { recursive: true });
-writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'Full access and commercial rights on every GRIT Market product.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
+writeFileSync('licence/index.html', page({ title: 'Licence — GRIT Market', desc: 'The GRIT Market licence: full access and commercial rights on every GRIT Market product, and what the licence covers.', route: 'market', body: `${crumb('Market', '/#market', 'Licence')}
     <section class="max-w-3xl space-y-6 pb-12">
       <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">One simple licence.</h1>
       <p class="text-lg text-softWhite/75">We build everything in the GRIT Market ourselves, so once you buy, you get full access and full commercial rights. Buy a product once and use it forever, or download everything with the Founder\'s Pass.</p>
@@ -762,9 +768,9 @@ const legalSection = (h, paras) => `
         <h2 class="font-display font-bold text-xl text-softWhite">${esc(h)}</h2>
         ${paras.map(x => `<p class="text-softWhite/80 leading-relaxed">${x}</p>`).join('')}
       </section>`;
-const legalPage = ({ slug, title, intro, sections, updated }) => {
+const legalPage = ({ slug, title, intro, sections, updated, desc }) => {
   mkdirSync(slug, { recursive: true });
-  writeFileSync(`${slug}/index.html`, page({ title: `${title} — GRIT`, desc: intro, route: 'market', body: `${crumb('Company', '/#about', title)}
+  writeFileSync(`${slug}/index.html`, page({ title: `${title} — GRIT`, desc: desc || intro, route: 'market', body: `${crumb('Company', '/#about', title)}
     <article class="max-w-3xl space-y-10 pb-12">
       <header class="space-y-4">
         <h1 class="mt-h1 text-4xl sm:text-5xl text-softWhite">${esc(title)}</h1>
@@ -779,6 +785,7 @@ const LEGAL_UPDATED = '15 December 2026';
 legalPage({
   slug: 'privacy',
   title: 'Privacy Policy',
+  desc: 'How GRIT Technologies FZE LLC collects, uses and protects your data on grittech.io, who we share it with, and the choices and rights you have.',
   updated: LEGAL_UPDATED,
   intro: 'This Privacy Policy explains what GRIT Technologies FZE LLC collects when you visit grittech.io, create an account, buy a product or contact us, how we use it, who we share it with, and the choices and rights you have over it.',
   sections: [
@@ -843,6 +850,7 @@ legalPage({
 legalPage({
   slug: 'terms',
   title: 'Terms & Conditions',
+  desc: 'The terms for using grittech.io and the products, licences, programs and services GRIT sells, including downloads, refunds and support.',
   updated: LEGAL_UPDATED,
   intro: 'These Terms & Conditions govern your use of grittech.io and the products, licences, courses and services sold by GRIT Technologies FZE LLC. Please read them before you buy, download or use anything from GRIT.',
   sections: [
@@ -988,8 +996,8 @@ legalPage({
   <script type="module" src="/src/ui-gallery.js"></script>`;
   mkdirSync(`market/${c.slug}`, { recursive: true });
   writeFileSync(`market/${c.slug}/index.html`, page({
-    title: 'UI Elements: Interactive, Copy-Paste HTML, CSS & JS by Industry — GRIT Market',
-    desc: 'Live, interactive UI elements for restaurants, real estate, fashion, travel, salons and fitness, plus GSAP scroll effects. Copy self-contained HTML, CSS and JavaScript with one click.',
+    title: 'Interactive UI Elements: Copy-Paste HTML, CSS & JS — GRIT',
+    desc: 'Live UI elements for restaurants, real estate, fashion, travel, salons and fitness, plus GSAP scroll effects. Copy the HTML, CSS and JavaScript in one click.',
     route: 'market', body, extra: detail,
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />` }));
 }
@@ -1005,7 +1013,7 @@ legalPage({
   ];
   mkdirSync(`market/${c.slug}`, { recursive: true });
   writeFileSync(`market/${c.slug}/index.html`, page({
-    title: `${SKILL_LABEL} Specialised AI Skills for Claude, ChatGPT & Gemini — GRIT Market`,
+    title: `${SKILL_LABEL} AI Skills for Claude, ChatGPT & Gemini — GRIT Market`,
     desc: `Stop chatting with AI. Start giving it skills. ${SKILL_LABEL} ready-to-use AI skills across ${SKILL_SETS.length} industries, from $4.99. Works with Claude, ChatGPT, Gemini and more.`,
     route: 'market', body: skillsBody({ ico, esc, crumb, passStrip, miniTiles, STORE, productHref, PRODUCTS }),
     head: `  <link rel="canonical" href="${SITE}/market/${c.slug}/" />\n  <meta property="og:image" content="${SITE}/media/store/ai-skills-complete-1.webp" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
@@ -1071,7 +1079,7 @@ legalPage({
   mkdirSync('faq', { recursive: true });
   writeFileSync('faq/index.html', page({
     title: 'Web Design, App Development & 3D Assets FAQ | GRIT Technologies',
-    desc: 'AI tools like ChatGPT, Claude and Google Antigravity explained, plus how to create a website or app for your business, use AI in your business, make video ads, and download website themes, UI elements and 3D assets. Clear answers from GRIT Technologies.',
+    desc: 'Clear answers on AI tools like ChatGPT and Claude, getting a website or app built, AI in your business, video ads, and GRIT themes, UI elements and 3D assets.',
     route: 'faq', body,
     head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }

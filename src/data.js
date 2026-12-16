@@ -63,6 +63,7 @@ export const SERVICES = [
     slug: 'ai-automation', key: 'ai', icon: 'i-auto', name: 'AI & Automation', media: slides('ai-automation'),
     title: 'AI that does real work.',
     tagline: 'Hand the repetitive jobs to AI that works around the clock.',
+    seoDesc: 'AI agents, chatbots and automated workflows that take repetitive work off your team: calls, customer messages, documents and data, around the clock.',
     card: 'AI agents, chatbots and automated workflows.',
     build: [
       ['i-voice', 'NYRA AI receptionist', 'Answers calls and messages, books appointments.'],
@@ -111,6 +112,7 @@ export const STORE = [
     slug: 'website-themes', cat: 'themes', icon: 'i-theme', name: 'Website Themes', media: slides('website-themes'),
     title: 'Website themes, ready to launch.',
     tagline: 'Complete website themes. Pick one, add your content, go live.',
+    seoDesc: 'Complete website themes for businesses: pick one, add your content and go live. Fully responsive, easy to rebrand, with a setup guide.',
     card: 'Complete sites for businesses, SaaS and portfolios.',
     perks: ['Fully responsive', 'Easy to rebrand', 'Setup guide included', 'Free updates'],
   },
@@ -132,6 +134,7 @@ export const STORE = [
     slug: 'icons-assets', cat: 'assets', icon: 'i-shape', name: 'Icons & Assets', media: slides('icons-assets'),
     title: 'Icons and design assets.',
     tagline: 'Sharp icon sets, graphics and visual assets for your interfaces.',
+    seoDesc: 'Icon sets, graphics and visual assets for websites and apps. Figma-ready (SVG + PNG), with a commercial licence.',
     card: 'Icon sets, graphics and visual assets.',
     perks: ['SVG and PNG, Figma-ready', 'Consistent style', 'Commercial licence', 'Free updates'],
   },
@@ -234,7 +237,7 @@ export const PRODUCTS = [
     seo: `GRIT UI Bundle: ${UI_ELEMENT_COUNT}+ Interactive & 3D UI Elements for Any Business, with GSAP Scroll Effects (HTML, CSS, JS)`,
     summary: `${UI_ELEMENT_COUNT} interactions your competitors don\'t have. The whole UI library for $19 per 30 days, every platform, Figma-ready, new elements included.`,
     about: 'All interactive elements from the GRIT UI library in one purchase: a shredder delete button, paper-plane send, gold price calculator, floor & view picker, delivery tracker, desert safari picker, tear-off tickets, 3D property cards, booking pickers, calculators, loaders and GSAP + Lenis scroll effects, grouped by industry. Every element is ready for every major platform: a working HTML page, a paste-in block for WordPress, Webflow, Shopify, Wix, Framer and Squarespace, a Web Component for any framework, and ready-made React / Next.js and Vue / Nuxt components. Each one is also Figma-ready: an SVG you can drop into Figma as editable layers, plus a 2x PNG, so designers can work with it too. Photos and libraries are included, so nothing depends on our servers. $19 unlocks the whole library for 30 days: download anything, including every new element we add while your access is active. Renew every 30 days to keep downloading new additions. Everything you download while active keeps its full commercial licence for projects you start in that time.',
-    demo: '/store/ui-elements/', media: ['/media/store/grit-ui-library-1.webp'], video: '/media/store/grit-ui-library.mp4',
+    demo: '/market/ui-elements/', media: ['/media/store/grit-ui-library-1.webp'], video: '/media/store/grit-ui-library.mp4',
     tags: ['3D', 'Buttons', 'Cards', 'Booking', 'Scroll animation', 'Pointer physics', 'Gold', 'Real estate', 'Tourism'], formats: ['HTML', 'CSS', 'Vanilla JS', 'Web Component', 'React', 'Vue', 'Figma-ready', 'GSAP'], compatibility: 'HTML, React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress, Webflow, Shopify, Wix, Framer and Squarespace; Figma-ready',
     features: [`All ${UI_ELEMENT_COUNT}+ elements, plus every new one added while your access is active`, 'Grouped by industry: gold, property, tourism, delivery, events and more', 'GSAP + Lenis scroll & motion set', 'Ready for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more', 'Figma-ready: SVG + 2x PNG for every element', 'Photos and libraries included: works offline', 'Full commercial rights', 'Free updates'] },
   { id: 'portal-starter', title: 'Client Portal Starter', media: ['/media/store/portal-starter-1.webp'], cat: 'files', price: 69, placeholder: true, pop: 55, added: '2026-09-10',
@@ -259,6 +262,7 @@ export const buildForMeUrl = p => p.cat === 'apps' ? '/services/mobile-apps/#pac
 
 export const TOOLS = [
   { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Free 7-day trial',
+    seoTitle: 'GRIT AI Office: your own AI office, fully staffed | GRIT', seoDesc: 'A desktop office of AI teammates that research, write, make videos, find leads and draft outreach on your own computer. Free 7-day trial, Mac and Windows.',
     shots: ['office', 'spy', 'outreach', 'video'].map(n => `/media/products/grit-ai-office/${n}.webp`),
     line: 'Your own AI office, fully staffed.',
     title: 'Your own AI office. Running on your computer.',
@@ -277,6 +281,7 @@ export const TOOLS = [
     ],
     idealFor: 'Creators, founders and small teams who want content, research, leads and outreach done every day without paying per message.' },
   { slug: 'nyra', icon: 'i-voice', name: 'NYRA', label: 'AI receptionist', status: 'Pilot', media: '/media/products/nyra/overview.webp',
+    seoTitle: 'NYRA: AI receptionist for calls and WhatsApp | GRIT', seoDesc: 'NYRA answers calls and WhatsApp messages, books appointments and passes on the important ones, day and night. An AI receptionist for service businesses.',
     shots: ['overview', 'live', 'bookings', 'whatsapp'].map(n => `/media/products/nyra/${n}.webp`),
     line: 'Answers calls and books appointments, 24/7.',
     title: 'NYRA answers when you can\'t.',
@@ -301,6 +306,8 @@ export const TOOLS = [
     idealFor: 'Creators, freelancers, studios and small businesses tired of paying rent on their tools.' },
   // Free web app, served by this site from public/prompter/ (open = where it lives; no waitlist, an Open button instead).
   { slug: 'grit-prompter', icon: 'i-film', name: 'Grit Prompter', label: 'Teleprompter app', status: 'Free', open: '/prompter/',
+    seoTitle: 'Grit Prompter: free teleprompter app for your phone | GRIT', seoDesc: 'A free camera teleprompter for your phone. Paste your script, set the speed and record. Works offline, with no account and no uploads.',
+    app: { category: 'MultimediaApplication', os: 'iOS, Android (web app)', price: 0 },
     shots: ['script', 'editor', 'settings'].map(n => `/media/products/grit-prompter/${n}.webp`),
     media: '/media/products/grit-prompter/script.webp',
     line: 'A free camera teleprompter for your phone.',
@@ -325,6 +332,8 @@ export const TOOLS = [
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
   // Free Mac app, downloaded from its GitHub release (always the latest version; openLabel/openIcon/installTitle swap "Open" for a download).
   { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Completely free', open: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-mac.zip',
+    seoTitle: 'GRIT Film Studio: free AI explainer video maker for Mac', seoDesc: 'Completely free Mac app: paste a script, pick one of 132 styles, and AI writes, voices and renders an explainer video. Use Claude, ChatGPT or free models.',
+    app: { category: 'MultimediaApplication', os: 'macOS 11 or later', price: 0, version: '1.3.0', download: true },
     openLabel: 'Download for free', openIcon: 'i-down', installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
