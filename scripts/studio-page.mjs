@@ -192,7 +192,7 @@ export function studioBody({ esc, ico, crumb }) {
 }
 
 // One app's page.
-export function studioAppBody(a, { esc, ico, crumb, media }) {
+export function studioAppBody(a, { esc, ico, crumb, media, updated }) {
   const shots = studioShots(a.gid);
   const g = groupOf(a.group);
   const t = tick(ico, esc);
@@ -203,6 +203,7 @@ export function studioAppBody(a, { esc, ico, crumb, media }) {
     ['Runs on', SOURCE_ONLY[a.gid]?.runs || 'macOS, Windows and Linux'],
     ['In the download', SOURCE_ONLY[a.gid]?.download || 'Desktop installers for macOS, Windows and Linux, and the full source code'],
     ['Payment', 'One-time. No subscription'],
+    ...(updated ? [['Updated', updated]] : []),
     ['Made by', 'GRIT Technologies'],
   ];
   return `
