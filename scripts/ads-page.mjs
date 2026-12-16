@@ -5,8 +5,8 @@
 // The real work is picked up from public/media/services/ads/ at build time, so adding work needs no code:
 //   shoots/<nn-key>/before.webp (+ before-800.webp)   the plain phone photo the client sent
 //   shoots/<nn-key>/1…5.webp    (+ 1-800.webp …)      the AI shoot we made from it (titles in SHOOT_COPY)
-//   video-ads/<name>.mp4 (+ <name>.webp|jpg poster)    AI video ads, 15–60 s
-//   motion/<name>.mp4    (+ <name>.webp|jpg poster)    motion graphics, 1–2 min
+//   video-ads/<name>.mp4 (+ <name>.webp|jpg poster, + <name>-400.webp small poster)    AI video ads, 15–60 s
+//   motion/<name>.mp4    (+ <name>.webp|jpg poster, + <name>-640.webp small poster)    motion graphics, 1–2 min
 // <name> becomes the label ("gold-necklace-set" → "Gold Necklace Set"). Order with a number prefix: "01-jewellery".
 // Until a video folder has files, the section shows labelled empty frames (fine for a preview, not for going live).
 import { existsSync, readdirSync } from 'node:fs';
@@ -177,7 +177,11 @@ function videos(folder) {
     const base = f.replace(/\.[a-z0-9]+$/i, '');
     const poster = files.find(p => p.startsWith(base + '.') && IMG.test(p));
     const key = base.replace(/^\d+[-_ ]*/, '');
-    return { key, name: VIDEO_TITLES[key] || label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '' };
+    // A small copy of the poster (<name>-400.webp for vertical ads, <name>-640.webp for wide films) is what the player
+    // shows: the full-size poster loaded straight away and slowed the page's main image. Google still gets the full one.
+    const small = files.find(p => /^-(400|640)\.[a-z]+$/i.test(p.slice(base.length)) && p.startsWith(base) && IMG.test(p));
+    return { key, name: VIDEO_TITLES[key] || label(f), src: `${URL}/${folder}/${f}`, poster: poster ? `${URL}/${folder}/${poster}` : '',
+      thumb: small ? `${URL}/${folder}/${small}` : '' };
   });
 }
 
@@ -209,7 +213,7 @@ export function adsBody({ esc, ico, crumb }) {
       </div>` : empty('Before / after');
 
   const player = (v, cls) => `<figure class="ad-vid ${cls}" data-rv>
-      <div class="ad-vid__frame"><video src="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} preload="${v.poster ? 'none' : 'metadata'}" playsinline controls controlslist="nodownload" aria-label="${esc(v.name)}"></video></div>
+      <div class="ad-vid__frame"><video src="${v.src}"${v.poster ? ` poster="${v.thumb || v.poster}"` : ''} preload="${v.poster ? 'none' : 'metadata'}" playsinline controls controlslist="nodownload" aria-label="${esc(v.name)}"></video></div>
       <figcaption>${esc(v.name)}</figcaption></figure>`;
   const slots = (n, cls, text) => Array.from({ length: n }, (_, i) => `<figure class="ad-vid ${cls}" data-rv style="--rd:${i * 70}ms"><div class="ad-vid__frame">${empty(text)}</div><figcaption>Coming soon</figcaption></figure>`).join('');
 
