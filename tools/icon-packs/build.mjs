@@ -3,9 +3,20 @@
 import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { icons as travelIcons, pack as travel } from './travel.mjs';
+import { icons as reIcons, pack as re } from './realestate.mjs';
+import { icons as foodIcons, pack as food } from './food.mjs';
+import { icons as fitIcons, pack as fit } from './fitness.mjs';
 import { iconSvg, coverSvg, showcaseHtml, MOTIONS } from './engine.mjs';
 
-const packs = [{ ...travel, icons: travelIcons, cover: 'Travel' }];
+const packs = [
+  { ...travel, icons: travelIcons, cover: 'Travel' },
+  { ...re, icons: reIcons },
+  { ...food, icons: foodIcons },
+  { ...fit, icons: fitIcons },
+];
+for (const p of packs) if (p.icons.length < 25) throw new Error(`${p.id}: needs at least 25 icons`);
+const { MOTION_NAMES } = { MOTION_NAMES: Object.keys(MOTIONS) };
+for (const p of packs) for (const ic of p.icons) if (!MOTION_NAMES.includes(ic.motion)) throw new Error(`${p.id}/${ic.name}: unknown motion ${ic.motion}`);
 const LICENCE = p => `GRIT Market licence · ${p.title} v1.0
 
 Use these icons in unlimited personal and commercial projects, for yourself or for clients.
@@ -15,6 +26,7 @@ or claim them as your own product. Full terms: https://grittech.io/licence/
 
 for (const p of packs) {
   const slug = p.id;
+  p.cover = p.cover || p.title.replace(/ Animated Icons$/, '');
   // 1. Cover image for the product card
   mkdirSync('public/media/store', { recursive: true });
   writeFileSync(`public/media/store/${slug}-1.svg`, coverSvg(p.icons, p.cover));

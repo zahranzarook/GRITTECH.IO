@@ -170,6 +170,42 @@ export const PRODUCT_SEO = {
       ['Can I use them in client projects?', 'Yes. The licence covers personal and commercial projects.'],
     ],
   },
+  'icons-realestate': {
+    brand: 'Real Estate Animated Icons',
+    phrase: 'Animated Real Estate Icon Set',
+    title: 'Animated Real Estate Icon Set — SVG | GRIT',
+    desc: 'Real Estate Animated Icons: 25 original animated SVG icons for real estate and property sites, agency portals and listing apps. {price} one-time.',
+    answer: 'The Real Estate Animated Icons set is 25 original SVG icons for real estate and property sites, agency portals and listing apps. Each icon moves on its own with pure CSS, so no JavaScript is needed, and motion stops for visitors who prefer reduced motion.',
+    faq: [
+      ['What formats are included?', 'SVG files on a 24px grid. Each file carries its own animation.'],
+      ['Can I change the colour and line weight?', 'Yes. The preview sets colour and line weight, and you can download each icon in those settings.'],
+      ['Can I use them in client projects?', 'Yes. The licence covers personal and commercial projects.'],
+    ],
+  },
+  'icons-food': {
+    brand: 'Food & Restaurant Animated Icons',
+    phrase: 'Animated Food and Restaurant Icon Set',
+    title: 'Animated Food and Restaurant Icon Set — SVG | GRIT',
+    desc: 'Food & Restaurant Animated Icons: 25 original animated SVG icons for restaurant sites, cafés, delivery apps and menu pages. {price} one-time.',
+    answer: 'The Food & Restaurant Animated Icons set is 25 original SVG icons for restaurant sites, cafés, delivery apps and menu pages. Each icon moves on its own with pure CSS, so no JavaScript is needed, and motion stops for visitors who prefer reduced motion.',
+    faq: [
+      ['What formats are included?', 'SVG files on a 24px grid. Each file carries its own animation.'],
+      ['Can I change the colour and line weight?', 'Yes. The preview sets colour and line weight, and you can download each icon in those settings.'],
+      ['Can I use them in client projects?', 'Yes. The licence covers personal and commercial projects.'],
+    ],
+  },
+  'icons-fitness': {
+    brand: 'Fitness & Wellness Animated Icons',
+    phrase: 'Animated Fitness and Wellness Icon Set',
+    title: 'Animated Fitness and Wellness Icon Set — SVG | GRIT',
+    desc: 'Fitness & Wellness Animated Icons: 25 original animated SVG icons for gyms, coaches, wellness apps and health blogs. {price} one-time.',
+    answer: 'The Fitness & Wellness Animated Icons set is 25 original SVG icons for gyms, coaches, wellness apps and health blogs. Each icon moves on its own with pure CSS, so no JavaScript is needed, and motion stops for visitors who prefer reduced motion.',
+    faq: [
+      ['What formats are included?', 'SVG files on a 24px grid. Each file carries its own animation.'],
+      ['Can I change the colour and line weight?', 'Yes. The preview sets colour and line weight, and you can download each icon in those settings.'],
+      ['Can I use them in client projects?', 'Yes. The licence covers personal and commercial projects.'],
+    ],
+  },
   'portal-starter': {
     phrase: 'Client Portal Template in React',
     title: 'Client Portal Template — React, TypeScript | GRIT',
