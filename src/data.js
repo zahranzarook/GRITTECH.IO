@@ -323,6 +323,31 @@ export const TOOLS = [
     ],
     installNote: 'Then open it from your home screen like any app, even offline. Allow the camera and mic the first time.',
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
+  // Free Mac app, downloaded from public/free/ (openLabel/openIcon/installTitle swap "Open" for a download).
+  { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Free for Mac', open: '/free/GRIT-Film-Studio.zip',
+    openLabel: 'Download for Mac', openIcon: 'i-down', installTitle: 'Set it up',
+    shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
+    media: '/media/products/grit-film-studio/gallery.webp',
+    line: 'Script in, finished explainer video out.',
+    title: 'Your script. 132 styles. A finished film.',
+    tagline: 'Paste a script or a topic, pick one of 132 video styles, and Claude writes the scenes, records the voice, checks every frame and renders an MP4 on your Mac. Then ask for changes in plain words.',
+    ways: ['Download', 'Mac'],
+    waysNote: 'A free Mac app. It uses your own Claude plan or Claude API key, so you pay Anthropic for what you use, not us.',
+    features: [
+      ['i-film', '132 video styles', 'Paper cut-outs, stick figures, 3D, maps, money charts, documentary and more, each with a live demo.'],
+      ['i-prompt', 'Script or topic', 'Paste your own script, or give a topic and Claude writes one.'],
+      ['i-voice', 'Voice included', 'Ten natural voices, timed to the scenes.'],
+      ['i-search', 'Checks every frame', 'Overlapping or cut-off text is found and fixed before the render.'],
+      ['i-auto', 'Ask for changes', 'Say what to change. Every version is kept.'],
+      ['i-lock', 'Runs on your Mac', 'Films save to your Movies folder. An API key stays in your Keychain.'],
+    ],
+    install: [
+      ['Claude', 'Install Claude Code and sign in with your Claude plan, or use a Claude API key.'],
+      ['Tools', 'Install Node.js and ffmpeg (brew install node ffmpeg) and Google Chrome.'],
+      ['Start', 'Unzip, double-click start.command, then Settings → Set up the engine.'],
+    ],
+    installNote: 'Full steps are in the README inside the download. Video styles come from the open-source explainer-video engine (MIT).',
+    idealFor: 'YouTubers, educators, founders and creators who want explainer videos for Shorts, Reels and YouTube without editing by hand.' },
 ];
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
