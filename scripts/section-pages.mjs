@@ -56,6 +56,7 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
         <li class="mt-row"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">02</span><div><h3 class="font-display font-bold text-base text-softWhite">Get a clear quote</h3><p class="text-sm text-softWhite/70">Scope, timeline and price in writing.</p></div></li>
         <li class="mt-row"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">03</span><div><h3 class="font-display font-bold text-base text-softWhite">We build &amp; launch</h3><p class="text-sm text-softWhite/70">You review it before it goes live.</p></div></li>
       </ol>
+      <p class="text-softWhite/70">In Dubai, Abu Dhabi or elsewhere in the Emirates? <a href="/uae/" class="text-industrialLime hover:text-softWhite">See prices in AED and what we set up for UAE businesses →</a></p>
     </section>${cta}`;
   write('services', page({
     title: 'Services: Websites, Apps, AI Automation & AI Ads — GRIT Technologies',
