@@ -21,7 +21,7 @@ const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime
 // Social reach of Zahran's own content, as he gave it.
 const STATS = [
   ['100M+', 'views on my content'],
-  ['1M+', 'people watching what I share'],
+  ['1M+', 'people read what I write every month'],
   ['100K+', 'followers and subscribers'],
 ];
 
@@ -35,7 +35,7 @@ const CHAPTERS = [
   ['passport', '12 years in digital', 'A travel tech platform that takes visa applications online. E-commerce brands. Creators. Campaigns for brands. Twelve years of building, testing and starting again.', [
     'I didn’t start with a big office or big money. I started by building.',
     'First came GRIT Visa, a travel tech platform that helps people get through visa applications online. Then e-commerce brands. Then content creators, and digital marketing campaigns for brands.',
-    'Along the way I started sharing what I learn on social media. That content has now passed 100 million views. More than 100,000 people follow and subscribe across my channels, and over a million people watch what I share. I don’t take that lightly. Every one of them is someone who decided my work was worth their time.',
+    'Along the way I started sharing what I learn on social media. That content has now passed 100 million views. More than 100,000 people follow and subscribe across my channels, and over a million people read what I write every month. I don’t take that lightly. Every one of them is someone who decided my work was worth their time.',
     'Some of it worked. Some of it didn’t. Every project taught me something no course can: how real customers think, what makes them trust you, and what it takes to keep going after launch day.',
     'Twelve years of that is what I bring to every project now.',
   ]],
@@ -78,7 +78,7 @@ export function founderSection({ esc }) {
     <section id="founder" class="py-14 space-y-14" aria-labelledby="founder-h">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <figure class="lg:col-span-4 fd-photo">
-          ${pic(FOUNDER.photo, 'Zahran Zarook, founder of GRIT Technologies', { w: 1000, h: 1000, eager: true, cls: 'w-full aspect-square object-cover object-top rounded-2xl', sizes: '(min-width: 1024px) 33vw, 100vw' })}
+          ${pic(FOUNDER.photo, 'Zahran Zarook, founder of GRIT Technologies FZE LLC, Dubai', { w: 1000, h: 1000, eager: true, cls: 'w-full aspect-square object-cover object-top rounded-2xl', sizes: '(min-width: 1024px) 33vw, 100vw' })}
         </figure>
         <div class="lg:col-span-8 space-y-6">
           <div class="flex flex-wrap gap-2">
@@ -87,7 +87,7 @@ export function founderSection({ esc }) {
             <span class="mt-pill">12 years in digital</span>
           </div>
           <h2 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h2>
-          <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’ve spent 12 years building things online. Today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
+          <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’m the founder of GRIT Technologies FZE LLC, a UAE-licensed company in AI development, web and software, digital content and multimedia, and management consultancy. I’ve spent 12 years building things online, and today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
           <div class="mt-plate fd-badge p-5 flex items-center gap-5 max-w-2xl">
             ${svg('medal', 'w-14 h-14 shrink-0')}
             <div class="space-y-1">
@@ -164,10 +164,12 @@ export function founderSection({ esc }) {
 }
 
 export const founderLd = SITE => ({
-  '@type': 'Person', '@id': `${SITE}/about/#founder`, name: FOUNDER.name, alternateName: 'Mohamed Zahran',
+  '@type': 'Person', '@id': `${SITE}/about/#founder`, name: FOUNDER.name, givenName: 'Zahran', familyName: 'Zarook', alternateName: 'Mohamed Zahran',
   jobTitle: 'Founder', url: `${SITE}/about/#founder`, image: SITE + FOUNDER.photo,
+  description: 'Zahran Zarook is an entrepreneur and the founder of GRIT Technologies FZE LLC, a UAE-licensed company in AI development, web and software, digital content and multimedia, and management consultancy. He has 12 years in digital, from the travel tech platform GRIT Visa to e-commerce brands, creators and marketing campaigns, and his own content has passed 100 million views.',
   worksFor: { '@id': `${SITE}/#organization` },
-  knowsAbout: ['Agentic AI', 'AI automation', 'Websites', 'Digital marketing', 'E-commerce', 'Travel tech'],
+  workLocation: { '@type': 'Place', name: 'Dubai, United Arab Emirates', address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' } },
+  knowsAbout: ['Agentic AI', 'AI development', 'AI automation', 'Web development', 'Software development', 'Digital content', 'Multimedia production', 'Digital marketing', 'Management consulting', 'E-commerce', 'Travel tech'],
   hasCredential: { '@type': 'EducationalOccupationalCredential', name: 'Agentic AI for Business Leaders', credentialCategory: 'Certificate of completion',
     recognizedBy: { '@type': 'Organization', name: 'Dubai Chambers Academy' }, validFrom: '2026-12-08' },
   ...(FOUNDER.sameAs.length ? { sameAs: FOUNDER.sameAs } : {}),
