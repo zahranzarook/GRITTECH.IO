@@ -3,7 +3,7 @@
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pic, SERVICE_PIC } from './pic.mjs';
-import { founderSection, founderLd } from './founder-section.mjs';
+import { founderSection, founderLd, svg } from './founder-section.mjs';
 
 export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd }) {
   const crumb = name => `
@@ -123,6 +123,53 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     ['GRIT Academy', 'Free lessons and downloads for people who build.', '/learn/', 'Academy'],
   ];
   const about = `${crumb('About')}
+
+    <header class="pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+      <div class="lg:col-span-7 space-y-5">
+        <span class="mt-label text-industrialLime block">About GRIT Technologies</span>
+        <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps and AI automation, built to grow your business.</h1>
+        <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is a UAE-licensed technology company. Our team designs and builds business websites, web and mobile apps, and AI automation setups, from AI agents and chatbots to workflows that save hours every week, for clients worldwide.</p>
+        <p class="text-base text-softWhite/65">Prefer to build it yourself? Our Academy, Market and tools are here too, and people in 60+ countries already use them.</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="/#contact" class="mt-btn mt-btn--primary">Start a project</a>
+          <a href="/services/websites/" class="mt-btn">Websites</a>
+          <a href="/services/mobile-apps/" class="mt-btn">Mobile apps</a>
+          <a href="/services/ai-automation/" class="mt-btn">AI automation</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5 mt-plate p-7 space-y-4">
+        <div class="flex items-center gap-4">${svg('mountain', 'w-14 h-14 shrink-0')}<span class="mt-label text-industrialLime">Our vision</span></div>
+        <p class="font-display font-bold text-2xl text-softWhite leading-snug">Everybody has something to build. We help you build it right.</p>
+        <p class="text-sm text-softWhite/75 leading-relaxed">AI made building fast. Building it well still takes a plan, taste and experience. That’s what our team brings to every website, app and automation, and what we share with everyone learning in the Academy.</p>
+      </div>
+    </header>
+
+    <section class="pb-14 space-y-5" aria-labelledby="licence-h">
+      <h2 id="licence-h" class="mt-label text-industrialSage">Licensed in the UAE for</h2>
+      <ul class="grid grid-cols-2 lg:grid-cols-4 gap-3">${[
+        ['code', 'Web and software', 'Business websites, web apps and mobile apps.'],
+        ['chip', 'AI development', 'AI agents, chatbots and automation setups for businesses.'],
+        ['film', 'Digital content and multimedia', 'AI ads, product video and content for brands.'],
+        ['compass', 'Management consultancy', 'Plans and advice on going digital and using AI.'],
+      ].map(([d, h, p]) => `
+        <li class="mt-plate p-5 space-y-3">${svg(d, 'w-11 h-11')}
+          <h3 class="font-display font-bold text-base sm:text-lg text-softWhite leading-snug">${esc(h)}</h3>
+          <p class="text-sm text-softWhite/70 leading-relaxed">${esc(p)}</p>
+        </li>`).join('')}
+      </ul>
+    </section>
+    <section class="py-14 space-y-6" aria-labelledby="areas-h">
+      <div class="space-y-2"><span class="mt-label text-industrialLime block">What’s on GRIT</span>
+      <h2 id="areas-h" class="mt-h2 text-3xl sm:text-4xl text-softWhite">One team. Six ways to build.</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${areas.map(([name, text, href, label], i) => `
+        <div class="mt-row justify-between gap-4">
+          <div class="flex items-center gap-4"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">${String(i + 1).padStart(2, '0')}</span>
+            <div><h3 class="font-display font-bold text-base text-softWhite">${esc(name)}</h3><p class="text-sm text-softWhite/70">${esc(text)}</p></div></div>
+          <a href="${href}" class="mt-btn mt-btn--sm shrink-0">${esc(label)}</a>
+        </div>`).join('')}
+      </div>
+    </section>
 ${founderSection({ esc })}
 
     <section class="pt-12 border-t border-softWhite/10 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
@@ -137,17 +184,6 @@ ${founderSection({ esc })}
       </figure>`).join('')}
     </section>
 
-    <section class="py-14 space-y-6">
-      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite">What we do</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        ${areas.map(([name, text, href, label], i) => `
-        <div class="mt-row justify-between gap-4">
-          <div class="flex items-center gap-4"><span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">${String(i + 1).padStart(2, '0')}</span>
-            <div><h3 class="font-display font-bold text-base text-softWhite">${esc(name)}</h3><p class="text-sm text-softWhite/70">${esc(text)}</p></div></div>
-          <a href="${href}" class="mt-btn mt-btn--sm shrink-0">${esc(label)}</a>
-        </div>`).join('')}
-      </div>
-    </section>
 
     <section class="py-14 border-t border-softWhite/10 grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="mt-plate p-8 space-y-4">
@@ -173,8 +209,8 @@ ${founderSection({ esc })}
       </div>
     </section>${cta}`;
   write('about', page({
-    title: 'About GRIT Technologies & Founder Zahran Zarook — UAE',
-    desc: 'Meet Zahran Zarook, founder of GRIT Technologies FZE LLC: a UAE-licensed company in AI development, web and software, digital content and multimedia, serving clients worldwide.',
+    title: 'About GRIT Technologies — Websites, Apps & AI Automation, UAE',
+    desc: 'GRIT Technologies FZE LLC is a UAE-licensed company that builds websites, apps and AI automation for businesses worldwide. Founded by Zahran Zarook.',
     route: 'about', body: about, extra: '  <script type="module" src="/src/founder.js"></script>',
     head: head('/about/', [
       { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` }, mentions: { '@id': `${SITE}/about/#founder` } },

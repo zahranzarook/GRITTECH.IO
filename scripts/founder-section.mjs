@@ -13,9 +13,13 @@ const draw = {
   medal: '<path d="m20 6 6 16M44 6l-6 16"/><circle cx="32" cy="38" r="15"/><path d="m32 29 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9Z"/>',
   spark: '<path d="M14 50 40 24l6 6-26 26-8 2Z"/><path d="m36 28 6 6"/><path d="M48 6v8M44 10h8M54 20v6M51 23h6M38 10v4M36 12h4"/>',
   bolt: '<path d="M36 4 14 36h15l-4 24 25-34H35Z"/>',
+  chip: '<rect x="16" y="16" width="32" height="32" rx="6"/><path d="M26 38V27l6 11 6-11v11" opacity=".9"/><path d="M24 16V8M32 16V8M40 16V8M24 56v-8M32 56v-8M40 56v-8M16 24H8M16 32H8M16 40H8M56 24h-8M56 32h-8M56 40h-8"/>',
+  code: '<rect x="6" y="10" width="52" height="40" rx="6"/><path d="M6 20h52"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/><circle cx="17" cy="15" r="1.4" fill="currentColor"/><path d="m24 29-6 6 6 6M40 29l6 6-6 6M35 27l-6 16"/><path d="M24 56h16"/>',
+  film: '<rect x="6" y="14" width="40" height="36" rx="5"/><path d="m46 26 12-7v26l-12-7"/><path d="m22 25 11 7-11 7Z"/><path d="M12 8l6 6M26 8l-4 6" opacity=".6"/>',
+  compass: '<circle cx="32" cy="32" r="24"/><path d="m40 24-5 11-11 5 5-11Z"/><circle cx="32" cy="32" r="1.8" fill="currentColor"/><path d="M32 8v5M32 51v5M8 32h5M51 32h5"/>',
   question: '<rect x="8" y="8" width="48" height="48" rx="10" stroke-dasharray="5 5"/><path d="M25 25a7 7 0 1 1 10 6c-2 1-3 3-3 5v2"/><circle cx="32" cy="45" r="1.8" fill="currentColor"/>',
 };
-const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draw[name]}</svg>`;
+export const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draw[name]}</svg>`;
 
 // [drawing, title, the short card text (a glance), the full story in the popup (paragraphs)]
 // Social reach of Zahran's own content, as he gave it.
@@ -75,7 +79,8 @@ export const FOUNDER = {
 
 export function founderSection({ esc }) {
   return `
-    <section id="founder" class="py-14 space-y-14" aria-labelledby="founder-h">
+    <section id="founder" class="py-14 border-t border-softWhite/10 space-y-14" aria-labelledby="founder-h">
+      <span class="mt-label text-industrialLime block -mb-6">Meet the founder</span>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <figure class="lg:col-span-4 fd-photo">
           ${pic(FOUNDER.photo, 'Zahran Zarook, founder of GRIT Technologies FZE LLC, Dubai', { w: 1000, h: 1000, eager: true, cls: 'w-full aspect-square object-cover object-top rounded-2xl', sizes: '(min-width: 1024px) 33vw, 100vw' })}
@@ -86,8 +91,8 @@ export function founderSection({ esc }) {
             <span class="mt-pill">Entrepreneur</span>
             <span class="mt-pill">12 years in digital</span>
           </div>
-          <h1 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h1>
-          <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’m the founder of GRIT Technologies FZE LLC, a UAE-licensed company in AI development, web and software, digital content and multimedia, and management consultancy. I’ve spent 12 years building things online, and today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
+          <h2 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h2>
+          <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’m the founder of GRIT Technologies FZE LLC. I’ve spent 12 years building things online, and today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
           <div class="mt-plate fd-badge p-5 flex items-center gap-5 max-w-2xl">
             ${svg('medal', 'w-14 h-14 shrink-0')}
             <div class="space-y-1">
