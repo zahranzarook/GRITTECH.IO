@@ -3,6 +3,7 @@
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pic, SERVICE_PIC } from './pic.mjs';
+import { founderSection, founderLd } from './founder-section.mjs';
 
 export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd }) {
   const crumb = name => `
@@ -127,15 +128,16 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
       <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">One team. Six ways to build.</h1>
       <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies is an independent technology company. We build websites, apps, AI automation and AI-made content for clients worldwide, and we build our own software, themes and courses too.</p>
     </header>
+${founderSection({ esc })}
 
-    <section class="pt-12 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
+    <section class="pt-12 border-t border-softWhite/10 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Some of our work">${[
       ['/media/websites-1.webp', 'A business website shown on a laptop and a phone', 'GRIT Software'],
       ['/media/ai-automation-1.webp', 'A phone where an AI assistant books an appointment in chat', 'GRIT Intelligence'],
       ['/media/ads-video-1.webp', 'An AI-made perfume ad on a plinth and on a phone', 'GRIT Creative'],
       ['/media/website-themes-1.webp', 'A website theme shown on a monitor and a laptop', 'GRIT Resources'],
     ].map(([src, alt, label], i) => `
       <figure class="mt-plate p-1.5 space-y-2">
-        ${pic(src, alt, { w: 1376, h: 768, eager: i < 2, cls: 'w-full aspect-[4/3] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}
+        ${pic(src, alt, { w: 1376, h: 768, cls: 'w-full aspect-[4/3] object-cover rounded-lg', sizes: '(min-width: 1024px) 25vw, 50vw' })}
         <figcaption class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage px-1.5 pb-1">${label}</figcaption>
       </figure>`).join('')}
     </section>
@@ -176,9 +178,10 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
   write('about', page({
     title: 'About GRIT Technologies — Independent Technology Company, UAE',
     desc: 'GRIT Technologies FZE LLC is an independent technology company in the UAE building websites, apps, AI automation and AI ads for clients worldwide, plus its own tools, themes and courses.',
-    route: 'about', body: about,
+    route: 'about', body: about, extra: '  <script type="module" src="/src/founder.js"></script>',
     head: head('/about/', [
       { '@type': 'AboutPage', '@id': `${SITE}/about/#page`, name: 'About GRIT Technologies', url: `${SITE}/about/`, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#organization` } },
+      founderLd(SITE),
       breadcrumbLd([['About', '/about/']]),
     ]),
   }));

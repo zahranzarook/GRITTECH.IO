@@ -1,0 +1,119 @@
+// Founder section on /about/ (#founder): Zahran Zarook in his own words, short chapters with line drawings,
+// the "noob to nerd" path (clickable, src/founder.js) and what he believes. Plus Person structured data, which the
+// "By Zahran" bylines on the Journal and Alternatives pages point to.
+// Copy rules: first person, plain words, only facts Zahran gave. No exact AI skills count.
+import { pic } from './pic.mjs';
+
+// Line drawings (stroke only, currentColor), one per part.
+const draw = {
+  mountain: '<path d="M4 54 22 24l9 14 9-13 20 29Z"/><path d="M40 25V7l11 4-11 4"/><path d="M15 54c3-5 6-5 9 0s6 5 9 0 6-5 9 0" opacity=".5"/>',
+  passport: '<rect x="8" y="8" width="26" height="38" rx="4"/><circle cx="21" cy="23" r="6.5"/><path d="M14.5 23h13M21 16.5c-3 4-3 9 0 13M21 16.5c3 4 3 9 0 13M14 37h14"/><path d="m36 50 20-9-3-3-11 3-6-6-3 1 4 7-6 3-3-2-2 1 3 4Z"/>',
+  tangle: '<path d="M4 34c5-16 11 12 15-3s9 13 13-1-6-10-8 1 9 9 14 1"/><path d="M42 31h17"/><path d="m53 25 6 6-6 6"/>',
+  globe: '<circle cx="32" cy="32" r="22"/><path d="M10 32h44M32 10c-9 8-9 36 0 44M32 10c9 8 9 36 0 44M14 21h36M14 43h36"/><circle cx="20" cy="17" r="2.5" fill="currentColor"/><circle cx="47" cy="27" r="2.5" fill="currentColor"/><circle cx="26" cy="46" r="2.5" fill="currentColor"/>',
+  medal: '<path d="m20 6 6 16M44 6l-6 16"/><circle cx="32" cy="38" r="15"/><path d="m32 29 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9Z"/>',
+  spark: '<path d="M14 50 40 24l6 6-26 26-8 2Z"/><path d="m36 28 6 6"/><path d="M48 6v8M44 10h8M54 20v6M51 23h6M38 10v4M36 12h4"/>',
+  bolt: '<path d="M36 4 14 36h15l-4 24 25-34H35Z"/>',
+  question: '<rect x="8" y="8" width="48" height="48" rx="10" stroke-dasharray="5 5"/><path d="M25 25a7 7 0 1 1 10 6c-2 1-3 3-3 5v2"/><circle cx="32" cy="45" r="1.8" fill="currentColor"/>',
+};
+const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draw[name]}</svg>`;
+
+const CHAPTERS = [
+  ['mountain', 'The word', 'I found the word grit at my lowest point, juggling jobs and startup ideas. Long-term courage. The will to keep going. Everything I build carries that name.'],
+  ['passport', '12 years in digital', 'A travel tech platform that takes visa applications online. E-commerce brands. Creators. Campaigns for brands. Twelve years of building, testing and starting again.'],
+  ['tangle', 'Why GRIT, why now', 'With AI, anyone can build something in a day. What’s missing is the plan, the creativity, the work behind the scenes. New apps land every week and people are overwhelmed. GRIT puts it in order.'],
+  ['globe', 'Not a one-man show', 'We’re a team of experts, based in Dubai and working remotely worldwide, with people in 60+ countries using GRIT. AI is our tool. Creativity and experience do the work.'],
+];
+
+const PATH = [
+  ['Learn', 'Start with free lessons in GRIT Academy.', '/learn/', 'Open the Academy'],
+  ['Experiment', 'Try AI workflows and AI skills on real work.', '/market/ai-workflows/', 'See AI workflows'],
+  ['Start from a design', 'Pick a hand-picked theme or template, not a blank page.', '/market/website-themes/', 'Browse themes'],
+  ['Build', 'Use our free tools every day: converters, PDFs, images, calculators.', '/free-tools/', 'Open free tools'],
+  ['Hand it over', 'Running a business? Skip the learning and work with our experts.', '/services/', 'Talk to our team'],
+];
+
+const BELIEFS = [
+  ['spark', 'Creative freedom', 'Your idea, your way. Tools should get out of the way.'],
+  ['bolt', 'A rebellious mindset', 'The usual way is not the only way.'],
+  ['question', 'Question the system', 'If it feels overpriced or overcomplicated, ask why.'],
+];
+
+export const FOUNDER = {
+  name: 'Zahran Zarook',
+  photo: '/media/about/zahran-zarook.webp',
+  sameAs: [], // public profile URLs, e.g. 'https://www.linkedin.com/in/<handle>/'
+};
+
+export function founderSection({ esc }) {
+  return `
+    <section id="founder" class="py-14 space-y-14" aria-labelledby="founder-h">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <figure class="lg:col-span-4 fd-photo">
+          ${pic(FOUNDER.photo, 'Zahran Zarook, founder of GRIT Technologies', { w: 1000, h: 1000, eager: true, cls: 'w-full aspect-square object-cover object-top rounded-2xl', sizes: '(min-width: 1024px) 33vw, 100vw' })}
+        </figure>
+        <div class="lg:col-span-8 space-y-6">
+          <div class="flex flex-wrap gap-2">
+            <span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>Founder</span>
+            <span class="mt-pill">Entrepreneur</span>
+            <span class="mt-pill">12 years in digital</span>
+          </div>
+          <h2 id="founder-h" class="mt-h1 text-4xl sm:text-6xl text-softWhite">Hi, I’m Zahran Zarook.</h2>
+          <p class="text-lg sm:text-xl text-softWhite/80 max-w-2xl">I’ve spent 12 years building things online. Today I lead GRIT with a team of experts, from Dubai to the rest of the world.</p>
+          <div class="mt-plate fd-badge p-5 flex items-center gap-5 max-w-2xl">
+            ${svg('medal', 'w-14 h-14 shrink-0')}
+            <div class="space-y-1">
+              <span class="mt-label text-industrialLime block">First cohort of 2,000 pioneers</span>
+              <p class="font-display font-bold text-lg sm:text-xl text-softWhite leading-snug">Agentic AI for Business Leaders</p>
+              <p class="text-sm text-softWhite/70">Dubai Chambers Academy · completed December 2026</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${CHAPTERS.map(([d, h, p], i) => `
+        <li class="mt-plate mt-lift p-6 space-y-4">
+          <div class="flex items-start justify-between">${svg(d)}<span class="font-mono text-[11px] text-industrialSage">0${i + 1}</span></div>
+          <h3 class="font-display font-bold text-xl text-softWhite">${esc(h)}</h3>
+          <p class="text-sm text-softWhite/75 leading-relaxed">${esc(p)}</p>
+        </li>`).join('')}
+      </ol>
+
+      <div class="mt-plate p-6 sm:p-8 space-y-6" data-fd-path>
+        <div class="space-y-2">
+          <span class="mt-label text-industrialLime block">How GRIT works</span>
+          <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">From noob to nerd.</h3>
+          <p class="text-softWhite/70">Start anywhere. Go as far as you like. Tap a step.</p>
+        </div>
+        <div class="fd-path" role="tablist" aria-label="From noob to nerd">${PATH.map(([name], i) => `
+          <button type="button" role="tab" id="fd-tab-${i}" aria-controls="fd-panel-${i}" aria-selected="${i === 0}" class="fd-step" data-fd-step="${i}">
+            <span class="fd-step__dot">${i + 1}</span><span class="fd-step__name">${esc(name)}</span>
+          </button>`).join('')}
+        </div>${PATH.map(([name, text, href, cta], i) => `
+        <div role="tabpanel" id="fd-panel-${i}" aria-labelledby="fd-tab-${i}" class="fd-panel" data-fd-panel="${i}">
+          <p class="text-lg text-softWhite/85"><b class="text-softWhite">${esc(name)}.</b> ${esc(text)}</p>
+          <a href="${href}" class="mt-btn mt-btn--sm">${esc(cta)} →</a>
+        </div>`).join('')}
+      </div>
+
+      <div class="space-y-6">
+        <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">What I believe.</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${BELIEFS.map(([d, h, p]) => `
+          <div class="mt-plate p-6 space-y-3">
+            ${svg(d, 'w-14 h-14')}
+            <p class="font-display font-bold text-2xl text-softWhite">${esc(h)}</p>
+            <p class="text-sm text-softWhite/70">${esc(p)}</p>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>`;
+}
+
+export const founderLd = SITE => ({
+  '@type': 'Person', '@id': `${SITE}/about/#founder`, name: FOUNDER.name, alternateName: 'Mohamed Zahran',
+  jobTitle: 'Founder', url: `${SITE}/about/#founder`, image: SITE + FOUNDER.photo,
+  worksFor: { '@id': `${SITE}/#organization` },
+  knowsAbout: ['Agentic AI', 'AI automation', 'Websites', 'Digital marketing', 'E-commerce', 'Travel tech'],
+  hasCredential: { '@type': 'EducationalOccupationalCredential', name: 'Agentic AI for Business Leaders', credentialCategory: 'Certificate of completion',
+    recognizedBy: { '@type': 'Organization', name: 'Dubai Chambers Academy' }, validFrom: '2026-12-08' },
+  ...(FOUNDER.sameAs.length ? { sameAs: FOUNDER.sameAs } : {}),
+});

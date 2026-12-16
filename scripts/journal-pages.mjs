@@ -170,7 +170,7 @@ export async function buildJournalPages({ page, esc, ico, SITE, breadcrumbLd }) 
           <p class="text-lg sm:text-xl leading-relaxed text-softWhite/90">${esc(p.answer)}</p>
         </div>
         <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">
-          By <a href="/about/" class="hover:text-softWhite">${esc(AUTHOR.name)}</a> · Published <time datetime="${p.date}">${dateLabel(p.date)}</time> · Last updated <time datetime="${p.updated}">${dateLabel(p.updated)}</time> · ${p.readMinutes} min read
+          By <a href="/about/#founder" class="hover:text-softWhite">${esc(AUTHOR.name)}</a> · Published <time datetime="${p.date}">${dateLabel(p.date)}</time> · Last updated <time datetime="${p.updated}">${dateLabel(p.updated)}</time> · ${p.readMinutes} min read
         </p>
         <div class="mt-media" style="aspect-ratio:1200/630">${img(p.cover, p.cover_alt || `${p.title} — GRIT Journal`, { lazy: false, cls: 'w-full h-full object-cover' })}</div>
       </header>
@@ -214,7 +214,7 @@ ${p.html}
           <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime" aria-hidden="true">Z</span>
           <div class="space-y-1">
             <p class="font-display font-bold text-softWhite">${esc(AUTHOR.name)}, ${esc(AUTHOR.role)}</p>
-            <p class="text-sm text-softWhite/70">${esc(AUTHOR.bio)} <a href="/about/" class="text-industrialLime hover:text-softWhite">About GRIT →</a></p>
+            <p class="text-sm text-softWhite/70">${esc(AUTHOR.bio)} <a href="/about/#founder" class="text-industrialLime hover:text-softWhite">More about Zahran →</a></p>
           </div>
         </div>
       </footer>
@@ -233,7 +233,7 @@ ${p.html}
       { '@type': 'BlogPosting', '@id': `${SITE}${path}#post`, headline: p.title, description: p.description, url: `${SITE}${path}`,
         mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}${path}` }, image: [...new Set(images)], inLanguage: 'en',
         datePublished: p.date, dateModified: p.updated, wordCount: p.wordCount, articleSection: p.section,
-        author: { '@type': 'Person', name: AUTHOR.name, jobTitle: 'Founder', url: `${SITE}/about/`, worksFor: { '@id': `${SITE}/#organization` } },
+        author: { '@type': 'Person', '@id': `${SITE}/about/#founder`, name: 'Zahran Zarook', jobTitle: 'Founder', url: `${SITE}/about/#founder`, worksFor: { '@id': `${SITE}/#organization` } },
         publisher: { '@id': `${SITE}/#organization` }, isPartOf: { '@id': `${SITE}/journal/#blog` },
         ...(p.about ? { about: { '@type': 'Thing', name: p.about } } : {}),
         ...(p.citation ? { citation: { '@type': 'CreativeWork', name: p.citation.name, url: p.citation.url } } : {}),
