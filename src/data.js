@@ -207,6 +207,14 @@ export const PRODUCTS = [
     tags: ['Fitness', 'Workout', 'Health', 'Gym', 'Mobile app', 'Soft 3D'], formats: ['Expo', 'React Native', 'TypeScript', 'Figma-ready SVG'], compatibility: 'Expo SDK 52 and React Native 0.76 for iOS and Android. Runs in Expo Go; build for the stores with Expo EAS.',
     features: ['18 designed screens across 22 routes', 'Home, Activity, Workout, Progress and Profile tabs', 'Live workout session with set, rest and session timers', '3D activity rings, charts and heart-rate graph', 'Liquid hydration tracker, goals and achievement badges', 'Onboarding, sign in, sign up and settings', 'Colours, fonts and demo data in one place each', 'Figma-ready SVG and PNG screens, setup guides and free updates'],
     notes: ['Clickable browser preview included', 'Plug in Apple HealthKit, Health Connect or your own API', 'Want it built and published for you? We can do that too'] },
+  { id: 'rishta-matrimony-app', title: 'Rishta Matrimony & Marriage Proposal App Theme', cat: 'apps', price: 49.99, badge: 'New', pop: 92, added: '2026-12-16', version: '1.0',
+    seo: 'Rishta: Matrimony & Marriage Proposal App Theme with Proposals, Privacy Controls and Premium Plans (HTML, CSS, JS)',
+    summary: 'Launch your own matrimony app for any faith or community. Profiles, matches, proposals, private chat and premium plans.',
+    about: 'A family-first matrimony app for communities worldwide, built as working screens you can tap through. Members or parents sign up, pass the 18+ check and build a detailed profile in six steps. They browse daily matches, search with filters, send proposals and accept or decline the ones they receive. Photos, contact details and chat open up only after a proposal is accepted, and members can blur photos, block, report or delete their account. Free accounts get a daily proposal limit, and premium plans (3, 6 or 12 months) unlock unlimited proposals, advanced filters, who viewed you and boosts. Switch between four editions (global, Muslim, Christian and Hindu), or set your own name, colour, currency and free limit. The hand-painted watercolour look is ready for your brand.',
+    demo: '/demo/app-matrimony/', media: ['/media/store/rishta-matrimony-app-2.webp', '/media/store/rishta-matrimony-app-1.webp', '/media/store/rishta-matrimony-app-3.webp'],
+    tags: ['Matrimony', 'Marriage', 'Dating', 'Community', 'Mobile app', 'Animated'], formats: ['HTML', 'CSS', 'Vanilla JS'], compatibility: 'Any web host (HTML, CSS, Vanilla JS); ready to wrap for iOS and Android',
+    features: ['Sign up with phone code and 18+ check, for yourself or a family member', '6-step profile builder', 'Daily matches carousel, search and filters', 'Proposals with a daily free limit, received, sent and accepted tabs', 'Chat opens only after a proposal is accepted', 'Photo privacy, blur, block, report and delete account', 'Premium paywall with 3, 6 and 12 month plans, who viewed you and boost', '4 ready editions plus your own name, colour and currency', '20 sample profiles and AI-generated photos', 'Setup guide and free updates'],
+    notes: ['Front end only: sample data is kept in the browser. Connect your own backend and payments', 'Demo photos are AI-generated: swap in your members', 'Want it built as a real iOS and Android app with an admin dashboard? We can do that'] },
   { id: 'lacquerie-nail-salon', title: 'Lacquerie Nail Salon Theme', media: ['/media/store/lacquerie-1.webp', '/media/store/lacquerie-2.webp', '/media/store/lacquerie-3.webp', '/media/store/lacquerie-4.webp'], cat: 'themes', price: 9.99, badge: 'New', pop: 90, added: '2026-12-06', version: '1.0',
     demo: '/demo/lacquerie-nail-salon/',
     seo: 'Lacquerie: Nail Salon Website Theme with Colour-Changing Hand, 3D Bottle & Set Builder',
@@ -251,6 +259,9 @@ export const PRODUCTS = [
 
 // GRIT Tools: our own software (GRIT Ventures). Each gets a page at /products/{slug}/.
 // ways = how people get it: 'Download' (runs on your computer) and/or 'Subscribe' (we host it).
+// "Build this for me" on every website and app theme: goes to the fixed-price build packages for its kind.
+export const buildForMeUrl = p => p.cat === 'apps' ? '/services/mobile-apps/#packages' : p.cat === 'themes' ? '/services/websites/#packages' : '';
+
 export const TOOLS = [
   { slug: 'grit-ai-office', icon: 'i-office', name: 'GRIT AI Office', label: 'Flagship', flagship: true, status: 'Free 7-day trial',
     shots: ['office', 'spy', 'outreach', 'video'].map(n => `/media/products/grit-ai-office/${n}.webp`),
