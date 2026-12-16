@@ -146,18 +146,6 @@ export const PRODUCT_SEO = {
       ['Do the elements depend on your servers?', 'No. Photos and libraries are included, so the elements work offline and on your own hosting.'],
     ],
   },
-  'angular-icons': {
-    brand: 'GRIT Angular Icons',
-    phrase: 'Geometric Line Icon Set',
-    title: 'Geometric Line Icon Set — SVG, React | GRIT',
-    desc: 'GRIT Angular Icons: a sharp, geometric line icon set on a 24px grid with a 2px stroke. SVG and React versions, Figma-ready. {price} one-time.',
-    answer: 'GRIT Angular Icons is a geometric line icon set for websites, apps and design systems. Every icon sits on a 24px grid with a 2px stroke, so screens look consistent. You get SVG and React versions, and the SVGs are Figma-ready. It comes with a commercial licence for {price} one-time.',
-    faq: [
-      ['What formats are included?', 'SVG files and React components. The SVGs are Figma-ready.'],
-      ['Can I change the icon colour and size?', 'Yes. They are line icons in SVG, so colour and size are set in your code or design tool.'],
-      ['Can I use them in client projects?', 'Yes. The set comes with a commercial licence.'],
-    ],
-  },
   'portal-starter': {
     phrase: 'Client Portal Template in React',
     title: 'Client Portal Template — React, TypeScript | GRIT',
