@@ -2323,3 +2323,21 @@ html.lenis .ws-guide__group { scroll-margin-top: 16px; }
   .ad-old { height: auto; } .ad-old__stick { position: static; height: auto; padding: 72px 0; }
   .ad-story__frame, .ad-phone__grid img, .ad-old__list li, .ad-old__reveal { transition: none; }
 }
+
+/* Homepage bento tiles (scripts/build-pages.mjs tiles()/tools): one big feature tile per grid, plus a horizontal card.
+   Two-class selectors so they win over Tailwind's .flex. */
+.mt-tile.mt-tile--feature, .mt-tile.mt-tile--full { grid-column: 1 / -1; }
+.mt-tile--feature h3, .mt-tile--wide h3, .mt-tile--full h3 { font-size: clamp(18px, 1.6vw, 24px); }
+.mt-tile--feature p, .mt-tile--full p { font-size: 14px; }
+@media (max-width: 1023px) { .mt-tile--feature .mt-media, .mt-tile--full .mt-media { aspect-ratio: 16 / 9; } } /* full-width tiles show the whole 16:9 picture */
+.mt-tile.mt-tile--feature { background: linear-gradient(160deg, rgb(var(--c-lime) / .07), transparent 55%), var(--mt-bg, transparent); box-shadow: var(--mt-raised-sm), inset 0 0 0 1px rgb(var(--c-lime) / .22); }
+@media (min-width: 1024px) {
+  .mt-tile.mt-tile--feature { grid-column: span 2; grid-row: span 2; }
+  .mt-tile--feature .mt-media { aspect-ratio: auto; flex: 1 1 auto; min-height: 260px; }
+  .mt-tile.mt-tile--feature > :last-child { flex: none; } /* the picture takes the extra height, not the text */
+  .mt-tile.mt-tile--wide { grid-column: span 2; }
+  .mt-tile.mt-tile--wide, .mt-tile.mt-tile--full { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 18px; }
+  .mt-tile--wide .mt-media, .mt-tile--full .mt-media { aspect-ratio: 16 / 9; }
+  .mt-tile--full .mt-media { aspect-ratio: 21 / 9; }
+  .mt-tile--wide > :last-child, .mt-tile--full > :last-child { padding: 10px 16px 10px 4px; }
+}
