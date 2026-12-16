@@ -7,6 +7,7 @@ Website + store of GRIT Technologies FZE LLC (Vite + Tailwind, Matte Tactile `mt
 - Every change (tools, assets, pages) goes into this repo so there is always a version.
 - Store copy says "Figma-ready" (SVG + PNG); never promise Figma (.fig) files.
 - Merging to `main` deploys the live site: work on a branch and open a PR (it gets a preview link); merge only when Zahran says so.
+- SEO, AEO and GEO on every change (new products, removed products, copy edits, new pages): unique title of 65 characters or fewer, description of 70–160, one H1, canonical, og:image; structured data that matches the visible text (Product/Offer, SoftwareApplication, Service, FAQPage, BreadcrumbList); clear question-and-answer copy that AI answers can quote; llms.txt and the sitemap stay current; no links to removed pages. Run `npm run build` then `python3 tools/seo_audit.py` before opening the PR; it should report no issues.
 
 ## Model routing (harness)
 The main session (Opus) plans, decides and does the hard work. Hand light work to cheaper agents in `.claude/agents/`:
