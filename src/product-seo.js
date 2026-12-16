@@ -146,6 +146,18 @@ export const PRODUCT_SEO = {
       ['Do the elements depend on your servers?', 'No. Photos and libraries are included, so the elements work offline and on your own hosting.'],
     ],
   },
+  'icons-travel': {
+    brand: 'Travel Animated Icons',
+    phrase: 'Animated Travel Icon Set',
+    title: 'Animated Travel Icon Set — SVG | GRIT',
+    desc: 'Travel Animated Icons: 25 original SVG icons for flights, stays and trips, each with its own motion. {price} one-time.',
+    answer: 'Travel Animated Icons is a set of 25 original SVG icons for travel and visa websites, booking tools and apps. Each icon moves on its own with pure CSS, so no JavaScript is needed, and motion stops for visitors who prefer reduced motion.',
+    faq: [
+      ['What formats are included?', 'SVG files on a 24px grid. Each file carries its own animation.'],
+      ['Do the icons need JavaScript?', 'No. The motion is CSS only.'],
+      ['Can I use them in client projects?', 'Yes. The licence covers personal and commercial projects.'],
+    ],
+  },
   'portal-starter': {
     phrase: 'Client Portal Template in React',
     title: 'Client Portal Template — React, TypeScript | GRIT',
