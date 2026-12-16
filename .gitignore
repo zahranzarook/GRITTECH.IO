@@ -29,3 +29,4 @@ downloads/
 # Protected demos, generated from demo-src/ by scripts/protect-demos.mjs
 /public/demo/
 __pycache__/
+/alternatives/
