@@ -7,8 +7,8 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101211" />
   <meta name="darkreader-lock" />
-  <title>GRIT Technologies — Websites, Apps, AI Tools &amp; Themes</title>
-  <meta name="description" content="Websites and apps for growing businesses. Tools, themes, UI kits and free lessons for people who build. GRIT Technologies." />
+  <title>GRIT Technologies — Websites, Apps &amp; AI Automation for Businesses</title>
+  <meta name="description" content="GRIT Technologies builds websites, mobile apps and AI automation for growing businesses. Want to build it yourself? Learn AI for free with GRIT Academy." />
   <!-- Load Google Fonts: Space Grotesk (Architectural Display), Inter (Editorial Body), JetBrains Mono (Technical Spec) -->
 
 
@@ -79,9 +79,9 @@
       </a>
 
       <div class="hidden xl:flex items-center gap-0.5">
+        <a href="#services" data-route="services" class="nav-item">Services</a>
         <a href="#market" data-route="market" class="nav-item">Market</a>
         <a href="#tools" data-route="tools" class="nav-item">Tools</a>
-        <a href="#services" data-route="services" class="nav-item">Services</a>
         <a href="#academy" data-route="academy" class="nav-item">Academy</a>
         <a href="#work" data-route="work" class="nav-item">Work</a>
         <a href="/about/" data-route="about" class="nav-item">About</a>
@@ -111,9 +111,9 @@
     </nav>
 
     <div id="mobile-menu" class="hidden xl:hidden pointer-events-auto mt-3 max-w-xl mx-auto mt-plate p-4 space-y-1" data-lenis-prevent>
+      <a href="#services" onclick="toggleMobileMenu()" class="mobile-link">Services</a>
       <a href="#market" onclick="toggleMobileMenu()" class="mobile-link">Market</a>
       <a href="#tools" onclick="toggleMobileMenu()" class="mobile-link">Tools</a>
-      <a href="#services" onclick="toggleMobileMenu()" class="mobile-link">Services</a>
       <a href="#academy" onclick="toggleMobileMenu()" class="mobile-link">Academy</a>
       <a href="#work" onclick="toggleMobileMenu()" class="mobile-link">Work</a>
       <a href="/about/" onclick="toggleMobileMenu()" class="mobile-link">About</a>
@@ -140,39 +140,141 @@
           <h1 class="mt-h1 mt-hero__title text-softWhite">
             BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
           </h1>
-          <p class="mt-hero__lede">Themes and tools for people who build. Websites, apps and AI for growing businesses. Courses that take learners from zero to shipped.</p>
+          <p class="mt-hero__lede">Websites, apps and AI automation for growing businesses. Want to build it yourself? Learn AI for free with GRIT Academy.</p>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-            <a href="#market" class="mt-btn mt-btn--primary">Browse the Market →</a>
-            <button type="button" onclick="openProjectModal()" class="mt-btn">Start a Project</button>
+            <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
+            <a href="#market" class="mt-btn">Browse the Market</a>
           </div>
         </div>
 
         <nav class="mt-hero__paths" aria-label="I'm looking for">
           <span class="mt-label mt-hero__paths-label">I'm looking for</span>
+          <button type="button" onclick="openProjectModal('web')"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Website / App</button>
+          <button type="button" onclick="openProjectModal('ai')"><svg viewBox="0 0 24 24"><use href="#i-auto"/></svg>AI automation</button>
           <a href="#market"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>Themes &amp; UI</a>
           <a href="#tools"><svg viewBox="0 0 24 24"><use href="#i-tools"/></svg>Tools</a>
-          <button type="button" onclick="openProjectModal('web')"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Website / App</button>
           <a href="/account/?mode=signup&amp;tab=academy"><svg viewBox="0 0 24 24"><use href="#i-learn"/></svg>Learn free</a>
         </nav>
       </div>
     </section>
 
     <!-- Moving strip: what we do, in a glance -->
-    <div class="mt-marquee" aria-label="Website themes, UI kits, app themes, GRIT AI Office, free online tools, websites, mobile apps, AI agents, AI ads and content, free learning programs. Reply within 24 hours.">
+    <div class="mt-marquee" aria-label="Websites, mobile apps, AI automation, AI agents, AI ads and content, website themes, UI kits, app themes, GRIT AI Office, free online tools, free learning programs. Reply within 24 hours.">
       <div class="mt-marquee__track" aria-hidden="true">
-        <span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
-        <span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span>Websites</span><span>Mobile Apps</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
+        <span>Websites</span><span>Mobile Apps</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
+        <span>Websites</span><span>Mobile Apps</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
       </div>
     </div>
 
     <!-- =========================================================
-         MARKET — for developers & designers
+         SERVICES — for small businesses
     ========================================================== -->
-    <section id="market" data-nav="market" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
+    <section id="services" data-nav="services" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
-            <span class="mt-label text-industrialLime block">01 // For developers &amp; designers</span>
+            <span class="mt-label text-industrialLime block">01 // For businesses</span>
+            <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Grow your business<br class="hidden sm:block"/> with the right build.</h2>
+          </div>
+          <a href="#contact" class="mt-btn mt-btn--sm self-start lg:self-auto">Not sure? Ask Us</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- @tiles:services -->
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/websites-1.webp" srcset="/media/websites-1-800.webp 800w, /media/websites-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-2.webp" srcset="/media/websites-2-800.webp 800w, /media/websites-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-3.webp" srcset="/media/websites-3-800.webp 800w, /media/websites-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-4.webp" srcset="/media/websites-4-800.webp 800w, /media/websites-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/websites/" class="mt-tile__link">Websites</a></h3>
+                <span class="mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-xs leading-relaxed text-softWhite/65">Business sites, landing pages and online stores.</p>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/mobile-apps-1.webp" srcset="/media/mobile-apps-1-800.webp 800w, /media/mobile-apps-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-2.webp" srcset="/media/mobile-apps-2-800.webp 800w, /media/mobile-apps-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-3.webp" srcset="/media/mobile-apps-3-800.webp 800w, /media/mobile-apps-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-4.webp" srcset="/media/mobile-apps-4-800.webp 800w, /media/mobile-apps-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/mobile-apps/" class="mt-tile__link">Mobile Apps</a></h3>
+                <span class="mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-xs leading-relaxed text-softWhite/65">iOS and Android apps, from idea to app store.</p>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ai-automation-1.webp" srcset="/media/ai-automation-1-800.webp 800w, /media/ai-automation-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-2.webp" srcset="/media/ai-automation-2-800.webp 800w, /media/ai-automation-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-3.webp" srcset="/media/ai-automation-3-800.webp 800w, /media/ai-automation-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-4.webp" srcset="/media/ai-automation-4-800.webp 800w, /media/ai-automation-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/ai-automation/" class="mt-tile__link">AI &amp; Automation</a></h3>
+                <span class="mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-xs leading-relaxed text-softWhite/65">AI agents, chatbots and automated workflows.</p>
+            </div>
+          </article>
+          <!-- /@tiles:services -->
+        </div>
+
+        <!-- Before/after showcase: one phone photo in, a campaign image out (behaviour in src/before-after.js). -->
+        <div class="mt-plate p-2 sm:p-3 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
+          <div class="lg:col-span-7 order-2">
+            <div class="ad-ba" data-ba data-ba-panel="perfume" style="--pos:50%">
+              <img src="/media/services/ads/shoots/02-perfume/before.webp" srcset="/media/services/ads/shoots/02-perfume/before-800.webp 800w, /media/services/ads/shoots/02-perfume/before.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="A perfume bottle photographed on an office desk" loading="lazy" decoding="async" class="ad-ba__img" />
+              <div class="ad-ba__after"><img src="/media/services/ads/shoots/02-perfume/2.webp" srcset="/media/services/ads/shoots/02-perfume/2-800.webp 800w, /media/services/ads/shoots/02-perfume/2.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="The same perfume bottle in a golden splash, an AI product shoot by GRIT" loading="lazy" decoding="async" class="ad-ba__img" /></div>
+              <span class="ad-ba__tag ad-ba__tag--l">Before · phone photo</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
+              <span class="ad-ba__line" aria-hidden="true"><i></i></span>
+              <span class="ad-ba__hint" aria-hidden="true">Drag</span>
+              <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the phone photo of the perfume with the AI shoot" data-ba-range />
+            </div>
+            <div class="ad-ba" data-ba data-ba-panel="jewellery" style="--pos:50%" hidden>
+              <img src="/media/services/ads/shoots/01-jewellery/before.webp" srcset="/media/services/ads/shoots/01-jewellery/before-800.webp 800w, /media/services/ads/shoots/01-jewellery/before.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="An emerald necklace and earrings photographed on a kitchen table" loading="lazy" decoding="async" class="ad-ba__img" />
+              <div class="ad-ba__after"><img src="/media/services/ads/shoots/01-jewellery/3.webp" srcset="/media/services/ads/shoots/01-jewellery/3-800.webp 800w, /media/services/ads/shoots/01-jewellery/3.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="The same emerald set on black marble over still water, an AI product shoot by GRIT" loading="lazy" decoding="async" class="ad-ba__img" /></div>
+              <span class="ad-ba__tag ad-ba__tag--l">Before · phone photo</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
+              <span class="ad-ba__line" aria-hidden="true"><i></i></span>
+              <span class="ad-ba__hint" aria-hidden="true">Drag</span>
+              <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the phone photo of the jewellery with the AI shoot" data-ba-range />
+            </div>
+          </div>
+          <div class="lg:col-span-5 order-1 space-y-4 p-3 sm:p-5">
+            <span class="mt-label text-industrialLime block">AI product shoots</span>
+            <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">One phone photo in.<br/>A campaign out.</h3>
+            <p class="text-softWhite/75">Send us a photo of your product, taken anywhere. We turn it into 5 campaign images, with no studio, models or location. Drag the line to compare.</p>
+            <div class="eq-chips" data-ba-tabs role="group" aria-label="Choose a product">
+              <button type="button" class="eq-chip" aria-pressed="true" data-ba-tab="perfume">Perfume</button>
+              <button type="button" class="eq-chip" aria-pressed="false" data-ba-tab="jewellery">Jewellery</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="/services/ads-video/" class="mt-btn">See AI shoots from $29 →</a>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">5 images per product</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-6">
+          <div class="mt-row">
+            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">01</span>
+            <div><h3 class="font-display font-bold text-base text-softWhite">Tell us your idea</h3><p class="text-sm text-softWhite/70">A short form. Two minutes.</p></div>
+          </div>
+          <div class="mt-row">
+            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">02</span>
+            <div><h3 class="font-display font-bold text-base text-softWhite">Get a clear quote</h3><p class="text-sm text-softWhite/70">Scope, timeline and price in writing.</p></div>
+          </div>
+          <div class="mt-row">
+            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">03</span>
+            <div><h3 class="font-display font-bold text-base text-softWhite">We build &amp; launch</h3><p class="text-sm text-softWhite/70">You review it before it goes live.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MARKET — for developers & designers
+    ========================================================== -->
+    <section id="market" data-nav="market" class="py-12 sm:py-16 border-b border-softWhite/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+          <div class="space-y-3">
+            <span class="mt-label text-industrialLime block">02 // For developers &amp; designers</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Ready-made files<br class="hidden sm:block"/> to build faster.</h2>
             <p class="text-base sm:text-lg text-softWhite/75 max-w-xl">Skip the blank page. Preview it live, launch it today. Buy what you need once, or get everything with the Founder's Pass.</p>
           </div>
@@ -255,11 +357,11 @@
     <!-- =========================================================
          TOOLS — our own software: download it or subscribe. Cards are built from TOOLS in src/data.js (@tiles:tools)
     ========================================================== -->
-    <section id="tools" data-nav="tools" class="py-12 sm:py-16 border-b border-softWhite/10">
+    <section id="tools" data-nav="tools" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div class="space-y-3">
-            <span class="mt-label text-industrialLime block">02 // GRIT Tools</span>
+            <span class="mt-label text-industrialLime block">03 // GRIT Tools</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Software you can<br class="hidden sm:block"/> subscribe to or download.</h2>
           </div>
           <p class="text-sm text-softWhite/70 max-w-sm">Built and used at GRIT every day. Join early and get first access.</p>
@@ -364,116 +466,6 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         SERVICES — for small businesses
-    ========================================================== -->
-    <section id="services" data-nav="services" class="py-12 sm:py-16 bg-deepMatte border-b border-softWhite/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
-          <div class="space-y-3">
-            <span class="mt-label text-industrialLime block">03 // For businesses</span>
-            <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Grow your business<br class="hidden sm:block"/> with the right build.</h2>
-          </div>
-          <a href="#contact" class="mt-btn mt-btn--sm self-start lg:self-auto">Not sure? Ask Us</a>
-        </div>
-
-        <!-- Before/after showcase: one phone photo in, a campaign image out (behaviour in src/before-after.js). -->
-        <div class="mt-plate p-2 sm:p-3 mb-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
-          <div class="lg:col-span-7 order-2">
-            <div class="ad-ba" data-ba data-ba-panel="perfume" style="--pos:50%">
-              <img src="/media/services/ads/shoots/02-perfume/before.webp" srcset="/media/services/ads/shoots/02-perfume/before-800.webp 800w, /media/services/ads/shoots/02-perfume/before.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="A perfume bottle photographed on an office desk" loading="lazy" decoding="async" class="ad-ba__img" />
-              <div class="ad-ba__after"><img src="/media/services/ads/shoots/02-perfume/2.webp" srcset="/media/services/ads/shoots/02-perfume/2-800.webp 800w, /media/services/ads/shoots/02-perfume/2.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="The same perfume bottle in a golden splash, an AI product shoot by GRIT" loading="lazy" decoding="async" class="ad-ba__img" /></div>
-              <span class="ad-ba__tag ad-ba__tag--l">Before · phone photo</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
-              <span class="ad-ba__line" aria-hidden="true"><i></i></span>
-              <span class="ad-ba__hint" aria-hidden="true">Drag</span>
-              <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the phone photo of the perfume with the AI shoot" data-ba-range />
-            </div>
-            <div class="ad-ba" data-ba data-ba-panel="jewellery" style="--pos:50%" hidden>
-              <img src="/media/services/ads/shoots/01-jewellery/before.webp" srcset="/media/services/ads/shoots/01-jewellery/before-800.webp 800w, /media/services/ads/shoots/01-jewellery/before.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="An emerald necklace and earrings photographed on a kitchen table" loading="lazy" decoding="async" class="ad-ba__img" />
-              <div class="ad-ba__after"><img src="/media/services/ads/shoots/01-jewellery/3.webp" srcset="/media/services/ads/shoots/01-jewellery/3-800.webp 800w, /media/services/ads/shoots/01-jewellery/3.webp 1376w" sizes="(min-width: 1024px) 60vw, 100vw" width="1376" height="768" alt="The same emerald set on black marble over still water, an AI product shoot by GRIT" loading="lazy" decoding="async" class="ad-ba__img" /></div>
-              <span class="ad-ba__tag ad-ba__tag--l">Before · phone photo</span><span class="ad-ba__tag ad-ba__tag--r">After · AI shoot</span>
-              <span class="ad-ba__line" aria-hidden="true"><i></i></span>
-              <span class="ad-ba__hint" aria-hidden="true">Drag</span>
-              <input type="range" min="0" max="100" value="50" class="ad-ba__range" aria-label="Compare the phone photo of the jewellery with the AI shoot" data-ba-range />
-            </div>
-          </div>
-          <div class="lg:col-span-5 order-1 space-y-4 p-3 sm:p-5">
-            <span class="mt-label text-industrialLime block">AI product shoots</span>
-            <h3 class="mt-h2 text-3xl sm:text-4xl text-softWhite">One phone photo in.<br/>A campaign out.</h3>
-            <p class="text-softWhite/75">Send us a photo of your product, taken anywhere. We turn it into 5 campaign images, with no studio, models or location. Drag the line to compare.</p>
-            <div class="eq-chips" data-ba-tabs role="group" aria-label="Choose a product">
-              <button type="button" class="eq-chip" aria-pressed="true" data-ba-tab="perfume">Perfume</button>
-              <button type="button" class="eq-chip" aria-pressed="false" data-ba-tab="jewellery">Jewellery</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="/services/ads-video/" class="mt-btn mt-btn--primary">See AI shoots from $29 →</a>
-              <span class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">5 images per product</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <!-- @tiles:services -->
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/websites-1.webp" srcset="/media/websites-1-800.webp 800w, /media/websites-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-2.webp" srcset="/media/websites-2-800.webp 800w, /media/websites-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-3.webp" srcset="/media/websites-3-800.webp 800w, /media/websites-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-4.webp" srcset="/media/websites-4-800.webp 800w, /media/websites-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-1.5 pb-1.5 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/websites/" class="mt-tile__link">Websites</a></h3>
-                <span class="mt-tile__arrow" aria-hidden="true">→</span>
-              </div>
-              <p class="text-xs leading-relaxed text-softWhite/65">Business sites, landing pages and online stores.</p>
-            </div>
-          </article>
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/mobile-apps-1.webp" srcset="/media/mobile-apps-1-800.webp 800w, /media/mobile-apps-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-2.webp" srcset="/media/mobile-apps-2-800.webp 800w, /media/mobile-apps-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-3.webp" srcset="/media/mobile-apps-3-800.webp 800w, /media/mobile-apps-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/mobile-apps-4.webp" srcset="/media/mobile-apps-4-800.webp 800w, /media/mobile-apps-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Mobile Apps How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-1.5 pb-1.5 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/mobile-apps/" class="mt-tile__link">Mobile Apps</a></h3>
-                <span class="mt-tile__arrow" aria-hidden="true">→</span>
-              </div>
-              <p class="text-xs leading-relaxed text-softWhite/65">iOS and Android apps, from idea to app store.</p>
-            </div>
-          </article>
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ai-automation-1.webp" srcset="/media/ai-automation-1-800.webp 800w, /media/ai-automation-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-2.webp" srcset="/media/ai-automation-2-800.webp 800w, /media/ai-automation-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-3.webp" srcset="/media/ai-automation-3-800.webp 800w, /media/ai-automation-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ai-automation-4.webp" srcset="/media/ai-automation-4-800.webp 800w, /media/ai-automation-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI &amp; Automation How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-1.5 pb-1.5 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/ai-automation/" class="mt-tile__link">AI &amp; Automation</a></h3>
-                <span class="mt-tile__arrow" aria-hidden="true">→</span>
-              </div>
-              <p class="text-xs leading-relaxed text-softWhite/65">AI agents, chatbots and automated workflows.</p>
-            </div>
-          </article>
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/ads-video-1.webp" srcset="/media/ads-video-1-800.webp 800w, /media/ads-video-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Ads &amp; Content Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-2.webp" srcset="/media/ads-video-2-800.webp 800w, /media/ads-video-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Ads &amp; Content Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-3.webp" srcset="/media/ads-video-3-800.webp 800w, /media/ads-video-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Ads &amp; Content Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/ads-video-4.webp" srcset="/media/ads-video-4-800.webp 800w, /media/ads-video-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="AI Ads &amp; Content How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
-            <div class="px-1.5 pb-1.5 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/ads-video/" class="mt-tile__link">AI Ads &amp; Content</a></h3>
-                <span class="mt-tile__arrow" aria-hidden="true">→</span>
-              </div>
-              <p class="text-xs leading-relaxed text-softWhite/65">AI product shoots, video ads and motion graphics.</p>
-            </div>
-          </article>
-          <!-- /@tiles:services -->
-        </div>
-
-        <!-- How it works -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-6">
-          <div class="mt-row">
-            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">01</span>
-            <div><h3 class="font-display font-bold text-base text-softWhite">Tell us your idea</h3><p class="text-sm text-softWhite/70">A short form. Two minutes.</p></div>
-          </div>
-          <div class="mt-row">
-            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">02</span>
-            <div><h3 class="font-display font-bold text-base text-softWhite">Get a clear quote</h3><p class="text-sm text-softWhite/70">Scope, timeline and price in writing.</p></div>
-          </div>
-          <div class="mt-row">
-            <span class="mt-key !w-11 shrink-0 font-mono text-xs font-bold text-industrialLime">03</span>
-            <div><h3 class="font-display font-bold text-base text-softWhite">We build &amp; launch</h3><p class="text-sm text-softWhite/70">You review it before it goes live.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- =========================================================
          ACADEMY — creators, freemium
