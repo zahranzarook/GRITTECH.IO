@@ -69,11 +69,12 @@ function media(src, icon, label, extra = '', { name = '', controls = false } = {
   return `<div class="mt-media mt-slides ${extra}" data-slides>${imgs}${arrows}<div class="mt-slides__dots">${dots}</div></div>`;
 }
 
-function tiles(items, base, label) {
+// size(i, n) can return 'mt-tile--feature' (2x2) or 'mt-tile--wide' / 'mt-tile--full' (a horizontal card); see main.css.
+function tiles(items, base, label, size = () => '') {
   // A card, not one big link: the slideshow arrows/dots are real buttons, and the title link
   // stretches over the rest of the card so clicking anywhere else still opens the page.
   return items.map((it, i) => `
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2${size(i, items.length) ? ' ' + size(i, items.length) : ''}">
             ${media(it.media, it.icon, label, '', { name: it.name, controls: true })}
             <div class="px-1.5 pb-1.5 space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -101,10 +102,12 @@ const region = (name, html) => {
   home = home.replace(re, `$1${html}$2`);
 };
 region('services', tiles(SERVICES, '/services', 'Cover soon'));
-region('market', tiles(STORE, '/market', 'Preview soon'));
+// Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
+region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
 // GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
-region('tools', TOOLS.map(t => `
-          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship' : ''} p-1.5">
+// The flagship is the big 2x2 tile; the last tool a wide card next to it.
+region('tools', TOOLS.map((t, i) => `
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ' mt-tile--wide' : ''} p-1.5">
             ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
