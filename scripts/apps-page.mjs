@@ -5,8 +5,8 @@
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { pic as rpic } from './pic.mjs';
 
-export const APP_TITLE = 'Mobile App Development for iOS & Android from $299 | GRIT Technologies';
-export const APP_DESC = 'iOS and Android apps for businesses: bring any idea for a quote, or launch fast with fixed-price packages from $299. Ordering, booking, fitness, loyalty and more.';
+export const APP_TITLE = 'iOS & Android App Development from $299 | GRIT Technologies';
+export const APP_DESC = 'iOS and Android apps for businesses: bring any idea for a quote, or launch fast with fixed-price packages from $299. Ordering, booking, loyalty and more.';
 export const APP_OG = { img: '/media/mobile-apps-3.webp', alt: 'Four phones showing food, fitness, salon and delivery apps by GRIT Technologies' };
 
 // The open option (any idea, quoted after a short brief) comes first on the page; these are the faster fixed-price routes.

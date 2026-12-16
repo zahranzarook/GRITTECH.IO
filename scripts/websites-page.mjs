@@ -5,7 +5,7 @@ import { SERVICE_FAQS } from '../src/service-faqs.js';
 const M = '/media/services/websites';
 const V = '?v=3';  // bump when the images change
 
-export const WEB_TITLE = 'Website Design & Development in the UAE from $99 | GRIT Technologies';
+export const WEB_TITLE = 'Website Design & Development in the UAE from $99 | GRIT';
 export const WEB_DESC = 'Bespoke websites, online stores and web platforms for businesses in Dubai, the UAE and worldwide. One-time packages from $99, plus optional care plans.';
 export const WEB_OG = { img: '/media/services/websites/hero-scene.webp', alt: 'A laptop, tablet and phone showing bold, modern websites by GRIT Technologies' };
 

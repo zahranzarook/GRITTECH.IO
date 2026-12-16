@@ -16,8 +16,8 @@ const DIR = 'public/media/services/ads';
 const URL = '/media/services/ads';
 const IMG = /\.(webp|jpe?g|png|avif)$/i;
 
-export const ADS_TITLE = 'AI Product Photography, Video Ads & Motion Graphics from $29 | GRIT';
-export const ADS_DESC = 'Turn one product photo into a luxury AI photo shoot, get AI video ads and motion graphics for your brand from $29, or a monthly content engine for $199. GRIT Technologies, UAE.';
+export const ADS_TITLE = 'AI Product Photos, Video Ads & Motion Graphics from $29 | GRIT';
+export const ADS_DESC = 'Turn one product photo into a luxury AI photo shoot, get AI video ads and motion graphics from $29, or a monthly content engine for $199. GRIT, UAE.';
 
 // The offers (the "plan" of this page). Prices in USD.
 export const OFFERS = [

@@ -62,7 +62,7 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
       <p class="text-softWhite/70">In Dubai, Abu Dhabi or elsewhere in the Emirates? <a href="/uae/" class="text-industrialLime hover:text-softWhite">See prices in AED and what we set up for UAE businesses →</a></p>
     </section>${cta}`;
   write('services', page({
-    title: 'Services: Websites, Apps, AI Automation & AI Ads — GRIT Technologies',
+    title: 'Services: Websites, Apps, AI Automation & Ads | GRIT',
     desc: 'GRIT Technologies builds websites, iOS and Android apps, AI agents and automation, and AI-made ads for growing businesses worldwide. Clear written quotes.',
     route: 'services', body: services,
     head: head('/services/', [
