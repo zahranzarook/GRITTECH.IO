@@ -18,6 +18,13 @@ const draw = {
 const svg = (name, cls = 'w-12 h-12') => `<svg class="${cls} text-industrialLime" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draw[name]}</svg>`;
 
 // [drawing, title, the short card text (a glance), the full story in the popup (paragraphs)]
+// Social reach of Zahran's own content, as he gave it.
+const STATS = [
+  ['100M+', 'views on my content'],
+  ['1M+', 'people watching what I share'],
+  ['100K+', 'followers and subscribers'],
+];
+
 const CHAPTERS = [
   ['mountain', 'The word', 'I found the word grit at my lowest point, juggling jobs and startup ideas. Long-term courage. The will to keep going. Everything I build carries that name.', [
     'There was a time I was stretched thin. Multiple jobs. Startup ideas that kept falling short. Days when it felt like I was running hard and getting nowhere.',
@@ -28,6 +35,7 @@ const CHAPTERS = [
   ['passport', '12 years in digital', 'A travel tech platform that takes visa applications online. E-commerce brands. Creators. Campaigns for brands. Twelve years of building, testing and starting again.', [
     'I didn’t start with a big office or big money. I started by building.',
     'First came GRIT Visa, a travel tech platform that helps people get through visa applications online. Then e-commerce brands. Then content creators, and digital marketing campaigns for brands.',
+    'Along the way I started sharing what I learn on social media. That content has now passed 100 million views. More than 100,000 people follow and subscribe across my channels, and over a million people watch what I share. I don’t take that lightly. Every one of them is someone who decided my work was worth their time.',
     'Some of it worked. Some of it didn’t. Every project taught me something no course can: how real customers think, what makes them trust you, and what it takes to keep going after launch day.',
     'Twelve years of that is what I bring to every project now.',
   ]],
@@ -88,6 +96,13 @@ export function founderSection({ esc }) {
               <p class="text-sm text-softWhite/70">Dubai Chambers Academy · completed December 2026</p>
             </div>
           </div>
+          <dl class="fd-stats grid grid-cols-3 gap-3 max-w-2xl">${STATS.map(([n, l]) => `
+            <div class="mt-plate p-4">
+              <dt class="sr-only">${esc(l)}</dt>
+              <dd class="font-display font-bold text-2xl sm:text-3xl text-softWhite leading-none">${esc(n)}</dd>
+              <dd class="text-xs sm:text-sm text-softWhite/70 mt-2 leading-snug" aria-hidden="true">${esc(l)}</dd>
+            </div>`).join('')}
+          </dl>
         </div>
       </div>
 
