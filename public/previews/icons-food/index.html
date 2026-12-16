@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Food & Restaurant Animated Icons — animated icon preview · GRIT Technologies</title>
+<style>
+:root{--bg:#101211;--card:#171C18;--line:#252A26;--txt:#E9ECE7;--mut:#788078;--ic:#83A94B;--sw:1.75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+header h1{font-size:18px;margin:0 auto 0 0;font-weight:600}header a{color:var(--ic);text-decoration:none;font-size:14px}
+input[type=search]{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 12px;width:240px;font:inherit}
+label{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center}
+input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
+input[type=range]{width:110px}
+button.tg{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+main{padding:24px}
+.count{color:var(--mut);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cell{background:var(--card);border:0;color:var(--txt);padding:18px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font:inherit}
+.cell:hover,.cell:focus-visible{background:#1d231f;outline:none}
+.ico{color:var(--ic);display:grid;place-items:center;height:48px}
+.nm{font-size:12px;color:var(--mut);text-align:center}
+.cell:hover .nm{color:var(--txt)}
+.hide{display:none!important}
+svg.ic{display:block;stroke:currentColor;stroke-width:var(--sw);overflow:visible}
+.ico svg.ic{width:40px;height:40px}
+.paused *{animation-play-state:paused!important}
+body.hover-mode svg.ic{animation-play-state:paused}
+body.hover-mode .cell:hover svg.ic{animation-play-state:running}
+.mo-bob{transform-box:view-box;transform-origin:12px 12px;animation:gi-bob 2.2s ease-in-out infinite}
+@keyframes gi-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
+.mo-sway{transform-box:view-box;transform-origin:12px 22px;animation:gi-sway 3s ease-in-out infinite}
+@keyframes gi-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(7deg)}}
+.mo-swing{transform-box:view-box;transform-origin:12px 2px;animation:gi-swing 2.4s ease-in-out infinite}
+@keyframes gi-swing{0%,100%{transform:rotate(0)}15%{transform:rotate(15deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(7deg)}60%{transform:rotate(0)}}
+.mo-spin{transform-box:view-box;transform-origin:12px 12px;animation:gi-spin 9s linear infinite}
+@keyframes gi-spin{to{transform:rotate(360deg)}}
+.mo-bounce{transform-box:view-box;animation:gi-bounce 1.8s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes gi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-3.6px)}55%{transform:translateY(0)}70%{transform:translateY(-.8px)}80%{transform:translateY(0)}}
+.mo-steam .m{transform-box:fill-box;transform-origin:center;animation:gi-steam 2.2s ease-out infinite}
+.mo-steam .m:nth-of-type(2){animation-delay:.7s}.mo-steam .m:nth-of-type(3){animation-delay:1.4s}
+@keyframes gi-steam{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
+.mo-pulse .m{transform-box:fill-box;transform-origin:center;animation:gi-pulse 1.8s ease-in-out infinite}
+@keyframes gi-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.24)}}
+.mo-fly .m{animation:gi-fly 2.6s ease-in-out infinite}
+@keyframes gi-fly{0%,100%{transform:translate(0,0)}50%{transform:translate(2.4px,-2.4px)}}
+.mo-tick .m{transform-box:fill-box;transform-origin:center;animation:gi-tick 2.4s ease-in-out infinite}
+@keyframes gi-tick{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}
+.mo-flicker .m{animation:gi-flicker 1.8s linear infinite}
+@keyframes gi-flicker{0%,100%{opacity:1}10%{opacity:.25}16%{opacity:1}30%{opacity:.5}36%{opacity:1}}
+.mo-wave .m{transform-box:fill-box;transform-origin:50% 100%;animation:gi-wave 2s ease-in-out infinite}
+@keyframes gi-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
+.mo-pop .m{transform-box:fill-box;transform-origin:center;animation:gi-pop 2s ease-out infinite both}
+.mo-pop .m:nth-of-type(2){animation-delay:.25s}.mo-pop .m:nth-of-type(3){animation-delay:.5s}
+@keyframes gi-pop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%,100%{transform:scale(1);opacity:1}}
+.mo-draw .d{stroke-dasharray:1;animation:gi-draw 3.4s ease-in-out infinite}
+.mo-draw .d:nth-of-type(2){animation-delay:.3s}.mo-draw .d:nth-of-type(3){animation-delay:.6s}.mo-draw .d:nth-of-type(4){animation-delay:.9s}
+@keyframes gi-draw{0%{stroke-dashoffset:1}45%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.dlg.on{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(560px,100%);padding:26px;position:relative;text-align:center}
+.big{height:200px;display:grid;place-items:center;color:var(--ic)}
+.big svg.ic{width:168px;height:168px}
+.card h2{font-size:18px;margin:14px 0 4px}.card p{color:var(--mut);margin:0 0 18px;font-size:14px}
+.buy{display:inline-block;background:var(--ic);color:#101211;font-weight:600;border-radius:999px;padding:11px 20px;text-decoration:none}
+.x{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
+footer{color:var(--mut);font-size:12px;padding:0 24px 40px}
+</style></head>
+<body>
+<header>
+  <h1>Food & Restaurant Animated Icons</h1>
+  <input type="search" id="q" placeholder="Search icons" aria-label="Search icons">
+  <label>Colour <input type="color" id="col" value="#83a94b" aria-label="Icon colour"></label>
+  <label>Line <input type="range" id="sw" min="1" max="3" step=".25" value="1.75" aria-label="Line weight"></label>
+  <button class="tg" id="play" aria-pressed="true">Pause all</button>
+  <button class="tg" id="mode" aria-pressed="false">On a loop</button>
+  <a href="/market/icons-assets/icons-food/">Get the pack, $9.99 →</a>
+</header>
+<main>
+  <p class="count" id="count">25 icons · hover or tap one to see it up close. Buy the pack to download the SVG files.</p>
+  <div class="grid" id="grid">
+<button class="cell" data-n="burger" data-l="burger" aria-label="Burger">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bounce" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Burger">
+  <path d="M4 11a8 6 0 0 1 16 0z"/><path class="m" d="M3 14h18"/><path d="M4 17h16a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2z"/>
+</svg>
+</span>
+  <span class="nm">Burger</span></button>
+<button class="cell" data-n="pizza-slice" data-l="pizza slice" aria-label="Pizza slice">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-sway" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pizza slice">
+  <path d="M12 21L3 6a16 16 0 0 1 18 0z"/><circle class="m" cx="10" cy="9" r="1"/><circle class="m" cx="13.5" cy="12" r="1"/>
+</svg>
+</span>
+  <span class="nm">Pizza slice</span></button>
+<button class="cell" data-n="coffee-steam" data-l="hot coffee" aria-label="Hot coffee">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-steam" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Hot coffee">
+  <path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path class="m" d="M8 2c-1 1.5 1 2.5 0 4"/><path class="m" d="M12 2c-1 1.5 1 2.5 0 4"/>
+</svg>
+</span>
+  <span class="nm">Hot coffee</span></button>
+<button class="cell" data-n="chef-hat" data-l="chef hat" aria-label="Chef hat">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Chef hat">
+  <path d="M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z"/><path d="M6 14v6h12v-6"/>
+</svg>
+</span>
+  <span class="nm">Chef hat</span></button>
+<button class="cell" data-n="cloche" data-l="served dish" aria-label="Served dish">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Served dish">
+  <path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><circle class="m" cx="12" cy="6" r="1.5"/>
+</svg>
+</span>
+  <span class="nm">Served dish</span></button>
+<button class="cell" data-n="fork-knife" data-l="cutlery" aria-label="Cutlery">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-swing" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cutlery">
+  <path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9"/><path d="M17 21V3c-2 1-3 3-3 6s1 4 3 4"/>
+</svg>
+</span>
+  <span class="nm">Cutlery</span></button>
+<button class="cell" data-n="wine-glass" data-l="wine glass" aria-label="Wine glass">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-sway" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Wine glass">
+  <path d="M7 3h10c0 5-2 8-5 8S7 8 7 3z"/><path class="m" d="M8 6h8c0 2.5-1.5 4.5-4 4.5S8 8.5 8 6z" fill="currentColor" stroke="none" opacity=".35"/><path d="M12 11v9M8 21h8"/>
+</svg>
+</span>
+  <span class="nm">Wine glass</span></button>
+<button class="cell" data-n="ice-cream" data-l="ice cream" aria-label="Ice cream">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ice cream">
+  <path d="M7 11a5 5 0 0 1 10 0z"/><path class="m" d="M7 11a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0"/><path d="M9 11l3 10 3-10"/>
+</svg>
+</span>
+  <span class="nm">Ice cream</span></button>
+<button class="cell" data-n="donut" data-l="donut" aria-label="Donut">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-spin" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donut">
+  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path class="m" d="M7 7l1.5.5M16 9l-1 1.5M8 15l1-.5M15.5 16l-1-1"/>
+</svg>
+</span>
+  <span class="nm">Donut</span></button>
+<button class="cell" data-n="cupcake" data-l="cupcake" aria-label="Cupcake">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bounce" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cupcake">
+  <path d="M4 12h16l-2 9H6z"/><path class="m" d="M6 12c0-4 2.5-7 6-7s6 3 6 7"/><path d="M12 5V3"/><circle class="m" cx="12" cy="2" r="1"/>
+</svg>
+</span>
+  <span class="nm">Cupcake</span></button>
+<button class="cell" data-n="sushi" data-l="sushi" aria-label="Sushi">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sushi">
+  <ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M5 12c0-4 3-7 7-7s7 3 7 7"/><path class="m" d="M9 12h6"/>
+</svg>
+</span>
+  <span class="nm">Sushi</span></button>
+<button class="cell" data-n="salad-bowl" data-l="salad bowl" aria-label="Salad bowl">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Salad bowl">
+  <path d="M3 11h18a9 7 0 0 1-18 0z"/><path class="m" d="M8 11c0-2 1-3 2-3s1 1 2 0 1 0 2 0 2 1 2 3"/><path d="M8 17l1-2M14 17l1-1" />
+</svg>
+</span>
+  <span class="nm">Salad bowl</span></button>
+<button class="cell" data-n="taco" data-l="taco" aria-label="Taco">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-swing" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Taco">
+  <path d="M3 16a9 9 0 0 1 18 0z"/><path class="m" d="M7 13c1-1 2 0 3-1s2 0 3-1 2 0 3 1"/>
+</svg>
+</span>
+  <span class="nm">Taco</span></button>
+<button class="cell" data-n="bread-loaf" data-l="bakery loaf" aria-label="Bakery loaf">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-pop" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bakery loaf">
+  <path d="M4 12a8 6 0 0 1 16 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path class="m" d="M8 9l2 3M13 8l2 3"/>
+</svg>
+</span>
+  <span class="nm">Bakery loaf</span></button>
+<button class="cell" data-n="cooking-pot" data-l="cooking pot" aria-label="Cooking pot">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-steam" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cooking pot">
+  <path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h2M20 11h2"/><path class="m" d="M9 7c-1-1.5 1-2.5 0-4M13 7c-1-1.5 1-2.5 0-4"/>
+</svg>
+</span>
+  <span class="nm">Cooking pot</span></button>
+<button class="cell" data-n="order-bell" data-l="service bell" aria-label="Service bell">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-swing" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Service bell">
+  <path d="M4 17h16a8 8 0 0 0-16 0z"/><path d="M12 9V7M3 21h18"/><circle class="m" cx="12" cy="6" r="1"/>
+</svg>
+</span>
+  <span class="nm">Service bell</span></button>
+<button class="cell" data-n="delivery-scooter" data-l="food delivery" aria-label="Food delivery">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Food delivery">
+  <circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-7h6l3 7M9 10l-1-4h3"/><path class="m" d="M14 10h3"/>
+</svg>
+</span>
+  <span class="nm">Food delivery</span></button>
+<button class="cell" data-n="takeaway-box" data-l="takeaway box" aria-label="Takeaway box">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-tick" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Takeaway box">
+  <path d="M4 9l8-4 8 4v10l-8 4-8-4z"/><path d="M4 9l8 4 8-4M12 13v10"/><path class="m" d="M8 6.5l8 4"/>
+</svg>
+</span>
+  <span class="nm">Takeaway box</span></button>
+<button class="cell" data-n="menu-card" data-l="menu" aria-label="Menu">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-draw" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Menu">
+  <rect x="5" y="3" width="14" height="18" rx="1"/><path class="d" pathLength="1" d="M9 8h6M9 12h6M9 16h4"/>
+</svg>
+</span>
+  <span class="nm">Menu</span></button>
+<button class="cell" data-n="apple" data-l="fresh fruit" aria-label="Fresh fruit">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bounce" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fresh fruit">
+  <path d="M12 7c-3 0-6 2-6 6.5S8 21 10 21c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 4-2.5 4-7.5S15 7 12 7z"/><path class="m" d="M12 7c0-2 1-3.5 3-4"/>
+</svg>
+</span>
+  <span class="nm">Fresh fruit</span></button>
+<button class="cell" data-n="vegan-leaf" data-l="plant based" aria-label="Plant based">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-sway" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Plant based">
+  <path class="m" d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19l7-7"/>
+</svg>
+</span>
+  <span class="nm">Plant based</span></button>
+<button class="cell" data-n="chili" data-l="spicy" aria-label="Spicy">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-sway" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Spicy">
+  <path d="M16 4c2 0 3 2 2 5-1.5 5-5 11-9 11-2 0-3-1-2-3 2-4 4-9 9-13z"/><path class="m" d="M14 4c0-1 1-2 2-2"/>
+</svg>
+</span>
+  <span class="nm">Spicy</span></button>
+<button class="cell" data-n="table-reserve" data-l="table reserved" aria-label="Table reserved">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-bob" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Table reserved">
+  <path d="M4 9h16M6 9v11M18 9v11"/><circle class="m" cx="12" cy="6" r="2"/>
+</svg>
+</span>
+  <span class="nm">Table reserved</span></button>
+<button class="cell" data-n="star-review" data-l="five-star review" aria-label="Five-star review">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-pulse" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Five-star review">
+  <path class="m" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+</svg>
+</span>
+  <span class="nm">Five-star review</span></button>
+<button class="cell" data-n="tea-cup" data-l="herbal tea" aria-label="Herbal tea">
+  <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="ic mo-steam" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Herbal tea">
+  <path d="M3 11h14v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/><path d="M17 12h1a2.5 2.5 0 0 1 0 5h-1"/><path class="m" d="M7 3c-1 1.5 1 2.5 0 4M11 3c-1 1.5 1 2.5 0 4"/>
+</svg>
+</span>
+  <span class="nm">Herbal tea</span></button>
+  </div>
+</main>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dn">
+  <div class="card">
+    <button class="x" id="dx" aria-label="Close">×</button>
+    <div class="big" id="big"></div>
+    <h2 id="dn"></h2>
+    <p id="dk"></p>
+    <button class="tg" id="dl" style="margin-bottom:14px">Download SVG in these settings</button>
+    <a class="buy" href="/market/icons-assets/icons-food/">Get all 25+ icons · $9.99</a>
+  </div>
+</div>
+<footer>Preview only. Icons are original GRIT designs. Purchase includes the SVG files and a commercial licence.</footer>
+<script>
+const ICONS=[{"n":"burger","l":"Burger","m":"bounce","b":"<path d=\"M4 11a8 6 0 0 1 16 0z\"/><path class=\"m\" d=\"M3 14h18\"/><path d=\"M4 17h16a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2z\"/>"},{"n":"pizza-slice","l":"Pizza slice","m":"sway","b":"<path d=\"M12 21L3 6a16 16 0 0 1 18 0z\"/><circle class=\"m\" cx=\"10\" cy=\"9\" r=\"1\"/><circle class=\"m\" cx=\"13.5\" cy=\"12\" r=\"1\"/>"},{"n":"coffee-steam","l":"Hot coffee","m":"steam","b":"<path d=\"M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 11h1.5a2.5 2.5 0 0 1 0 5H17\"/><path class=\"m\" d=\"M8 2c-1 1.5 1 2.5 0 4\"/><path class=\"m\" d=\"M12 2c-1 1.5 1 2.5 0 4\"/>"},{"n":"chef-hat","l":"Chef hat","m":"bob","b":"<path d=\"M7 14a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z\"/><path d=\"M6 14v6h12v-6\"/>"},{"n":"cloche","l":"Served dish","m":"bob","b":"<path d=\"M3 17h18\"/><path d=\"M5 17a7 7 0 0 1 14 0\"/><circle class=\"m\" cx=\"12\" cy=\"6\" r=\"1.5\"/>"},{"n":"fork-knife","l":"Cutlery","m":"swing","b":"<path d=\"M7 3v7a2 2 0 0 0 4 0V3M9 12v9\"/><path d=\"M17 21V3c-2 1-3 3-3 6s1 4 3 4\"/>"},{"n":"wine-glass","l":"Wine glass","m":"sway","b":"<path d=\"M7 3h10c0 5-2 8-5 8S7 8 7 3z\"/><path class=\"m\" d=\"M8 6h8c0 2.5-1.5 4.5-4 4.5S8 8.5 8 6z\" fill=\"currentColor\" stroke=\"none\" opacity=\".35\"/><path d=\"M12 11v9M8 21h8\"/>"},{"n":"ice-cream","l":"Ice cream","m":"bob","b":"<path d=\"M7 11a5 5 0 0 1 10 0z\"/><path class=\"m\" d=\"M7 11a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0\"/><path d=\"M9 11l3 10 3-10\"/>"},{"n":"donut","l":"Donut","m":"spin","b":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path class=\"m\" d=\"M7 7l1.5.5M16 9l-1 1.5M8 15l1-.5M15.5 16l-1-1\"/>"},{"n":"cupcake","l":"Cupcake","m":"bounce","b":"<path d=\"M4 12h16l-2 9H6z\"/><path class=\"m\" d=\"M6 12c0-4 2.5-7 6-7s6 3 6 7\"/><path d=\"M12 5V3\"/><circle class=\"m\" cx=\"12\" cy=\"2\" r=\"1\"/>"},{"n":"sushi","l":"Sushi","m":"bob","b":"<ellipse cx=\"12\" cy=\"14\" rx=\"9\" ry=\"4\"/><path d=\"M5 12c0-4 3-7 7-7s7 3 7 7\"/><path class=\"m\" d=\"M9 12h6\"/>"},{"n":"salad-bowl","l":"Salad bowl","m":"bob","b":"<path d=\"M3 11h18a9 7 0 0 1-18 0z\"/><path class=\"m\" d=\"M8 11c0-2 1-3 2-3s1 1 2 0 1 0 2 0 2 1 2 3\"/><path d=\"M8 17l1-2M14 17l1-1\" />"},{"n":"taco","l":"Taco","m":"swing","b":"<path d=\"M3 16a9 9 0 0 1 18 0z\"/><path class=\"m\" d=\"M7 13c1-1 2 0 3-1s2 0 3-1 2 0 3 1\"/>"},{"n":"bread-loaf","l":"Bakery loaf","m":"pop","b":"<path d=\"M4 12a8 6 0 0 1 16 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/><path class=\"m\" d=\"M8 9l2 3M13 8l2 3\"/>"},{"n":"cooking-pot","l":"Cooking pot","m":"steam","b":"<path d=\"M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z\"/><path d=\"M2 11h2M20 11h2\"/><path class=\"m\" d=\"M9 7c-1-1.5 1-2.5 0-4M13 7c-1-1.5 1-2.5 0-4\"/>"},{"n":"order-bell","l":"Service bell","m":"swing","b":"<path d=\"M4 17h16a8 8 0 0 0-16 0z\"/><path d=\"M12 9V7M3 21h18\"/><circle class=\"m\" cx=\"12\" cy=\"6\" r=\"1\"/>"},{"n":"delivery-scooter","l":"Food delivery","m":"bob","b":"<circle cx=\"6\" cy=\"17\" r=\"3\"/><circle cx=\"18\" cy=\"17\" r=\"3\"/><path d=\"M6 17l3-7h6l3 7M9 10l-1-4h3\"/><path class=\"m\" d=\"M14 10h3\"/>"},{"n":"takeaway-box","l":"Takeaway box","m":"tick","b":"<path d=\"M4 9l8-4 8 4v10l-8 4-8-4z\"/><path d=\"M4 9l8 4 8-4M12 13v10\"/><path class=\"m\" d=\"M8 6.5l8 4\"/>"},{"n":"menu-card","l":"Menu","m":"draw","b":"<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path class=\"d\" d=\"M9 8h6M9 12h6M9 16h4\"/>"},{"n":"apple","l":"Fresh fruit","m":"bounce","b":"<path d=\"M12 7c-3 0-6 2-6 6.5S8 21 10 21c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 4-2.5 4-7.5S15 7 12 7z\"/><path class=\"m\" d=\"M12 7c0-2 1-3.5 3-4\"/>"},{"n":"vegan-leaf","l":"Plant based","m":"sway","b":"<path class=\"m\" d=\"M5 19c0-8 5-13 14-14 0 9-5 14-14 14z\"/><path d=\"M5 19l7-7\"/>"},{"n":"chili","l":"Spicy","m":"sway","b":"<path d=\"M16 4c2 0 3 2 2 5-1.5 5-5 11-9 11-2 0-3-1-2-3 2-4 4-9 9-13z\"/><path class=\"m\" d=\"M14 4c0-1 1-2 2-2\"/>"},{"n":"table-reserve","l":"Table reserved","m":"bob","b":"<path d=\"M4 9h16M6 9v11M18 9v11\"/><circle class=\"m\" cx=\"12\" cy=\"6\" r=\"2\"/>"},{"n":"star-review","l":"Five-star review","m":"pulse","b":"<path class=\"m\" d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z\"/>"},{"n":"tea-cup","l":"Herbal tea","m":"steam","b":"<path d=\"M3 11h14v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z\"/><path d=\"M17 12h1a2.5 2.5 0 0 1 0 5h-1\"/><path class=\"m\" d=\"M7 3c-1 1.5 1 2.5 0 4M11 3c-1 1.5 1 2.5 0 4\"/>"}];
+const MOT={"bob":".mo-bob{transform-box:view-box;transform-origin:12px 12px;animation:gi-bob 2.2s ease-in-out infinite}\n@keyframes gi-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}","sway":".mo-sway{transform-box:view-box;transform-origin:12px 22px;animation:gi-sway 3s ease-in-out infinite}\n@keyframes gi-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(7deg)}}","swing":".mo-swing{transform-box:view-box;transform-origin:12px 2px;animation:gi-swing 2.4s ease-in-out infinite}\n@keyframes gi-swing{0%,100%{transform:rotate(0)}15%{transform:rotate(15deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(7deg)}60%{transform:rotate(0)}}","spin":".mo-spin{transform-box:view-box;transform-origin:12px 12px;animation:gi-spin 9s linear infinite}\n@keyframes gi-spin{to{transform:rotate(360deg)}}","bounce":".mo-bounce{transform-box:view-box;animation:gi-bounce 1.8s cubic-bezier(.4,0,.6,1) infinite}\n@keyframes gi-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-3.6px)}55%{transform:translateY(0)}70%{transform:translateY(-.8px)}80%{transform:translateY(0)}}","steam":".mo-steam .m{transform-box:fill-box;transform-origin:center;animation:gi-steam 2.2s ease-out infinite}\n.mo-steam .m:nth-of-type(2){animation-delay:.7s}.mo-steam .m:nth-of-type(3){animation-delay:1.4s}\n@keyframes gi-steam{0%{transform:translateY(2px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px);opacity:0}}","pulse":".mo-pulse .m{transform-box:fill-box;transform-origin:center;animation:gi-pulse 1.8s ease-in-out infinite}\n@keyframes gi-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.24)}}","fly":".mo-fly .m{animation:gi-fly 2.6s ease-in-out infinite}\n@keyframes gi-fly{0%,100%{transform:translate(0,0)}50%{transform:translate(2.4px,-2.4px)}}","tick":".mo-tick .m{transform-box:fill-box;transform-origin:center;animation:gi-tick 2.4s ease-in-out infinite}\n@keyframes gi-tick{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}","flicker":".mo-flicker .m{animation:gi-flicker 1.8s linear infinite}\n@keyframes gi-flicker{0%,100%{opacity:1}10%{opacity:.25}16%{opacity:1}30%{opacity:.5}36%{opacity:1}}","wave":".mo-wave .m{transform-box:fill-box;transform-origin:50% 100%;animation:gi-wave 2s ease-in-out infinite}\n@keyframes gi-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}","pop":".mo-pop .m{transform-box:fill-box;transform-origin:center;animation:gi-pop 2s ease-out infinite both}\n.mo-pop .m:nth-of-type(2){animation-delay:.25s}.mo-pop .m:nth-of-type(3){animation-delay:.5s}\n@keyframes gi-pop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%,100%{transform:scale(1);opacity:1}}","draw":".mo-draw .d{stroke-dasharray:1;animation:gi-draw 3.4s ease-in-out infinite}\n.mo-draw .d:nth-of-type(2){animation-delay:.3s}.mo-draw .d:nth-of-type(3){animation-delay:.6s}.mo-draw .d:nth-of-type(4){animation-delay:.9s}\n@keyframes gi-draw{0%{stroke-dashoffset:1}45%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}"};
+const $=id=>document.getElementById(id);
+const grid=$('grid');
+$('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+  grid.querySelectorAll('.cell').forEach(c=>{const on=!q||c.dataset.l.includes(q)||c.dataset.n.includes(q);c.classList.toggle('hide',!on);if(on)n++});
+  $('count').textContent=n+' of 25 icons'});
+$('col').addEventListener('input',e=>document.documentElement.style.setProperty('--ic',e.target.value));
+$('sw').addEventListener('input',e=>document.documentElement.style.setProperty('--sw',e.target.value));
+$('mode').addEventListener('click',()=>{const h=document.body.classList.toggle('hover-mode');$('mode').textContent=h?'On hover':'On a loop';$('mode').setAttribute('aria-pressed',String(h))});
+$('play').addEventListener('click',()=>{const p=document.body.classList.toggle('paused');$('play').textContent=p?'Play all':'Pause all';$('play').setAttribute('aria-pressed',String(!p))});
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const ic=ICONS.find(i=>i.n===c.dataset.n);
+  $('big').innerHTML='<svg class="ic mo-'+ic.m+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+ic.b+'</svg>';
+  $('dn').textContent=ic.l;$('dk').textContent='Animation: '+ic.m;$('dlg').classList.add('on')});
+$('dx').addEventListener('click',()=>$('dlg').classList.remove('on'));
+let current=null;
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)current=ICONS.find(i=>i.n===c.dataset.n)});
+$('dl').addEventListener('click',()=>{if(!current)return;const col=$('col').value,sw=$('sw').value;
+  const cls=/class="d"/.test(current.b)?'':'';const pl=current.b.replace(/class="d"/g,'class="d" pathLength="1"').replace(/class="m"/g,'class="m"');const svg='<svg xmlns="http://www.w3.org/2000/svg" class="ic mo-'+current.m+'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round">
+<style>'+MOT[current.m]+'
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+'+pl+'
+</svg>
+';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=current.n+'.svg';a.click();});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+</script>
+</body></html>
