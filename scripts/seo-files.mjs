@@ -2,6 +2,7 @@
 // - Gives every indexable page a canonical URL and Open Graph / Twitter tags (only the tags it lacks).
 // - Adds Organization + WebSite structured data to the homepage.
 // - Writes dist/sitemap.xml (every indexable page) and dist/robots.txt (points crawlers at the sitemap).
+// - Writes dist/llms.txt: a plain-text map of the same pages, grouped by section, for AI assistants (llmstxt.org).
 // Pages marked noindex (account, admin, checkout, demos) are left out of the sitemap.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -69,6 +70,7 @@ function breadcrumbLd(html, url) {
 }
 
 const urls = [];
+const llms = [];
 for (const file of pages) {
   let html = readFileSync(file, 'utf8');
   const dir = relative(DIST, file).split(sep).slice(0, -1).join('/');
@@ -96,7 +98,7 @@ for (const file of pages) {
   }
   // A page whose canonical points elsewhere is a duplicate: keep it out of the sitemap.
   const canon = (html.match(/rel="canonical" href="([^"]+)"/) || [])[1];
-  if (canon === url) urls.push(url);
+  if (canon === url) { urls.push(url); llms.push({ url, path, title: decode(title), desc: decode(desc) }); }
 }
 
 urls.sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));
@@ -115,4 +117,37 @@ Disallow: /admin/
 Sitemap: ${SITE}/sitemap.xml
 `);
 
-console.log(`seo-files: ${urls.length} pages in sitemap.xml, robots.txt written.`);
+// llms.txt: the site summary, then every sitemap page as a link with its description, grouped by section.
+// Copy rules apply here too: "100+" AI skills, never an exact count; "Figma-ready", never .fig files.
+const LLMS_SECTIONS = [
+  ['Services', ['/services/', '/uae/', '/work/']],
+  ['Products', ['/products/', '/prompter/']],
+  ['Market (themes, UI elements, icons, AI workflows, AI skills)', ['/market/']],
+  ['Free tools', ['/free-tools/']],
+  ['Alternatives', ['/alternatives/']],
+  ['Academy', ['/learn/']],
+  ['Journal', ['/journal/']],
+  ['Company', ['/about/', '/pricing/', '/faq/', '/licence/', '/privacy/', '/terms/']],
+];
+const line = p => `- [${p.title.replace(/\s*[|—]\s*GRIT[^|—]*$/, '')}](${p.url})${p.desc ? `: ${p.desc}` : ''}`;
+const used = new Set(['/']);
+const groups = LLMS_SECTIONS.map(([name, prefixes]) => {
+  const list = llms.filter(p => !used.has(p.path) && prefixes.some(x => p.path.startsWith(x)))
+    .sort((a, b) => a.path.split('/').length - b.path.split('/').length || a.path.localeCompare(b.path));
+  list.forEach(p => used.add(p.path));
+  return [name, list];
+});
+const rest = llms.filter(p => !used.has(p.path));
+if (rest.length) groups.push(['Other', rest]);
+writeFileSync(join(DIST, 'llms.txt'), `# GRIT Technologies
+
+> GRIT Technologies (GRIT Technologies FZE LLC, registered in the UAE) builds websites, iOS and Android apps, AI agents and automation, and AI-made ads for businesses worldwide, and makes its own digital products: website and app themes, Figma-ready UI elements and icons (SVG + PNG), AI workflows, 100+ AI skills, desktop apps such as GRIT AI Office, and free online tools.
+
+- Website: ${SITE}/
+- Contact: hello@grittech.io
+- Every project starts with a written quote; prices on the site are in US dollars.
+
+${groups.filter(([, l]) => l.length).map(([name, l]) => `## ${name}\n\n${l.map(line).join('\n')}`).join('\n\n')}
+`);
+
+console.log(`seo-files: ${urls.length} pages in sitemap.xml and llms.txt, robots.txt written.`);

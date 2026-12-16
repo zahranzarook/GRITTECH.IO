@@ -571,10 +571,15 @@ ${faqFor(qa)}
 
 
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
+// "Last updated" on the /products/ pages: the date the page's content last changed. Set by hand (from the git history
+// of the page's source) and changed whenever the page's text or offer changes; never the build date.
+const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14' };
+const updatedLine = slug => PAGE_UPDATED[slug] ? `
+    <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage -mt-5 mb-8">Last updated <time datetime="${PAGE_UPDATED[slug]}">${new Date(PAGE_UPDATED[slug] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>` : '';
 for (const t of TOOLS) {
   if (t.slug === 'grit-studio') continue; // built below from scripts/studio-page.mjs
   const others = TOOLS.filter(x => x.slug !== t.slug);
-  const body = `${crumb('Tools', '/#tools', t.name)}
+  const body = `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-14 border-b border-softWhite/10">
       <div class="lg:col-span-6 space-y-5">
@@ -656,7 +661,7 @@ for (const t of TOOLS) {
   const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
   const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
   writeFileSync(`products/${t.slug}/index.html`, page({ title: `${t.name}: ${t.line} — GRIT Technologies`, desc: t.tagline, route: 'tools',
-    body: story ? `${crumb('Tools', '/#tools', t.name)}\n<div class="ofc">${story}\n</div>` : body,
+    body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
     head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
 }
@@ -672,7 +677,7 @@ for (const t of TOOLS) {
       ...STUDIO_APPS.map(a => ({ '@type': 'SoftwareApplication', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
   writeFileSync('products/grit-studio/index.html', page({ title: `${STUDIO_TITLE} — GRIT`, desc: STUDIO_DESC, route: 'tools',
-    body: studioBody({ esc, ico, crumb }), extra: '  <script type="module" src="/src/studio.js"></script>',
+    body: studioBody({ esc, ico, crumb: (...x) => crumb(...x) + updatedLine('grit-studio') }), extra: '  <script type="module" src="/src/studio.js"></script>',
     head: `  <link rel="canonical" href="${url}" />\n${ogFor(STUDIO_TITLE, STUDIO_DESC, url, `${SITE}/media/products/grit-studio/studio-all.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
   for (const a of STUDIO_APPS) {
     const u = SITE + studioHref(a.gid);
@@ -684,7 +689,7 @@ for (const t of TOOLS) {
       offers: { '@type': 'Offer', price: String(STUDIO_PRICE), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url: u } };
     mkdirSync(`products/grit-studio/${a.gid}`, { recursive: true });
     writeFileSync(`products/grit-studio/${a.gid}/index.html`, page({ title: `${title} — Grit Studio`, desc, route: 'tools',
-      body: studioAppBody(a, { esc, ico, crumb, media }), extra: '  <script type="module" src="/src/studio.js"></script>',
+      body: studioAppBody(a, { esc, ico, crumb, media, updated: new Date(PAGE_UPDATED['grit-studio'] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) }), extra: '  <script type="module" src="/src/studio.js"></script>',
       head: `  <link rel="canonical" href="${u}" />\n${ogFor(title, desc, u, `${SITE}/media/products/grit-studio/apps/${a.gid}.webp`)}\n  <script type="application/ld+json">${JSON.stringify(ald)}</script>` }));
   }
 }
