@@ -67,6 +67,7 @@ const CATS = [
 const DEMOS = [
   ['bite.', 'Food ordering app', 'Browse restaurants, customise a dish, check out and track the rider.', '/demo/app-food/', '/market/app-themes/bite-food-app/', '/media/store/bite-app-1.webp', 1376, 774],
   ['GRIT Fit', 'Fitness tracker app', 'Activity rings, live workouts with timers, progress and goals.', '/demo/app-fitness/', '/market/app-themes/grit-fit-app/', '/media/store/grit-fit-app-2.webp', 1600, 900],
+  ['Rishta', 'Matrimony app', 'Profiles, matches, proposals, private chat and premium plans, in four editions.', '/demo/app-matrimony/', '/market/app-themes/rishta-matrimony-app/', '/media/store/rishta-matrimony-app-2.webp', 1600, 900],
 ];
 
 // Every app includes (from the service data).

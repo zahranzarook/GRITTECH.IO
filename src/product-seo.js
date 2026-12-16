@@ -135,6 +135,18 @@ export const PRODUCT_SEO = {
       ['Which versions does it use?', 'Expo SDK 52 and React Native 0.76, written in TypeScript.'],
     ],
   },
+  'rishta-matrimony-app': {
+    brand: 'Rishta',
+    phrase: 'Matrimony App Template',
+    title: 'Matrimony App Template — Marriage Proposal App | GRIT',
+    desc: 'Matrimony app template: profile builder, matches, proposals, chat after acceptance, photo privacy and premium plans. 4 editions, {price}.',
+    answer: 'Rishta is a matrimony and marriage proposal app template for any faith or community. Members or parents build a profile, browse matches and send proposals. Photos and chat open only after a proposal is accepted, and premium plans are built in. It comes in global, Muslim, Christian and Hindu editions. HTML, CSS and JavaScript, {price} one-time.',
+    faq: [
+      ['Is it a real iOS and Android app?', 'It is an HTML, CSS and JavaScript app that looks and feels native and is ready to wrap for iOS and Android. We can build it into a store-ready app with a backend, payments and an admin dashboard.'],
+      ['Can I rebrand it for my community?', 'Yes. Pick one of four editions or set your own app name, brand colour, currency and free proposal limit.'],
+      ['Does it include a backend?', 'No. Sample data is kept in the browser. Connect your own backend for accounts, payments and moderation, or ask us to build it.'],
+    ],
+  },
   'grit-ui-bundle': {
     brand: 'GRIT UI Bundle',
     phrase: `${UI_ELEMENT_COUNT}+ Animated and 3D UI Elements`,

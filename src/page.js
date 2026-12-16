@@ -1,6 +1,6 @@
 // Shared behaviour for the service, market and tool pages: nav, cart, product grid and details.
 import './stale-reload.js';
-import { PRODUCTS, STORE, PLANS } from './data.js';
+import { PRODUCTS, STORE, PLANS, buildForMeUrl } from './data.js';
 import { applyAccess } from './access-ui.js';
 import './slides.js';
 import { startCheckout, PAY_API } from './pay.js';
@@ -165,7 +165,10 @@ function card(p) {
       </div>
       <div class="px-2 pb-2 flex items-center justify-between gap-3">
         ${p.demo ? `<a href="${p.demo}" target="_blank" rel="noopener" class="relative z-[3] font-mono text-[10.5px] uppercase tracking-wider text-industrialSage hover:text-softWhite">Live demo ↗</a>` : '<span></span>'}
-        <a href="${productUrl(p)}" class="mt-btn mt-btn--primary mt-btn--sm">${p.price === 0 ? `${icon('i-down', 'ico !w-3 !h-3')}Download` : 'Get this →'}</a>
+        <span class="flex flex-wrap items-center justify-end gap-2">
+          ${buildForMeUrl(p) ? `<a href="${buildForMeUrl(p)}" class="relative z-[3] mt-btn mt-btn--sm">Build this for me</a>` : ''}
+          <a href="${productUrl(p)}" class="mt-btn mt-btn--primary mt-btn--sm">${p.price === 0 ? `${icon('i-down', 'ico !w-3 !h-3')}Download` : 'Get this →'}</a>
+        </span>
       </div>
     </article>`;
 }

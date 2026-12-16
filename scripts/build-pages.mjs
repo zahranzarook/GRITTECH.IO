@@ -2,7 +2,7 @@
 // Shared chrome (head, icon sprite, nav, footer, cart, toast) is taken from index.html so every page stays in sync.
 // Runs automatically before `npm run dev` and `npm run build`.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
+import { SERVICES, STORE, PRODUCTS, TOOLS, buildForMeUrl } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { buildSectionPages } from './section-pages.mjs';
@@ -539,7 +539,7 @@ for (const p of PRODUCTS) {
         <div class="mt-row !items-start flex-col sm:flex-row sm:!items-center gap-4 border-industrialLime/30">
           <div class="flex-1"><h3 class="font-display font-bold text-softWhite text-base">Rather have it done for you?</h3>
             <p class="text-sm text-softWhite/70">${p.cat === 'apps' ? 'We turn this into your real iOS and Android app with your brand, your content, payments and an admin dashboard, and the theme is free when we build it.' : 'We set this theme up with your content, logo, domain and languages, and the theme is free when we build your site.'}</p></div>
-          <a href="/?start=${p.cat === 'apps' ? 'app' : 'web'}&theme=${p.id}&name=${encodeURIComponent(p.title)}&ref=${encodeURIComponent(productHref(p))}" class="mt-btn mt-btn--sm shrink-0">Build it for me →</a>
+          <a href="${buildForMeUrl(p)}" class="mt-btn mt-btn--sm shrink-0">Build this for me →</a>
         </div>` : ''}
         <dl class="mt-well p-5 grid grid-cols-[auto,1fr] gap-x-6 gap-y-2.5 text-sm">
           ${meta.map(([k, v]) => `<dt class="mt-label">${k}</dt><dd class="text-softWhite/85">${v}</dd>`).join('')}
