@@ -11,6 +11,7 @@ import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
 import { buildFreeToolsPages } from './free-tools-pages.mjs';
+import { buildAlternativesPages } from './alternatives-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
@@ -1056,5 +1057,7 @@ const journalCount = await buildJournalPages({ page, esc, ico, SITE, breadcrumbL
 console.log(`build-pages: ${journalCount} Journal posts under /journal/.`);
 const freeToolCount = buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd });
 console.log(`build-pages: ${freeToolCount} free tools under /free-tools/.`);
+const altCount = buildAlternativesPages({ page, esc, ico, SITE, breadcrumbLd });
+console.log(`build-pages: ${altCount} alternatives pages under /alternatives/.`);
 
 console.log(`build-pages: ${SERVICES.length} service pages, ${STORE.length} market pages, ${TOOLS.length} tool pages, ${PRODUCTS.length} product pages, licence, FAQ, services/about/work hubs, homepage tiles refreshed.`);
