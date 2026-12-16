@@ -123,6 +123,8 @@ if (!calm) {
 // The flow itself (questions, sending) is src/enquiry-flow.js, mounted on #ws-flow.
 const flowEl = $('#ws-flow');
 const flow = () => flowEl?.enquiry;
+// The same page script runs the apps page: there the flow's need is 'app' and a package goes into the enquiry as a note.
+const NEED = flowEl?.dataset.need || 'website';
 const goForm = fromLink => {
   // Links: smooth scrolling (src/smooth.js) already follows #anchors; scrolling twice makes it stop short.
   // Wait for the scroll to land before moving focus (focus would jump the page).
@@ -136,11 +138,12 @@ document.addEventListener('click', e => {
   if (!a || !flow()) return;
   e.preventDefault();
   if (a.dataset.pickPackage !== undefined) {
-    flow().set({ need: 'website', ...(a.dataset.pickPackage ? { package: a.dataset.pickPackage } : {}), ...(a.dataset.pickPackage === 'enterprise' ? { reply: 'meet' } : {}) }, { focus: false });
+    if (NEED !== 'website') flow().set({ need: NEED, ...(a.dataset.pickName ? { extra: a.dataset.pickName } : {}) }, { focus: false });
+    else flow().set({ need: 'website', ...(a.dataset.pickPackage ? { package: a.dataset.pickPackage } : {}), ...(a.dataset.pickPackage === 'enterprise' ? { reply: 'meet' } : {}) }, { focus: false });
   } else if (a.dataset.pickCare) {
     flow().set({ need: 'website', care: a.dataset.pickCare }, { focus: false });
   } else if (a.dataset.pickMeet) {
-    flow().set({ need: 'website', reply: a.dataset.pickMeet }, { focus: false });
+    flow().set({ need: NEED, reply: a.dataset.pickMeet }, { focus: false });
   }
   goForm(true);
 });
