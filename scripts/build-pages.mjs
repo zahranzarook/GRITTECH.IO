@@ -6,6 +6,7 @@ import { SERVICES, STORE, PRODUCTS, TOOLS } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
 import { buildSectionPages } from './section-pages.mjs';
+import { buildUaePage } from './uae-page.mjs';
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
@@ -1051,6 +1052,7 @@ legalPage({
 }
 
 buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
+buildUaePage({ page, esc, ico, SITE, breadcrumbLd });
 const academyCount = await buildAcademyPages({ page, esc, ico, SITE, breadcrumbLd });
 console.log(`build-pages: ${academyCount} Academy program pages under /learn/.`);
 const journalCount = await buildJournalPages({ page, esc, ico, SITE, breadcrumbLd });
