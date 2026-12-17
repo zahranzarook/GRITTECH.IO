@@ -360,14 +360,14 @@ export const TOOLS = [
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.
   // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
   { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
-    seoTitle: 'GRIT Receipts: a receipt and invoice keyboard for WhatsApp', seoDesc: 'A phone keyboard that makes a receipt or invoice with your logo, customer and items inside any chat, then sends it as a PDF. Android beta, iPhone soon.',
+    seoTitle: 'GRIT Receipts: send invoices in WhatsApp, Instagram or any chat', seoDesc: 'A phone keyboard that makes a PDF invoice with your logo, items and VAT inside WhatsApp, Instagram, Messenger or any chat your customers use. Android beta.',
     app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.5 beta', download: true }, // no price: not decided yet
     open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk', // in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['send', 'overview', 'settings'].map(n => `/media/products/grit-receipts/${n}.webp`),
-    line: 'Make a receipt inside the chat and send it as a PDF.',
-    title: 'Your receipt, made right inside the chat.',
-    tagline: 'GRIT Receipts is a keyboard for your phone. In a WhatsApp chat, switch to it, tap the customer and the items, and send a PDF receipt or invoice with your logo, VAT and invoice number. No other app to open, nothing to retype.',
+    line: 'Send a PDF invoice in WhatsApp, Instagram or any chat.',
+    title: 'Invoice your customers wherever they message you.',
+    tagline: 'WhatsApp, Instagram, Messenger, Telegram, texts: wherever your customers reach you, GRIT Receipts is already there, because it is your keyboard. Switch to it in the chat, tap the customer and the items, and send a PDF receipt or invoice with your logo, VAT and invoice number. No other app to open, nothing to retype.',
     ways: ['Android', 'iPhone soon'],
     waysNote: 'The Android beta is ready to download and try. The iPhone version is in testing: join the list and we email you when it is in the App Store.',
     features: [
@@ -377,7 +377,7 @@ export const TOOLS = [
       ['i-theme', 'Your logo and colour', 'Your logo, business details and any colour from a colour wheel on every PDF.'],
       ['i-check', 'VAT and TRN', 'Add your TRN and VAT % and the PDF is titled Tax invoice, with the VAT worked out.'],
       ['i-tools', 'Numbers in order', 'Set a prefix and the next number, and restart at 1 every January if you like. Every receipt takes the next one.'],
-      ['i-social', 'Sent as a PDF', 'On Android, the PDF drops straight into the chat you are in and you press Send. On iPhone, copy it and paste it in the chat.'],
+      ['i-social', 'Works in any chat', 'WhatsApp, Instagram, Messenger, Telegram, texts or email. On Android the PDF goes straight into the chat you are in; on iPhone, copy it and paste it.'],
       ['i-grid', 'Your terms, kept short', 'Add up to 6 terms and conditions. They print small and numbered, so the receipt stays easy to read.'],
       ['i-lock', 'All your invoices, on your phone', 'Every receipt you send is listed in the app: search it, mark it paid, send it again or export the month. It is all saved on your phone; the keyboard never goes online.'],
     ],
@@ -388,7 +388,7 @@ export const TOOLS = [
           ['Allow the install', 'Open the file. Android asks to allow installs from Chrome or Files: turn on Allow from this source, then tap Install. If Play Protect asks, tap Install anyway; the beta is not on Google Play yet.'],
           ['Turn on the keyboard', 'Open GRIT Receipts and tap 1. Turn on the keyboard, then switch on GRIT Receipts. (Or: Settings › System › Keyboard › On-screen keyboard › Manage keyboards.)'],
           ['Add your business', 'In the app, add your logo, business details, products and customers.'],
-          ['Use it in a chat', 'In WhatsApp, tap the keyboard button at the bottom of the screen (or hold the space bar) and choose GRIT Receipts. Make the receipt and tap Send as PDF. Tap Expand for a bigger keyboard.'],
+          ['Use it in a chat', 'In WhatsApp, Instagram or any chat, tap the keyboard button at the bottom of the screen (or hold the space bar) and choose GRIT Receipts. Make the receipt and tap Send as PDF. Tap Expand for a bigger keyboard.'],
         ],
         note: 'Android shows a notice that a keyboard can collect what you type. Every keyboard gets it. The GRIT Receipts keyboard only shows receipt buttons and never goes online. When a new version is out, the app tells you and downloads it in one tap.' },
       { os: 'iPhone', status: 'Coming soon',
@@ -397,11 +397,11 @@ export const TOOLS = [
           ['Add the keyboard', 'Settings › General › Keyboard › Keyboards › Add New Keyboard, then pick GRIT Receipts.'],
           ['Allow Full Access', 'Tap GRIT Receipts in that list and turn on Allow Full Access, so it can copy the PDF for you to paste.'],
           ['Add your business', 'In the app, add your logo, business details, products and customers.'],
-          ['Use it in a chat', 'In WhatsApp, hold the globe key and choose GRIT Receipts. Make the receipt, tap Copy PDF, then tap the message box and Paste.'],
+          ['Use it in a chat', 'In WhatsApp, Instagram or any chat, hold the globe key and choose GRIT Receipts. Make the receipt, tap Copy PDF, then tap the message box and Paste.'],
         ],
         note: 'iPhone keyboards cannot attach files themselves, so the PDF is copied for you to paste. Full Access is only used for that copy.' },
     ],
-    idealFor: 'Shops, bakeries, salons, tutors, freelancers and home businesses that take orders on WhatsApp and need to send a proper receipt fast.' },
+    idealFor: 'Shops, bakeries, salons, tutors, freelancers and home businesses that take orders over WhatsApp, Instagram or Messenger and need to send a proper receipt fast.' },
 ];
 
 // Plans: the Founder's Pass (Market), Noob to Nerd (Academy) and tool subscriptions. Each area prices on its own:
