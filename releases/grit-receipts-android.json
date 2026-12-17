@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "0.4-beta",
+  "versionCode": 5,
+  "versionName": "0.5-beta",
   "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk",
-  "notes": "A new Invoices tab: every receipt you send, with totals, search, paid or unpaid, send again and export. Numbers can restart at 1 every January."
+  "notes": "New: an Invoices tab with every receipt you send, 3 new receipt designs and your own footer (Pro, try it free in the beta), and numbers that can restart every January."
 }
