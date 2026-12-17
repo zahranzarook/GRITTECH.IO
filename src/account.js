@@ -10,7 +10,7 @@ import { markActive } from './idle.js';
 import { OFFICE_DL, officePlatform } from './office-dl.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
+  signInWithPopup, GoogleAuthProvider, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification,
   updateProfile, signOut, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
 } from 'firebase/auth';
 import {
@@ -218,7 +218,9 @@ function flushConsent() {
 async function handleGoogle() {
   try {
     markActive();
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    // New Google accounts get the same default as the sign-up box (marketing on; untick in account settings).
+    if (getAdditionalUserInfo(cred)?.isNewUser) payApi('/marketing/consent', { method: 'POST', body: { consent: true, source: 'signup' } }).catch(() => {});
   } catch (err) {
     showAuthError(authError(err));
   }

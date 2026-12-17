@@ -352,14 +352,15 @@ async function sendKeyEmail(env, k) {
     title: 'Your product key', lines: [`Hi${k.name ? ' ' + esc(k.name.split(' ')[0]) : ''}, here's your key for GRIT AI Office.`, ...keyLines(k)], button: 'Download GRIT AI Office', url: DOWNLOADS }) });
 }
 
-// Sign-up checkbox and account toggle. Consent is stored on the user; Brevo only hears about opted-in users.
+// Sign-up checkbox (ticked by default) and account toggle. Consent is stored on the user. Everyone who keeps
+// marketing on is in one list (New sign-ups); unticking or switching off removes them from it.
 async function marketingConsent(req, env) {
   const [user, denied] = await verifiedUser(req, env);
   if (denied) return denied;
   const body = await req.json().catch(() => ({}));
   const consent = body.consent === true;
   await setDoc(env, `users/${user.uid}`, { marketing: { consent, at: new Date(), source: body.source === 'account' ? 'account' : 'signup' } }, { merge: true });
-  if (consent) await upsertContact(env, user.email, { name: user.name, listIds: [LISTS.newSignups, LISTS.freeMembers] });
+  if (consent) await upsertContact(env, user.email, { name: user.name, listIds: [LISTS.newSignups] });
   else await leaveConsumerLists(env, user.email);
   return json(req, { ok: true, consent });
 }
