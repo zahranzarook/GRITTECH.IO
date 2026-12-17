@@ -1,6 +1,6 @@
 # Uploads the free app downloads in releases/ to Cloudflare R2 (public/apps/), served at https://dl.grittech.io/apps/<file>.
 # Firebase Hosting's free plan refuses app files such as .apk, so they are not part of the site build.
-# grit-receipts-android.json is the update feed the Android app reads: give it the same versionCode as the new APK.
+# grit-receipts-android.json is the update feed the Android app reads: give it the same versionCode as the new APK, and set ?v=<versionCode> on its url and on the download link in src/data.js.
 # Runs when releases/ changes on main, or by hand (Actions tab -> Run workflow). Skips quietly without CLOUDFLARE_API_TOKEN.
 name: Publish free app downloads
 on:

@@ -893,7 +893,7 @@ export async function publicFile(req, env, rel) {
   const obj = req.method === 'HEAD' ? await env.FILES.head(`public/${key}`) : await env.FILES.get(`public/${key}`);
   if (!obj) return new Response('not found', { status: 404 });
   const ext = key.split('.').pop().toLowerCase();
-  const headers = new Headers({ 'content-type': PUBLIC_TYPES[ext] || 'application/octet-stream', 'content-length': String(obj.size), etag: obj.httpEtag, 'cache-control': ext === 'json' ? 'public, max-age=300' : 'public, max-age=86400', 'access-control-allow-origin': '*' });
+  const headers = new Headers({ 'content-type': PUBLIC_TYPES[ext] || 'application/octet-stream', 'content-length': String(obj.size), etag: obj.httpEtag, 'cache-control': ext === 'json' || ext === 'apk' ? 'no-cache' : 'public, max-age=86400', 'access-control-allow-origin': '*' });
   if (ext === 'apk') headers.set('content-disposition', `attachment; filename="${key.split('/').pop()}"`); // phones save it, not show it
   return new Response(req.method === 'HEAD' ? null : obj.body, { headers });
 }

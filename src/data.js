@@ -364,7 +364,7 @@ export const TOOLS = [
     app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.6 beta', download: true,
       // Free to download; Pro is a one-time in-app purchase on Google Play and the App Store. Both are written out in the Free and Pro section.
       offers: [{ name: 'GRIT Receipts (free download)', price: 0 }, { name: 'GRIT Receipts Pro (one-time upgrade)', price: 9.99 }] },
-    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk', // in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
+    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=6', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['overview', 'send', 'fullscreen', 'invoices', 'designs'].map(n => `/media/products/grit-receipts/${n}.webp`),
     slideNames: ['keyboard in a chat', 'PDF invoice sent in a chat', 'full-screen mode', 'invoices dashboard', 'receipt designs'],
