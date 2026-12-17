@@ -108,9 +108,9 @@ region('services', tiles(SERVICES.filter(s => s.slug !== 'ads-video'), '/service
 // Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
 region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
 // GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
-// The flagship is the big 2x2 tile; the last tool a wide card next to it.
+// The flagship is the big 2x2 tile; the last tool a wide card next to it, or a full-width card when it starts a row of its own.
 region('tools', TOOLS.map((t, i) => `
-          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ' mt-tile--wide' : ''} p-1.5">
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ((TOOLS.length - 1) % 4 === 1 ? ' mt-tile--full' : ' mt-tile--wide') : ''} p-1.5">
             ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
@@ -609,7 +609,7 @@ ${faqFor(qa)}
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
 // "Last updated" on the /products/ pages: the date the page's content last changed. Set by hand (from the git history
 // of the page's source) and changed whenever the page's text or offer changes; never the build date.
-const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14' };
+const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-17' };
 const updatedLine = slug => PAGE_UPDATED[slug] ? `
     <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage -mt-5 mb-8">Last updated <time datetime="${PAGE_UPDATED[slug]}">${new Date(PAGE_UPDATED[slug] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>` : '';
 for (const t of TOOLS) {
@@ -626,10 +626,11 @@ for (const t of TOOLS) {
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(t.title)}</h1>
         <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
         <div class="flex flex-wrap gap-3">
-          ${t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>`
+          ${t.platforms ? t.platforms.map((pl, i) => `<a href="${i === 0 ? t.open : `#install-${pl.os.toLowerCase()}`}"${i === 0 ? ' download' : ''} class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${ico(i === 0 ? 'i-down' : 'i-phone', 'ico')}${esc(pl.label || `${pl.os}: ${pl.status}`)}</a>`).join('')
+            : t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>`
             : t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
         </div>
-        ${t.open ? `<div class="mt-well p-4 space-y-2.5 max-w-xl">
+        ${t.open && !t.platforms ? `<div class="mt-well p-4 space-y-2.5 max-w-xl">
           <span class="mt-label text-industrialLime block">${esc(t.installTitle || 'Save it as an app')}</span>
           <ul class="space-y-1.5">${t.install.map(([name, text]) => `<li class="text-sm text-softWhite/80"><b class="font-display text-softWhite">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
           <p class="text-xs text-industrialSage">${esc(t.installNote)}</p>
@@ -656,6 +657,23 @@ for (const t of TOOLS) {
       </div>
     </section>
 
+${t.platforms ? `
+    <section id="install" class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">Download and install</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">How to install the ${esc(t.name)} keyboard</h2>
+      <p class="text-softWhite/70 max-w-2xl mb-8">A keyboard is installed like any app, then switched on in your phone's settings. After that, you pick it from the keyboard button in any chat.</p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${t.platforms.map((pl, i) => `
+        <div id="install-${pl.os.toLowerCase()}" class="mt-plate p-7 space-y-4">
+          <div class="flex flex-wrap items-center gap-2"><h3 class="font-display font-bold text-xl text-softWhite mr-auto">${esc(pl.os)}</h3><span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>${esc(pl.status)}</span></div>
+          <ol class="space-y-2.5">${pl.steps.map(([name, text], n) => `<li class="text-sm text-softWhite/80 flex gap-3"><span class="mt-key !w-7 !h-7 shrink-0 text-xs text-industrialLime">${n + 1}</span><span><b class="font-display text-softWhite">${esc(name)}:</b> ${esc(text)}</span></li>`).join('')}</ol>
+          <p class="text-xs text-industrialSage">${esc(pl.note)}</p>
+          ${i === 0 ? `<a href="${t.open}" download class="w-full mt-btn mt-btn--primary">${ico('i-down', 'ico')}${esc(pl.label)}</a>
+          <p class="text-xs text-industrialSage text-center">${esc(pl.size)}</p>`
+          : `<form data-waitlist="${esc(t.name)} ${esc(pl.os)}" class="flex gap-2"><label class="sr-only" for="w-${pl.os.toLowerCase()}">Email</label><input id="w-${pl.os.toLowerCase()}" name="email" type="email" required autocomplete="email" placeholder="you@email.com" class="mt-input flex-1 min-w-0" /><button type="submit" class="mt-btn mt-btn--primary shrink-0">Tell me when it's ready</button></form>`}
+        </div>`).join('')}
+      </div>
+    </section>
+` : ''}
     <section id="early-access" class="py-14 grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="mt-plate p-7 space-y-4">
         <span class="mt-label text-industrialLime block">Made for</span>
@@ -666,8 +684,8 @@ for (const t of TOOLS) {
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Try ${esc(t.name)} now.</h2>
         <p class="text-sm text-softWhite/70">${esc(t.waysNote)}</p>
-        <a href="${t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>
-        <ul class="space-y-1.5">${t.install.map(([name, text]) => `<li class="text-xs text-industrialSage"><b class="text-softWhite/80">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
+        <a href="${t.platforms ? '#install' : t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.platforms ? 'See how to install it' : t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>
+        <ul class="space-y-1.5">${(t.install || []).map(([name, text]) => `<li class="text-xs text-industrialSage"><b class="text-softWhite/80">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
       </div>` : `<form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Get ${esc(t.name)} first.</h2>
@@ -697,13 +715,13 @@ for (const t of TOOLS) {
   const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
   const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
   const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
-    applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + (t.media || t.shots[0]), publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
+    applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
     ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
-    offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } })}</script>` : '';
+    ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
   writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : ''}` }));
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
 }
 
 // --- Grit Studio: the sales page and one page per app ----------------------------
