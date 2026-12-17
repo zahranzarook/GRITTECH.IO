@@ -48,7 +48,7 @@ Here are the ones we see working again and again, roughly from easiest to most i
 
 **2. Appointment booking and reminders.** Customers book a slot themselves and get reminders before the visit. Fewer phone calls, fewer no-shows.
 
-**3. An AI receptionist for calls and messages.** It answers calls and WhatsApp messages, handles common questions and books appointments, day and night. Our own, NYRA, does exactly this for businesses that miss calls when they’re busy or closed.
+**3. An AI receptionist for calls and messages.** It answers calls and WhatsApp messages, books appointments and passes on anything that needs a person, day and night. Our own, NYRA, does exactly this for businesses that miss calls when they’re busy or closed.
 
 **4. A website or WhatsApp chatbot.** Answers questions about prices, opening hours, services and delivery instantly, and hands over to a person when it should. More on WhatsApp in our guide to [WhatsApp AI chatbots](/journal/whatsapp-ai-chatbot-for-business/).
 
