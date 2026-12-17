@@ -884,7 +884,7 @@ export const _test = { fulfil, revokeOrder, renewals, resetRelease: () => { rele
 
 // Free files under R2 public/ for dl.grittech.io and /dl/. Keys are plain relative paths; anything that could step
 // outside public/ is refused, and only GET and HEAD answer.
-const PUBLIC_TYPES = { json: 'application/json', txt: 'text/plain; charset=utf-8', md: 'text/markdown; charset=utf-8', zip: 'application/zip', gz: 'application/gzip', xz: 'application/x-xz' };
+const PUBLIC_TYPES = { json: 'application/json', txt: 'text/plain; charset=utf-8', md: 'text/markdown; charset=utf-8', zip: 'application/zip', gz: 'application/gzip', xz: 'application/x-xz', apk: 'application/vnd.android.package-archive' };
 export async function publicFile(req, env, rel) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
   let key;
@@ -894,6 +894,7 @@ export async function publicFile(req, env, rel) {
   if (!obj) return new Response('not found', { status: 404 });
   const ext = key.split('.').pop().toLowerCase();
   const headers = new Headers({ 'content-type': PUBLIC_TYPES[ext] || 'application/octet-stream', 'content-length': String(obj.size), etag: obj.httpEtag, 'cache-control': ext === 'json' ? 'public, max-age=300' : 'public, max-age=86400', 'access-control-allow-origin': '*' });
+  if (ext === 'apk') headers.set('content-disposition', `attachment; filename="${key.split('/').pop()}"`); // phones save it, not show it
   return new Response(req.method === 'HEAD' ? null : obj.body, { headers });
 }
 

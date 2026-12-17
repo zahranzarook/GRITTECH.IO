@@ -1,0 +1,32 @@
+# Uploads the free app downloads in releases/ to Cloudflare R2 (public/apps/), served at https://dl.grittech.io/apps/<file>.
+# Firebase Hosting's free plan refuses app files such as .apk, so they are not part of the site build.
+# Runs when releases/ changes on main, or by hand (Actions tab -> Run workflow). Skips quietly without CLOUDFLARE_API_TOKEN.
+name: Publish free app downloads
+on:
+  push:
+    branches: [main]
+    paths: ['releases/**', '.github/workflows/public-files.yml']
+  workflow_dispatch:
+concurrency: public-files
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Upload to dl.grittech.io
+        working-directory: workers/pay
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "CLOUDFLARE_API_TOKEN is not set yet: skipping."; exit 0; fi
+          npm install --no-audit --no-fund
+          for f in ../../releases/*; do
+            name=$(basename "$f")
+            case "$name" in *.apk) type=application/vnd.android.package-archive ;; *) type=application/octet-stream ;; esac
+            npx wrangler r2 object put "grittech-downloads/public/apps/$name" --file "$f" --content-type "$type" --remote
+          done
+      - name: Check the download answers
+        run: sleep 5; for f in releases/*; do curl -sfI "https://dl.grittech.io/apps/$(basename "$f")" | head -5 || echo "::warning::$(basename "$f") not reachable yet (the payments server may still be deploying)."; done
