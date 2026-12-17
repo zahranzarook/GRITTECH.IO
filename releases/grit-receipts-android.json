@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "0.5-beta",
+  "versionCode": 6,
+  "versionName": "0.6-beta",
   "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk",
-  "notes": "New: an Invoices tab with every receipt you send, 3 new receipt designs and your own footer (Pro, try it free in the beta), and numbers that can restart every January."
+  "notes": "A real full-screen Expand view with bigger buttons, search that finds 27 as INV-0027, totals in the thousands that fit, and 8 receipt designs in Pro."
 }

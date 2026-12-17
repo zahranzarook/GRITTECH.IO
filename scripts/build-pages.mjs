@@ -57,10 +57,10 @@ function slide(src, alt, active, poster = '') {
   if (/\.(mp4|webm)$/i.test(src)) return `<video class="mt-slide${active ? ' is-active' : ''}" data-live src="${src}"${poster ? ` poster="${poster}"` : ''} muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
   return `<img class="mt-slide${active ? ' is-active' : ''}" src="${src}"${srcset(src)} alt="${esc(alt)}" loading="lazy" decoding="async" />`;
 }
-function media(src, icon, label, extra = '', { name = '', controls = false } = {}) {
+function media(src, icon, label, extra = '', { name = '', controls = false, names = SLIDE_NAMES } = {}) {
   const list = Array.isArray(src) ? src : (src ? [src] : []);
   if (!list.length) return `<div class="mt-media ${extra}" data-media="">${ico(icon, 'ico')}<span class="mt-media__label">${label}</span></div>`;
-  const imgs = list.map((s, i) => slide(s, `${name} ${SLIDE_NAMES[i] || ''}`.trim(), i === 0, list.find(x => !/\.(mp4|webm)$/i.test(x)))).join('');
+  const imgs = list.map((s, i) => slide(s, `${name} ${names[i] || ''}`.trim(), i === 0, list.find(x => !/\.(mp4|webm)$/i.test(x)))).join('');
   if (list.length === 1) return `<div class="mt-media ${extra}">${imgs}</div>`;
   const dots = list.map((_, i) => controls
     ? `<button type="button" data-dot aria-label="Show slide ${i + 1}" aria-current="${i === 0}"></button>`
@@ -639,7 +639,7 @@ for (const t of TOOLS) {
       <div class="lg:col-span-6">
         <div class="mt-window">
           <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">${esc(t.name)}</span></div>
-          ${media(t.media, t.icon, 'Preview soon', '!rounded-none !shadow-none !border-0', { name: t.name })}
+          ${media(t.media, t.icon, 'Preview soon', '!rounded-none !shadow-none !border-0', { name: t.name, names: t.slideNames })}
         </div>
       </div>
     </section>
@@ -657,7 +657,31 @@ for (const t of TOOLS) {
       </div>
     </section>
 
-${t.platforms ? `
+${t.designs ? `
+    <section id="designs" class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">Receipt designs</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">${esc(t.designsTitle)}</h2>
+      <p class="text-softWhite/70 max-w-2xl mb-8">${esc(t.designsNote)}</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${t.designs.map(([id, name, plan]) => `
+        <figure class="mt-well p-2.5 space-y-2">
+          <img src="/media/products/${t.slug}/designs/${id}.webp" alt="${esc(name)} receipt design" width="480" height="679" loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-white" />
+          <figcaption class="flex items-center justify-between gap-2 px-1"><span class="font-display font-bold text-sm text-softWhite">${esc(name)}</span><span class="mt-tag${plan === 'Free' ? ' mt-tag--accent' : ''}">${esc(plan)}</span></figcaption>
+        </figure>`).join('')}
+      </div>
+    </section>
+` : ''}${t.plans ? `
+    <section id="pricing" class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">Free and Pro</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">${esc(t.plansTitle)}</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${t.plans.map((pl, i) => `
+        <div class="mt-plate p-7 space-y-4${i ? ' ring-1 ring-industrialLime/40' : ''}">
+          <div class="flex flex-wrap items-baseline gap-3"><h3 class="font-display font-bold text-2xl text-softWhite mr-auto">${esc(pl.name)}</h3><span class="font-display font-bold text-xl text-industrialLime">${esc(pl.price)}</span></div>
+          <ul class="space-y-2">${pl.items.map(it => `<li class="text-sm text-softWhite/80 flex gap-2.5">${ico('i-check', 'ico text-industrialLime shrink-0')}<span>${esc(it)}</span></li>`).join('')}</ul>
+          <p class="text-xs text-industrialSage">${esc(pl.note)}</p>
+        </div>`).join('')}
+      </div>
+    </section>
+` : ''}${t.platforms ? `
     <section id="install" class="py-14 border-b border-softWhite/10">
       <span class="mt-label text-industrialLime block mb-3">Download and install</span>
       <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">How to install the ${esc(t.name)} keyboard</h2>
@@ -697,6 +721,14 @@ ${t.platforms ? `
       </form>`}
     </section>
 
+${t.faq ? `    <section id="faq" class="pb-14">
+      <span class="mt-label text-industrialLime block mb-3">Questions</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">${esc(t.name)}: common questions</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${t.faq.map(([q, a]) => `
+        <div class="mt-well p-5 space-y-2"><h3 class="font-display font-bold text-base text-softWhite">${esc(q)}</h3><p class="text-sm text-softWhite/75">${esc(a)}</p></div>`).join('')}
+      </div>
+    </section>
+` : ''}
     <section class="pt-4">
       <span class="mt-label block mb-4">More GRIT tools</span>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${others.map(o => `
@@ -714,14 +746,17 @@ ${t.platforms ? `
   const story = isOffice ? officeBody({ esc, ico }) : STORIES[t.slug] ? storyBody(STORIES[t.slug], { esc, ico }) : null;
   const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
   const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
+  const faqLd = t.faq ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>` : '';
   const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
     ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
+    // Several offers (for example a free app with a one-time Pro upgrade), each written out on the page.
+    ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', url: `${SITE}/products/${t.slug}/#pricing` })) } : {}),
     ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
   writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
 }
 
 // --- Grit Studio: the sales page and one page per app ----------------------------
