@@ -18,6 +18,7 @@ flag:'M5 21V4h11l-2 4 2 4H5',
 eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
 bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
 dots:'M5 12h.01M12 12h.01M19 12h.01',
+star:'M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.95 6.75 19.7l1-5.85L3.5 9.7l5.9-.9z',
 pin:'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
 cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
 bag:'M4 8h16v12H4zM9 8V5h6v3',
@@ -138,7 +139,7 @@ function nav(cur){
   const inN=Object.values(S.req).filter(r=>r.dir==='in'&&r.st==='pending').length;
   const unread=Object.keys(S.chats).filter(id=>S.chats[id].unread).length;
   const it=[['home','home','Home'],['search','search','Search'],['requests','mail','Requests',inN],['chats','chat','Chats',unread],['me','user','Me']];
-  return `<nav class="nav">${it.map(([r,i,l,n])=>`<button data-a="tab" data-v="${r}" aria-current="${cur===r}">${ic(i,23)}${l}${n?`<span class="dot">${n}</span>`:''}</button>`).join('')}</nav>`;
+  return `<nav class="nav">${it.map(([r,i,l,n])=>`<button data-a="tab" data-v="${r}" aria-current="${cur===r}">${ic(i,21)}<span class="nl">${l}</span>${n?`<span class="dot">${n}</span>`:''}</button>`).join('')}</nav>`;
 }
 const brandMark=(s=24)=>HAS.logo?`<img src="${HAS.logo}" alt="" style="width:${s+6}px;height:${s+6}px;object-fit:contain">`:`<span style="color:var(--a)">${ic('rings',s,1.7)}</span>`;
 
@@ -147,13 +148,15 @@ const SC={};
 SC.welcome=()=>{
   const ids=['f2','m3','f1'];
   const a2=(k,i)=>HAS[k]?`<img src="${HAS[k]}" alt="">`:`<div class="cw" style="width:120px;height:120px;border-radius:50%;background:var(--tint);color:var(--bt);display:grid;place-items:center">${ic(i,52,1.4)}</div>`;
-  const sl=[[HAS.welcome?`<img src="${HAS.welcome}" alt="">`:`<div class="fan">${ids.map(i=>`<div class="ph">${pic(byId(i))}</div>`).join('')}</div>`,esc(ed().line),'Create a profile for yourself or someone in your family, and meet people your family will love too.'],
+  const L=ed().line.split(' '),hl=`${esc(L.slice(0,-2).join(' '))} <em>${esc(L.slice(-2).join(' '))}</em>`;
+  const duo=`<div class="duo"><div class="dc d1">${pic(byId('m3'))}<span><b>Arjun, 31</b><small>Toronto</small></span></div><div class="dc d2">${pic(byId('f2'))}<span><b>Sofia, 28</b><small>Lisbon</small></span><i class="hb">${ic('heart',16,2.2)}</i></div><i class="mb">${ic('chat',14,2)}</i></div>`;
+  const sl=[[duo,hl,'Create a profile for yourself or someone in your family, and meet people your family will love too.'],
    [a2('empty-requests','mail'),'Proposals, not swipes','Send a respectful proposal. Chat opens only once it is accepted.'],
    [a2('approved','shield'),'Private by default','Photos stay blurred and contact details stay hidden until you decide.']];
   return `<div class="wel"><div class="wtop"><span class="brand">${brandMark(30)}${esc(S.cfg.name)}</span></div>
-  <div class="slides" data-auto="1">${sl.map(([a,t,d],i)=>`<section class="sl ${i?'il':'p1'}"><div class="sa">${a}</div><h1>${t}</h1><p>${d}</p></section>`).join('')}</div>
+  <div class="slides" data-auto="1">${sl.map(([a,t,d],i)=>`<section class="sl ${i?'il':'p0'}"><div class="sa">${a}</div><h1>${t}</h1><p>${d}</p></section>`).join('')}</div>
   ${dots(sl.length)}
-  <div class="wb"><button class="btn" data-a="go" data-v="signup">Create a free account</button>
+  <div class="wb"><button class="btn go" data-a="go" data-v="signup"><i class="gi">${ic('heart',14,2.2)}</i><span>Create a free account</span><i class="ga">›</i></button>
   <button class="btn ln" data-a="demo">Explore with a sample profile</button>
   <p class="fine" style="text-align:center;margin:0">Members must be 18 or older.</p></div></div>`;
 };
@@ -206,13 +209,14 @@ SC.home=()=>{
   const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const comp=[m.n,m.about,m.photo||1,m.fam,m.job,m.edu].filter(Boolean).length;const pct=Math.round(comp/(m.photo?6:7)*100);
   const inN=Object.values(S.req).filter(r=>r.dir==='in'&&r.st==='pending').length;
-  return `<div class="hd"><span class="brand" style="flex:1">${brandMark()}${esc(S.cfg.name)}</span><button class="ib" data-a="tab" data-v="requests" aria-label="Notifications">${ic('bell')}${inN?`<span class="dot">${inN}</span>`:''}</button></div>
+  return `<div class="hd"><span class="brand">${esc(S.cfg.name)}</span><span class="loc">${ic('pin',13,2)}${esc(m.city)}</span><span style="flex:1"></span><button class="ib" data-a="tab" data-v="search" aria-label="Filters">${ic('filter',20)}</button><button class="ib" data-a="tab" data-v="requests" aria-label="Notifications">${ic('bell')}${inN?`<span class="dot">${inN}</span>`:''}</button></div>
   <div class="scr">
   ${S.review?`<div class="note">${ic('shield',20)}<span><b>Profile under review.</b> Members will see your profile once it's approved.</span></div>`:''}
   <div class="hi"><h1>${gr}, ${esc(first(m.n))}</h1><p>${m.by==='Self'?'Your profile':'Profile managed by you as '+m.by.toLowerCase()} · ${S.prem?`<span class="crown" style="display:inline">Premium</span>`:`${left()} of ${S.cfg.lim} free proposals left today`}</p>
   <div class="meter"><span>Profile ${pct}% complete</span><i style="--w:${pct}%"></i></div></div>
+  <div class="stories"><button class="sto me" data-a="tab" data-v="me"><span class="rg">${photo('me')}<i>+</i></span><small>You</small></button>${newm.map(p=>`<button class="sto" data-a="prof" data-v="${p.id}"><span class="rg">${photo(p,'',false)}</span><small>${esc(first(p.n))}</small></button>`).join('')}</div>
   <h3 class="sec">Today's matches <small>Swipe through</small></h3>
-  <div class="car" data-auto="1">${daily.map(p=>`<button class="mc" data-a="prof" data-v="${p.id}">${photo(p,'',false)}<span class="pct">${score(p)}% match</span><div class="mt"><b>${esc(first(p.n))}, ${p.age} ${p.ver?`<span style="color:#9fd3ff;display:inline-flex">${ic('shield',16,2)}</span>`:''}</b><small>${esc(p.job)} · ${esc(p.city)}</small></div></button>`).join('')}</div>${dots(daily.length)}
+  <div class="car" data-auto="1">${daily.map((p,i)=>`<div class="mc" role="button" tabindex="0" data-a="prof" data-v="${p.id}">${photo(p,'',false)}<span class="pct">${score(p)}% match</span><div class="mt"><b>${esc(first(p.n))}, ${p.age} ${p.ver?`<span class="vb">${ic('check',11,3)}</span>`:''}</b><small>${esc(p.job)} · ${esc(p.city)}</small><span class="tags"><span>${esc(p.rel)}</span>${p.ec?`<span>${esc(p.ec.split(' ')[0])}</span>`:''}${p.by!=='Self'?'<span>Family</span>':''}</span><span class="acts"><button class="ab" data-a="pass" data-v="${(i+1)%daily.length}" aria-label="Pass">${ic('x',20,2.2)}</button><button class="ab ${S.short.includes(p.id)?'on':''}" data-a="short" data-v="${p.id}" aria-label="Shortlist">${ic('star',19,2)}</button><button class="ab lv" data-a="propose" data-v="${p.id}" aria-label="Send proposal">${ic('heart',22,2.2)}</button><button class="ab" data-a="prof" data-v="${p.id}" aria-label="View profile">${ic('chat',19,2)}</button></span></div></div>`).join('')}</div>${dots(daily.length)}
   ${S.prem?'':`<button class="up" data-a="go" data-v="premium"><span class="cw">${ic('crown',24)}</span><span><b>Go Premium</b><small>Unlimited proposals, contact details, chat with any match and protected photos.</small></span></button>`}
   <h3 class="sec">Who viewed you <small>${S.viewers.length} this week</small></h3>
   <div class="list"><button class="lc" data-a="go" data-v="viewers" style="align-items:center"><div style="display:flex">${S.viewers.slice(0,4).map((id,i)=>`<div class="ph ${S.prem||HAS['b:'+id]?'':'bl'}" style="width:44px;height:44px;border-radius:50%;margin-left:${i?-12:0}px;border:2px solid var(--sf)">${!S.prem&&HAS['b:'+id]?`<img src="${HAS['b:'+id]}" alt="">`:pic(byId(id))}</div>`).join('')}</div><span class="tx" style="padding:0"><b style="font-size:15px">${S.prem?'See who viewed your profile':'Members viewed your profile'}</b><span class="l">${S.prem?'Updated today':'Premium shows you who'}</span></span>${ic('chev',20)}</button></div>
@@ -339,6 +343,9 @@ SH.delete=()=>`<h3>Delete your account?</h3><p>This permanently removes your pro
 let NAV='fade',ENTER=false,TI=0,PTI=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RISE='.hi,.note,.up,.car,.lc,.card,.rq,.menu,.cl,.plan,.ben>div,.mehead,.empty,.okc,.facts,.opt,.radio,.fl';
+function fitP(){const d=document.getElementById('device');if(!d)return;if(innerWidth<600){d.style.zoom='';return}const top=innerWidth<900?42:0;d.style.zoom=Math.min(1,(innerHeight-top-32)/844,(innerWidth-24)/390).toFixed(3)}
+addEventListener('resize',fitP);setTimeout(fitP);
+setInterval(()=>{const c=document.getElementById('clk');if(c){const t=new Date();c.textContent=`${t.getHours()%12||12}:${String(t.getMinutes()).padStart(2,'0')}`}},15000);
 function render(){
   const r=S.route,fn=SC[r]||SC.welcome,key=r+(S.p.id||'');
   if(r==='requests'){PTI=TI;TI=['in','out','ok'].indexOf(S.p.tab||'in')}
@@ -436,7 +443,7 @@ const A={
    if(S.step<STEPS.length-1){S.step++;render();view.querySelector('.scr').scrollTop=0}else finishOnb()},
  demo:()=>{S.me=demoUser();S.prem=false;S.boost=false;S.sentN=0;S.day=today();S.review=false;S.me.ver=true;seed();tab('home');setTimeout(()=>toast('You are browsing as a sample member. Try sending a proposal.'),400)},
  prof:v=>go('profile',{id:v}),
- sheet:v=>{S.sheet={t:v,id:S.p.id};renderSheet()},closeSheet:()=>closeSheet(),slide:(v,t)=>{const el=t.closest('.dots').previousElementSibling;goSlide(el,+v)},
+ sheet:v=>{S.sheet={t:v,id:S.p.id};renderSheet()},closeSheet:()=>closeSheet(),pass:(v,t)=>{goSlide(t.closest('.car'),+v)},slide:(v,t)=>{const el=t.closest('.dots').previousElementSibling;goSlide(el,+v)},
  propose:v=>{tick();if(!S.prem&&left()<=0){S.sheet={t:'limit'};render();return}S.sheet={t:'propose',id:v};render()},
  sendProp:v=>{tick();if(!S.prem&&left()<=0){S.sheet={t:'limit'};render();return}
    const p=byId(v);S.req[v]={dir:'out',st:'pending',t:Date.now()};if(!S.prem)S.sentN++;S.sheet=null;render();
@@ -532,7 +539,7 @@ if(!S.me&&!['welcome','signup','otp','for','build'].includes(S.route))S.route='w
 if(S.route==='build'&&!S.onb)S.route=S.me?'home':'welcome';
 paintPanel();render();
 const ASSETS=[...P.map(p=>[p.id,'img/'+p.id+'.jpg']),...P.map(p=>['b:'+p.id,'img/b/'+p.id+'.jpg']),...['welcome','premium','panel','pattern','empty-requests','empty-chats','empty-shortlist','approved','app-icon'].map(k=>[k,'img/'+k+'.jpg']),['logo','img/logo.png']];
-{const t=new Image();t.onload=()=>document.documentElement.classList.add('ui');t.src='img/ui/wash.png'}
+
 let rT;
 ASSETS.forEach(([k,src])=>{const im=new Image();im.onload=()=>{HAS[k]=src;const r=document.documentElement.style;if(k==='pattern')r.setProperty('--pat',`url(${src})`);if(k==='panel')r.setProperty('--panel',`url(${src})`);if(k==='app-icon'){const pi=document.getElementById('pIcon');pi.src=src;pi.hidden=false}clearTimeout(rT);rT=setTimeout(()=>{if(!view.querySelector('input:focus,textarea:focus'))render()},120)};im.src=src});
 }
