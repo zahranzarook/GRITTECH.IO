@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "0.3-beta",
+  "versionCode": 4,
+  "versionName": "0.4-beta",
   "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk",
-  "notes": "Edit ready-made invoices (customer and items), a colour wheel for the receipt colour, and update alerts."
+  "notes": "A new Invoices tab: every receipt you send, with totals, search, paid or unpaid, send again and export. Numbers can restart at 1 every January."
 }
