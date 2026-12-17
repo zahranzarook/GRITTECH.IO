@@ -358,11 +358,11 @@ export const TOOLS = [
     installNote: 'Completely free, for Mac (macOS 11 or later). Your videos save to your Movies folder. Styles come from the open-source explainer-video engine (MIT).',
     idealFor: 'YouTubers, educators, founders and creators who want explainer videos for Shorts, Reels and YouTube without editing by hand.' },
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.
-  // The Android beta APK is served from public/apps/; iPhone is not in the App Store yet, so it takes a waitlist.
+  // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
   { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
     seoTitle: 'GRIT Receipts: a receipt and invoice keyboard for WhatsApp', seoDesc: 'A phone keyboard that makes a receipt or invoice with your logo, customer and items inside any chat, then sends it as a PDF. Android beta, iPhone soon.',
     app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.1 beta', download: true }, // no price: not decided yet
-    open: '/apps/grit-receipts-android-beta.apk',
+    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk', // in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['send', 'overview', 'settings'].map(n => `/media/products/grit-receipts/${n}.webp`),
     line: 'Make a receipt inside the chat and send it as a PDF.',
