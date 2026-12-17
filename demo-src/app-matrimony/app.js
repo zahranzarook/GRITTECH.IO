@@ -343,7 +343,7 @@ SH.delete=()=>`<h3>Delete your account?</h3><p>This permanently removes your pro
 let NAV='fade',ENTER=false,TI=0,PTI=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RISE='.hi,.note,.up,.car,.lc,.card,.rq,.menu,.cl,.plan,.ben>div,.mehead,.empty,.okc,.facts,.opt,.radio,.fl';
-function fitP(){const d=document.getElementById('device');if(!d)return;d.style.transform=innerWidth<900?'':`scale(${Math.min(1,(innerHeight-40)/844)})`}
+function fitP(){const d=document.getElementById('device');if(!d)return;if(innerWidth<600){d.style.zoom='';return}const top=innerWidth<900?42:0;d.style.zoom=Math.min(1,(innerHeight-top-32)/844,(innerWidth-24)/390).toFixed(3)}
 addEventListener('resize',fitP);setTimeout(fitP);
 setInterval(()=>{const c=document.getElementById('clk');if(c){const t=new Date();c.textContent=`${t.getHours()%12||12}:${String(t.getMinutes()).padStart(2,'0')}`}},15000);
 function render(){
