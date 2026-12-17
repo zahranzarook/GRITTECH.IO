@@ -361,7 +361,7 @@ export const TOOLS = [
   // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
   { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
     seoTitle: 'GRIT Receipts: a receipt and invoice keyboard for WhatsApp', seoDesc: 'A phone keyboard that makes a receipt or invoice with your logo, customer and items inside any chat, then sends it as a PDF. Android beta, iPhone soon.',
-    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.2 beta', download: true }, // no price: not decided yet
+    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.3 beta', download: true }, // no price: not decided yet
     open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk', // in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['send', 'overview', 'settings'].map(n => `/media/products/grit-receipts/${n}.webp`),
@@ -371,18 +371,18 @@ export const TOOLS = [
     ways: ['Android', 'iPhone soon'],
     waysNote: 'The Android beta is ready to download and try. The iPhone version is in testing: join the list and we email you when it is in the App Store.',
     features: [
-      ['i-file', 'Ready-made invoices', 'Save the receipts you send often and fill one in with a tap.'],
+      ['i-file', 'Ready-made invoices', 'Save the receipts you send often, with their customer and items, and fill one in with a tap.'],
       ['i-bag', 'Your products and prices', 'Add your items once. Tap to add them to a receipt and change the quantity.'],
       ['i-user', 'Your customers', 'Pick a saved customer, or tap + New and type a new one right on the keyboard.'],
-      ['i-theme', 'Your logo and colour', 'Your logo, business details and colour on every PDF.'],
+      ['i-theme', 'Your logo and colour', 'Your logo, business details and any colour from a colour wheel on every PDF.'],
       ['i-check', 'VAT and TRN', 'Add your TRN and VAT % and the PDF is titled Tax invoice, with the VAT worked out.'],
       ['i-tools', 'Numbers in order', 'Set a prefix, the next number and the year. Every receipt takes the next one.'],
       ['i-social', 'Sent as a PDF', 'On Android, the PDF drops straight into the chat you are in and you press Send. On iPhone, copy it and paste it in the chat.'],
       ['i-grid', 'Your terms, kept short', 'Add up to 6 terms and conditions. They print small and numbered, so the receipt stays easy to read.'],
-      ['i-lock', 'Stays on your phone', 'Your business details, customers and receipts are saved on your phone. The keyboard does not connect to the internet.'],
+      ['i-lock', 'Stays on your phone', 'Your business details, customers and receipts are saved on your phone. The keyboard never goes online; the Android app only checks grittech.io for updates.'],
     ],
     platforms: [
-      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 2 MB · version 0.2 · Android 8 or later',
+      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 2 MB · version 0.3 · Android 8 or later',
         steps: [
           ['Download', 'On your Android phone, tap Download for Android. If Chrome warns about the file type, tap Download anyway.'],
           ['Allow the install', 'Open the file. Android asks to allow installs from Chrome or Files: turn on Allow from this source, then tap Install. If Play Protect asks, tap Install anyway; the beta is not on Google Play yet.'],
@@ -390,7 +390,7 @@ export const TOOLS = [
           ['Add your business', 'In the app, add your logo, business details, products and customers.'],
           ['Use it in a chat', 'In WhatsApp, tap the keyboard button at the bottom of the screen (or hold the space bar) and choose GRIT Receipts. Make the receipt and tap Send as PDF. Tap Expand for a bigger keyboard.'],
         ],
-        note: 'Android shows a notice that a keyboard can collect what you type. Every keyboard gets it. GRIT Receipts only shows receipt buttons and has no internet access.' },
+        note: 'Android shows a notice that a keyboard can collect what you type. Every keyboard gets it. The GRIT Receipts keyboard only shows receipt buttons and never goes online. When a new version is out, the app tells you and downloads it in one tap.' },
       { os: 'iPhone', status: 'Coming soon',
         steps: [
           ['Install', 'Get GRIT Receipts from the App Store (coming soon) and open it once.'],
