@@ -333,7 +333,7 @@ export const TOOLS = [
   // Free Mac app, downloaded from its GitHub release (always the latest version; openLabel/openIcon/installTitle swap "Open" for a download).
   { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Completely free', open: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-mac.zip',
     seoTitle: 'GRIT Film Studio: free AI explainer video maker for Mac', seoDesc: 'Completely free Mac app: paste a script, pick one of 132 styles, and AI writes, voices and renders an explainer video. Use Claude, ChatGPT or free models.',
-    app: { category: 'MultimediaApplication', os: 'macOS 11 or later', price: 0, version: '1.3.0', download: true },
+    app: { category: 'MultimediaApplication', os: 'macOS 11 or later', price: 0, version: '1.4.1', download: true },
     openLabel: 'Download for free', openIcon: 'i-down', installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
