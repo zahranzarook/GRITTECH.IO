@@ -40,7 +40,7 @@ export const SERVICE_FAQS = {
     ['Will my team need training?',
       'Training is included. When we roll a system out we connect it to your apps, train your team to use it, and send usage reports so you can see the time it saves.'],
     ['How much does AI automation cost?',
-      'The main cost is the setup, and it depends on how many apps are connected and how many steps the workflow has. Each automation is quoted as a fixed project after a free chat about what you want to save time on.'],
+      'Setup is a one-time fee: one workflow from $149, a website or WhatsApp AI chatbot from $499, and connected business automations from $1,499. Any other process is quoted after a short chat. AI, WhatsApp and hosting usage run on your own accounts, with spending limits, and optional care plans start at $29 a month.'],
   ],
   'ads-video': [
     ['What kind of ads and content does GRIT make?',
