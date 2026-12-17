@@ -111,7 +111,7 @@ region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt
 // The flagship is the big 2x2 tile; the last tool a wide card next to it, or a full-width card when it starts a row of its own.
 region('tools', TOOLS.map((t, i) => `
           <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ((TOOLS.length - 1) % 4 === 1 ? ' mt-tile--full' : ' mt-tile--wide') : ''} p-1.5">
-            ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true, names: t.slideNames })}
+            ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
                 <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(t.icon)}</span>
