@@ -532,7 +532,7 @@ if(!S.me&&!['welcome','signup','otp','for','build'].includes(S.route))S.route='w
 if(S.route==='build'&&!S.onb)S.route=S.me?'home':'welcome';
 paintPanel();render();
 const ASSETS=[...P.map(p=>[p.id,'img/'+p.id+'.jpg']),...P.map(p=>['b:'+p.id,'img/b/'+p.id+'.jpg']),...['welcome','premium','panel','pattern','empty-requests','empty-chats','empty-shortlist','approved','app-icon'].map(k=>[k,'img/'+k+'.jpg']),['logo','img/logo.png']];
-{const t=new Image();t.onload=()=>document.documentElement.classList.add('ui');t.src='img/ui/wash.png'}
+
 let rT;
 ASSETS.forEach(([k,src])=>{const im=new Image();im.onload=()=>{HAS[k]=src;const r=document.documentElement.style;if(k==='pattern')r.setProperty('--pat',`url(${src})`);if(k==='panel')r.setProperty('--panel',`url(${src})`);if(k==='app-icon'){const pi=document.getElementById('pIcon');pi.src=src;pi.hidden=false}clearTimeout(rT);rT=setTimeout(()=>{if(!view.querySelector('input:focus,textarea:focus'))render()},120)};im.src=src});
 }
