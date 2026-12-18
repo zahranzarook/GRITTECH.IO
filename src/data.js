@@ -361,10 +361,10 @@ export const TOOLS = [
   // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
   { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
     seoTitle: 'GRIT Receipts: send invoices in WhatsApp, Instagram or any chat', seoDesc: 'A phone keyboard that makes a PDF invoice with your logo, items and VAT inside WhatsApp, Instagram, Messenger or any chat your customers use. Android beta.',
-    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.7 beta', download: true,
+    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.8 beta', download: true,
       // Free to download; Pro is a one-time in-app purchase on Google Play and the App Store. Both are written out in the Free and Pro section.
       offers: [{ name: 'GRIT Receipts (free download)', price: 0 }, { name: 'GRIT Receipts Pro (one-time upgrade)', price: 9.99 }] },
-    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=7', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
+    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=8', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['overview', 'send', 'fullscreen', 'invoices', 'designs'].map(n => `/media/products/grit-receipts/${n}.webp`),
     slideNames: ['keyboard in a chat', 'PDF invoice sent in a chat', 'full-screen mode', 'invoices dashboard', 'receipt designs'],
@@ -403,7 +403,7 @@ export const TOOLS = [
       ['Is GRIT Receipts on iPhone?', 'The Android beta is ready to download now. The iPhone version is in testing; join the list on this page and we email you when it is in the App Store.'],
     ],
     platforms: [
-      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 3 MB · version 0.7 · Android 8 or later',
+      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 3 MB · version 0.8 · Android 8 or later',
         steps: [
           ['Download', 'On your Android phone, tap Download for Android. If Chrome warns about the file type, tap Download anyway.'],
           ['Allow the install', 'Open the file. Android asks to allow installs from Chrome or Files: turn on Allow from this source, then tap Install. If Play Protect asks, tap Install anyway; the beta is not on Google Play yet.'],

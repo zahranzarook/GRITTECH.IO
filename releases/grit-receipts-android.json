@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "0.7-beta",
-  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=7",
-  "notes": "Updates now install inside the app: tap Update now, then Update when Android asks."
+  "versionCode": 8,
+  "versionName": "0.8-beta",
+  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=8",
+  "notes": "A redesigned Expand keyboard: clear sections that fit the screen, normal-sized buttons, and the order always in view."
 }
