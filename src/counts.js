@@ -3,5 +3,6 @@
 import { ELEMENTS } from './elements/batch1.js';
 import { ELEMENTS2 } from './elements/batch2.js';
 import { ELEMENTS3 } from './elements/batch3.js';
+import { ELEMENTS4 } from './elements/batch4.js';
 
-export const UI_ELEMENT_COUNT = ELEMENTS.length + ELEMENTS2.length + ELEMENTS3.length;
+export const UI_ELEMENT_COUNT = ELEMENTS.length + ELEMENTS2.length + ELEMENTS3.length + ELEMENTS4.length;
