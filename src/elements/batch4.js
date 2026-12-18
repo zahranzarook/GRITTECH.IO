@@ -222,6 +222,17 @@ const LANKA = [
     extra: '<path d="M99 34h16v2H99zM101 26h12v1.5h-12zM103.5 19h7v1.2h-7z" fill="#f2b84b" opacity=".85"/>' }),
 ];
 
+// The Sri Lanka pack is one free element: a single tile in the library that opens all 12 buttons.
+// The grid shows three across on wide screens and wraps to two or one on phones.
+const SRI_LANKA_PACK = {
+  id: 'sri-lanka-destination-pack', free: true, name: 'Sri Lanka Destination Pack', industry: 'Sri Lanka',
+  tags: ['Button', 'Hover', 'Travel', 'Sri Lanka', 'Free pack'], stage: '#f4f2ee',
+  desc: 'Twelve hover buttons for Sri Lanka’s top destinations, free for everyone: Colombo, Kandy, Sigiriya, Ella, Galle, Nuwara Eliya, Mirissa, Yala, Anuradhapura, Adam’s Peak, Trincomalee and Jaffna. Each opens on the place’s highlight (Lotus Tower, Lion Rock, Nine Arches, Tea Country…) and hands over to its name as the landmark rises at dusk.',
+  html: `<div class="gd-pack">${LANKA.map(e => e.html).join('')}</div>`,
+  css: `${BASE}\n${LANKA.map(e => e.css.split('\n').pop()).join('\n')}\n.gd-pack{display:grid;grid-template-columns:repeat(auto-fill,220px);justify-content:center;gap:30px 22px;width:720px;max-width:100%;padding:4px 0 22px}`,
+  js: '',
+};
+
 // Sri Lanka first: the newest pack leads the library.
-export const ELEMENTS4 = [...LANKA, ...WORLD];
+export const ELEMENTS4 = [SRI_LANKA_PACK, ...WORLD];
 
