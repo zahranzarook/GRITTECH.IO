@@ -60,26 +60,19 @@ test('a second click reuses the open payment page', async () => {
   assert.equal(a.order, b.order); assert.equal(made.length, 1);
 });
 
-test('another Mac needs the order number, and one order unlocks at most 3 Macs', async () => {
+test('the unlock is only for the Mac that paid', async () => {
   const c = await call('/film/checkout', { device: MAC(1) }); pay('pi_1');
-  assert.equal((await call('/film/unlock', { device: MAC(2) })).status, 'none');
-  assert.equal((await call('/film/unlock', { device: MAC(2), order: c.order.toLowerCase() })).status, 'paid');
-  assert.equal((await call('/film/unlock', { device: MAC(3), order: c.order })).status, 'paid');
-  assert.equal((await call('/film/unlock', { device: MAC(3) })).status, 'paid', 'restored Mac remembers the order');
-  const four = await call('/film/unlock', { device: MAC(4), order: c.order });
-  assert.equal(four.status, 'limit'); assert.ok(!four.unlock);
-  assert.equal((await call('/film/unlock', { device: MAC(2), order: c.order })).status, 'paid', 'a Mac already on the order still works');
+  const two = await call('/film/unlock', { device: MAC(2), order: c.order });
+  assert.equal(two.status, 'none'); assert.ok(!two.unlock, 'an order number does not unlock another Mac');
+  assert.equal((await call('/film/unlock', { device: MAC(1) })).status, 'paid');
 });
 
-test('unpaid, unknown and malformed', async () => {
-  const c = await call('/film/checkout', { device: MAC(1) });
-  const r = await call('/film/unlock', { device: MAC(2), order: c.order });
+test('unpaid and malformed', async () => {
+  await call('/film/checkout', { device: MAC(1) });
+  const r = await call('/film/unlock', { device: MAC(1) });
   assert.equal(r.status, 'pending'); assert.ok(!r.unlock);
-  assert.equal((await call('/film/unlock', { device: MAC(2), order: 'G261218-ZZZZZZZZ' })).status, 404);
-  assert.equal((await call('/film/unlock', { device: MAC(2), order: 'nope' })).status, 400);
+  assert.equal((await call('/film/unlock', { device: MAC(3) })).status, 'none');
   assert.equal((await call('/film/checkout', { device: 'not-a-device' })).status, 400);
-  fs.put('orders/G261218-AAAAAAAA', { kind: 'store', status: 'paid', items: [], amount: 100 });
-  assert.equal((await call('/film/unlock', { device: MAC(2), order: 'G261218-AAAAAAAA' })).status, 404, 'store orders do not unlock the app');
 });
 
 test('a refund locks the extra styles again', async () => {

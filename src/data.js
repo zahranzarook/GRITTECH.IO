@@ -364,13 +364,13 @@ export const TOOLS = [
     plans: [
       { name: 'Free', price: 'Free to download', items: ['10 video styles to start with', 'Unlimited videos, no watermark', 'Voice, frame checks and changes included', 'No account with GRIT'],
         note: 'Use it for as long as you like. The other styles show as previews.' },
-      { name: 'All styles', price: '$9.99 once', items: ['Everything in Free', 'All 132 video styles', 'Every new style we add', 'Up to 3 of your Macs'],
+      { name: 'All styles', price: '$9.99 once', items: ['Everything in Free', 'All 132 video styles', 'Every new style we add', 'Unlocks for good on your Mac'],
         note: 'Pay once by card through Ziina, right in the app. No subscription and no account: the app unlocks as soon as the payment goes through.' },
     ],
     faq: [
       ['Is GRIT Film Studio free?', 'Yes. It is free to download and use with 10 video styles, with no account and no watermark. A one-time $9.99 payment unlocks all 132 styles and every new style we add.'],
       ['How do I unlock all the styles?', 'Click any locked style in the app and press Unlock. A Ziina payment page opens in your browser. Once the payment goes through, the app unlocks by itself: no GRIT account and nothing to type.'],
-      ['Can I use the unlock on another Mac?', 'Yes, on up to 3 Macs. On the other Mac, open Settings, choose Restore purchase and enter the order number shown in Settings on the first Mac. Reinstalling on the same Mac restores it by itself.'],
+      ['How does the app know I paid?', 'Ziina takes the card payment and confirms it to GRIT\'s payment server. The server then sends the app an unlock signed for your Mac, so it unlocks by itself. Reinstalling on the same Mac restores it automatically.'],
       ['Do my videos stay mine?', 'Yes. Videos are made and saved on your Mac, in your Movies folder, and you can use them anywhere, including on YouTube, Shorts and Reels.'],
     ] },
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.

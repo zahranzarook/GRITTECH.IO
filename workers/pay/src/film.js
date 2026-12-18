@@ -1,15 +1,15 @@
 // GRIT Film Studio: unlock every style for a one-time payment, with no GRIT account.
 //
 //   POST /film/checkout  { device }            -> { order, url }   Ziina payment page for $9.99
-//   POST /film/unlock    { device, order? }    -> { status, order, unlock? }
-//        The app polls this after opening the payment page. Once Ziina confirms the payment it returns a signed
-//        unlock for this Mac. Without `order` it looks up the last order this Mac paid for (reinstall on the same Mac).
-//        With `order` it restores the purchase on another Mac (up to MAX_MACS per order).
+//   POST /film/unlock    { device }            -> { status, order, unlock? }
+//        The app polls this after opening the payment page. The server asks Ziina itself whether this Mac's order is
+//        paid; only then it returns an unlock signed for this Mac. The same call restores it after a reinstall on the
+//        same Mac. Pay once, unlock this Mac: there is no moving it to other Macs.
 //        A refunded order answers status "refunded" and no unlock; the app then locks the extra styles again.
 //   GET  /film/done?s=success|cancel           the page Ziina sends the buyer back to
 //
 // The device id is the app's anonymous hash of the Mac's hardware id (never the hardware id itself).
-// Firestore: orders/{id} (kind "film", uid null, devices: [ids]) and filmDevices/{device} → { order, at }.
+// Firestore: orders/{id} (kind "film", uid null, device) and filmDevices/{device} → { order, at }.
 // The unlock is signed with GRIT's Ed25519 key over "GRIT Film Studio unlock\n" + JSON, so it can't be
 // used as a GRIT AI Office key or activation (licence.signNote).
 import { getDoc, setDoc } from './google.js';
@@ -18,9 +18,7 @@ import { signNote } from './licence.js';
 export const FILM_ID = 'grit-film-studio-unlock';
 export const FILM_PRICE = 999; // cents, USD
 export const FILM_DOMAIN = 'GRIT Film Studio unlock';
-const MAX_MACS = 3;
 const DEVICE = /^[0-9a-f]{32,64}$/;
-const ORDER = /^G\d{6}-[A-Z0-9]{8}$/;
 const REUSE_MS = 30 * 60 * 1000; // a second click within 30 minutes reuses the same payment page
 
 export async function filmApi(req, env, path, h) {
@@ -31,7 +29,7 @@ export async function filmApi(req, env, path, h) {
   const device = String(b.device || '').toLowerCase();
   if (!DEVICE.test(device)) return fail(req, 'This copy of GRIT Film Studio needs updating.');
   if (path === '/film/checkout') return checkout(req, env, device, h);
-  if (path === '/film/unlock') return unlock(req, env, device, String(b.order || '').trim().toUpperCase(), h);
+  if (path === '/film/unlock') return unlock(req, env, device, h);
   return fail(req, 'Not found.', 404);
 }
 
@@ -46,7 +44,7 @@ async function checkout(req, env, device, { json, fail, ziina, config, orderId }
   const id = orderId();
   const item = { id: FILM_ID, title: 'GRIT Film Studio: all styles', category: 'App', kind: 'film', price: FILM_PRICE, regular: FILM_PRICE };
   await setDoc(env, `orders/${id}`, { uid: null, email: '', name: '', items: [item], amount: FILM_PRICE, currency: 'USD', status: 'pending', kind: 'film',
-    test: !pay.live, devices: [device], source: 'film-studio', createdAt: new Date() });
+    test: !pay.live, device, source: 'film-studio', createdAt: new Date() });
   const back = s => `https://pay.grittech.io/film/done?s=${s}`;
   try {
     const intent = await ziina(env, '/payment_intent', { method: 'POST', body: JSON.stringify({
@@ -63,23 +61,13 @@ async function checkout(req, env, device, { json, fail, ziina, config, orderId }
   }
 }
 
-async function unlock(req, env, device, given, { json, fail, syncWithZiina }) {
-  let id = given;
-  if (!id) id = (await getDoc(env, `filmDevices/${device}`))?.order || '';
+async function unlock(req, env, device, { json, syncWithZiina }) {
+  const id = (await getDoc(env, `filmDevices/${device}`))?.order;
   if (!id) return json(req, { status: 'none' });
-  if (!ORDER.test(id)) return fail(req, 'That order number doesn\'t look right. It looks like G261218-ABCD2345.');
   let order = await getDoc(env, `orders/${id}`);
-  if (!order || order.kind !== 'film') return fail(req, 'We couldn\'t find that order. Check the number in your Ziina receipt.', 404);
+  if (!order || order.kind !== 'film' || order.device !== device) return json(req, { status: 'none' });
   try { order = await syncWithZiina(env, order); } catch { /* answer with the stored status */ }
   if (order.status !== 'paid') return json(req, { status: order.status, order: id });
-  const devices = order.devices || [];
-  if (!devices.includes(device)) {
-    if (!given) return json(req, { status: 'none' }); // only the Mac that paid is restored without the order number
-    if (devices.length >= MAX_MACS) return json(req, { status: 'limit', order: id, error: `This order already unlocks ${MAX_MACS} Macs. Email hello@grittech.io to move it.` });
-    devices.push(device);
-    await setDoc(env, `orders/${id}`, { devices }, { merge: true });
-  }
-  if (given) await setDoc(env, `filmDevices/${device}`, { order: id, at: new Date() });
   const note = await signNote(env, FILM_DOMAIN, { v: 1, p: 'grit-film-studio', d: device, o: id, i: new Date().toISOString() });
   return json(req, { status: 'paid', order: id, unlock: note });
 }
