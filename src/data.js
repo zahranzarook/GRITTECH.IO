@@ -333,7 +333,7 @@ export const TOOLS = [
   // Free Mac app, downloaded from its GitHub release (always the latest version; openLabel/openIcon/installTitle swap "Open" for a download).
   { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Free download', open: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-mac.zip',
     seoTitle: 'GRIT Film Studio: AI explainer video maker for Mac and Windows', seoDesc: 'Free app for Mac and Windows: paste a script, pick a style, and AI writes, voices and renders an explainer video. 10 styles free; all 132 for $9.99 once.',
-    app: { category: 'MultimediaApplication', os: 'macOS 11 or later, Windows 10 or 11', version: '1.7.0', download: true,
+    app: { category: 'MultimediaApplication', os: 'macOS 11 or later, Windows 10 or 11', version: '1.7.1', download: true,
       // Free with 10 styles; one payment in the app (Ziina, no account) unlocks all styles. Both are written out in the pricing section.
       offers: [{ name: 'GRIT Film Studio (free download, 10 styles)', price: 0 }, { name: 'GRIT Film Studio, all styles (one-time unlock)', price: 9.99 }] },
     openLabel: 'Download for Mac', openIcon: 'i-down',
