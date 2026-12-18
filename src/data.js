@@ -341,6 +341,11 @@ export const TOOLS = [
     openAlt: { href: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-windows-setup.exe', label: 'Download for Windows', icon: 'i-down' }, installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
+    // The full walkthrough, shown under "What it does" (and as a VideoObject in the page's structured data).
+    walkthrough: { src: '/media/products/grit-film-studio/walkthrough.mp4', poster: '/media/products/grit-film-studio/walkthrough.webp', duration: 'PT2M59S', uploaded: '2026-12-18',
+      label: 'Full walkthrough', title: 'See how easy it is.',
+      text: 'Three minutes, start to finish: install the app, connect an AI (or pick the free one, no account needed), choose a style, paste your script and press Make video. Then watch it being made and ask for changes in plain words.',
+      steps: ['Install', 'Connect an AI', 'Pick a style', 'Make a video', 'Watch it being made', 'Ask for changes', 'Usage', 'Settings'] },
     line: 'Script in, finished explainer video out. Free to start.',
     title: 'Your script. 132 styles. A finished film.',
     tagline: 'Paste a script or a topic, pick one of 132 video styles, and AI writes the scenes, records the voice, checks every frame and renders an MP4 on your Mac or Windows PC. Then ask for changes in plain words. GRIT Film Studio is free to download with 10 styles, no account with us and no watermark. One payment of $9.99 unlocks all 132 styles, and every new one, for good.',
