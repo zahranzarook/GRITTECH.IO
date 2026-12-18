@@ -671,7 +671,7 @@ ${t.designs ? `
     </section>
 ` : ''}${t.plans ? `
     <section id="pricing" class="py-14 border-b border-softWhite/10">
-      <span class="mt-label text-industrialLime block mb-3">Free and Pro</span>
+      <span class="mt-label text-industrialLime block mb-3">${esc(t.plansLabel || 'Free and Pro')}</span>
       <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">${esc(t.plansTitle)}</h2>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${t.plans.map((pl, i) => `
         <div class="mt-plate p-7 space-y-4${i ? ' ring-1 ring-industrialLime/40' : ''}">

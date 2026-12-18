@@ -29,6 +29,7 @@
 //   POST /admin/summary              email the summary now      (owner, manager)
 //   POST /admin/licence              GRIT AI Office product keys: make, import, release, switch off/on, note, resend (owner, manager)
 //   POST /licence/activate|check|release   the GRIT AI Office app: one key = one computer (src/licence.js)
+//   POST /film/checkout|unlock, GET /film/done   GRIT Film Studio: unlock all styles, no account (src/film.js)
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS, LICENCES } from '../../../src/data.js';
 import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
@@ -38,6 +39,7 @@ import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
 import * as licence from './licence.js';
+import { filmApi } from './film.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
@@ -123,7 +125,8 @@ async function fulfil(env, order, intent) {
     writes.push(setW(env, `users/${order.uid}/invoices/${order.id}`, {
       title: order.items.map(i => i.title).join(', '), amount: order.amount / 100, status: order.amount ? 'Paid' : 'Free', paidAt: now, method: order.amount ? 'Ziina' : '—',
     }));
-  } else inc.push([['services'], order.amount]);
+  } else if (order.kind === 'film') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
+  else inc.push([['services'], order.amount]);
   if (order.leadId) writes.push(setW(env, `leads/${order.leadId}`, { status: 'paid', updatedAt: now }, { merge: true }));
   writes.push(incW(env, `events/${day}`, inc));
   try { await commit(env, writes); }
@@ -932,6 +935,7 @@ export default {
       if (path === '/file' && req.method === 'GET') return await serveFile(req, env);
       if (path === '/share' && req.method === 'POST') return await saveShare(req, env, { json, fail });
       if (path.startsWith('/s/') && req.method === 'GET') return await serveShare(req, env, path.slice(3));
+      if (path.startsWith('/film/')) return await filmApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/enquiry/')) return await enquiryApi(req, env, path);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);

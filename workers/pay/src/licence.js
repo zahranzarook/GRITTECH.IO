@@ -83,6 +83,13 @@ async function signingKeys(env) {
 }
 const sign = async (env, bytes) => new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, (await signingKeys(env)).priv, bytes));
 export const publicKeyHex = async env => (await signingKeys(env)).pubHex;
+// A signed note for another GRIT app. The signature covers `domain` + a newline + the JSON, so a note made
+// for one app (e.g. a GRIT Film Studio unlock) can never pass as an AI Office key or activation, or the reverse.
+export async function signNote(env, domain, body) {
+  const bytes = new TextEncoder().encode(JSON.stringify(body));
+  const signed = new TextEncoder().encode(domain + '\n' + JSON.stringify(body));
+  return b64u(bytes) + '.' + b64u(await sign(env, signed));
+}
 
 // ---------------------------------------------------------------- keys
 export async function makeKey(env, { edition = 'standard', maxMajor = 1, days = 0, now = Date.now() } = {}) {
