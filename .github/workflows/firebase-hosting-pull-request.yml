@@ -17,6 +17,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Firebase allows a limited number of preview channels. Delete the previews of pull requests that are
+      # already closed or merged, so a new preview always has room. The live site is never touched.
+      - name: Free up preview slots
+        continue-on-error: true
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$SA" > /tmp/sa.json
+          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
+          OPEN=" $(gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" -q '.[].number' | tr '\n' ' ') "
+          npx -y firebase-tools hosting:channel:list --project grittech-io --site grittech-io --json > /tmp/ch.json
+          for id in $(jq -r '.result.channels[].name | split("/") | last' /tmp/ch.json); do
+            n=$(printf '%s' "$id" | sed -n 's/^pr\([0-9]*\)-.*/\1/p')
+            [ -z "$n" ] && continue
+            case "$OPEN" in *" $n "*) continue ;; esac
+            echo "Deleting preview $id (pull request #$n is closed)"
+            npx -y firebase-tools hosting:channel:delete "$id" --project grittech-io --site grittech-io --force || true
+          done
+          rm -f /tmp/sa.json
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
