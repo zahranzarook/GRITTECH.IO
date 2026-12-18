@@ -13,8 +13,9 @@ import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'fs';
 import { ELEMENTS } from '../src/elements/batch1.js';
 import { ELEMENTS2 } from '../src/elements/batch2.js';
 import { ELEMENTS3 } from '../src/elements/batch3.js';
+import { ELEMENTS4 } from '../src/elements/batch4.js';
 
-const ALL = [...ELEMENTS3, ...ELEMENTS, ...ELEMENTS2];
+const ALL = [...ELEMENTS4, ...ELEMENTS3, ...ELEMENTS, ...ELEMENTS2];
 const OUT = 'downloads/grit-ui-bundle';
 const VERSION = new Date().toISOString().slice(0, 10);
 rmSync(OUT, { recursive: true, force: true });
