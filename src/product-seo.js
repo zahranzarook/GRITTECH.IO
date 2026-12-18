@@ -151,9 +151,10 @@ export const PRODUCT_SEO = {
     brand: 'GRIT UI Bundle',
     phrase: `${UI_ELEMENT_COUNT}+ Animated and 3D UI Elements`,
     title: `${UI_ELEMENT_COUNT}+ Animated & 3D UI Elements Bundle | GRIT`,
-    desc: `UI bundle of ${UI_ELEMENT_COUNT}+ interactive and 3D elements with GSAP scroll effects, for HTML, React, Vue, WordPress, Webflow and Shopify. {price} per 30 days.`,
-    answer: `The GRIT UI Bundle is ${UI_ELEMENT_COUNT}+ interactive and 3D UI elements, from booking pickers and calculators to 3D cards and GSAP scroll effects. Each one comes for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more, and is Figma-ready (SVG + PNG). {price} unlocks everything for 30 days, including new elements.`,
+    desc: `UI bundle of ${UI_ELEMENT_COUNT}+ interactive and 3D elements with GSAP scroll effects, for HTML, React, Vue, WordPress, Webflow and Shopify. {price} once, yours forever.`,
+    answer: `The GRIT UI Bundle is ${UI_ELEMENT_COUNT}+ interactive and 3D UI elements, from booking pickers and calculators to 3D cards and GSAP scroll effects. Each one comes for HTML, React, Next.js, Vue, WordPress, Webflow, Shopify and more, and is Figma-ready (SVG + PNG). Pay {price} once and keep everything for good, including new elements as we add them.`,
     faq: [
+      ['Is the GRIT UI Bundle a subscription?', 'No. It is a one-time payment of $19. The whole library is yours forever, and every new element we add later is included at no extra cost.'],
       ['Which platforms does it work with?', 'HTML, React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress, Webflow, Shopify, Wix, Framer and Squarespace.'],
       ['Do the elements depend on your servers?', 'No. Photos and libraries are included, so the elements work offline and on your own hosting.'],
     ],

@@ -80,18 +80,34 @@ test('4+5+7. new releases come with an active pass; after it ends new downloads 
   assert.equal((await dl('ana', 'ember-restaurant')).status, 200, 'renewed');
 });
 
-test('UI Bundle: $19 unlocks it for 30 days, renewing adds 30 days', async () => {
+test('UI Bundle: $19 once, owned for good; buying again is not charged', async () => {
   const r = await buy('ben', ['grit-ui-bundle']);
   assert.equal(r.amount, 1900);
-  assert.equal(await owns('ben', 'grit-ui-bundle'), false);
+  assert.equal(await owns('ben', 'grit-ui-bundle'), true);
   assert.equal((await dl('ben', 'grit-ui-bundle')).status, 200);
   assert.equal((await dl('ben', 'ember-restaurant')).status, 403, 'the bundle is UI only');
-  const m1 = await fs.getDoc(env, 'memberships/ben__grit-ui-bundle');
-  await buy('ben', ['grit-ui-bundle']);
-  const m2 = await fs.getDoc(env, 'memberships/ben__grit-ui-bundle');
-  assert.ok(+new Date(m2.paidUntil) - +new Date(m1.paidUntil) > 29 * DAY);
-  fs.put('memberships/ben__grit-ui-bundle', { ...m2, paidUntil: new Date(Date.now() - DAY) });
-  assert.equal((await dl('ben', 'grit-ui-bundle')).status, 403);
+  assert.equal(await fs.getDoc(env, 'memberships/ben__grit-ui-bundle'), null, 'no membership, no renewals');
+  const again = await call('/checkout', { user: 'ben', body: { items: ['grit-ui-bundle'] } });
+  assert.equal(again.owned, true, 'already theirs: not charged twice');
+});
+
+test('UI Bundle bought under the old 30-day model: kept for good, even after it lapsed, and no renewal emails', async () => {
+  fs.put('memberships/dee__grit-ui-bundle', { uid: 'dee', email: 'dee@x.com', plan: 'grit-ui-bundle', kind: 'monthly', status: 'active', price: 19,
+    anchor: new Date(Date.now() - 40 * DAY), paidUntil: new Date(Date.now() + 2 * DAY), lastOrder: 'o-old' });
+  fs.put('memberships/eve__grit-ui-bundle', { uid: 'eve', email: 'eve@x.com', plan: 'grit-ui-bundle', kind: 'monthly', status: 'expired', price: 19,
+    anchor: new Date(Date.now() - 90 * DAY), paidUntil: new Date(Date.now() - 30 * DAY), lastOrder: 'o-older' });
+  fs.put('memberships/fay__grit-ui-bundle', { uid: 'fay', plan: 'grit-ui-bundle', kind: 'monthly', status: 'refunded', paidUntil: new Date(Date.now() - DAY) });
+  emails.length = 0; await _test.renewals(env);
+  assert.equal(emails.length, 0, 'no "time to renew" email for a plan that is one-time now');
+  assert.equal((await fs.getDoc(env, 'memberships/eve__grit-ui-bundle')).status, 'expired', 'the renewal job leaves it alone');
+  for (const u of ['dee', 'eve']) {
+    assert.equal((await dl(u, 'grit-ui-bundle')).status, 200, u + ' keeps the bundle');
+    assert.equal(await owns(u, 'grit-ui-bundle'), true, u + ' now owns it');
+    const p = await fs.getDoc(env, `users/${u}/purchases/grit-ui-bundle`);
+    assert.equal(p.source, 'monthly-to-lifetime'); assert.equal(p.licence, 'Commercial');
+  }
+  assert.equal((await dl('fay', 'grit-ui-bundle')).status, 403, 'a refunded buyer does not');
+  assert.equal((await fs.getDoc(env, 'memberships/dee__grit-ui-bundle')).status, 'ended');
 });
 
 test('older lifetime passes keep the products they included', async () => {

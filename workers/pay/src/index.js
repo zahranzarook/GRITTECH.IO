@@ -33,7 +33,7 @@
 //   cron                             daily / weekly summary email
 import { PRODUCTS, STORE, PLANS, LICENCES } from '../../../src/data.js';
 import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
-import { catalog, catalogDocs, refreshCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
+import { catalog, catalogDocs, refreshCatalog, passSnapshot, inPass, entitlements, priceFor, canDownload, isPaid, cycleOf, ONE_TIME_NOW, PASS, NOOB, DAY, ALLOWANCE_NAMES } from './access.js';
 import { getDoc, listDocs, query, commit, setW, incW, setDoc, userFromToken, verifyEmailLink, staffRole, toFields } from './google.js';
 import { notify, summaryFields } from './mail.js';
 import { saveShare, serveShare } from './share.js';
@@ -550,6 +550,7 @@ async function renewals(env, now = Date.now()) {
   let reminded = 0;
   for (const m of list) {
     const end = +new Date(m.paidUntil), key = new Date(end).toISOString();
+    if (ONE_TIME_NOW.has(m.plan)) continue; // sold once now (e.g. the UI Bundle): no renewals, never expires
     const pl = PLANS.find(x => x.id === m.plan) || PRODUCTS.find(x => x.id === m.plan);
     if (m.status === 'active' && end > now && end - now <= 3 * DAY && m.reminderFor !== key) {
       const ok = await sendEmail(env, { to: m.email, name: m.name, subject: `Your ${pl?.title || 'GRIT plan'} ends on ${new Date(end).toDateString()}`,

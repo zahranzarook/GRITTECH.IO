@@ -484,9 +484,9 @@ const toDate = v => (v?.toDate ? v.toDate() : v ? new Date(v) : null);
 const planOf = id => PLANS.find(p => p.id === id) || PRODUCTS.find(p => p.id === id) || { title: id };
 const membership = id => (state.memberships || []).find(m => m.plan === id);
 const paidPlan = id => { const m = membership(id); return m && ['active', 'cancelled'].includes(m.status) && toDate(m.paidUntil) > new Date() ? m : null; };
-// Market access: the Founder's Pass and the UI Bundle are paid 30 days at a time. While active, everything they
-// cover downloads from here; files already downloaded stay licensed after access ends.
-const monthlyOf = id => membership(id)?.kind === 'monthly';
+// Market access: the Founder's Pass is paid 30 days at a time. While active, everything it covers downloads from
+// here; files already downloaded stay licensed after access ends. (The UI Bundle is a one-time purchase now.)
+const monthlyOf = id => membership(id)?.kind === 'monthly' && !PRODUCTS.some(p => p.id === id && !p.monthly);
 function passCard() {
   const pass = paidPlan('founders-pass');
   const cards = (monthlyOf('founders-pass') ? planCard('founders-pass') : '') + (monthlyOf('grit-ui-bundle') ? planCard('grit-ui-bundle') : '');
@@ -775,7 +775,7 @@ function renderBilling() {
         ${subs.length ? subs.map(x => `
           <div class="acc-line">${icon('i-auto', 'ico text-industrialLime')}<span class="flex-1"><b class="font-semibold text-softWhite">${esc(x.name)}</b> <span class="text-softWhite/60">· ${esc(x.plan)}</span><span class="block text-xs text-industrialSage">${money(x.price)} / ${x.period} · ${x.status && x.status !== 'Active' ? `${esc(x.status)} · until` : 'paid until'} ${fmtDate(toDate(x.renewsAt))}</span></span>
           <span class="flex gap-2">${planOf(x.id).price ? `<button type="button" data-renew="${esc(x.id)}" class="mt-btn mt-btn--sm">Renew</button>${x.status === 'Active' ? `<button type="button" data-plan-cancel="${esc(x.id)}" class="mt-btn mt-btn--sm">Cancel</button>` : ''}` : `<button type="button" data-plan="${esc(x.name)}" class="mt-btn mt-btn--sm">Change</button><button type="button" data-cancel="${esc(x.name)}" class="mt-btn mt-btn--sm">Cancel</button>`}</span></div>`).join('')
-          : '<p class="text-sm text-softWhite/60">No active plans. Market products are one-time payments; the Founder\'s Pass and the UI Bundle are 30 days at a time.</p>'}
+          : '<p class="text-sm text-softWhite/60">No active plans. Market products, including the UI Bundle, are one-time payments; the Founder\'s Pass is 30 days at a time.</p>'}
       </div>
       <div class="mt-plate p-5 space-y-3">${label('Payment method')}
         ${DEMO ? `<div class="mt-well p-4 flex items-center gap-3">${icon('i-card', 'ico text-industrialLime')}<span class="flex-1 text-sm text-softWhite">Visa •••• 4242<span class="block text-xs text-industrialSage">Expires 08 / 28</span></span></div>`

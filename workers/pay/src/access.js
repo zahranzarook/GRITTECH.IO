@@ -16,14 +16,16 @@
 //   Founder's Pass: $49 per 30 days. While paid, every eligible Market product (and the UI Bundle) downloads
 //     without paying. Files downloaded keep their licence; new downloads need paid access. Not Academy, not Tools.
 //     Older lifetime passes: the products in their snapshot are owned (purchases) and stay theirs.
-//   Market subscriptions (products with monthly: true, e.g. the GRIT UI Bundle): 30 days of downloads per payment.
+//   Market subscriptions (products with monthly: true): 30 days of downloads per payment.
+//   The GRIT UI Bundle was one of these until Dec 2026 and is now a one-time purchase: anyone who paid for it
+//   under the 30-day model owns it for good (see entitlements: their membership becomes a purchase).
 //   Noob to Nerd: while paid, 5 website themes + 5 UI kits / design assets can be unlocked per 30-day cycle.
 //     A cycle counts unique products: downloading again is free. Unused unlocks don't roll over.
 //     Unlocked products stay available while the membership is paid; they are not owned after it ends.
 //   Monthly plans are paid 30 days at a time. Paying again before the end adds 30 days.
 import { PRODUCTS, STORE, PLANS, COURSES, LICENCES } from '../../../src/data.js';
 import { STUDIO_BUNDLE } from '../../../src/grit-studio.js';
-import { getDoc, listDocs, query } from './google.js';
+import { getDoc, listDocs, query, commit, setW } from './google.js';
 
 export const DAY = 864e5;
 export const PASS = 'founders-pass';
@@ -137,6 +139,9 @@ export function cycleOf(m, now = Date.now()) {
   const start = anchor + k * 30 * DAY;
   return { key: `${m.plan}-${anchor}-${k}`, start: new Date(start), end: new Date(Math.min(start + 30 * DAY, +new Date(m.paidUntil))) };
 }
+// Products that were once sold 30 days at a time and are now a one-time purchase.
+export const ONE_TIME_NOW = new Set(PRODUCTS.filter(p => !p.monthly).map(p => p.id));
+const newKey = () => 'GRIT-' + Array.from({ length: 4 }, () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('')).join('-');
 export const isPaid = (m, now = Date.now()) => !!m && m.kind === 'monthly' && ['active', 'cancelled'].includes(m.status) && +new Date(m.paidUntil) > now;
 
 // Everything one member has.
@@ -145,6 +150,25 @@ export async function entitlements(env, uid, now = Date.now()) {
     listDocs(env, `users/${uid}/purchases`), listDocs(env, `users/${uid}/unlocks`),
     query(env, 'memberships', [['uid', 'EQUAL', uid]]), listDocs(env, `users/${uid}/enrollments`), getDoc(env, `users/${uid}`),
   ]);
+  // Paid for a product under the old 30-day model and it's one-time now: it's theirs for good. The first time we
+  // see them, the membership becomes a purchase (so it lists in My Purchases and downloads like any product).
+  const ownedIds = new Set(purchases.map(p => p.id));
+  const moved = members.filter(m => m.kind === 'monthly' && ONE_TIME_NOW.has(m.plan) && m.status !== 'refunded' && !ownedIds.has(m.plan));
+  if (moved.length) {
+    const at = new Date(now);
+    const rows = moved.map(m => {
+      const p = PRODUCTS.find(x => x.id === m.plan);
+      return { id: m.plan, title: p.title, category: catName(p.cat), price: m.price ?? p.price, licence: 'Commercial', licenceKey: newKey(), version: p.version || '1.0',
+        purchasedAt: m.anchor ? new Date(m.anchor) : at, orderId: m.lastOrder || '', invoiceId: m.lastOrder || '', source: 'monthly-to-lifetime' };
+    });
+    await commit(env, moved.flatMap((m, i) => { const { id, ...doc } = rows[i]; return [
+      setW(env, `users/${uid}/purchases/${id}`, doc),
+      setW(env, `memberships/${m.id}`, { status: 'ended', endedReason: 'now a one-time purchase', updatedAt: at }, { merge: true }),
+      setW(env, `users/${uid}/subscriptions/${m.plan}`, { status: 'Ended' }, { merge: true }),
+    ]; }));
+    for (const r of rows) { purchases.push(r); }
+    for (const m of moved) m.status = 'ended';
+  }
   const plans = Object.fromEntries(members.map(m => [m.plan, m]));
   const pass = isPaid(plans[PASS], now) ? plans[PASS] : null;
   const subs = new Set(Object.values(plans).filter(m => isPaid(m, now)).map(m => m.plan));
