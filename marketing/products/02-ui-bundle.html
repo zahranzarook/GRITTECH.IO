@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<title>Stop rebuilding the same navbar</title>
+<style>
+  body { margin:0 !important; padding:0 !important; background:#101211; }
+  @media screen and (max-width:620px) {
+    .container { width:100% !important; }
+    .pad { padding-left:20px !important; padding-right:20px !important; }
+    .h1 { font-size:28px !important; line-height:34px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#101211;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#101211;font-size:1px;line-height:1px;">The same navbar, form and card, rebuilt for the tenth time this year.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#101211;">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+  <tr><td class="pad" style="padding:0 0 18px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:4px;color:#E9ECE7;">GRIT</td></tr>
+  <tr><td class="pad" style="background:#171C18;border:1px solid #252A26;border-radius:16px;padding:36px;font-family:Helvetica,Arial,sans-serif;">
+    <p style="margin:0 0 18px 0;font-size:16px;line-height:25px;color:#C9CEC7;">Hi {{ contact.FIRSTNAME | default:"there" }},</p>
+    <h1 class="h1" style="margin:0 0 18px 0;font-size:30px;line-height:36px;font-weight:800;color:#E9ECE7;">How many times this year did you rebuild the same navbar?</h1>
+    <p style="margin:0 0 18px 0;font-size:16px;line-height:25px;color:#C9CEC7;">Be honest. The same form. The same card. The same mobile menu you got almost right last time and then fixed again on the next project.</p>
+    <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#83A94B;">The problem</p>
+    <p style="margin:0 0 18px 0;font-size:16px;line-height:25px;color:#C9CEC7;">Interface work is rarely hard. It's repetitive. You know what the component should look like, but the spacing, the hover states and the mobile view eat the afternoon, and then you start again for the next client.</p>
+    <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#83A94B;">What's in the bundle</p>
+    <ul style="margin:0 0 18px 0;padding-left:20px;font-size:16px;line-height:26px;color:#C9CEC7;">
+      <li>36 ready interactions: navigation, forms, cards and buttons</li>
+      <li>Figma-ready, delivered as SVG and PNG</li>
+      <li>New elements added as they ship</li>
+    </ul>
+    <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#83A94B;">Why it matters</p>
+    <p style="margin:0 0 24px 0;font-size:16px;line-height:25px;color:#C9CEC7;">Your time should go to the product, not to rebuilding the parts. Start from a component that already works, then change what the project needs.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#83A94B" style="border-radius:10px;">
+      <a href="https://grittech.io/market/ui-elements/grit-ui-bundle/" style="display:inline-block;padding:14px 24px;font-size:15px;font-weight:700;color:#101211;text-decoration:none;border-radius:10px;">Get it here &rarr;</a>
+    </td></tr></table>
+    <p style="margin:26px 0 0 0;font-size:16px;line-height:25px;color:#C9CEC7;">Zahran<br><span style="color:#788078;">GRIT Technologies</span></p>
+  </td></tr>
+  <tr><td class="pad" style="padding:22px 4px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#788078;">
+    You're getting this because you signed up for GRIT emails. <a href="{{ unsubscribe }}" style="color:#A6FF4D;">Unsubscribe</a> any time.<br>GRIT Technologies FZE LLC
+  </td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
