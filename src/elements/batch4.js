@@ -32,12 +32,12 @@ font:800 15px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;tran
 @keyframes gd-breathe{50%{transform:translateY(calc(var(--rest,56%) - 4%))}}
 @media (prefers-reduced-motion:reduce){.gd-dest *{transition-duration:.01s!important;animation:none!important}}`;
 
-function dest({ id, place, hello, free = false, desc, vars, far = '', near = '', extra = '', stage = '#f4f2ee' }) {
+function dest({ id, place, hello, free = false, desc, vars, far = '', near = '', extra = '', stage = '#f4f2ee', industry = 'Destinations', pack = 'Destination pack' }) {
   const cls = 'gd-dest--' + id;
   const v = Object.entries(vars).map(([k, val]) => `--${k}:${val}`).join(';');
   return {
-    id: 'destination-' + id, ...(free ? { free: true } : {}), name: `${place} Destination Button`, industry: 'Destinations',
-    tags: ['Button', 'Hover', 'Travel', 'Destination pack'], stage,
+    id: 'destination-' + id, ...(free ? { free: true } : {}), name: `${place} Destination Button`, industry,
+    tags: ['Button', 'Hover', 'Travel', pack], stage,
     desc: desc || `Hover and “${hello}” lifts away as the sky turns to ${place} at dusk and its skyline rises under the name.`,
     html: `<button class="gd-dest ${cls}" type="button" aria-label="Explore ${place}"><span class="gd-dest__scene" aria-hidden="true"><span class="gd-dest__sky"></span><span class="gd-dest__sun"></span><svg class="gd-dest__land" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet"><path class="far" d="${far}"/><path class="near" d="${near}"/>${extra}</svg><span class="gd-dest__hi">${hello}</span><span class="gd-dest__name">${place.toUpperCase()}</span></span></button>`,
     css: `${BASE}\n.${cls}{${v}}`,
@@ -45,7 +45,7 @@ function dest({ id, place, hello, free = false, desc, vars, far = '', near = '',
   };
 }
 
-export const ELEMENTS4 = [
+const WORLD = [
   dest({
     id: 'sahara', place: 'Sahara', hello: 'WELCOME', free: true,
     desc: 'Hover and “WELCOME” lifts away as the desert sky turns to sunset, the sun rises and the dunes roll up under the name.',
@@ -147,3 +147,92 @@ export const ELEMENTS4 = [
       + 'M54 52V12l2-6 2 6v40zM156 52V12l2-6 2 6v40zM40 52V20l1.6-5 1.6 5v32zM171 52V20l1.6-5 1.6 5v32z',
   }),
 ];
+
+// ---------- Sri Lanka pack: each button opens on the destination's highlight, then hands over to the place name ----------
+const lk = o => dest({ industry: 'Sri Lanka', pack: 'Sri Lanka pack', ...o,
+  desc: `Hover and “${o.hello}” lifts away as ${o.place} turns to dusk and ${o.scene} rises under the name.` });
+const trees = (from, to, y = 44) => { let d = ''; for (let x = from; x < to; x += 9) d += `M${x} ${H}V${y + (x % 3)}q4.5-${8 + (x % 5)} 9 0V${H}z`; return d; };
+
+const LANKA = [
+  lk({ id: 'colombo', place: 'Colombo', hello: 'LOTUS TOWER', free: true, scene: 'the Lotus Tower and the city skyline',
+    vars: { a: '#e2582b', b: '#7b3fe0', pale: '#fdeee6', sky1: '#ffb36b', sky2: '#c43f7e', land: '#2a1430', sun: '#fff0d0', sx: '88%' },
+    far: 'M0 46q20-3 40 0t40 0 40 0 40 0 40 0 14 0V52H0z',
+    near: towers([[0, 40, 12], [14, 34, 9], [26, 42, 12], [40, 30, 8], [52, 38, 11], [66, 28, 7], [76, 36, 10], [90, 40, 12], [104, 32, 9], [160, 34, 10], [172, 40, 12], [186, 30, 8], [196, 38, 18]])
+      + 'M147.5 52V22h3v30zM149 22c-6-2-8-8-6-14 2 2 4 4 6 7 2-3 4-5 6-7 2 6 0 12-6 14zM148.5 7.6V1.5h1v6.1z' },
+  ),
+  lk({ id: 'kandy', place: 'Kandy', hello: 'TOOTH TEMPLE', scene: 'the Temple of the Tooth by the lake',
+    vars: { a: '#c2570c', b: '#2f7d32', pale: '#f3f7ee', sky1: '#fde68a', sky2: '#3f6b1f', land: '#1d2614', sun: '#fff7d6', sx: '12%' },
+    far: 'M0 30Q40 14 90 28T214 22V52H0z',
+    near: 'M0 52V46h214v6z' + 'M92 46V36h30v10zM86 36l21-11 21 11zM95 25l12-7 12 7zM103 18l4-5 4 5z' + trees(0, 70, 40) + trees(150, 214, 40),
+    extra: '<path class="hi" d="M96 40h4v6h-4zM105 40h4v6h-4zM114 40h4v6h-4z" opacity=".7"/><path d="M0 48h214" stroke="#cfe3f0" stroke-width="1" opacity=".5"/>' }),
+  lk({ id: 'sigiriya', place: 'Sigiriya', hello: 'LION ROCK', scene: 'the Lion Rock fortress out of the jungle',
+    vars: { a: '#c2410c', b: '#1f8a4c', pale: '#fdf0e3', sky1: '#fdba74', sky2: '#9a3412', land: '#3a1d0e', sun: '#fff1cc', sx: '88%' },
+    far: 'M0 40Q60 30 120 38T214 34V52H0z',
+    near: 'M64 52V30q2-15 20-17h40q16 2 20 17v22z' + trees(0, 66, 42) + trees(140, 214, 42) },
+  ),
+  lk({ id: 'ella', place: 'Ella', hello: 'NINE ARCHES', scene: 'the Nine Arch Bridge with a blue train crossing',
+    vars: { a: '#1d4ed8', b: '#16a34a', pale: '#eaf4ec', sky1: '#c8f2d6', sky2: '#1f7a45', land: '#132a1c', sun: '#ffffff', sx: '88%', rest: '44%' },
+    far: 'M0 26Q50 10 110 24T214 18V52H0z',
+    near: 'M8 30h198v4H8z' + Array.from({ length: 10 }, (_, i) => `M${10 + i * 21} 52V34h4v18z`).join(''),
+    extra: '<path class="line" d="' + Array.from({ length: 9 }, (_, i) => `M${14 + i * 21} 52V44a8.5 8.5 0 0 1 17 0V52`).join('') + '" stroke-width="1.4"/>'
+      + '<path d="M44 24h18v6H44zM63 24h18v6H63zM82 24h16v6H82z" fill="#2f5fd0"/><path d="M47 26h3v2h-3zM53 26h3v2h-3zM66 26h3v2h-3zM72 26h3v2h-3zM85 26h3v2h-3z" fill="#e7eefc"/>' }),
+  lk({ id: 'galle', place: 'Galle', hello: 'DUTCH FORT', scene: 'the fort walls and lighthouse by the sea',
+    vars: { a: '#0e7490', b: '#e8930b', pale: '#e6f6f8', sky1: '#fcd34d', sky2: '#0e7490', land: '#13263a', sun: '#fff7da', sx: '12%' },
+    far: 'M0 44q10-3 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 14 0V52H0z',
+    near: 'M0 52V40h40v-4h10v4h56v-3h8v3h34v12zM155 52l2.4-34h7.2l2.4 34zM156.5 18v-6h9v6zM155 12l6-6 6 6z',
+    extra: '<path d="M158 13h6v4h-6z" fill="#ffe7a0"/>' }),
+  lk({ id: 'nuwara-eliya', place: 'Nuwara Eliya', hello: 'TEA COUNTRY', scene: 'rolling rows of tea and a hill-country bungalow',
+    vars: { a: '#15803d', b: '#0f766e', pale: '#ecf8f0', sky1: '#d6f5e3', sky2: '#0f766e', land: '#0f2e22', sun: '#ffffff', sx: '94%', rest: '46%' },
+    far: 'M0 30Q50 16 110 28T214 24V52H0z',
+    near: 'M0 52V42Q70 26 140 40T214 36v16z' + 'M170 38V30h14v8zM168 30l9-6 9 6zM180 26v-4h2v4z',
+    extra: '<path d="M0 47Q70 31 140 45T214 41M0 51Q70 35 140 49T214 45" fill="none" stroke="#4ade80" stroke-width="1" opacity=".45"/>' }),
+  lk({ id: 'mirissa', place: 'Mirissa', hello: 'WHALE WATCH', scene: 'a blue whale’s tail out of the ocean',
+    vars: { a: '#0284c7', b: '#06b6d4', pale: '#e0f5fb', sky1: '#fde68a', sky2: '#0284c7', land: '#0a2a3d', sun: '#fffbe0', sx: '88%', rest: '42%' },
+    far: 'M0 46q10-3 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 14 0V52H0z',
+    near: 'M105 47c0-6-1-10-5-13-6-3-12-2-16-7 8 0 16 0 23 5 7-5 15-5 23-5-4 5-10 4-16 7-4 3-5 7-5 13z'
+      + 'M28 52q-2-14 4-26h1.6q-5 13-3.6 26zM32.5 26q-10-6-19 2 9-2 18 0zM32.5 26q8-9 19-5-10 0-18 6zM32.5 26q2-9 11-12-6 5-9.5 13z' },
+  ),
+  lk({ id: 'yala', place: 'Yala', hello: 'WILD SAFARI', scene: 'an elephant under an acacia on the plains',
+    vars: { a: '#b45309', b: '#65a30d', pale: '#fbf2e2', sky1: '#fed7aa', sky2: '#c2410c', land: '#2a1a0c', sun: '#fff3d6', sx: '7%', rest: '44%' },
+    far: 'M0 44Q60 38 120 42T214 40V52H0z',
+    near: 'M0 52V48h214v4z'
+      + 'M40 50V41q0-9 11-10 8-3 16 0 7-1 9 5 4 4 3 12h-2q0-6-2-8v10h-4v-7H57v7h-4v-7q-5 0-7-1v8z'
+      + 'M160 50V33h2v17zM140 34q10-8 21-4 11-4 21 4z' },
+  ),
+  lk({ id: 'anuradhapura', place: 'Anuradhapura', hello: 'SACRED CITY', scene: 'a great white stupa',
+    vars: { a: '#e08a0c', b: '#a1450f', pale: '#fdf4e4', sky1: '#fcd9a8', sky2: '#9a4a1a', land: '#2b1a0e', sun: '#fff4d8', sx: '94%' },
+    far: trees(0, 214, 40),
+    near: 'M0 52V46h214v6z',
+    extra: '<path d="M76 46h62v2H76zM82 46a25 22 0 0 1 50 0zM101 24h12v-5h-12zM103 19l4-15 4 15z" fill="#fbf8f0"/><path d="M76 46h62v2H76zM82 46a25 22 0 0 1 50 0M101 24h12v-5h-12zM103 19l4-15 4 15z" fill="none" stroke="#2b1a0e" stroke-width=".9" opacity=".55"/>' }),
+  lk({ id: 'adams-peak', place: "Adam's Peak", hello: 'SUNRISE CLIMB', scene: 'the sacred peak lit by pilgrims’ lamps',
+    vars: { a: '#6d28d9', b: '#f59e0b', pale: '#f2edfb', sky1: '#fbbf77', sky2: '#5b21b6', land: '#1a1030', sun: '#fff1c4', sx: '94%' },
+    far: 'M0 52 30 34l26 10 30-14V52z M140 52l28-18 46 12v6z',
+    near: 'M40 52 104 9q3-2 6 0l64 43z',
+    extra: '<path d="M70 44l12-4 6 3 10-6 4 2 6-6 4 3 3-6M128 46l-8-4" fill="none" stroke="#ffd27a" stroke-width="1" stroke-dasharray="1 2.4" stroke-linecap="round"/>' }),
+  lk({ id: 'trincomalee', place: 'Trincomalee', hello: 'BLUE BEACHES', scene: 'a fishing boat and the temple on the headland',
+    vars: { a: '#0891b2', b: '#f43f5e', pale: '#e6f7fa', sky1: '#fecdd3', sky2: '#0891b2', land: '#082f3a', sun: '#fff6e0', sx: '7%', rest: '42%' },
+    far: 'M0 46q10-3 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 14 0V52H0z',
+    near: 'M150 52V36q10-10 28-12 18 2 36 10v18zM178 24v-8h8v8zM179 16l3-6 3 6z' + 'M48 44h30l-4 5H52zM62 44V28l12 14z' },
+  ),
+  lk({ id: 'jaffna', place: 'Jaffna', hello: 'NALLUR KOVIL', scene: 'the golden temple tower among palmyra palms',
+    vars: { a: '#dc2626', b: '#d97706', pale: '#fdeceb', sky1: '#fde047', sky2: '#dc2626', land: '#2a0f0a', sun: '#fff7d0', sx: '88%' },
+    far: 'M0 52V48h214v4z',
+    near: 'M95 52V30h24v22zM97 30l2-8h16l2 8zM100 22l2-7h10l2 7zM103 15l2-6h4l2 6zM106.4 9V5h1.2v4z'
+      + ['30', '48', '172', '190'].map(x => `M${x} 52V22h1.6v30zM${+x + 0.8} 22m-9 0a9 6 0 0 1 18 0z`).join(''),
+    extra: '<path d="M99 34h16v2H99zM101 26h12v1.5h-12zM103.5 19h7v1.2h-7z" fill="#f2b84b" opacity=".85"/>' }),
+];
+
+// The Sri Lanka pack is one free element: a single tile in the library that opens all 12 buttons.
+// The grid shows three across on wide screens and wraps to two or one on phones.
+const SRI_LANKA_PACK = {
+  id: 'sri-lanka-destination-pack', free: true, name: 'Sri Lanka Destination Pack', industry: 'Sri Lanka',
+  tags: ['Button', 'Hover', 'Travel', 'Sri Lanka', 'Free pack'], stage: '#f4f2ee',
+  desc: 'Twelve hover buttons for Sri Lanka’s top destinations, free for everyone: Colombo, Kandy, Sigiriya, Ella, Galle, Nuwara Eliya, Mirissa, Yala, Anuradhapura, Adam’s Peak, Trincomalee and Jaffna. Each opens on the place’s highlight (Lotus Tower, Lion Rock, Nine Arches, Tea Country…) and hands over to its name as the landmark rises at dusk.',
+  html: `<div class="gd-pack">${LANKA.map(e => e.html).join('')}</div>`,
+  css: `${BASE}\n${LANKA.map(e => e.css.split('\n').pop()).join('\n')}\n.gd-pack{display:grid;grid-template-columns:repeat(auto-fill,220px);justify-content:center;gap:30px 22px;width:720px;max-width:100%;padding:4px 0 22px}`,
+  js: '',
+};
+
+// Sri Lanka first: the newest pack leads the library.
+export const ELEMENTS4 = [SRI_LANKA_PACK, ...WORLD];
+
