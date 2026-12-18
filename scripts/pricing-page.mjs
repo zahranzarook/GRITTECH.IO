@@ -73,8 +73,8 @@ export function pricingBody({ esc, ico }) {
   const FAQ = [
     ['Which one should I pick?', 'One project? Buy that product once. Want the interactive UI library? Get the UI Bundle. Building for clients or launching more than one site? The Founder\'s Pass covers everything in the Market for less than the price of a few products.'],
     ['What does the Founder\'s Pass include?', 'Unlimited downloads of every product in GRIT Market for 30 days: website themes, app themes, the GRIT UI Bundle, icon packs, 3D and design assets, AI skills and workflows. We add new ones every month, and everything added while your pass is active is included.'],
-    ['What happens when my access ends?', 'Files you downloaded while your Founder\'s Pass or UI Bundle access was active keep their commercial licence for projects you started in that time. To download anything new, or download again, renew for another 30 days.'],
-    ['Why is the UI Bundle priced per 30 days?', `We keep adding new UI elements to the library. $${bundle().price} unlocks the whole library for 30 days, including everything we add in that time.`],
+    ['What happens when my access ends?', 'Files you downloaded while your Founder\'s Pass was active keep their commercial licence for projects you started in that time. To download anything new, or download again, renew for another 30 days.'],
+    ['Is the UI Bundle a one-time payment?', `Yes. Pay $${bundle().price} once and the whole UI library is yours forever, including every new element we add later. There is no subscription.`],
     ['Does the Founder\'s Pass include Academy programs or Tools?', 'No. Academy programs, software and services are priced separately.'],
     ['What if a product is removed from the Market?', 'Anything you own stays in My Purchases and can be downloaded again.'],
     ['Refunds?', 'If you are refunded, the access that order gave is removed. Anything you bought separately stays yours.'],
@@ -100,10 +100,10 @@ export function pricingBody({ esc, ico }) {
           <a href="/#market" class="w-full mt-btn">Browse the Market →</a>
         </div>
         <div class="mt-plate p-7 space-y-5" data-plan-card="grit-ui-bundle">
-          <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">GRIT UI Bundle</span><span class="mt-label">Per 30 days</span></div>
-          <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-price-of="grit-ui-bundle">$${bundle().price}</span><span class="mt-label">per 30 days</span></div>
+          <div class="flex items-baseline justify-between gap-3"><span class="font-display font-bold text-2xl text-softWhite">GRIT UI Bundle</span><span class="mt-label">One-time</span></div>
+          <div class="flex items-baseline gap-2"><span class="font-display font-bold text-5xl text-softWhite" data-price-of="grit-ui-bundle">$${bundle().price}</span><span class="mt-label">once</span></div>
           <p class="text-softWhite/70 text-sm">The whole interactive UI library, for every major platform.</p>
-          ${list(['Every GRIT UI element, Figma-ready', 'New elements included while active', 'Downloaded files keep their commercial licence'])}
+          ${list(['Every GRIT UI element, Figma-ready', 'Every new element we add, free', 'Yours forever, with a commercial licence'])}
           <button type="button" class="w-full mt-btn" data-buy="grit-ui-bundle">Unlock the UI Bundle · $${bundle().price}</button>
         </div>
         <div class="mt-plate p-7 space-y-5 border-industrialLime/40" data-plan-card="founders-pass">

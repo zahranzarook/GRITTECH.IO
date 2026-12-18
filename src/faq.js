@@ -96,7 +96,7 @@ export const FAQ_GROUPS = [
       ['Can I use downloaded themes and assets for commercial projects?',
         'Only if the licence says so, so always check it. Every product in the GRIT Market comes with full access and commercial rights: you can use it for your business, your clients and anything you sell. The one rule is that you cannot resell the files themselves.'],
       ['How much do website themes and assets cost?',
-        'Each product in the GRIT Market is a one-time payment with free updates and the price is shown on its page. The GRIT UI Bundle is $19 per 30 days, and the Founder\'s Pass gives unlimited downloads of everything in the Market for $49 per 30 days. The Starter Prompt Pack is free with an account.'],
+        'Each product in the GRIT Market is a one-time payment with free updates and the price is shown on its page. The GRIT UI Bundle is $19 once, yours forever with every new element we add, and the Founder\'s Pass gives unlimited downloads of everything in the Market for $49 per 30 days. The Starter Prompt Pack is free with an account.'],
     ],
   },
 ];

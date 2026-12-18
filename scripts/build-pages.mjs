@@ -385,7 +385,7 @@ const faqFor = list => `
       </div>
     </section>`;
 const faq = faqFor(FAQ);
-// Monthly-access products (the GRIT UI Bundle): the payment question is about 30-day access.
+// Monthly-access products (products with monthly: true): the payment question is about 30-day access.
 const MONTHLY_FAQ = [
   ['How does monthly access work?', 'Each payment unlocks everything in this product for 30 days, including every new addition we release in that time. Renew every 30 days to keep downloading new additions. Want themes, icons and AI files too? The Founder\'s Pass includes the UI Bundle and everything else in the Market.'],
   ['What happens when my access ends?', 'Files you downloaded while your access was active keep their commercial licence for projects you started in that time. Downloading anything new, or again, needs active access.'],
@@ -809,7 +809,7 @@ const LICENCE = [
   ['Full access', ['Every file in the download is yours, source included.', 'Use it in unlimited projects.', 'Change anything you like.']],
   ['Commercial rights', ['Use it for your business or your clients.', 'Sell the websites, apps and designs you build with it.', 'No attribution needed.']],
   ['One rule', ['Don\'t resell or share the files themselves as a template, kit or download.']],
-  ['Monthly access', ['The Founder\'s Pass and the GRIT UI Bundle are paid 30 days at a time.', 'While your access is active you can download everything it covers, including new additions.', 'Files you downloaded while active keep this licence for projects you started in that time.', 'Downloading anything new, or again, needs active access.']],
+  ['Monthly access', ['The Founder\'s Pass is paid 30 days at a time. (The GRIT UI Bundle is a one-time purchase.)', 'While your access is active you can download everything it covers, including new additions.', 'Files you downloaded while active keep this licence for projects you started in that time.', 'Downloading anything new, or again, needs active access.']],
 ];
 // Checkout result page: Ziina sends buyers back here (?order=…&s=success|cancel|failed); src/checkout-page.js confirms the order.
 mkdirSync('checkout', { recursive: true });
@@ -1041,8 +1041,8 @@ legalPage({
     </div>
     <div id="ui-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     <div class="ui-bundle" id="ui-bundle">
-      <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one we add · every platform · Figma-ready · commercial licence · 30 days of access per payment</span></div>
-      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}<small> / 30 days</small></span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock the UI Bundle</button></div>
+      <div class="ui-bundle__txt"><b>GRIT UI Bundle</b><span>All ${ELEMENTS_COUNT} elements + every new one we add · every platform · Figma-ready · commercial licence · pay once, yours forever</span></div>
+      <div class="ui-bundle__buy"><span class="ui-bundle__price" data-price-of="${bundle.id}">$${bundle.price}<small> once</small></span><button type="button" class="mt-btn mt-btn--primary mt-btn--sm" data-buy="grit-ui-bundle">Unlock the UI Bundle</button></div>
     </div>
     <div class="mt-6">${passStrip({ ico })}</div>
 
