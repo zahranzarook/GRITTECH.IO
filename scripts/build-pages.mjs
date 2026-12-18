@@ -656,7 +656,18 @@ for (const t of TOOLS) {
         </div>`).join('')}
       </div>
     </section>
-
+${t.walkthrough ? `
+    <section id="walkthrough" class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">${esc(t.walkthrough.label)}</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">${esc(t.walkthrough.title)}</h2>
+      <p class="text-softWhite/70 max-w-2xl mb-6">${esc(t.walkthrough.text)}</p>
+      <div class="mt-window">
+        <div class="mt-window__bar"><i></i><i></i><i></i><span class="font-mono text-[11px] text-industrialSage ml-2">${esc(t.name)}: ${esc(t.walkthrough.label.toLowerCase())}</span></div>
+        <video src="${t.walkthrough.src}" poster="${t.walkthrough.poster}" controls playsinline preload="none" width="1920" height="1080" class="w-full h-auto block bg-black" aria-label="${esc(t.name)} ${esc(t.walkthrough.label.toLowerCase())}"></video>
+      </div>
+      <ol class="flex flex-wrap gap-2 mt-5">${t.walkthrough.steps.map((st, i) => `<li class="mt-tag">${i + 1}. ${esc(st)}</li>`).join('')}</ol>
+    </section>
+` : ''}
 ${t.designs ? `
     <section id="designs" class="py-14 border-b border-softWhite/10">
       <span class="mt-label text-industrialLime block mb-3">Receipt designs</span>
@@ -748,6 +759,9 @@ ${t.faq ? `    <section id="faq" class="pb-14">
   const ogImg = isOffice ? `${SITE}/media/products/grit-ai-office/office.webp` : `${SITE}/media/products/${t.slug}/overview.webp`;
   const ogTitle = isOffice ? 'GRIT AI Office: your own little AI office, inside your laptop' : `${t.name}: ${t.title}`;
   const faqLd = t.faq ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>` : '';
+  const w = t.walkthrough;
+  const videoLd = w ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: `${t.name}: ${w.label.toLowerCase()}`, description: w.text,
+    thumbnailUrl: SITE + w.poster, contentUrl: SITE + w.src, uploadDate: w.uploaded, duration: w.duration, publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' } })}</script>` : '';
   const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
     ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: t.openAlt ? [t.open, t.openAlt.href].map(u => /^https?:/.test(u) ? u : SITE + u) : /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
@@ -757,7 +771,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
   writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${videoLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
 }
 
 // --- Grit Studio: the sales page and one page per app ----------------------------
