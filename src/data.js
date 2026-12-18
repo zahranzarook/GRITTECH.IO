@@ -332,18 +332,20 @@ export const TOOLS = [
     idealFor: 'Creators, coaches, founders and anyone who talks to camera for reels, YouTube, courses or ads.' },
   // Free Mac app, downloaded from its GitHub release (always the latest version; openLabel/openIcon/installTitle swap "Open" for a download).
   { slug: 'grit-film-studio', icon: 'i-film', name: 'GRIT Film Studio', label: 'Explainer video maker', status: 'Free download', open: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-mac.zip',
-    seoTitle: 'GRIT Film Studio: free AI explainer video maker for Mac', seoDesc: 'Free Mac app: paste a script, pick a style, and AI writes, voices and renders an explainer video. 10 styles free; all 132 for $9.99 once.',
-    app: { category: 'MultimediaApplication', os: 'macOS 11 or later', version: '1.4.1', download: true,
+    seoTitle: 'GRIT Film Studio: AI explainer video maker for Mac and Windows', seoDesc: 'Free app for Mac and Windows: paste a script, pick a style, and AI writes, voices and renders an explainer video. 10 styles free; all 132 for $9.99 once.',
+    app: { category: 'MultimediaApplication', os: 'macOS 11 or later, Windows 10 or 11', version: '1.7.0', download: true,
       // Free with 10 styles; one payment in the app (Ziina, no account) unlocks all styles. Both are written out in the pricing section.
       offers: [{ name: 'GRIT Film Studio (free download, 10 styles)', price: 0 }, { name: 'GRIT Film Studio, all styles (one-time unlock)', price: 9.99 }] },
-    openLabel: 'Download for free', openIcon: 'i-down', installTitle: 'Set it up in 3 steps',
+    openLabel: 'Download for Mac', openIcon: 'i-down',
+    // A second download button: the Windows installer (same app, same price), from the same GitHub release.
+    openAlt: { href: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-windows-setup.exe', label: 'Download for Windows', icon: 'i-down' }, installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
     line: 'Script in, finished explainer video out. Free to start.',
     title: 'Your script. 132 styles. A finished film.',
-    tagline: 'Paste a script or a topic, pick one of 132 video styles, and AI writes the scenes, records the voice, checks every frame and renders an MP4 on your Mac. Then ask for changes in plain words. GRIT Film Studio is free to download with 10 styles, no account with us and no watermark. One payment of $9.99 unlocks all 132 styles, and every new one, for good.',
-    ways: ['Download', 'Mac'],
-    waysNote: 'Free to download and use with 10 styles; unlock all 132 for $9.99 once, inside the app. Connect Claude for the best films, or make videos at no cost with a free ChatGPT account or free open models.',
+    tagline: 'Paste a script or a topic, pick one of 132 video styles, and AI writes the scenes, records the voice, checks every frame and renders an MP4 on your Mac or Windows PC. Then ask for changes in plain words. GRIT Film Studio is free to download with 10 styles, no account with us and no watermark. One payment of $9.99 unlocks all 132 styles, and every new one, for good.',
+    ways: ['Download', 'Mac', 'Windows'],
+    waysNote: 'Free for Mac and Windows, with 10 styles; unlock all 132 for $9.99 once, inside the app. Connect Claude for the best films, or make videos at no cost with a free ChatGPT account or free open models.',
     features: [
       ['i-film', '132 video styles', 'Paper cut-outs, stick figures, 3D, maps, money charts, documentary and more, each with a live demo.'],
       ['i-prompt', 'Script or topic', 'Paste your own script, or give a topic and the AI writes one.'],
@@ -353,25 +355,26 @@ export const TOOLS = [
       ['i-tools', 'Pick your AI', 'Claude (recommended), a free ChatGPT account, or free open models. A Usage tab shows what each video used.'],
     ],
     install: [
-      ['Download', 'Unzip and drag GRIT Film Studio into Applications. The first time, macOS asks you to allow it: System Settings › Privacy & Security › Open Anyway.'],
+      ['Download', 'Mac: unzip and drag GRIT Film Studio into Applications; the first time, allow it in System Settings › Privacy & Security › Open Anyway. Windows: run the installer; if Windows protects your PC, click More info › Run anyway.'],
       ['Install', 'Press Install. The app sets up everything it needs by itself, with no Terminal.'],
       ['Connect an AI', 'Sign in with Claude, or use a free ChatGPT account or free open models. Then pick a style and make your first video.'],
     ],
-    installNote: 'Free to download, for Mac (macOS 11 or later). Your videos save to your Movies folder. Styles come from the open-source explainer-video engine (MIT).',
+    installNote: 'Free to download, for Mac (macOS 11 or later) and Windows 10 or 11. Your videos save to your Movies folder (Videos on Windows). Styles come from the open-source explainer-video engine (MIT).',
     idealFor: 'YouTubers, educators, founders and creators who want explainer videos for Shorts, Reels and YouTube without editing by hand.',
     plansLabel: 'Free and all styles',
     plansTitle: 'Start free. Unlock every style once.',
     plans: [
       { name: 'Free', price: 'Free to download', items: ['10 video styles to start with', 'Unlimited videos, no watermark', 'Voice, frame checks and changes included', 'No account with GRIT'],
         note: 'Use it for as long as you like. The other styles show as previews.' },
-      { name: 'All styles', price: '$9.99 once', items: ['Everything in Free', 'All 132 video styles', 'Every new style we add', 'Unlocks for good on your Mac'],
+      { name: 'All styles', price: '$9.99 once', items: ['Everything in Free', 'All 132 video styles', 'Every new style we add', 'Unlocks for good on your computer'],
         note: 'Pay once by card through Ziina, right in the app. No subscription and no account: the app unlocks as soon as the payment goes through.' },
     ],
     faq: [
       ['Is GRIT Film Studio free?', 'Yes. It is free to download and use with 10 video styles, with no account and no watermark. A one-time $9.99 payment unlocks all 132 styles and every new style we add.'],
       ['How do I unlock all the styles?', 'Click any locked style in the app and press Unlock. A Ziina payment page opens in your browser. Once the payment goes through, the app unlocks by itself: no GRIT account and nothing to type.'],
-      ['How does the app know I paid?', 'Ziina takes the card payment and confirms it to GRIT\'s payment server. The server then sends the app an unlock signed for your Mac, so it unlocks by itself. Reinstalling on the same Mac restores it automatically.'],
-      ['Do my videos stay mine?', 'Yes. Videos are made and saved on your Mac, in your Movies folder, and you can use them anywhere, including on YouTube, Shorts and Reels.'],
+      ['How does the app know I paid?', 'Ziina takes the card payment and confirms it to GRIT\'s payment server. The server then sends the app an unlock signed for your computer, so it unlocks by itself. Reinstalling on the same computer restores it automatically.'],
+      ['Does GRIT Film Studio work on Windows?', 'Yes. The same app runs on Windows 10 and 11 and on Macs (macOS 11 or later), with the same styles, AIs and one-time unlock. Download the Windows installer from this page; it needs no admin rights and updates itself.'],
+      ['Do my videos stay mine?', 'Yes. Videos are made and saved on your computer, in your Movies or Videos folder, and you can use them anywhere, including on YouTube, Shorts and Reels.'],
     ] },
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.
   // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.

@@ -627,7 +627,7 @@ for (const t of TOOLS) {
         <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
         <div class="flex flex-wrap gap-3">
           ${t.platforms ? t.platforms.map((pl, i) => `<a href="${i === 0 ? t.open : `#install-${pl.os.toLowerCase()}`}"${i === 0 ? ' download' : ''} class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${ico(i === 0 ? 'i-down' : 'i-phone', 'ico')}${esc(pl.label || `${pl.os}: ${pl.status}`)}</a>`).join('')
-            : t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>`
+            : t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>${t.openAlt ? `<a href="${t.openAlt.href}" download class="mt-btn">${ico(t.openAlt.icon || 'i-down', 'ico')}${esc(t.openAlt.label)}</a>` : ''}`
             : t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
         </div>
         ${t.open && !t.platforms ? `<div class="mt-well p-4 space-y-2.5 max-w-xl">
@@ -708,7 +708,8 @@ ${t.designs ? `
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Try ${esc(t.name)} now.</h2>
         <p class="text-sm text-softWhite/70">${esc(t.waysNote)}</p>
-        <a href="${t.platforms ? '#install' : t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.platforms ? 'See how to install it' : t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>
+        <a href="${t.platforms ? '#install' : t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.platforms ? 'See how to install it' : t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>${t.openAlt && !t.platforms ? `
+        <a href="${t.openAlt.href}" download class="w-full mt-btn">${esc(t.openAlt.label)} →</a>` : ''}
         <ul class="space-y-1.5">${(t.install || []).map(([name, text]) => `<li class="text-xs text-industrialSage"><b class="text-softWhite/80">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
       </div>` : `<form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
@@ -749,7 +750,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
   const faqLd = t.faq ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>` : '';
   const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
-    ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
+    ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: t.openAlt ? [t.open, t.openAlt.href].map(u => /^https?:/.test(u) ? u : SITE + u) : /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
     // Several offers (for example a free app with a one-time Pro upgrade), each written out on the page.
     ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', url: `${SITE}/products/${t.slug}/#pricing` })) } : {}),
     ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
