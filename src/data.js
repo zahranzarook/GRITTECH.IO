@@ -337,8 +337,8 @@ export const TOOLS = [
       // Free with 10 styles; one payment in the app (Ziina, no account) unlocks all styles. Both are written out in the pricing section.
       offers: [{ name: 'GRIT Film Studio (free download, 10 styles)', price: 0 }, { name: 'GRIT Film Studio, all styles (one-time unlock)', price: 9.99 }] },
     openLabel: 'Download for Mac', openIcon: 'i-down',
-    // A second download button: the Windows installer (same app, same price), from the same GitHub release.
-    openAlt: { href: 'https://github.com/zahranzarook/GRIT-Film-Studio/releases/latest/download/GRIT-Film-Studio-windows-setup.exe', label: 'Download for Windows', icon: 'i-down' }, installTitle: 'Set it up in 3 steps',
+    // A second button: Windows gets it from the Microsoft Store (signed by Microsoft, no SmartScreen warning, Store updates).
+    openAlt: { href: 'https://apps.microsoft.com/detail/9NNQJDFXWD3T', label: 'Get it from Microsoft Store', icon: 'i-down', store: true }, installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
     // The full walkthrough, shown under "What it does" (and as a VideoObject in the page's structured data).
@@ -360,7 +360,7 @@ export const TOOLS = [
       ['i-tools', 'Pick your AI', 'Claude (recommended), a free ChatGPT account, or free open models. A Usage tab shows what each video used.'],
     ],
     install: [
-      ['Download', 'Mac: unzip and drag GRIT Film Studio into Applications; the first time, allow it in System Settings › Privacy & Security › Open Anyway. Windows: run the installer; if Windows protects your PC, click More info › Run anyway.'],
+      ['Download', 'Mac: unzip and drag GRIT Film Studio into Applications; the first time, allow it in System Settings › Privacy & Security › Open Anyway. Windows: get it from the Microsoft Store and click Install.'],
       ['Install', 'Press Install. The app sets up everything it needs by itself, with no Terminal.'],
       ['Connect an AI', 'Sign in with Claude, or use a free ChatGPT account or free open models. Then pick a style and make your first video.'],
     ],
@@ -378,7 +378,7 @@ export const TOOLS = [
       ['Is GRIT Film Studio free?', 'Yes. It is free to download and use with 10 video styles, with no account and no watermark. A one-time $9.99 payment unlocks all 132 styles and every new style we add.'],
       ['How do I unlock all the styles?', 'Click any locked style in the app and press Unlock. A Ziina payment page opens in your browser. Once the payment goes through, the app unlocks by itself: no GRIT account and nothing to type.'],
       ['How does the app know I paid?', 'Ziina takes the card payment and confirms it to GRIT\'s payment server. The server then sends the app an unlock signed for your computer, so it unlocks by itself. Reinstalling on the same computer restores it automatically.'],
-      ['Does GRIT Film Studio work on Windows?', 'Yes. The same app runs on Windows 10 and 11 and on Macs (macOS 11 or later), with the same styles, AIs and one-time unlock. Download the Windows installer from this page; it needs no admin rights and updates itself.'],
+      ['Does GRIT Film Studio work on Windows?', 'Yes. The same app runs on Windows 10 and 11 and on Macs (macOS 11 or later), with the same styles, AIs and one-time unlock. Get it from the Microsoft Store (the button on this page): it installs in one click and Windows keeps it up to date.'],
       ['Do my videos stay mine?', 'Yes. Videos are made and saved on your computer, in your Movies or Videos folder, and you can use them anywhere, including on YouTube, Shorts and Reels.'],
     ] },
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.
