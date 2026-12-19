@@ -593,7 +593,7 @@ ${faqFor(qa)}
     </section>${isAiSkillSet || isWorkflowPack ? `
     <div class="pt-10">${passStrip({ ico })}</div>` : ''}`;
   const url = SITE + productHref(p);
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url,
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url, sku: p.id,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
     ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}),
     offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url } };
@@ -766,7 +766,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
     ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: t.openAlt ? [t.open, t.openAlt.href].map(u => /^https?:/.test(u) ? u : SITE + u) : /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
     // Several offers (for example a free app with a one-time Pro upgrade), each written out on the page.
-    ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', url: `${SITE}/products/${t.slug}/#pricing` })) } : {}),
+    ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/#pricing` })) } : {}),
     ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
   writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
@@ -782,7 +782,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
     hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
       offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
-      ...STUDIO_APPS.map(a => ({ '@type': 'SoftwareApplication', name: a.name, url: SITE + studioHref(a.gid) }))] };
+      ...STUDIO_APPS.map(a => ({ '@type': 'WebPage', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
   writeFileSync('products/grit-studio/index.html', page({ title: `Grit Studio: ${STUDIO_APPS.length} pro desktop apps you own — GRIT`, desc: `${STUDIO_APPS.length} desktop apps for photo, video, 3D, office and AI. Alternatives to Photoshop, Premiere Pro, Word and Excel. $${STUDIO_PRICE} each, no subscription.`, route: 'tools',
     body: studioBody({ esc, ico, crumb: (...x) => crumb(...x) + updatedLine('grit-studio') }), extra: '  <script type="module" src="/src/studio.js"></script>',
