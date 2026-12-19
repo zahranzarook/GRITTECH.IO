@@ -780,7 +780,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n') + '\n  <meta name="twitter:card" content="summary_large_image" />';
   const url = `${SITE}/products/grit-studio/`;
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
-    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
+    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', sku: 'grit-studio-all', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
       offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
       ...STUDIO_APPS.map(a => ({ '@type': 'WebPage', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
@@ -826,7 +826,7 @@ writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Y
     </section>`, extra: '  <script type="module" src="/src/checkout-page.js"></script>' }));
 
 mkdirSync('pricing', { recursive: true });
-writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, free and paid Academy programs, and GRIT tools.', route: 'market',
+writeFileSync('pricing/index.html', page({ title: "GRIT Pricing: Themes from $9.99, Founder's Pass $49, Free Courses", desc: 'Every GRIT price in one place: Market products from $9.99 one-time, all of GRIT Market for $49 per 30 days, free AI courses, and software you pay for once.', route: 'market',
   body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />`,
   extra: '  <script type="module" src="/src/office.js"></script>' }));  // GRIT AI Office: the price and buy button when it's on sale
 
