@@ -39,6 +39,7 @@ video:
   src: /media/journal/astro-7-5-portable-builds-rust-images/astro-7-5-optimised-images-page-demo.mp4
   thumbnail: /media/journal/astro-7-5-portable-builds-rust-images/astro-7-5-optimised-images-page.webp
   uploaded: 2026-12-14
+  duration: PT3S
 faq:
   - q: When was Astro 7.5 released?
     a: "The Astro team announced Astro 7.5 on its blog on 10 December 2026. The 7.5.1 patch followed on npm on 11 December."

@@ -237,7 +237,7 @@ ${p.html}
         publisher: { '@id': `${SITE}/#organization` }, isPartOf: { '@id': `${SITE}/journal/#blog` },
         ...(p.about ? { about: { '@type': 'Thing', name: p.about } } : {}),
         ...(p.citation ? { citation: { '@type': 'CreativeWork', name: p.citation.name, url: p.citation.url } } : {}),
-        ...(p.video ? { video: { '@type': 'VideoObject', name: p.video.name, description: p.video.description, thumbnailUrl: `${SITE}${p.video.thumbnail}`, uploadDate: iso(p.video.uploaded), contentUrl: `${SITE}${p.video.src}` } } : {}) },
+        ...(p.video ? { video: { '@type': 'VideoObject', name: p.video.name, description: p.video.description, thumbnailUrl: `${SITE}${p.video.thumbnail}`, uploadDate: iso(p.video.uploaded), ...(p.video.duration ? { duration: p.video.duration } : {}), contentUrl: `${SITE}${p.video.src}` } } : {}) },
       breadcrumbLd([['Journal', '/journal/'], [p.title, path]]),
       { '@type': 'FAQPage', '@id': `${SITE}${path}#faq`, mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ];

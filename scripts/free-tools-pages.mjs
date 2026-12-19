@@ -252,7 +252,7 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         { '@type': 'WebApplication', '@id': `${SITE}${path}#app`, name: `${t.name} by GRIT`, url: SITE + path, description: t.desc,
           applicationCategory: t.cat === 'calculators' ? 'FinanceApplication' : t.cat === 'developer' ? 'DeveloperApplication' : 'UtilitiesApplication',
           operatingSystem: 'Any', browserRequirements: 'Requires JavaScript and a modern web browser.', isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': `${SITE}/#organization` } },
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: SITE + path }, publisher: { '@id': `${SITE}/#organization` } },
         { '@type': 'FAQPage', '@id': `${SITE}${path}#faq`, mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
         breadcrumbLd([['Free tools', '/free-tools/'], [c.name, catHref(c.key)], [t.name, path]]),
       ]),
