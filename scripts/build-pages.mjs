@@ -864,14 +864,14 @@ const legalPage = ({ slug, title, intro, sections, updated, desc }) => {
       ${sections.map(([h, paras]) => legalSection(h, paras)).join('')}
     </article>` }));
 };
-const LEGAL_UPDATED = '15 December 2026';
+const LEGAL_UPDATED = '18 December 2026';
 
 legalPage({
   slug: 'privacy',
   title: 'Privacy Policy',
   desc: 'How GRIT Technologies FZE LLC collects, uses and protects your data on grittech.io, who we share it with, and the choices and rights you have.',
   updated: LEGAL_UPDATED,
-  intro: 'This Privacy Policy explains what GRIT Technologies FZE LLC collects when you visit grittech.io, create an account, buy a product or contact us, how we use it, who we share it with, and the choices and rights you have over it.',
+  intro: 'This Privacy Policy explains what GRIT Technologies FZE LLC collects when you visit grittech.io, create an account, buy a product, use the GRIT AI Office app or contact us, how we use it, who we share it with, and the choices and rights you have over it.',
   sections: [
     ['1. Who we are', [
       'grittech.io and the GRIT products sold on it are operated by GRIT Technologies FZE LLC, a company registered in the United Arab Emirates. In this policy, "GRIT", "we", "us" and "our" mean GRIT Technologies FZE LLC.',
@@ -925,8 +925,17 @@ legalPage({
     ['12. Links and third-party sites', [
       'Our site may link to other websites, including demos and sites built with our products. This policy does not cover those sites, so please read their privacy policies before giving them information.',
     ]],
-    ['13. Changes to this policy', [
-      'We may update this policy as our services change. The date at the top shows when it was last revised. The date at the top shows when it was last revised.',
+    ['13. The GRIT AI Office app', [
+      "GRIT AI Office runs on your own computer, from our website download or the Microsoft Store. Your documents, chats, projects, videos and settings stay on your computer. We do not receive them, and the app sends us no usage tracking or analytics.",
+      "Trial and licence: when you start the free trial or activate a product key, the app sends our payments server your product key, an anonymous code made from your computer (a one-way code that cannot be turned back into its hardware details), the name of your computer, its operating system and the app version. We use this to run one trial per computer, keep a key active on one computer at a time, and show you in your account which computer each key is on.",
+      "Updates: the website download checks GitHub for a newer version and downloads it from there. The Microsoft Store version gets its updates from the Microsoft Store instead.",
+      "Online features you choose to use: some features reach other services only when you use them. Web research and competitor watch fetch public web pages and search results (for example from DuckDuckGo). The natural voice sends the text it reads aloud to Microsoft's online voice service. Picture and clip search asks free media libraries such as Wikimedia Commons, Openverse, Pexels, Unsplash and Pixabay. Cloud AI features send your request to the AI provider you add your own key for, such as Google Gemini or Groq, under that provider's terms. Setting up the free AI engine and the video maker downloads them from Ollama and from the Node.js package registry. We do not receive what you send to these services.",
+      "Keys and passwords you add for those services are kept in your computer's own secure store (Windows Credential Manager or the macOS Keychain), never in plain files and never sent to us.",
+      "Problem reports: if you report a problem, the app saves the report on your computer and opens an email to us for you to send. Nothing is sent unless you send that email.",
+      "To remove the app's data, uninstall the app and delete its data folder. To have us delete your licence and trial records, write to " + LEGAL_CONTACT + ".",
+    ]],
+    ['14. Changes to this policy', [
+      'We may update this policy as our services change. The date at the top shows when it was last revised.',
     ]],
   ],
 });
@@ -962,7 +971,8 @@ legalPage({
       'Standard licence: you may install and use the official GRIT AI Office app for your personal work and your own business, including commercial work and any videos or documents you create with it. You may not change, decompile, reverse-engineer or extract the app or its code; remove, hide or replace the GRIT AI Office name, logo or GRIT Technologies credits; or present the app as your own product.',
       'Developer licence: everything in the Standard licence, plus developer mode. You may change the app\'s code, features and appearance, including adding your own name and branding to your copy, for use by you and your own business on the computer the key is active on. Changed copies do not receive official updates, and we cannot support problems caused by your changes.',
       'Under either licence, you may not sell, resell, sublicense, rent, lease, share, give away or distribute the app, its installers, its code or any copy of it, changed or not; offer it to others as your own product or service under any name; or get around the trial, product key or licence checks, or share your product key.',
-      'The work you create with GRIT AI Office, such as documents, scripts and videos, belongs to you. Some tools inside the app use third-party components and models, each of which has its own licence. Those licences are shown in the app and apply to those components.',
+      'The work you create with GRIT AI Office, such as documents, scripts and videos, belongs to you. Some tools inside the app use third-party components and models, each of which has its own licence. Those licences apply to those components, and we send the list on request to ' + LEGAL_CONTACT + '.',
+      'Microsoft Store: if you get GRIT AI Office from the Microsoft Store, the download is free, the Microsoft Store installs its updates, and you buy your Standard or Developer licence from GRIT on grittech.io, under these terms. Developer mode is only in the GRIT AI Office download from grittech.io, so a Developer licence holder uses that download for developer mode.',
       'If you break these licence terms, we may switch off your product key. In that case no refund is due, because the breach is yours.',
     ]],
     ['6. Courses and learning materials', [
