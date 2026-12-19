@@ -147,6 +147,18 @@ export const PRODUCT_SEO = {
       ['Does it include a backend?', 'No. Sample data is kept in the browser. Connect your own backend for accounts, payments and moderation, or ask us to build it.'],
     ],
   },
+  'glow-room-salon-app': {
+    brand: 'Glow Room',
+    phrase: 'Salon Booking App Template',
+    title: 'Salon Booking App Template — Beauty Booking App | GRIT',
+    desc: 'Salon booking app template: salons, stylists, inspo boards, time slots, deposits, tickets, chat and a membership paywall. {price}.',
+    answer: 'Glow Room is a salon and beauty booking app template. Clients find nail, hair, lash, skin and spa salons, pick a stylist, attach inspiration photos, book a time slot and pay a deposit. They get a QR ticket and can chat, reschedule or cancel. A loyalty card and membership paywall are built in. HTML, CSS and JavaScript, {price} one-time.',
+    faq: [
+      ['Is it a real iOS and Android app?', 'It is an HTML, CSS and JavaScript app that looks and feels native and is ready to wrap for iOS and Android. We can build it into a store-ready app with a backend, payments and a salon dashboard.'],
+      ['Can I use it for one salon instead of a marketplace?', 'Yes. Keep a single salon in the data block and the app works as your own branded booking app.'],
+      ['Does it include a backend?', 'No. Sample data is kept in the browser. Connect your own backend for accounts, calendars, deposits and chat, or ask us to build it.'],
+    ],
+  },
   'grit-ui-bundle': {
     brand: 'GRIT UI Bundle',
     phrase: `${UI_ELEMENT_COUNT}+ Animated and 3D UI Elements`,

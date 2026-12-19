@@ -5,7 +5,7 @@
 //
 // What buyers get (no GRIT demo bar, no obfuscation, readable code):
 //   ember-restaurant, atlas-travel, bite-food-app  <- demo/<name>/ (ES modules, libraries bundled into vendor/)
-//   haven-estates, velo-drive, lacquerie-nail-salon, grit-fit-app, rishta-matrimony-app <- demo-src/<name>/ (already clean themes)
+//   haven-estates, velo-drive, lacquerie-nail-salon, grit-fit-app, rishta-matrimony-app, glow-room-salon-app <- demo-src/<name>/ (already clean themes)
 //   grit-ui-bundle                                 <- downloads/grit-ui-bundle/
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -214,7 +214,7 @@ hello@grittech.io
 }
 
 // ---- Haven Estates, Velo Drive, Lacquerie, GRIT Fit (Expo app): already clean ------------------------------------------------------
-for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive'], ['lacquerie-nail-salon', 'lacquerie-nail-salon'], ['grit-fit-app', 'grit-fit-app'], ['nexus-saas-theme', 'nexus-saas'], ['rishta-matrimony-app', 'app-matrimony']]) {
+for (const [id, name] of [['haven-estates', 'haven-estates'], ['velo-drive', 'velo-drive'], ['lacquerie-nail-salon', 'lacquerie-nail-salon'], ['grit-fit-app', 'grit-fit-app'], ['nexus-saas-theme', 'nexus-saas'], ['rishta-matrimony-app', 'app-matrimony'], ['glow-room-salon-app', 'app-salon']]) {
   const dir = `${OUT}/${id}`;
   cpSync(`demo-src/${name}`, dir, { recursive: true });
   writeFileSync(`${dir}/LICENCE.txt`, LICENCE(product(id)));
