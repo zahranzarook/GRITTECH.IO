@@ -28,6 +28,10 @@ import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from
 
 const HOME = 'index.html';
 const SITE = 'https://grittech.io';
+// Return policy for Google merchant listings, as in /terms/ (9. Refunds): digital products can't be returned;
+// a refund is only for a fault we can't fix. Countries: where GRIT customers and search traffic come from.
+const RETURN_POLICY = { '@type': 'MerchantReturnPolicy', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted', merchantReturnLink: `${SITE}/terms/`,
+  applicableCountry: ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'US', 'GB', 'CA', 'AU', 'IN', 'PK', 'LK', 'BR', 'DE'] };
 let home = readFileSync(HOME, 'utf8');
 
 const grab = (re, what) => {
@@ -596,7 +600,7 @@ ${faqFor(qa)}
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url, sku: p.id,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
     ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}),
-    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url } };
+    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, hasMerchantReturnPolicy: RETURN_POLICY } };
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const og = [['og:type', 'product'], ['og:title', seo.title], ['og:description', seo.desc], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n');
@@ -781,7 +785,7 @@ ${t.faq ? `    <section id="faq" class="pb-14">
   const url = `${SITE}/products/grit-studio/`;
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
     hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', sku: 'grit-studio-all', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
-      offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
+      offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url, hasMerchantReturnPolicy: RETURN_POLICY } },
       ...STUDIO_APPS.map(a => ({ '@type': 'WebPage', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
   writeFileSync('products/grit-studio/index.html', page({ title: `Grit Studio: ${STUDIO_APPS.length} pro desktop apps you own — GRIT`, desc: `${STUDIO_APPS.length} desktop apps for photo, video, 3D, office and AI. Alternatives to Photoshop, Premiere Pro, Word and Excel. $${STUDIO_PRICE} each, no subscription.`, route: 'tools',
