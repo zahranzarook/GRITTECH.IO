@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "0.8-beta",
-  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=8",
-  "notes": "A redesigned Expand keyboard: clear sections that fit the screen, normal-sized buttons, and the order always in view."
+  "versionCode": 9,
+  "versionName": "0.8.1-beta",
+  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=9",
+  "notes": "Expand keeps the chosen customer first in the Customer row."
 }

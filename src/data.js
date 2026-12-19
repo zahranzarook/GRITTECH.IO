@@ -393,10 +393,10 @@ export const TOOLS = [
   // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
   { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
     seoTitle: 'GRIT Receipts: send invoices in WhatsApp, Instagram or any chat', seoDesc: 'A phone keyboard that makes a PDF invoice with your logo, items and VAT inside WhatsApp, Instagram, Messenger or any chat your customers use. Android beta.',
-    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.8 beta', download: true,
+    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.8.1 beta', download: true,
       // Free to download; Pro is a one-time in-app purchase on Google Play and the App Store. Both are written out in the Free and Pro section.
       offers: [{ name: 'GRIT Receipts (free download)', price: 0 }, { name: 'GRIT Receipts Pro (one-time upgrade)', price: 9.99 }] },
-    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=8', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
+    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=9', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['overview', 'send', 'fullscreen', 'invoices', 'designs'].map(n => `/media/products/grit-receipts/${n}.webp`),
     slideNames: ['keyboard in a chat', 'PDF invoice sent in a chat', 'full-screen mode', 'invoices dashboard', 'receipt designs'],
@@ -412,7 +412,7 @@ export const TOOLS = [
       ['i-check', 'VAT and tax invoices', 'Add your TRN and VAT %, and the PDF becomes a Tax invoice with the VAT worked out, plus up to 6 short terms.'],
       ['i-tools', 'Numbers in order', 'Set a prefix and the next number, and restart at 1 every January if you like. Every receipt takes the next one.'],
       ['i-social', 'Works in any chat', 'WhatsApp, Instagram, Messenger, Telegram, texts or email. On Android the PDF goes straight into the chat; on iPhone, copy and paste it.'],
-      ['i-app', 'Full-screen mode', 'Tap Expand for big buttons and a full-screen keyboard: easy on the eyes and the thumbs, with a large preview before you send.'],
+      ['i-app', 'Full-screen mode', 'Tap Expand and the keyboard opens into clear sections: ready-made, customer, items and the order, with the chat still in view and a large preview before you send.'],
       ['i-search', 'Every invoice, easy to find', 'All your receipts in the app with this month\'s total and what is unpaid. Type 27 to find INV-0027, then mark it paid or send it again.'],
       ['i-lock', 'Private by design', 'Your customers, prices and sales stay on your phone. No account, and the keyboard never goes online, so we never see your business.'],
     ],
@@ -435,7 +435,7 @@ export const TOOLS = [
       ['Is GRIT Receipts on iPhone?', 'The Android beta is ready to download now. The iPhone version is in testing; join the list on this page and we email you when it is in the App Store.'],
     ],
     platforms: [
-      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 3 MB · version 0.8 · Android 8 or later',
+      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 3 MB · version 0.8.1 · Android 8 or later',
         steps: [
           ['Download', 'On your Android phone, tap Download for Android. If Chrome warns about the file type, tap Download anyway.'],
           ['Allow the install', 'Open the file. Android asks to allow installs from Chrome or Files: turn on Allow from this source, then tap Install. If Play Protect asks, tap Install anyway; the beta is not on Google Play yet.'],
