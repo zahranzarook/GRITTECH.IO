@@ -368,7 +368,7 @@ export const TOOLS = [
       ['i-tools', 'Pick your AI', 'Claude (recommended), a free ChatGPT account, or free open models. A Usage tab shows what each video used.'],
     ],
     install: [
-      ['Download', 'Mac: unzip and drag GRIT Film Studio into Applications; the first time, allow it in System Settings › Privacy & Security › Open Anyway. Windows: get it from the Microsoft Store and click Install.'],
+      ['Download', 'Mac: unzip and drag GRIT Film Studio into Applications, then open it. It is signed and notarized by Apple, so it opens like any other Mac app. Windows: get it from the Microsoft Store and click Install.'],
       ['Install', 'Press Install. The app sets up everything it needs by itself, with no Terminal.'],
       ['Connect an AI', 'Sign in with Claude, or use a free ChatGPT account or free open models. Then pick a style and make your first video.'],
     ],
