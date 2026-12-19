@@ -477,7 +477,7 @@ ${faq}
 }
 
 // --- Product pages --------------------------------------------------------
-const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/?${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
+const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/#${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
 function related(p) {
   const score = q => (q.cat === p.cat ? 2 : 0) + (q.tags || []).filter(t => (p.tags || []).includes(t)).length;
   return PRODUCTS.filter(q => q.id !== p.id && q.cat !== 'studio').sort((a, b) => score(b) - score(a)).slice(0, 3);

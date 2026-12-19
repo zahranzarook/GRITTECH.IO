@@ -111,8 +111,11 @@ const priceLabel = p => (p.price === 0 ? 'Free' : `$${p.price}`);
 const productUrl = p => (p.cat === 'studio' ? `/products/grit-studio/${p.id === 'grit-studio-complete' ? '' : p.id + '/'}` : `/market/${catOf(p.cat)?.slug}/${p.id}/`);
 const badgeOf = p => p.badge || (p.price === 0 ? 'Free' : '');
 
-// Filters live in the URL (?tag=WebGL&format=HTML&price=free) so tag links on product pages land pre-filtered.
-const params = new URLSearchParams(location.search);
+// Filters live in the URL hash (#tag=WebGL&format=HTML&price=free) so tag links on product pages land pre-filtered.
+// The hash, not ?query, keeps filtered views from being crawled as separate pages; old ?tag= links still work.
+const params = new URLSearchParams(location.hash.slice(1) || location.search);
+// A #tag= link to the page you are on changes only the hash: reload so the filter applies.
+if (grid) addEventListener('hashchange', () => { if (location.hash.includes('=')) location.reload(); });
 const picked = { tag: new Set(params.getAll('tag')), format: new Set(params.getAll('format')), price: new Set(params.getAll('price')) };
 const inCat = () => PRODUCTS.filter(p => p.cat === grid.dataset.cat && !p.hidden);
 
@@ -141,7 +144,7 @@ function syncUrl() {
   for (const [k, set] of Object.entries(picked)) set.forEach(v => q.append(k, v));
   const s = $('store-search')?.value.trim();
   if (s) q.set('q', s);
-  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '#' + q : ''));
 }
 
 // Thin, clickable tile: the whole card opens the product page (description, preview, pay button).
