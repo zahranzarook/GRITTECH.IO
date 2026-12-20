@@ -11,6 +11,7 @@ import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { PRODUCT_SEO } from '../src/product-seo.js';
 import { buildAcademyPages } from './academy-pages.mjs';
 import { buildJournalPages } from './journal-pages.mjs';
+import { loadReviews } from './reviews.mjs';
 import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { buildAlternativesPages } from './alternatives-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
@@ -380,6 +381,43 @@ const howItWorks = `
       </ol>
     </section>`;
 
+// Buyer reviews (scripts/reviews.mjs): approved reviews only, shown in full; the star rating in the Product data counts exactly these.
+const REVIEWS = await loadReviews();
+const reviewDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+const starRow = n => `<span class="text-industrialLime tracking-wider" aria-hidden="true">${'★'.repeat(n)}<span class="text-softWhite/20">${'★'.repeat(5 - n)}</span></span>`;
+const avgOf = list => Math.round(list.reduce((s, r) => s + r.rating, 0) / list.length * 10) / 10;
+const reviewsFor = (p, list) => {
+  const write = `<a href="/account/?tab=purchases&amp;review=${p.id}" rel="nofollow" class="mt-btn mt-btn--sm">${list.length ? 'Bought it? Write a review' : 'Bought it? Write the first review'}</a>`;
+  if (!list.length) return `
+    <section class="py-10 border-t border-softWhite/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-labelledby="reviews-h">
+      <div><h2 id="reviews-h" class="font-display font-bold text-xl text-softWhite">Reviews</h2><p class="text-sm text-softWhite/70">No reviews yet. Reviews come only from verified buyers.</p></div>
+      ${write}
+    </section>`;
+  const avg = avgOf(list);
+  return `
+    <section class="py-12 border-t border-softWhite/10 space-y-6" aria-labelledby="reviews-h">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2"><span class="mt-label text-industrialLime block">Verified buyers</span>
+          <h2 id="reviews-h" class="mt-h2 text-3xl text-softWhite">Reviews</h2>
+          <p class="text-sm text-softWhite/80">${starRow(Math.round(avg))} <b class="text-softWhite">${avg} out of 5</b> · ${list.length} review${list.length === 1 ? '' : 's'}</p></div>
+        ${write}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${list.map(r => `<article class="mt-plate p-5 space-y-2">
+          <p>${starRow(r.rating)} <span class="sr-only">${r.rating} out of 5</span></p>
+          <h3 class="font-display font-bold text-softWhite">${esc(r.title)}</h3>
+          <p class="text-sm text-softWhite/80 leading-relaxed whitespace-pre-line">${esc(r.text)}</p>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage">${esc(r.name)} · Verified buyer${r.createdAt ? ` · ${reviewDate(r.createdAt)}` : ''}</p>
+          ${r.reply ? `<p class="mt-well px-3 py-2 text-sm text-softWhite/75"><b class="text-softWhite font-semibold">Reply from GRIT:</b> ${esc(r.reply)}</p>` : ''}
+        </article>`).join('\n        ')}
+      </div>
+    </section>`;
+};
+const reviewLd = list => list.length ? {
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: avgOf(list), reviewCount: list.length, bestRating: 5, worstRating: 1 },
+  review: list.map(r => ({ '@type': 'Review', name: r.title, reviewBody: r.text, author: { '@type': 'Person', name: r.name },
+    reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 }, ...(r.createdAt ? { datePublished: r.createdAt.slice(0, 10) } : {}) })),
+} : {};
 const faqFor = list => `
     <section class="py-12 border-t border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-4 space-y-3">
@@ -602,6 +640,7 @@ ${includes}${(pack => pack ? `
       </ol>
       <p class="text-sm text-softWhite/70 leading-relaxed">Packs for other industries: ${PRODUCTS.filter(q => q.id !== p.id && q.id.startsWith('ai-workflows-') && WF_PACKS[q.id.replace(/^ai-workflows-/, '')]).map(q => `<a href="${productHref(q)}" class="text-industrialLime underline underline-offset-4 hover:text-softWhite">${esc(q.title.replace(/ AI Workflows$/, ''))}</a>`).join(' · ')}.</p>
     </section>` : '')(isWorkflowPack ? WF_PACKS[p.id.replace(/^ai-workflows-/, '')] : null)}
+${reviewsFor(p, REVIEWS[p.id] || [])}
 ${faqFor(qa)}
 
     <section class="pt-10">
@@ -619,7 +658,7 @@ ${faqFor(qa)}
   const url = SITE + productHref(p);
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url, sku: p.id,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
-    ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}),
+    ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}), ...reviewLd(REVIEWS[p.id] || []),
     offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, hasMerchantReturnPolicy: RETURN_POLICY } };
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const og = [['og:type', 'product'], ['og:title', seo.title], ['og:description', seo.desc], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
