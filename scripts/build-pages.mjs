@@ -1,7 +1,7 @@
 // Builds the service, market and tool pages from src/data.js, and refreshes the homepage tiles.
 // Shared chrome (head, icon sprite, nav, footer, cart, toast) is taken from index.html so every page stays in sync.
 // Runs automatically before `npm run dev` and `npm run build`.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { SERVICES, STORE, PRODUCTS, TOOLS, buildForMeUrl } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
@@ -28,6 +28,10 @@ import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from
 
 const HOME = 'index.html';
 const SITE = 'https://grittech.io';
+// The real AI workflow packs (workflows/packs/<industry>.mjs): each product page lists what every workflow does, from the same source as the files sold.
+const WF_PACKS = Object.fromEntries(await Promise.all(readdirSync(new URL('../workflows/packs/', import.meta.url)).filter(f => f.endsWith('.mjs'))
+  .map(async f => [f.replace(/\.mjs$/, ''), (await import(new URL(`../workflows/packs/${f}`, import.meta.url))).default])));
+const plain = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
 // Return policy for Google merchant listings, as in /terms/ (9. Refunds): digital products can't be returned;
 // a refund is only for a fault we can't fix. Countries: where GRIT customers and search traffic come from.
 const RETURN_POLICY = { '@type': 'MerchantReturnPolicy', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted', merchantReturnLink: `${SITE}/terms/`,
@@ -581,7 +585,22 @@ for (const p of PRODUCTS) {
         <div class="pt-3 border-t border-softWhite/10 flex flex-wrap gap-1.5">${tagLinks(p, 'formats', 'format')}</div>
       </div>
     </section>
-${includes}
+${includes}${(pack => pack ? `
+    <section class="py-16 border-b border-softWhite/10 space-y-6" aria-labelledby="wf-how">
+      <div class="max-w-3xl space-y-3">
+        <span class="mt-label text-industrialLime block">Inside the pack</span>
+        <h2 id="wf-how" class="mt-h2 text-2xl sm:text-3xl text-softWhite">How each ${esc(p.title.replace(/ AI Workflows$/, '').toLowerCase())} workflow works</h2>
+        <p class="text-softWhite/75">What starts each workflow, what it does and the accounts it connects. Every one comes with a setup guide and sample data, so you can run a test before anything goes live.</p>
+      </div>
+      <ol class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${pack.workflows.map((w, i) => `<li class="mt-plate p-5 space-y-3">
+          <div class="flex items-center gap-3"><span class="mt-key !w-10 shrink-0 font-mono text-xs font-bold text-industrialLime">${String(i + 1).padStart(2, '0')}</span><h3 class="font-display font-bold text-softWhite">${esc(plain(w.name))}</h3></div>
+          <p class="text-sm text-softWhite/80 leading-relaxed">${esc(plain(w.summary))}</p>
+          <p class="text-sm text-softWhite/70"><b class="font-semibold text-softWhite">Starts:</b> ${esc(plain(w.trigger))}</p>
+          <p class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage">Connects: ${esc(w.accounts.map(plain).join(' · '))}</p>
+        </li>`).join('\n        ')}
+      </ol>
+    </section>` : '')(isWorkflowPack ? WF_PACKS[p.id.replace(/^ai-workflows-/, '')] : null)}
 ${faqFor(qa)}
 
     <section class="pt-10">
