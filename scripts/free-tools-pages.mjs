@@ -3,9 +3,12 @@
 // breadcrumb and structured data, so Google can index each tool on its own. A tool's code
 // (src/free-tools/tools/<slug>.js) is loaded only on that tool's page.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { FREE_TOOLS, CATEGORIES, FREE_TOOLS_TITLE, FREE_TOOLS_DESC, NEXT_STEPS, CATEGORY_NEXT, toolHref, catHref, STUDIO_SHOWCASE, CATEGORY_APPS, creditsFor } from '../src/free-tools/registry.js';
 import { STUDIO_APPS, STUDIO_ICON } from '../src/grit-studio.js';
+
+// Longer guides per tool (about, uses, tips, a worked example, a screenshot of the tool): src/free-tools/guides.json.
+const GUIDES = JSON.parse(readFileSync(new URL('../src/free-tools/guides.json', import.meta.url), 'utf8'));
 
 export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
   rmSync('free-tools', { recursive: true, force: true }); // start clean, so a removed tool leaves no stale page behind
@@ -213,6 +216,32 @@ export function buildFreeToolsPages({ page, esc, ico, SITE, breadcrumbLd }) {
         ${t.faq.map(([q, a], i) => `<details class="mt-faq mt-well p-5"${i === 0 ? ' open' : ''}><summary><h3 class="font-display font-bold text-softWhite text-base">${esc(q)}</h3></summary><p class="text-sm sm:text-base text-softWhite/75 leading-relaxed pt-3">${esc(a)}</p></details>`).join('\n        ')}
       </div>
     </section>
+    ${(g => g ? `
+    <section class="pt-14 grid grid-cols-1 lg:grid-cols-12 gap-8" aria-labelledby="ft-about">
+      <div class="lg:col-span-7 space-y-4">
+        <h2 id="ft-about" class="mt-h2 text-2xl sm:text-3xl text-softWhite">About the ${esc(t.name)}</h2>
+        ${g.about.map(x => `<p class="text-softWhite/80 leading-relaxed">${esc(x)}</p>`).join('\n        ')}
+        <figure class="mt-plate p-1.5 !mt-6">
+          <img src="/media/free-tools/${t.slug}.webp" alt="${esc(g.alt)}" width="${g.shot[0]}" height="${g.shot[1]}" class="w-full h-auto rounded-xl" loading="lazy" decoding="async" />
+          <figcaption class="px-2 pt-2 pb-1 font-mono text-[10.5px] uppercase tracking-wider text-industrialSage">The ${esc(t.name)} in your browser</figcaption>
+        </figure>
+      </div>
+      <div class="lg:col-span-5 space-y-6">
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-lg text-softWhite">When to use it</h3>
+          <ul class="space-y-2">${g.uses.map(x => `<li class="flex gap-2 text-sm text-softWhite/80">${ico('i-check', 'ico text-industrialLime shrink-0 mt-0.5')}<span>${esc(x)}</span></li>`).join('')}</ul>
+        </div>
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-lg text-softWhite">Tips</h3>
+          <ul class="space-y-2">${g.tips.map(x => `<li class="mt-row !items-start text-sm text-softWhite/80">${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div class="mt-well p-5 space-y-2">
+          <span class="mt-label text-industrialLime block">Example</span>
+          <h3 class="font-display font-bold text-base text-softWhite">${esc(g.example.title)}</h3>
+          <p class="text-sm text-softWhite/80 leading-relaxed">${esc(g.example.text)}</p>
+        </div>
+      </div>
+    </section>` : '')(GUIDES[t.slug])}
     ${t.upgrade ? (a => `
     <section class="pt-14">
       <div class="mt-plate p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">

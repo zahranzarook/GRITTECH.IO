@@ -1,7 +1,7 @@
 // Builds the service, market and tool pages from src/data.js, and refreshes the homepage tiles.
 // Shared chrome (head, icon sprite, nav, footer, cart, toast) is taken from index.html so every page stays in sync.
 // Runs automatically before `npm run dev` and `npm run build`.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { SERVICES, STORE, PRODUCTS, TOOLS, buildForMeUrl } from '../src/data.js';
 import { FAQ_GROUPS } from '../src/faq.js';
 import { officeBody } from './office-page.mjs';
@@ -28,6 +28,14 @@ import { studioBody, studioAppBody, studioHref, STUDIO_TITLE, STUDIO_DESC } from
 
 const HOME = 'index.html';
 const SITE = 'https://grittech.io';
+// The real AI workflow packs (workflows/packs/<industry>.mjs): each product page lists what every workflow does, from the same source as the files sold.
+const WF_PACKS = Object.fromEntries(await Promise.all(readdirSync(new URL('../workflows/packs/', import.meta.url)).filter(f => f.endsWith('.mjs'))
+  .map(async f => [f.replace(/\.mjs$/, ''), (await import(new URL(`../workflows/packs/${f}`, import.meta.url))).default])));
+const plain = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
+// Return policy for Google merchant listings, as in /terms/ (9. Refunds): digital products can't be returned;
+// a refund is only for a fault we can't fix. Countries: where GRIT customers and search traffic come from.
+const RETURN_POLICY = { '@type': 'MerchantReturnPolicy', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted', merchantReturnLink: `${SITE}/terms/`,
+  applicableCountry: ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'US', 'GB', 'CA', 'AU', 'IN', 'PK', 'LK', 'BR', 'DE'] };
 let home = readFileSync(HOME, 'utf8');
 
 const grab = (re, what) => {
@@ -473,7 +481,7 @@ ${faq}
 }
 
 // --- Product pages --------------------------------------------------------
-const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/?${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
+const tagLinks = (p, key, param) => (p[key] || []).map(v => `<a href="/market/${catBy(p.cat).slug}/#${param}=${encodeURIComponent(v)}" class="mt-tag">${esc(v)}</a>`).join('');
 function related(p) {
   const score = q => (q.cat === p.cat ? 2 : 0) + (q.tags || []).filter(t => (p.tags || []).includes(t)).length;
   return PRODUCTS.filter(q => q.id !== p.id && q.cat !== 'studio').sort((a, b) => score(b) - score(a)).slice(0, 3);
@@ -577,7 +585,23 @@ for (const p of PRODUCTS) {
         <div class="pt-3 border-t border-softWhite/10 flex flex-wrap gap-1.5">${tagLinks(p, 'formats', 'format')}</div>
       </div>
     </section>
-${includes}
+${includes}${(pack => pack ? `
+    <section class="py-16 border-b border-softWhite/10 space-y-6" aria-labelledby="wf-how">
+      <div class="max-w-3xl space-y-3">
+        <span class="mt-label text-industrialLime block">Inside the pack</span>
+        <h2 id="wf-how" class="mt-h2 text-2xl sm:text-3xl text-softWhite">How each ${esc(p.title.replace(/ AI Workflows$/, '').toLowerCase())} workflow works</h2>
+        <p class="text-softWhite/75">What starts each workflow, what it does and the accounts it connects. Every one comes with a setup guide and sample data, so you can run a test before anything goes live.</p>
+      </div>
+      <ol class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${pack.workflows.map((w, i) => `<li class="mt-plate p-5 space-y-3">
+          <div class="flex items-center gap-3"><span class="mt-key !w-10 shrink-0 font-mono text-xs font-bold text-industrialLime">${String(i + 1).padStart(2, '0')}</span><h3 class="font-display font-bold text-softWhite">${esc(plain(w.name))}</h3></div>
+          <p class="text-sm text-softWhite/80 leading-relaxed">${esc(plain(w.summary))}</p>
+          <p class="text-sm text-softWhite/70"><b class="font-semibold text-softWhite">Starts:</b> ${esc(plain(w.trigger))}</p>
+          <p class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage">Connects: ${esc(w.accounts.map(plain).join(' · '))}</p>
+        </li>`).join('\n        ')}
+      </ol>
+      <p class="text-sm text-softWhite/70 leading-relaxed">Packs for other industries: ${PRODUCTS.filter(q => q.id !== p.id && q.id.startsWith('ai-workflows-') && WF_PACKS[q.id.replace(/^ai-workflows-/, '')]).map(q => `<a href="${productHref(q)}" class="text-industrialLime underline underline-offset-4 hover:text-softWhite">${esc(q.title.replace(/ AI Workflows$/, ''))}</a>`).join(' · ')}.</p>
+    </section>` : '')(isWorkflowPack ? WF_PACKS[p.id.replace(/^ai-workflows-/, '')] : null)}
 ${faqFor(qa)}
 
     <section class="pt-10">
@@ -596,7 +620,7 @@ ${faqFor(qa)}
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: seo.answerText, url, sku: p.id,
     category: c.name, brand: { '@type': 'Brand', name: 'GRIT Technologies' }, keywords: (p.tags || []).join(', '),
     ...(p.media?.[0] ? { image: SITE + p.media[0] } : {}),
-    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url } };
+    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, hasMerchantReturnPolicy: RETURN_POLICY } };
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const og = [['og:type', 'product'], ['og:title', seo.title], ['og:description', seo.desc], ['og:url', url], ...(p.media?.[0] ? [['og:image', SITE + p.media[0]]] : [])]
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n');
@@ -780,8 +804,8 @@ ${t.faq ? `    <section id="faq" class="pb-14">
     .map(([k, v]) => `  <meta property="${k}" content="${esc(v)}" />`).join('\n') + '\n  <meta name="twitter:card" content="summary_large_image" />';
   const url = `${SITE}/products/grit-studio/`;
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Grit Studio', url,
-    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
-      offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url } },
+    hasPart: [{ '@type': 'Product', name: 'Grit Studio: all apps', sku: 'grit-studio-all', description: STUDIO_DESC, image: `${SITE}/media/products/grit-studio/studio-all.webp`, url, brand: { '@type': 'Brand', name: 'GRIT Technologies' },
+      offers: { '@type': 'Offer', price: String(STUDIO_BUNDLE.price), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url, hasMerchantReturnPolicy: RETURN_POLICY } },
       ...STUDIO_APPS.map(a => ({ '@type': 'WebPage', name: a.name, url: SITE + studioHref(a.gid) }))] };
   mkdirSync('products/grit-studio', { recursive: true });
   writeFileSync('products/grit-studio/index.html', page({ title: `Grit Studio: ${STUDIO_APPS.length} pro desktop apps you own — GRIT`, desc: `${STUDIO_APPS.length} desktop apps for photo, video, 3D, office and AI. Alternatives to Photoshop, Premiere Pro, Word and Excel. $${STUDIO_PRICE} each, no subscription.`, route: 'tools',
@@ -826,7 +850,7 @@ writeFileSync('checkout/index.html', page({ title: 'Checkout — GRIT', desc: 'Y
     </section>`, extra: '  <script type="module" src="/src/checkout-page.js"></script>' }));
 
 mkdirSync('pricing', { recursive: true });
-writeFileSync('pricing/index.html', page({ title: 'Pricing — GRIT Market, Academy and Tools', desc: 'GRIT pricing: Market products and the $49 Founder\'s Pass, free and paid Academy programs, and GRIT tools.', route: 'market',
+writeFileSync('pricing/index.html', page({ title: "GRIT Pricing: Themes from $9.99, Founder's Pass $49, Free Courses", desc: 'Every GRIT price in one place: Market products from $9.99 one-time, all of GRIT Market for $49 per 30 days, free AI courses, and software you pay for once.', route: 'market',
   body: `<div class="ofc">${pricingBody({ esc, ico })}</div>`, head: `  <link rel="canonical" href="${SITE}/pricing/" />`,
   extra: '  <script type="module" src="/src/office.js"></script>' }));  // GRIT AI Office: the price and buy button when it's on sale
 

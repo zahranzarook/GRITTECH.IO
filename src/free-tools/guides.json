@@ -1,0 +1,1224 @@
+{
+ "image-converter": {
+  "about": [
+   "This converter is for anyone who has a picture in the wrong format for the job: a TIFF from a scanner that a website will not accept, an iPhone export that needs to be a PNG, or a logo that has to become a favicon. It reads nine input types, including SVG and AVIF, and writes eight, so most everyday format problems are solved in one drop.",
+   "Each image is decoded at its full pixel size and written again in the new format. JPG, PNG and WebP are saved at 92% quality, and JPG gets a white background because it has no transparency. GIF output is reduced to a 256-colour palette. ICO files hold several PNG sizes, from 16 to 256 pixels, and PDF pages are sized at 96 pixels per inch."
+  ],
+  "uses": [
+   "Turn a scanner's TIFF file into a JPG you can email",
+   "Make a multi-size favicon.ico from a square PNG logo",
+   "Convert an SVG icon into a PNG for a slide deck",
+   "Change a folder of WebP downloads into JPGs for an older editor"
+  ],
+  "tips": [
+   "Pick PNG, WebP or TIFF when your image has a see-through background. JPG and BMP fill those areas with white.",
+   "For a favicon, start from a square image of at least 256 pixels so the ICO file gets every standard size up to 256.",
+   "SVG files with no fixed size are drawn up to 2048 pixels on the long side, so convert to PNG for a crisp result."
+  ],
+  "example": {
+   "title": "A small logo becomes a favicon",
+   "text": "Drop logo.png, a 100 × 100 pixel square, onto ICO. The converter makes logo.ico containing PNG versions at 16, 32, 48 and 64 pixels, and the result line reads \"16, 32, 48, 64 px\". The 128 and 256 sizes are left out because they would be larger than the original. Dropping a 512 pixel logo instead gives all six sizes."
+  },
+  "alt": "Image Converter wheel with JPG, PNG, WebP, GIF, BMP, TIFF, ICO and PDF format segments",
+  "shot": [
+   1216,
+   491
+  ]
+ },
+ "audio-converter": {
+  "about": [
+   "Use this converter when a sound file will not play or upload where you need it: a WAV recording that is too big to send, a FLAC album for a phone that prefers MP3, or a WMA file from an old laptop. Podcasters, musicians, students recording lectures and anyone tidying a music folder will find a format here that fits.",
+   "The work is done by FFmpeg running inside your browser. When the source already uses the right codec, for example AAC going into M4A, the sound is copied across unchanged, which is instant and loses nothing. Otherwise it is encoded with fixed settings: MP3 at variable bitrate near 190 kbps, AAC at 192 kbps, Opus at 128 kbps, Vorbis at quality 5, and 16-bit PCM for WAV and AIFF."
+  ],
+  "uses": [
+   "Shrink a long WAV interview into an MP3 for email",
+   "Save the soundtrack of a phone video as an M4A file",
+   "Convert FLAC albums to MP3 for an older music player",
+   "Turn an old WMA recording into a format modern apps open"
+  ],
+  "tips": [
+   "Choose FLAC to keep every detail of a WAV recording while making the file smaller. It is lossless, so nothing is thrown away.",
+   "Opus at 128 kbps gives small files that still sound clear for speech, which suits voice notes and spoken recordings.",
+   "Drop several files together to convert a whole batch to one format. They download as a single ZIP file."
+  ],
+  "example": {
+   "title": "A WAV interview turned into MP3",
+   "text": "Drop interview.wav, a 4 minute 12 second stereo recording, onto MP3. The converter loads the first time, then encodes the sound with the LAME MP3 encoder. The result line reads \"VBR ~190 kbps · 4:12\" and the file downloads as interview.mp3. Because the bitrate is variable the exact size depends on the recording, but it is usually around a seventh of the WAV's size."
+  },
+  "alt": "Audio Converter wheel with MP3, WAV, M4A, OGG, FLAC, OPUS, AAC and AIFF formats",
+  "shot": [
+   1216,
+   491
+  ]
+ },
+ "video-converter": {
+  "about": [
+   "This tool helps when a video plays on one device but not another, or a website rejects the format you have. Typical cases are iPhone MOV clips that need to be MP4, MKV downloads for a TV that only reads MP4, or a short screen recording you want as a GIF. It also opens older formats such as WMV, FLV, 3GP, MPEG and TS.",
+   "Before converting, the tool checks which video and audio codecs your file uses. Anything the new container can hold is copied as it is, so quality stays the same and the job takes seconds. Only what does not fit is re-encoded: H.264 with AAC sound for MP4, MOV and MKV, VP8 with Vorbis for WebM, and Xvid with MP3 sound for AVI."
+  ],
+  "uses": [
+   "Change an iPhone MOV clip into MP4 for a Windows laptop",
+   "Turn a short screen recording into a GIF for documentation",
+   "Pull the MP3 soundtrack out of a recorded talk",
+   "Convert an old WMV home video into a modern MP4"
+  ],
+  "tips": [
+   "Check the result note. \"Same quality, only the container changed\" means nothing was re-encoded, so the picture is identical to the original.",
+   "Trim clips before making a GIF. The tool always uses 12 frames per second and at most 480 pixels wide, so long clips grow large.",
+   "Files over 500 MB trigger a warning because they may not fit in the browser's memory. Shorter clips convert faster and more reliably."
+  ],
+  "example": {
+   "title": "An iPhone MOV becomes MP4",
+   "text": "Drop holiday.mov, a 48 second iPhone clip recorded in HEVC with AAC sound, onto MP4. Both streams already fit inside MP4, so they are copied without re-encoding and the file is tagged so Apple devices still play it. The result line reads \"Same quality, only the container changed · 0:48\" and holiday.mp4 is ready in seconds."
+  },
+  "alt": "Video Converter wheel with MP4, WebM, MOV, MKV, AVI, GIF and MP3 format segments",
+  "shot": [
+   1216,
+   491
+  ]
+ },
+ "document-converter": {
+  "about": [
+   "This converter is for moving the words in a document from one program to another: a Word file someone needs as plain text, Markdown notes that should become a DOCX for a colleague, or an RTF from an old app that you want in OpenDocument for LibreOffice. It suits writers, students, developers and office teams who care about the content more than the exact page design.",
+   "Every file is first read into a simple shared structure of headings, paragraphs, lists, tables, links and images, and the new format is written from that. This keeps the result clean and consistent. New DOCX files use Calibri 11 point on A4 pages, ODT uses Liberation Sans, and PDFs use the standard Helvetica font, which covers Western European characters."
+  ],
+  "uses": [
+   "Turn a Word report into Markdown for a website or wiki",
+   "Convert Markdown notes into a DOCX a colleague can edit",
+   "Save a text-based PDF as plain text for copying quotes",
+   "Open an old RTF file as ODT in LibreOffice Writer"
+  ],
+  "tips": [
+   "Markdown, TXT and RTF outputs leave images out, and the result note says so. Choose DOCX, ODT, HTML or PDF to keep pictures.",
+   "PDF output uses standard Helvetica, so characters outside Western European alphabets become \"?\". The note tells you how many were replaced.",
+   "In TXT output, links are kept as the link text followed by the web address in brackets, so no URL is lost."
+  ],
+  "example": {
+   "title": "A Word file saved as Markdown",
+   "text": "Drop notes.docx, which has a Heading 1, two Heading 2 subheadings, a bulleted list, a small table and one photo, onto MD. The Heading 1 becomes a line starting with #, subheadings start with ##, bullets start with a dash and the table becomes a pipe table. The photo is dropped, so the result note reads \"Basic conversion: text and simple formatting · images left out\"."
+  },
+  "alt": "Document Converter wheel with DOCX, PDF, TXT, HTML, MD, RTF and ODT format segments",
+  "shot": [
+   1216,
+   491
+  ]
+ },
+ "merge-pdf": {
+  "about": [
+   "Merging is useful whenever a set of papers has to travel as one file: a job application with a CV, cover letter and certificates, a monthly bundle of invoices for an accountant, or signed contract pages that came back as separate scans. Instead of attaching five files to an email, you send one PDF in the right order.",
+   "The tool copies whole pages from each file into a new PDF, one file after another in the order shown in the list. Pages are copied rather than redrawn, so text stays selectable, links and page sizes are kept, and nothing is converted to images. A file that is added twice appears twice, which helps when a cover page must repeat."
+  ],
+  "uses": [
+   "Combine a CV, cover letter and certificates into one application",
+   "Bundle a month of supplier invoices for your accountant",
+   "Join separately scanned contract pages into a single signed copy",
+   "Add a cover sheet in front of a long report"
+  ],
+  "tips": [
+   "Use the up and down arrows beside each file when dragging is fiddly, especially on a phone. The number on the left shows the final order.",
+   "Remove a password in your PDF reader before adding the file. Protected PDFs cannot be opened for merging.",
+   "Need only some pages of one file? Run it through Split PDF first, then merge the smaller file here."
+  ],
+  "example": {
+   "title": "Three files, one application",
+   "text": "Add cv.pdf (2 pages), cover-letter.pdf (1 page) and references.pdf (3 pages). Move the cover letter to the top with its up arrow, so the order is cover letter, CV, references. Press Merge PDF. The tool shows \"Merged 3 files into 6 pages.\" and downloads merged.pdf, starting with the cover letter."
+  },
+  "alt": "Merge PDF tool with a numbered file list, reorder arrows and Merge PDF button",
+  "shot": [
+   1216,
+   467
+  ]
+ },
+ "split-pdf": {
+  "about": [
+   "Splitting helps when you only need part of a document: the two pages of a lease that need a signature, one chapter of a manual for a colleague, or a single payslip from a year's worth in one file. It also breaks a long scan into separate page files when each page has to be filed or uploaded on its own.",
+   "Pages are copied out of the original PDF, not redrawn, so the text, fonts and quality stay exactly as they were. In Pick pages mode, the page numbers you type are read in order and saved as one new PDF. A range with no end, such as 9-, runs to the last page. Every page mode makes one PDF per page."
+  ],
+  "uses": [
+   "Pull the signature pages out of a long contract",
+   "Send one chapter of a manual without the rest",
+   "Save a single month's statement from a yearly PDF",
+   "Break a scanned bundle into one file per page"
+  ],
+  "tips": [
+   "Pages are saved in the order you type them, so 5, 1-4 puts page 5 first. Use this to move a summary page to the front.",
+   "Leave off the end of a range to go to the last page. 9- means page 9 to the end, and -4 means pages 1 to 4.",
+   "The file name line shows the page count before you start, so you can check your ranges stay inside the document."
+  ],
+  "example": {
+   "title": "Pick pages from a 12-page contract",
+   "text": "Add contract.pdf, which has 12 pages. In Pick pages, type 1-3, 7, 10- and press Split PDF. The tool keeps pages 1, 2, 3, 7, 10, 11 and 12, shows \"Saved 7 pages.\" and downloads contract-pages.pdf. Choosing Every page instead gives contract-pages.zip holding contract-page-01.pdf to contract-page-12.pdf."
+  },
+  "alt": "Split PDF tool with Pick pages and Every page modes and a page range field",
+  "shot": [
+   1216,
+   300
+  ]
+ },
+ "compress-pdf": {
+  "about": [
+   "A smaller PDF is easier to email, attach to job and visa portals, and store. This tool suits anyone who hits an upload limit: a scanned passport that is too heavy, a brochure full of photos, or a phone scan of receipts. You see the old and new sizes side by side before you download, so you know if it worked.",
+   "Light mode rebuilds the file's internal structure more compactly and leaves every page untouched, so text stays searchable. Strong mode redraws each page as a JPEG image at a set resolution and quality: 150 DPI at 80% for Better quality, 120 DPI at 65% for Balanced, and 96 DPI at 50% for Smallest file. That is why it shrinks scans so much."
+  ],
+  "uses": [
+   "Get a scanned ID under a government portal's upload limit",
+   "Shrink a photo-heavy brochure before emailing it to clients",
+   "Reduce phone-scanned receipts for an expenses system",
+   "Make a large report small enough to attach to email"
+  ],
+  "tips": [
+   "Try Light first for documents made on a computer. If the tool says the file is already well compressed, switch to Strong.",
+   "Use Better quality in Strong mode for pages with small print, since 150 DPI keeps fine text readable when printed.",
+   "Keep your original file. Strong mode makes text unselectable, so you cannot search or copy from the compressed version."
+  ],
+  "example": {
+   "title": "Strong compression on a scan",
+   "text": "Add scan.pdf, a 4-page A4 scan, choose Strong and keep the Balanced level. Each page is redrawn at 120 DPI, which for A4 is 992 × 1403 pixels, and saved as a 65% quality JPEG. The result shows the original size, an arrow, the new size and the percentage saved, then Download compressed PDF saves scan-compressed.pdf."
+  },
+  "alt": "Compress PDF tool with Light and Strong options, compression levels and size result",
+  "shot": [
+   1216,
+   275
+  ]
+ },
+ "pdf-to-jpg": {
+  "about": [
+   "Turning PDF pages into pictures is handy when a page has to go somewhere that only takes images: a slide in a presentation, a social media post, a product listing, or a chat app that will not preview PDFs. Designers sharing proofs, teachers posting worksheets and sellers showing a menu or flyer all use it this way.",
+   "Each page is drawn by PDF.js, the same engine many browsers use to show PDFs, onto a white background at the resolution you choose. PDF pages are measured in points, 72 to the inch, so the pixel size is the page size in inches times the DPI. JPG pages are saved at 90% quality, while PNG keeps every pixel exactly."
+  ],
+  "uses": [
+   "Post a one-page flyer to Instagram or a Facebook page",
+   "Drop a PDF chart into a slide as an image",
+   "Share a menu page in a chat app that previews pictures",
+   "Make print-quality images of a brochure at 300 DPI"
+  ],
+  "tips": [
+   "Choose PNG for pages with text, charts or line drawings. It keeps edges sharp, while JPG suits photo-heavy pages and smaller files.",
+   "Use Print at 300 DPI only when the image will be printed. Standard at 150 DPI is plenty for screens and much lighter.",
+   "Each thumbnail has its own download button, so you can save just the pages you need instead of the whole ZIP."
+  ],
+  "example": {
+   "title": "An A4 brochure at print quality",
+   "text": "Add brochure.pdf, 12 A4 pages, choose JPG and Print · 300 DPI, then press Download all (ZIP). Each A4 page becomes a 2480 × 3508 pixel image. The ZIP is named brochure-jpg.zip and holds brochure-page-01.jpg to brochure-page-12.jpg. At Standard · 150 DPI the same pages would be 1240 × 1754 pixels."
+  },
+  "alt": "PDF to JPG tool with format and resolution menus and page thumbnails with download buttons",
+  "shot": [
+   1216,
+   607
+  ]
+ },
+ "jpg-to-pdf": {
+  "about": [
+   "This tool gathers pictures into one PDF that is easy to send, print or upload. It suits phone photos of signed forms, scanned receipts for an expenses claim, screenshots for a bug report, or a portfolio of images for a client. You choose the order, the paper size and the white space around each picture before the PDF is made.",
+   "Each image becomes one page. Photos and WebP files are stored as JPEG at 92% quality, and PNGs stay PNG so screenshots keep crisp text. On A4 or US Letter, each picture is scaled to fit inside the margins and centred, never stretched. Automatic orientation turns a page landscape for wide images, and the phone's rotation setting is applied so pictures stand upright."
+  ],
+  "uses": [
+   "Turn phone photos of a signed form into one PDF",
+   "Collect receipt photos for an expenses claim",
+   "Combine screenshots into a single file for a bug report",
+   "Make a simple image portfolio to send to a client"
+  ],
+  "tips": [
+   "Choose Fit to image with no margins when you want each page exactly the size of its picture, with no white border.",
+   "Leave orientation on Automatic for mixed photos. Wide pictures get landscape pages and tall ones get portrait pages.",
+   "Use Large margins if the PDF will be printed and hole-punched or bound, so nothing important sits at the edge."
+  ],
+  "example": {
+   "title": "A landscape photo on A4",
+   "text": "Add a 4000 × 3000 pixel photo, keep A4, Automatic and Small margins, then press Create PDF. Because the photo is wider than tall, the page turns landscape: 297 × 210 mm. Small margins are 6.35 mm, so the photo fills the height at 197.3 mm and is 263.1 mm wide, centred. The tool shows \"Created a 1-page PDF.\" and saves images.pdf."
+  },
+  "alt": "Image to PDF tool with image list, page size, orientation and margin menus",
+  "shot": [
+   1216,
+   477
+  ]
+ },
+ "compress-image": {
+  "about": [
+   "Large photos slow down websites, fill inboxes and hit upload limits on forms and marketplaces. This tool is for shop owners, bloggers, students and anyone preparing pictures for the web, and it handles a whole batch at once. Each image row shows its size before and after, and a summary line adds up the total saving across every file.",
+   "Compression here means saving the picture again with a lossy encoder at the quality you choose, from 10% to 100%. The pixel dimensions do not change. WebP usually gives the smallest file, JPG works everywhere, and PNG is lossless so the slider is switched off. If a new copy would be bigger than your original in the same format, the original is kept."
+  ],
+  "uses": [
+   "Shrink product photos before uploading them to an online shop",
+   "Make blog images lighter so pages load faster on phones",
+   "Fit holiday photos under an email attachment limit",
+   "Turn heavy PNG screenshots into small WebP files"
+  ],
+  "tips": [
+   "Start at 80% quality and lower it slowly. The rows update as you move the slider, so stop when the size is low enough.",
+   "Switch to WebP for a website. It usually gives smaller files than JPG at the same quality, and transparency is kept.",
+   "The tool remembers your format and quality for next time, so a regular weekly batch needs no setting up."
+  ],
+  "example": {
+   "title": "A batch of shop photos",
+   "text": "Add four 4000 × 3000 pixel JPG product photos, choose WebP and leave quality at 80%. Each row shows the old size, an arrow and the new size, the format WebP and the unchanged dimensions 4000×3000, with a percentage badge. Download all saves compressed-images.zip with files named like shoe-compressed.webp."
+  },
+  "alt": "Compress Image tool with output format choice, quality slider and before and after sizes",
+  "shot": [
+   1216,
+   577
+  ]
+ },
+ "resize-image": {
+  "about": [
+   "Resizing changes how many pixels wide and high a picture is. It is what you need when a platform asks for exact dimensions, such as a 1280 × 720 YouTube thumbnail, when a photo is too large for a website, or when a whole set of images must match. It works on a batch, and each image keeps its own shape unless you choose otherwise.",
+   "With Keep proportions on, the side you type last is used and the other side is worked out from the image's own ratio, so nothing is stretched. Big reductions are made in halving steps, which keeps fine detail sharper than one large jump. Fixed-size presets scale the image to cover the frame, then trim the edges evenly from the centre."
+  ],
+  "uses": [
+   "Make a 1280 × 720 thumbnail for a YouTube video",
+   "Shrink camera photos to 1920 pixels wide for a website",
+   "Halve the size of a batch of screenshots for documentation",
+   "Fit a photo to an 820 × 312 Facebook cover"
+  ],
+  "tips": [
+   "The Web image preset never enlarges smaller pictures unless you tick Enlarge, so upscaling blur is avoided by default.",
+   "Turn off Keep proportions only when you must hit an exact width and height. The picture will stretch to fit.",
+   "Leave the format on Original to keep each file's type. GIF and BMP files are saved as PNG."
+  ],
+  "example": {
+   "title": "A phone photo for Instagram",
+   "text": "Add IMG_1234.jpg, a 4032 × 3024 pixel phone photo, choose Preset and Instagram post · 1080×1080. The tool takes the central 3024 × 3024 square, trimming 504 pixels from each side, and scales it to 1080 × 1080. The row reads 4032×3024 → 1080×1080 and the file saves as IMG_1234-1080x1080.jpg. Typing 1200 as the width in Pixels mode instead gives 1200 × 900."
+  },
+  "alt": "Resize Image tool with Pixels, Percent and Preset modes, width and height fields",
+  "shot": [
+   1216,
+   733
+  ]
+ },
+ "crop-image": {
+  "about": [
+   "Cropping removes what you do not want around the edges of a photo, or reshapes it to fit a frame. It is useful for profile pictures, product shots that need a square, a widescreen banner taken from a portrait photo, or a screenshot with clutter around it. The box works with a mouse, a finger or the arrow keys.",
+   "The crop keeps the original pixels inside the box and does not scale them, so detail is not softened. When you pick a ratio, the tool starts with the largest box of that shape that fits the picture, centred, and keeps that shape while you drag the corners. The final size in pixels is shown under the picture as you work."
+  ],
+  "uses": [
+   "Make a square profile picture from a group photo",
+   "Cut a 9:16 vertical frame for Stories or Reels",
+   "Trim browser bars and clutter off a screenshot",
+   "Reshape a product photo to 4:5 for an Instagram post"
+  ],
+  "tips": [
+   "Press Reset to snap back to the largest centred box for the chosen ratio after a few drags go wrong.",
+   "Click the crop box and use the arrow keys for small moves. Hold Shift to move it in bigger steps.",
+   "Choose PNG for logos and screenshots with transparent areas. JPG turns see-through parts white."
+  ],
+  "example": {
+   "title": "A square from a landscape photo",
+   "text": "Choose a 4000 × 3000 pixel photo and pick 1:1. The tool places a 3000 × 3000 box in the middle, leaving 500 pixels out on each side. Drag it left to frame your subject, keep JPG at the default 90% quality and press Download. The size line reads 3000 × 3000 px and the file saves as photo-cropped-3000x3000.jpg."
+  },
+  "alt": "Crop Image tool with draggable crop box, aspect ratio buttons and format choice",
+  "shot": [
+   1216,
+   1012
+  ]
+ },
+ "profit-margin-calculator": {
+  "about": [
+   "This calculator is for anyone who sets prices: shop owners, resellers, freelancers quoting a job or a small café costing a menu. Type what an item costs you and what you sell it for, and it shows the profit in money, the margin, the markup and the selling price side by side, so you can see if a price covers your costs.",
+   "Margin divides the profit by the selling price, while markup divides the same profit by the cost, which is why markup is always the bigger number. In target margin mode, the price is the cost divided by one minus the margin. Every step is written out in the Working box, and a margin of 100% or more is refused because no price could reach it."
+  ],
+  "uses": [
+   "Set a retail price that keeps a 35% margin on new stock",
+   "Check whether a supplier price rise has eaten into your profit",
+   "A freelancer turning a day rate cost into a quote price",
+   "Compare margin and markup before talking to a wholesale buyer"
+  ],
+  "tips": [
+   "Switch to Cost and target margin when you know the margin you need and want the tool to give you the price to charge.",
+   "Type a currency symbol such as AED or £ once. It is remembered and also used by the loan, tip, discount and compound interest calculators.",
+   "Include delivery, packaging and payment fees in the cost figure, otherwise the margin shown will look better than the money you really keep."
+  ],
+  "example": {
+   "title": "Pricing a candle for 25% margin",
+   "text": "A candle costs 45 to make and you want a 25% margin. Choose Cost and target margin, type 45 and 25. The Working box shows Price = 45 ÷ (1 − 0.25) = 60. The tiles read: profit 15.00, margin 25%, markup 33.33% and selling price 60.00. So you charge 60, and the markup on cost is a third."
+  },
+  "alt": "Profit Margin Calculator showing cost and price fields with profit, margin, markup and price tiles",
+  "shot": [
+   1216,
+   449
+  ]
+ },
+ "percentage-calculator": {
+  "about": [
+   "Percentages turn up in pay rises, exam marks, price changes and sales targets, and it is easy to divide by the wrong number. This page puts four common questions on separate cards: a percentage of a number, what share one number is of another, the change from an old value to a new one, and a number with a percentage added or taken off.",
+   "Each card shows its own formula under the answer, using your numbers, so you can copy the working into a report or check it by hand. Percentage change is always divided by the old value, and the card says whether it is an increase or a decrease. It refuses to divide by zero rather than show a misleading result."
+  ],
+  "uses": [
+   "Work out what share of the monthly budget rent takes",
+   "A teacher turning a test score of 42 out of 60 into a percentage",
+   "Measure how much website visits fell between two months",
+   "Add 5% VAT to a price, or take a 15% cut off it"
+  ],
+  "tips": [
+   "Use the Plus and Minus buttons on the last card to switch between adding and taking off a percentage without retyping either number.",
+   "For percentage change, put the earlier figure in From and the later one in To. Swapping them gives a different answer, not just a different sign.",
+   "Numbers typed with commas or a percent sign, such as 1,250 or 15%, are read correctly, so you can paste values straight from a spreadsheet."
+  ],
+  "example": {
+   "title": "Sales dropped from 250 to 185",
+   "text": "Last month you sold 250 units and this month 185. On the Percentage change card, type 250 in From and 185 in To. The answer is 26% decrease, with the working (185 − 250) ÷ 250 × 100 = −26% shown underneath. On the second card, 185 is what percent of 250 gives 74%, which is the same 26% drop seen from the other side."
+  },
+  "alt": "Percentage Calculator with four cards for percent of, percent share, change and add or subtract",
+  "shot": [
+   1216,
+   801
+  ]
+ },
+ "loan-calculator": {
+  "about": [
+   "Before you sign for a car loan, a home loan or a personal loan, it helps to see the monthly bill and the true cost in one place. Type the amount, the yearly rate and the term in years or months, and you get the fixed monthly payment, the total interest, the total you pay back and a bar showing how much of it is interest.",
+   "It uses the standard reducing balance method: each month, interest is charged on what you still owe, and the rest of the payment cuts the balance. That is why early payments are mostly interest. The repayment schedule splits every payment into principal and interest, by month or by year, and a 0% rate is handled as a simple equal split."
+  ],
+  "uses": [
+   "Compare a 3 year and a 5 year car loan before visiting the dealer",
+   "Check that a bank's quoted monthly instalment matches the advertised rate",
+   "A couple testing what home loan payment their budget can carry",
+   "See how much interest is left to pay before settling a loan early"
+  ],
+  "tips": [
+   "Switch the term between Years and Months freely. The length is kept, so 5 years becomes 60 months rather than 5 months.",
+   "Open the repayment schedule and pick By month to see exactly how much principal each payment clears and the balance after it.",
+   "Terms in years are rounded to whole months. If you type 2.3 years, a note tells you how many monthly payments were used."
+  ],
+  "example": {
+   "title": "25,000 car loan at 6.5%",
+   "text": "Type 25,000 as the loan amount, 6.5 as the yearly rate and 4 years as the term. The tool works with 48 monthly payments and shows a monthly payment of 592.87, total interest of 3,457.94 and a total payable of 28,457.94. The bar shows 87.8% of what you pay goes to the loan itself and 12.2% to interest."
+  },
+  "alt": "Loan and EMI Calculator with amount, rate and term fields, monthly payment and interest split bar",
+  "shot": [
+   1216,
+   436
+  ]
+ },
+ "age-calculator": {
+  "about": [
+   "Forms for visas, school places, insurance and sports leagues often ask for an age on a set date, not today. Pick a date of birth and any other date, and the calculator gives the exact age in years, months and days, the same age as total months, weeks, days and hours, the weekday the person was born and a countdown to the next birthday.",
+   "It counts the way people do: whole years first, then whole months, then the days left over. When a month is shorter than the birth day, the last day of that month is used. Dates are handled as calendar days, so daylight saving changes never add or lose a day, and 29 February birthdays are counted on 28 February in other years."
+  ],
+  "uses": [
+   "Check a child's age on a school admission cut-off date",
+   "Confirm a player is under the age limit on a tournament's start date",
+   "Find the weekday you were born for a birthday card or quiz",
+   "Count the days until a parent's next milestone birthday"
+  ],
+  "tips": [
+   "Change Age on this date to a future date to see how old someone will be at a wedding, a graduation or a retirement date.",
+   "The totals tile for weeks shows leftover days too, such as 1,398 + 4 days, which is handy for tracking a baby's age in weeks.",
+   "If the second date is before the date of birth, the tool asks you to swap them instead of showing a negative age."
+  ],
+  "example": {
+   "title": "A leap day birthday",
+   "text": "Someone born on 29 February 2000 checks their age on 19 December 2026. The result is 26 years, 9 months, 20 days, and the line below says they were born on a Tuesday. Totals: 321 months + 20 days, 1,398 weeks + 4 days, 9,790 days. Next birthday: in 71 days, turning 27 on Sunday 28 February 2027, counted on 28 February as 2027 is not a leap year."
+  },
+  "alt": "Age Calculator with date of birth picker, exact age, total weeks and next birthday countdown",
+  "shot": [
+   1216,
+   513
+  ]
+ },
+ "date-calculator": {
+  "about": [
+   "Project managers, HR teams and anyone counting down to a deadline need two kinds of date sums: how far apart two dates are, and what date you reach after a set period. This calculator does both. It gives the gap as days, working days, weeks and calendar months, or moves a date forward or back by days, working days, weeks, months or years.",
+   "Working days skip the weekend you choose, Saturday and Sunday or Friday and Saturday, which suits offices in the Gulf as well as the UK and US. Public holidays are not removed, so take those off yourself. Month and year steps keep the same day of the month, falling back to the month's last day when that day does not exist."
+  ],
+  "uses": [
+   "Count working days left before a project handover date",
+   "Find the date 30 days after an invoice to set its due date",
+   "An HR officer working out a notice period end date",
+   "Check how many weeks remain until a planned launch or exam"
+  ],
+  "tips": [
+   "Pick the Fri–Sat weekend before counting if your office closes on Friday and Saturday, so working days match your real week.",
+   "Tick Include the end date when both days count, for example a hotel booking or a leave request that covers the last day.",
+   "Use Working days as the unit in Add or subtract to land on a delivery date that skips weekends automatically."
+  ],
+  "example": {
+   "title": "Working days in a quarter",
+   "text": "Set the start date to Monday 4 January 2027 and the end date to 31 March 2027, with the Sat–Sun weekend and the end date not counted. The tiles show 86 days, 62 working days, 12 weeks + 2 days and 2 months + 27 days. Switch to Add or subtract, start on 11 February 2027 and add 15 working days: the result is Thursday 4 March 2027, 21 calendar days later."
+  },
+  "alt": "Date Calculator with start and end dates, weekend choice and days and working days tiles",
+  "shot": [
+   1216,
+   405
+  ]
+ },
+ "time-zone-converter": {
+  "about": [
+   "Booking a call between Dubai, London and New York, or telling a client abroad when a launch goes live, means working out several local times at once. Choose a date, a time and the zone it is in, then add cities. Each city gets a card with its local time, date, UTC offset and how many hours it is ahead or behind.",
+   "The converter reads the time zone rules built into your browser, so the offset is the one in force on the exact date you pick, not today's. That matters around clock changes in Europe, North America and Australia. Cards flag when a city is already on the next day or still on the previous one, and half hour zones such as India are shown correctly."
+  ],
+  "uses": [
+   "Pick a meeting slot that works for teams in Riyadh and Los Angeles",
+   "Tell overseas customers when a sale or webinar starts in their time",
+   "A remote worker checking a client's local time before calling",
+   "Plan a flight arrival call across a daylight saving change"
+  ],
+  "tips": [
+   "Press Now to go back to your device's current date, time and time zone after you have been testing other dates.",
+   "Use the Or any time zone list for places without a quick button, such as Europe/Paris, then press Add. Cities you add are remembered next visit.",
+   "When you change the starting zone, the old one stays on the list as a card, so your own city does not disappear."
+  ],
+  "example": {
+   "title": "A 9 am Dubai meeting",
+   "text": "Set the time to 09:00 on Friday 15 January 2027 in Asia/Dubai (UTC+4). Add London, New York, Tokyo and Mumbai. London shows 05:00, UTC+0, 4 h behind. New York shows 00:00 on the same Friday, UTC−5, 9 h behind. Tokyo shows 14:00, UTC+9, 5 h ahead. Mumbai shows 10:30, UTC+5:30, 1 h 30 min ahead. New York would be joining at midnight."
+  },
+  "alt": "Time Zone Converter with date and time picker, city buttons and local time cards with offsets",
+  "shot": [
+   1216,
+   601
+  ]
+ },
+ "unit-converter": {
+  "about": [
+   "Recipes from abroad, flat sizes in square feet, running distances in miles and file sizes in MiB all need a quick conversion. This converter covers eight groups: length, weight, temperature, area, volume, speed, data size and time. Pick two units, type in either box and the other one updates, while a table underneath shows the same value in every unit of that group.",
+   "Each unit is stored as an exact factor to one base unit, such as metres or kilograms, using the official definitions: an inch is exactly 2.54 cm and a pound exactly 0.45359237 kg. Temperature uses its own formulas because the scales start at different zero points. Results are shown to 10 significant figures, with very large or tiny numbers in scientific notation."
+  ],
+  "uses": [
+   "Convert a US recipe's cups and ounces into millilitres",
+   "Turn a flat listing in square feet into square metres",
+   "A cyclist comparing a route in miles with one in kilometres",
+   "Check why a 1 TB drive shows less space as TiB on a computer"
+  ],
+  "tips": [
+   "Press the ⇄ button to swap the two units and carry the converted value across, so you can check a conversion in reverse.",
+   "Read the In every unit table to compare several units at once, for example a weight in grams, ounces, pounds and stone together.",
+   "Choose Gallons (UK) or Gallons (US) on purpose: a UK gallon is about 4.546 litres, while a US gallon is about 3.785 litres."
+  ],
+  "example": {
+   "title": "A marathon in kilometres",
+   "text": "Choose Length, set From to Miles (mi) and To to Kilometres (km), and type 26.2. The second box shows 42.1648128, and the line under the boxes reads 26.2 mi = 42.1648128 km. The table below also gives 42,164.8128 m and about 22.767 nautical miles. Switch to Temperature and type 180 in °C to see 356 °F for an oven setting."
+  },
+  "alt": "Unit Converter with category tabs, from and to unit boxes, swap button and all units table",
+  "shot": [
+   1216,
+   711
+  ]
+ },
+ "tip-calculator": {
+  "about": [
+   "At the end of a group dinner, a taxi ride or a delivery order, someone has to work out the tip and who owes what. Type the bill, choose a tip percentage and the number of people, and the calculator shows what each person pays, the tip per person, the whole tip and the total, with the sum written out underneath.",
+   "The tip is a straight percentage of the amount you type, so decide first whether that is before or after tax. If you round up each share or the total, the extra money is added to the tip, not lost, and the working line shows the new tip percentage. That way everyone pays a tidy amount and you still know what you tipped."
+  ],
+  "uses": [
+   "Split a restaurant bill evenly between five friends",
+   "Work out a 10% tip for a hotel porter or taxi driver",
+   "A team lead covering a team lunch and tracking the tip share",
+   "Round each person's share up so nobody needs small change"
+  ],
+  "tips": [
+   "Tap a quick tip button from 0% to 25%, or type any percentage, including decimals such as 12.5, in the Tip box.",
+   "Choose Each share under Round up when people pay separately by card, so every share is a whole amount.",
+   "Set People to 1 to use it as a plain tip calculator for a single bill, with the total shown in your currency symbol."
+  ],
+  "example": {
+   "title": "Dinner for three with rounding",
+   "text": "The bill is 86.40, the tip is 18% and 3 people are paying. Without rounding, the tip is 15.55, the total 101.95 and each pays 33.98. Choose Each share under Round up: each person now pays 34.00, the total becomes 102.00, the tip 15.60 and the tip per person 5.20. The working line notes the tip is now 18.06%."
+  },
+  "alt": "Tip and Bill Split Calculator with bill, tip percentage, people and per person share",
+  "shot": [
+   1216,
+   350
+  ]
+ },
+ "discount-calculator": {
+  "about": [
+   "Shoppers checking a sale tag and shop owners planning a promotion both need the real price after money comes off. Type the original price and the percentage off to get the sale price, the amount saved and the total discount. If the deal stacks, such as an extra 10% at the till, add it and the tool applies it on top.",
+   "Stacked discounts are applied one after the other, so the second percentage comes off the already reduced price. That is why 20% plus 10% is 28% off, not 30%, and the working says so. In Original price mode, it reverses the sum by dividing the sale price by the share you pay, to show what the item cost before the sale."
+  ],
+  "uses": [
+   "Check the real price of a coat with a stacked weekend offer",
+   "A shop owner testing a 15% promotion before printing labels",
+   "Find what a laptop cost before its 25% clearance markdown",
+   "Compare two sale offers to see which saves more money"
+  ],
+  "tips": [
+   "Leave Extra % off empty for a single discount. Fill it in only when a second reduction applies after the first one.",
+   "Switch to Original price and type what you paid to see the price before the sale, which helps when comparing receipts.",
+   "Look at the Total discount tile for the combined percentage, since it is the fairest way to compare a stacked deal with a single one."
+  ],
+  "example": {
+   "title": "30% off plus an extra 15%",
+   "text": "A jacket costs 120. It is 30% off, with an extra 15% off at checkout. Type 120, 30 and 15. The working shows 120 × (1 − 0.3) = 84, then 84 × (1 − 0.15) = 71.4. The tiles read sale price 71.40, you save 48.60 and total discount 40.5%, and a line points out this is 40.5% off in total, not 45%."
+  },
+  "alt": "Discount Calculator with original price, percent off and extra discount fields and savings",
+  "shot": [
+   1216,
+   425
+  ]
+ },
+ "bmi-calculator": {
+  "about": [
+   "Body mass index is a quick screening number that doctors, gyms and health forms use to compare weight with height in adults. Enter your weight and height in kilograms and centimetres, or in pounds, feet and inches, and you see your BMI, its WHO category, a marker on a coloured scale and the weight range that counts as healthy for your height.",
+   "BMI is weight in kilograms divided by height in metres squared. Imperial figures are converted to metric first using exact factors, then the result is rounded to one decimal place before the category is chosen. The healthy range is the weight that gives a BMI from 18.5 to 24.9 at your height. It is not suited to children, pregnancy or very muscular people."
+  ],
+  "uses": [
+   "Fill in the BMI box on a gym or insurance form",
+   "Set a realistic target weight range before starting a fitness plan",
+   "Check BMI in pounds and feet when your scale shows imperial",
+   "A personal trainer explaining the WHO bands to a new client"
+  ],
+  "tips": [
+   "Switch between Metric and Imperial with the tabs. In imperial mode, type feet and inches separately, for example 5 and 10.",
+   "Read the To reach the healthy range tile for the gain or loss needed, shown in kilograms or pounds to match your units.",
+   "Heights must be between 50 and 260 cm and weights between 10 and 400 kg, so a typing slip is caught instead of giving a strange result."
+  ],
+  "example": {
+   "title": "180 lb at 5 ft 10 in",
+   "text": "Choose Imperial and type 180 lb, 5 ft and 10 inches. That is about 81.6 kg and 1.778 m, so BMI = 81.6 ÷ 1.778² = 25.8, in the Overweight band. The healthy weight for this height is shown as 129 lb – 174 lb, and the next tile says Lose 6 lb to reach the top of the healthy range."
+  },
+  "alt": "BMI Calculator with metric and imperial tabs, BMI result, WHO colour scale and healthy range",
+  "shot": [
+   1216,
+   623
+  ]
+ },
+ "gpa-calculator": {
+  "about": [
+   "Students applying for scholarships, graduate programmes or study abroad often need a GPA on the US 4.0 scale. List each course with its credits and either a letter grade or grade points, and the calculator gives your semester GPA, total credits and total grade points. Add the GPA and credits you had before to see your new cumulative GPA.",
+   "GPA is weighted by credits, so a 4 credit course moves the result more than a 2 credit one. Each grade is turned into points on the common scale where A is 4.0 and B+ is 3.3, multiplied by the course credits, then divided by the total credits. Points mode accepts values up to 4.3 for schools that rate A+ above 4.0."
+  ],
+  "uses": [
+   "Check whether this term keeps you above a 3.0 scholarship line",
+   "Convert a transcript of letter grades into a 4.0 GPA",
+   "Plan which grade you need in a final course to raise your GPA",
+   "A school counsellor estimating a student's cumulative GPA"
+  ],
+  "tips": [
+   "Switch to Points (0–4) if your school uses different values, and type each course's points. Letter grades carry across, so A− becomes 3.7.",
+   "Leave a course's credits empty to skip it without deleting it, which is useful for testing what if grades.",
+   "Courses stay in this browser until you press Clear all, so you can come back after results day and update one grade. You can list up to 40 courses."
+  ],
+  "example": {
+   "title": "Four courses and a cumulative GPA",
+   "text": "Add a 3 credit A−, a 4 credit B+, a 3 credit A and a 2 credit C. The grade points are 11.1 + 13.2 + 12 + 4 = 40.3 over 12 credits, so the semester GPA is 3.36. Type 3.10 as GPA so far and 45 as credits so far: (3.10 × 45 + 40.3) ÷ 57 gives a new cumulative GPA of 3.15."
+  },
+  "alt": "GPA Calculator with course rows for credits and grades, semester GPA and cumulative GPA",
+  "shot": [
+   1216,
+   796
+  ]
+ },
+ "compound-interest-calculator": {
+  "about": [
+   "Savers, parents opening an education fund and anyone comparing deposit accounts can use this to see what regular saving adds up to. Type a starting amount, a monthly deposit, a yearly rate and a number of years, then choose how often interest is added. You get the final balance, how much of it you paid in and how much is interest, plus a chart and table by year.",
+   "Interest earns interest: each period, it is added to the balance and the next period's interest is worked out on the bigger sum. The tool turns your yearly rate and compounding choice into an equivalent monthly rate, adds each deposit at the end of the month and repeats this for every month. It shows growth at a fixed rate, before tax, fees or inflation."
+  ],
+  "uses": [
+   "Estimate what a monthly savings plan reaches by a child's 18th birthday",
+   "Compare a monthly compounding account with a yearly compounding one",
+   "See how much of a retirement pot comes from interest, not deposits",
+   "A financial coach showing a client the effect of saving 10 years earlier"
+  ],
+  "tips": [
+   "Try the same numbers with Yearly, Quarterly, Monthly and Daily compounding to see how small the gap is at ordinary rates.",
+   "Leave the monthly deposit empty or at 0 to see a lump sum growing on its own, or set the starting amount to 0 for deposits only.",
+   "Open the year-by-year table to find the interest earned in each single year, which shows when interest starts to outpace your deposits."
+  ],
+  "example": {
+   "title": "5,000 plus 150 a month",
+   "text": "Type 5,000 as the starting amount, 150 as the monthly deposit, 4% a year and 15 years, compounded monthly. The final balance is 46,015.08. Total deposits are 32,000.00, which is the 5,000 plus 180 deposits of 150, and the interest earned is 14,015.08. The chart shows the lime interest band growing taller each year on top of the deposits."
+  },
+  "alt": "Compound Interest Calculator with deposit, rate and years fields, final balance and yearly chart",
+  "shot": [
+   1216,
+   800
+  ]
+ },
+ "qr-code-generator": {
+  "about": [
+   "This tool turns a web address, a Wi-Fi login, a short note, an email draft or a phone number into a square code that any phone camera can read. Restaurants put it on table cards, shops print it on packaging, landlords tape it inside a flat so guests can join the Wi-Fi without spelling out a long password.",
+   "Each type is written in the format phones expect: a Wi-Fi code becomes a WIFI: string with special characters escaped, an email becomes a mailto: link and a phone number becomes a tel: link. The code size is picked automatically, a four-module quiet border is added, and a warning appears if your colours are too close for cameras to tell apart."
+  ],
+  "uses": [
+   "Print a Wi-Fi code for guests in a holiday rental",
+   "Link a restaurant table card to the online menu",
+   "Add a scannable website link to business cards and flyers",
+   "Let customers start an email to support with the subject already filled in"
+  ],
+  "tips": [
+   "Pick High error correction if the code will be printed on something that gets scuffed, folded or partly covered by a sticker.",
+   "Keep the foreground darker than the background. The tool warns you when contrast drops below 4:1 or the colours are reversed.",
+   "Shorter content gives a smaller, less dense code, so use a short link rather than a long tracking URL where you can."
+  ],
+  "example": {
+   "title": "Wi-Fi code for a café",
+   "text": "Choose Wi-Fi, type the network name Cafe Lumen, the password latte2026 and leave security on WPA. The tool builds WIFI:T:WPA;S:Cafe Lumen;P:latte2026;; and, at Medium error correction, shows Version 3 · 29×29 modules · 37 bytes under the preview. Download the SVG for the printed table sign, or a 1024 px PNG for a social post."
+  },
+  "alt": "QR Code Generator with URL, Wi-Fi, Text, Email and Phone tabs, colour pickers and QR preview",
+  "shot": [
+   1216,
+   567
+  ]
+ },
+ "invoice-generator": {
+  "about": [
+   "Freelancers, consultants and small shops who send a handful of invoices a month can fill in one form and get a tidy A4 PDF. It suits anyone who does not want accounting software yet but still needs an invoice number, due date, itemised lines and a clear total their client can pay against.",
+   "Each line amount is quantity times unit price, rounded to the currency's decimal places. The discount comes off the subtotal first, then tax is worked out on what is left, and the total is subtotal minus discount plus tax. The PDF uses standard fonts, so a currency sign they cannot draw, such as the dirham, is printed as its ISO code instead."
+  ],
+  "uses": [
+   "Bill a client for a finished design project with a 10% discount",
+   "Send a monthly retainer invoice with VAT added at 20%",
+   "Invoice a customer in euros, dirhams or rupees from one form",
+   "Write bank details and payment terms in the notes before sending"
+  ],
+  "tips": [
+   "The due date starts 14 days after the invoice date. Change it if your terms are 7, 30 or 60 days.",
+   "Choose Fixed amount as the discount type for a flat reduction, such as 50 off, instead of a percentage of the subtotal.",
+   "Keep your logo under 200 KB so it is remembered with the form. Larger logos still print but must be added again next time."
+  ],
+  "example": {
+   "title": "Design invoice in pounds",
+   "text": "Choose GBP and add two lines: 3 × Logo concepts at 450 and 1 × Brand guidelines at 300. The subtotal is £1,650.00. A 10% discount takes off £165.00, leaving £1,485.00. With the tax label VAT and a rate of 20%, VAT is £297.00, so the total shown and printed on the PDF is £1,782.00."
+  },
+  "alt": "Invoice Generator form with sender and client details, line items, tax, discount and totals",
+  "shot": [
+   1216,
+   1019
+  ]
+ },
+ "color-palette-generator": {
+  "about": [
+   "Designers, developers and small business owners use this to pick five colours that sit well together for a website, a logo, slides or social posts. Start from a brand colour you already have, or press Space to roll random palettes until one catches your eye, then keep the shades you like and roll the rest.",
+   "The base colour is converted to hue, saturation and lightness. Each harmony then moves around the colour wheel by fixed angles, for example 120 and 240 degrees for triadic, and adds lighter or darker versions. Every swatch is checked against white and black text using the WCAG contrast formula, with the ratio shown on a badge."
+  ],
+  "uses": [
+   "Build a website colour scheme around an existing logo colour",
+   "Find an accent colour for presentation slides that matches your brand",
+   "Check which colours can carry white button text before building a page",
+   "Paste ready-made CSS variables into a new front-end project"
+  ],
+  "tips": [
+   "Lock the colours you want to keep, then change the harmony or press Generate. The other swatches change, the locked ones stay.",
+   "Click any HEX, RGB or HSL value on a swatch to copy just that code, without copying the whole palette.",
+   "Monochromatic gives five lightness steps of one hue, 15% apart, which suits backgrounds, borders and hover states in one brand colour."
+  ],
+  "example": {
+   "title": "Triadic palette from royal blue",
+   "text": "Type #2563EB as the base and choose Triadic. You get #2563EB, #EB2563, #63EB25, a lighter blue #8CADF4 and a deep red #A50F3E. The badges show white text passing AA on #2563EB at 5.2:1 and on #A50F3E at 7.7:1, while the green #63EB25 needs black text, at 13.4:1."
+  },
+  "alt": "Colour Palette Generator with base colour, harmony menu and five swatches with contrast badges",
+  "shot": [
+   1216,
+   576
+  ]
+ },
+ "rotate-flip-image": {
+  "about": [
+   "Phone photos often open sideways on a laptop, scanned pages come in upside down and front-camera selfies show text backwards. This tool fixes all of those in a few clicks. It is handy for anyone sorting holiday pictures, product shots or a folder of scanned receipts that all need the same correction.",
+   "The picture is drawn onto a new canvas that swaps width and height for 90 and 270 degree turns, so nothing is cropped or stretched. The turn happens first and the mirror second, which means Flip horizontal always swaps left and right as you see the image on screen. JPG and WebP are saved at 92% quality."
+  ],
+  "uses": [
+   "Turn a batch of sideways phone photos upright before sharing",
+   "Mirror a selfie so the writing on a T-shirt reads correctly",
+   "Fix upside-down scans of receipts or forms in one go",
+   "Flip product shots so every item faces the same direction"
+  ],
+  "tips": [
+   "Rotate left twice gives 180 degrees, which is the quickest fix for a scan that came out upside down.",
+   "Press Reset to go back to no rotation and no flip. The status line shows exactly what will be applied.",
+   "Transparent PNGs keep their see-through areas. JPGs get a white background, since JPG has no transparency."
+  ],
+  "example": {
+   "title": "Sideways photo made upright",
+   "text": "Add a JPG that is 4000×3000 px and lying on its side. Press Rotate right once and the status reads Rotate 90°. The list shows the result as 3000×4000 · JPG, and the file downloads as the original name with -rotated.jpg on the end. Add nine more photos and Download all gives one rotated-images.zip."
+  },
+  "alt": "Rotate and Flip Image tool with rotate and flip buttons above an image list",
+  "shot": [
+   1216,
+   568
+  ]
+ },
+ "remove-white-background": {
+  "about": [
+   "Small business owners, sellers and students use this to lift a logo, a scanned signature or a product photo off a plain backdrop. The result is a PNG you can place on a coloured website header, a slide or a document without a white box around it. It is built for solid backgrounds, not busy scenes.",
+   "Every pixel is measured by how far its colour is from the one you picked, as a straight-line distance in red, green and blue. Pixels inside the tolerance become fully clear, pixels in the soft edge band fade, and the rest stay. On faded pixels the background colour is taken back out, so edges do not keep a pale halo."
+  ],
+  "uses": [
+   "Put a scanned handwritten signature onto a PDF contract",
+   "Place a logo with a white box on a dark website header",
+   "Cut out a product shot taken on a grey studio backdrop",
+   "Remove the white inside letters like O and A with Every match"
+  ],
+  "tips": [
+   "Tap the background itself rather than trusting white. Photographed paper is often a light grey, and picking the real colour gives cleaner results.",
+   "Raise tolerance in small steps. If parts of a pale subject start to vanish, lower it and use more soft edge instead.",
+   "Very large pictures are worked on at up to 4096 px on the longest side, so the sliders stay quick to use."
+  ],
+  "example": {
+   "title": "Default settings on a grey scan",
+   "text": "With white picked, tolerance 12% and soft edge 8%, a paper pixel of #F0F0F0 is fully removed. A light grey #DCDCDC falls inside the soft edge band and is kept at about 22% opacity. A mid grey #C0C0C0, such as a pencil line, stays fully solid. The download is saved as yourfile-transparent.png."
+  },
+  "alt": "Remove White Background tool with checkered preview, colour picker, tolerance and soft edge sliders",
+  "shot": [
+   1216,
+   1035
+  ]
+ },
+ "image-color-picker": {
+  "about": [
+   "Designers, marketers and developers open a photo, a logo or a screenshot here to find the exact colour code of any spot. It helps when a client sends a JPG of their logo and no brand guide, or when you want a website button to match a colour in a product photo.",
+   "The picture is drawn on a canvas and the colour of the pixel under your pointer is read directly, then shown as HEX, RGB and HSL. The main colours come from grouping about 12,000 sampled pixels into six clusters with k-means. The grouping always starts from the same spread of colours, so the same picture gives the same result each time."
+  ],
+  "uses": [
+   "Match a website button to a colour in a product photo",
+   "Get the HEX code of a client's logo from a JPG",
+   "Copy the brand colours from a screenshot of a competitor's page",
+   "Build a mood board palette from a favourite holiday photo"
+  ],
+  "tips": [
+   "On a computer, just move the mouse over the picture to see colours live, then click to keep one.",
+   "The Picked so far row keeps your last 12 colours. Click one to bring back its HEX, RGB and HSL codes.",
+   "Click any of the six main colours to copy its HEX code straight away, or use Copy HEX codes for all six."
+  ],
+  "example": {
+   "title": "Sky blue from a beach photo",
+   "text": "Open a beach photo and tap a patch of clear sky. If that pixel is red 30, green 144 and blue 255, the panel shows HEX #1E90FF, RGB rgb(30, 144, 255) and HSL hsl(210, 100%, 56%), each with a Copy button. Below, the six main colours are listed largest first, with each one's share of the picture."
+  },
+  "alt": "Image Color Picker with photo, picked colour panel showing HEX, RGB and HSL, and main colours",
+  "shot": [
+   1216,
+   708
+  ]
+ },
+ "watermark-image": {
+  "about": [
+   "Photographers, online sellers and estate agents use this to stamp a name, a copyright line or a logo on pictures before they go online. It makes casual copying less tempting and keeps your brand on images that get shared. Set it up once and the same mark is placed on a whole shoot in one batch.",
+   "The watermark scales with each picture. Text height is the Size percentage of the image width, and a logo is two and a half times that width. Corner and edge spots sit 3% of the shorter side in from the edge. Tiled mode turns the mark 30 degrees and repeats it in offset rows across the whole image."
+  ],
+  "uses": [
+   "Add a copyright line to a full wedding shoot before delivery",
+   "Stamp a shop logo on product photos for a marketplace listing",
+   "Tile a PROOF watermark across client previews before payment",
+   "Brand property photos with an agency logo in the corner"
+  ],
+  "tips": [
+   "Keep Shadow on for white text. It adds a soft dark shadow so the mark stays readable on bright skies and walls.",
+   "For proofs, choose Tiled with opacity around 30% to 40%. The image stays visible but the mark is very hard to remove.",
+   "Your text, colour, position, size and opacity are remembered on this device, so the next batch uses the same settings."
+  ],
+  "example": {
+   "title": "Copyright on a 4000 px photo",
+   "text": "Type © Lena Ortiz Photo, keep the colour white, position Bottom right, size 5% and opacity 70%. On a 4000×3000 px JPG the text is drawn 200 px tall, sitting 90 px in from the right and bottom edges, at 70% strength. The file downloads as the original name with -watermarked.jpg on the end."
+  },
+  "alt": "Watermark Image tool with text and logo tabs, position grid, size and opacity sliders, preview",
+  "shot": [
+   1216,
+   1100
+  ]
+ },
+ "favicon-generator": {
+  "about": [
+   "Anyone launching a website, a blog or a web app needs the small icon that shows in browser tabs, bookmarks and phone home screens. This tool makes the full set from a logo file, or from one to three letters or an emoji on a coloured square, rounded square or circle, with no design software needed.",
+   "Everything is drawn once at 512 px, then stepped down by halves to each smaller size, which keeps edges crisp. The favicon.ico holds 16, 32 and 48 px PNG images inside one file. The web manifest lists the Android icons, uses your background colour as the theme colour and cuts the site name to 12 characters for the short name."
+  ],
+  "uses": [
+   "Give a new WordPress or Shopify site its own tab icon",
+   "Make a letter icon for a side project with no logo yet",
+   "Create a home screen icon for a web app on Android and iPhone",
+   "Replace the default framework icon before launching a client site"
+  ],
+  "tips": [
+   "Check the 16×16 preview first. If the logo turns to mush, use a single letter or a simpler mark instead.",
+   "Turn off Fill background for a logo with a transparent background, so the tab icon keeps its own shape.",
+   "Increase padding if a letter or logo touches the edges, especially with the Circle shape, where corners get clipped."
+  ],
+  "example": {
+   "title": "Letter icon for a coffee shop",
+   "text": "Type N, keep white text on the blue #2563EB background, choose Rounded with 8% padding and enter the site name Northwind Coffee. The ZIP holds eight files, including a 180 px apple-touch-icon.png and a site.webmanifest with name Northwind Coffee, short_name Northwind Co and theme_color #2563eb. Copy the five link tags into your page head."
+  },
+  "alt": "Favicon Generator with text or image source, colour and shape options, and icon size previews",
+  "shot": [
+   1216,
+   906
+  ]
+ },
+ "meme-generator": {
+  "about": [
+   "Use this to turn a photo or screenshot into a meme, a captioned reaction image or a simple quote graphic. Social media managers, teachers and friends in group chats can add the classic bold white words with a black outline, or put labels anywhere on the picture, then save a file ready to post.",
+   "Text size is a share of the picture's shorter side, so captions look the same on a small screenshot and a large photo. Long lines wrap at 92% of the width, and the outline is about a seventh of the letter height. If Impact is missing, as on most phones, a heavy fallback font keeps the meme look."
+  ],
+  "uses": [
+   "Caption a team screenshot for a lighthearted Slack or Teams post",
+   "Label people or objects in a photo with extra text boxes",
+   "Make a quote graphic on a plain white square for Instagram",
+   "Add a funny caption to a pet photo for the family chat"
+  ],
+  "tips": [
+   "Untick ALL CAPS and switch the font to Sans or Serif for a clean caption that does not look like a meme.",
+   "Change the outline colour to white and the text colour to black for a reversed style that reads well on dark photos.",
+   "Pick JPG for a smaller file to share in chats, or PNG when the text has fine edges you want to stay crisp."
+  ],
+  "example": {
+   "title": "Classic meme on a blank square",
+   "text": "Press Start with a blank white square to get a 1080×1080 canvas. The top and bottom text start at size 10, so the letters are 108 px tall with an outline about 15 px thick. Type your caption, drag the bottom text up a little, choose PNG and press Download to save meme-meme.png."
+  },
+  "alt": "Meme Generator with picture preview, top and bottom text fields, font options and download button",
+  "shot": [
+   1216,
+   705
+  ]
+ },
+ "image-to-base64": {
+  "about": [
+   "Web developers and email builders use Base64 to put a small image straight into HTML, CSS, JSON or an email template, so it loads without a separate file. This tool converts an image into that text in the format you need, and also turns a Base64 string from an API response or a log back into a picture.",
+   "Base64 writes every 3 bytes of the file as 4 text characters, so the output is about a third bigger than the image. When decoding, the tool reads the first bytes of the data to work out the real file type, so a PNG mislabelled as JPG still opens correctly. URL-safe Base64 and missing padding are also accepted."
+  ],
+  "uses": [
+   "Inline a small logo in an HTML email template",
+   "Embed an icon in a CSS file as a background image",
+   "Check what image an API returned as a Base64 string",
+   "Store a tiny placeholder image inside a JSON config file"
+  ],
+  "tips": [
+   "Choose CSS to get a ready background-image: url(\"...\") line, or HTML <img> to get a full tag with alt text from the file name.",
+   "When decoding, you can paste a whole CSS url(...) value. The wrapper and any line breaks are stripped before decoding.",
+   "Keep Base64 for icons and images of a few kilobytes. Large photos make your code heavy and cannot be cached separately."
+  ],
+  "example": {
+   "title": "A small PNG icon",
+   "text": "Choose a PNG icon of 6,000 bytes. The file line reads 5.9 KB → 8,000 characters of Base64 (7.8 KB), because 6,000 ÷ 3 × 4 = 8,000. Data URI output adds data:image/png;base64, in front, which is 22 more characters. Switch to Base64 → Image, paste the string back, and the tool shows PNG with its pixel size."
+  },
+  "alt": "Image to Base64 converter with direction tabs, output format options and Base64 text box",
+  "shot": [
+   1216,
+   714
+  ]
+ },
+ "barcode-generator": {
+  "about": [
+   "Small brands, warehouse teams and event organisers use this to turn a number or code into a printable barcode. Retail sellers get EAN-13 or UPC-A for product packaging, stock rooms get Code 128 for shelf and box labels, and Code 39 suits ID badges and older scanners that only read capitals and digits.",
+   "The bars are built in the browser from each standard's own patterns. Code 128 switches to its compact numeric set for long runs of digits, which keeps the barcode shorter. EAN-13 and UPC-A get a GS1 check digit and long guard bars, and every type has a blank quiet zone on both sides so scanners can find where it starts."
+  ],
+  "uses": [
+   "Print EAN-13 barcodes for products with a registered GS1 number",
+   "Label warehouse shelves and boxes with Code 128 stock codes",
+   "Add a Code 39 barcode to staff or event ID badges",
+   "Put an order number barcode on packing slips"
+  ],
+  "tips": [
+   "Bar width sets pixels per thinnest bar. Use 2 or 3 for most labels, and keep it a whole number for crisp printing.",
+   "Untick Show text if you only need the bars, for example when the number is already printed elsewhere on the label.",
+   "Code 39 turns lowercase into capitals automatically. Use Code 128 if the lowercase letters in your code matter."
+  ],
+  "example": {
+   "title": "EAN-13 with the check digit added",
+   "text": "Choose EAN-13 and type 400638133393. The tool weights the digits 3 and 1 from the right, which adds up to 89, so the check digit is 1. The line under the preview reads EAN-13 · 4006381333931 · check digit 1 added · 351 px wide, at the default 3 px bar width."
+  },
+  "alt": "Barcode Generator with Code 128, EAN-13, UPC-A and Code 39 tabs, size sliders and barcode preview",
+  "shot": [
+   1216,
+   445
+  ]
+ },
+ "email-signature-generator": {
+  "about": [
+   "Freelancers, sales teams and small office staff use this to give every email a tidy sign-off with their name, role, phone numbers, website and social links. Pick one of three layouts and an accent colour that matches your brand, check the live preview, then paste the finished signature into your email app in one go.",
+   "Email apps handle web pages poorly, so the signature is built as a simple table with every style written inline, the way most mail programs expect. Copy signature places both a formatted and a plain text version on your clipboard, so it pastes correctly into rich editors and plain ones. Uploaded images are shrunk to 180 px wide."
+  ],
+  "uses": [
+   "Set up matching signatures for everyone in a small team",
+   "Add LinkedIn and Instagram links under your name and job title",
+   "Put a legal disclaimer at the bottom of company emails",
+   "Make a short compact signature for replies and mobile mail"
+  ],
+  "tips": [
+   "Use Compact for a two-line signature. It puts your contacts on one line and leaves out the address.",
+   "Pick Round for a headshot and Square or Rounded corners for a logo, so the image shape suits what it shows.",
+   "Use Copy HTML instead of Copy signature if your email app or CRM has a box for pasting signature source code."
+  ],
+  "example": {
+   "title": "Classic signature for a sales manager",
+   "text": "Type Sara Ahmed, Sales Manager, Acme Trading LLC, phone +971 4 123 4567 and website acme.com, then add a logo link. Classic shows the logo at 90 px beside a 3 px accent line, with the name in bold 16 px. Each contact line starts with a coloured letter, P for phone and W for web, and the web link shows acme.com."
+  },
+  "alt": "Email Signature Generator form with contact fields, layout tabs, accent colour and signature preview",
+  "shot": [
+   1216,
+   1100
+  ]
+ },
+ "json-formatter": {
+  "about": [
+   "This tool turns a dense block of JSON into neat, indented text you can read, or squeezes it back onto one line for sending. Developers use it on API responses and config files, testers use it to check payloads, and anyone who has been handed a JSON export can use it to see what is actually inside.",
+   "It reads your JSON with its own strict parser that keeps the original text of every value, so very long numbers keep every digit, keys stay in the order you wrote them and duplicate keys are not lost. Your browser's built-in JSON check has the final say on whether the text is valid, and the parser adds the line, column and a plain reason."
+  ],
+  "uses": [
+   "Read a one-line API response from the browser network tab",
+   "Find the stray comma that stops a config file from loading",
+   "Minify a settings file before pasting it into an environment variable",
+   "Sort keys in two exports so a diff shows the real changes"
+  ],
+  "tips": [
+   "Choose 2 spaces, 4 spaces or Tab before you press Format. If the text is already formatted, switching the indent re-indents it straight away.",
+   "When the JSON is invalid, press Go to error to jump to the exact spot in the box instead of scrolling through long files by hand.",
+   "Check the tags under the box after a successful check: they show the size, the minified size, key and value counts and how deeply the data is nested."
+  ],
+  "example": {
+   "title": "Fixing a trailing comma",
+   "text": "Paste {\"name\": \"GRIT\", \"tools\": 20,} and the tool reports: Invalid JSON, line 1, column 29. Trailing comma: remove the comma before }. Delete that comma and the status turns to Valid JSON, with tags for 2 keys, 1 object, 2 values and depth 1. Press Minify and the result is {\"name\":\"GRIT\",\"tools\":20}, which is 26 bytes."
+  },
+  "alt": "JSON Formatter with indent choices, Format, Minify and Sort keys buttons and validation status",
+  "shot": [
+   1216,
+   647
+  ]
+ },
+ "word-counter": {
+  "about": [
+   "Writers, students and marketers use this counter to check a piece of text against a word target or a character limit before it goes anywhere. It suits essays with a set length, product descriptions, social posts, page titles and meta descriptions, and scripts for videos or talks where you need to know how long the words will take to say.",
+   "Words are counted by finding runs of letters and numbers, so names like O'Neil and well-known count as one word each. Chinese and Japanese characters count as one word each, as word processors do. Characters are counted as the symbols you see, so an emoji counts once. The keyword list skips short and very common words such as the, and or with."
+  ],
+  "uses": [
+   "Trim a university essay to fit a strict 1,500-word limit",
+   "Time a two-minute video script using the speaking time figure",
+   "Check a page title stays under 60 characters before publishing",
+   "Spot an overused word in a product description from the keyword list"
+  ],
+  "tips": [
+   "Watch the platform bars: each one turns amber when you pass 90% of the limit and red once you go over, with the number of extra characters.",
+   "Use the Top keywords table to see how often a word appears and its share of the total. A very high density can read as repetitive.",
+   "Speaking time assumes 150 words a minute. If you talk faster or slower, treat it as a starting point and rehearse with a timer."
+  ],
+  "example": {
+   "title": "Checking a short café announcement",
+   "text": "Paste two short paragraphs about a café menu (32 words, 4 sentences) and the tool shows 173 characters, 141 without spaces, 2 paragraphs, reading time 8 sec, speaking time 13 sec and an average word length of 4.3. The meta description bar reads 173 / 160 · 13 over. In the keyword table, bread and coffee each appear twice, a density of 6.3%."
+  },
+  "alt": "Word Counter with text box, word and character counts, platform limit bars and keywords",
+  "shot": [
+   1216,
+   993
+  ]
+ },
+ "salary-calculator": {
+  "about": [
+   "Use this calculator to compare a job offer, price your time as a freelancer or explain a pay rate to someone who thinks in a different period. Type one figure, say how often it is paid, and you see the same pay as hourly, daily, weekly, monthly and yearly amounts, with an optional currency symbol in front.",
+   "Every amount is first turned into a yearly figure, then divided back out. An hourly rate is multiplied by hours a week and weeks a year, a daily rate by days a week and weeks a year, and a monthly figure by 12. A line under the results shows the hours per day, hours per year and the exact multiplication used."
+  ],
+  "uses": [
+   "Compare a monthly job offer with your current hourly rate",
+   "Set a freelance day rate that matches a salary you want",
+   "Work out what a part-time contract pays across a full year",
+   "Explain a yearly salary to a contractor who quotes per hour"
+  ],
+  "tips": [
+   "Switching the pay period keeps the same pay: 52,000 a year becomes 25 an hour rather than 52,000 an hour, so you can flip between views safely.",
+   "For part-time work, change days a week as well as hours. The daily figure depends on both, and the tool warns you if a day would pass 24 hours.",
+   "Amounts like 1,250.50 or 1.250,50 are both understood, so you can paste a figure straight from a payslip or a contract written in another format."
+  ],
+  "example": {
+   "title": "Hourly rate on a 48-week year",
+   "text": "Enter 30, choose Hourly, then set 37.5 hours a week, 5 days a week and 48 weeks a year. The yearly pay is 54,000.00, monthly is 4,500.00, weekly is 1,125.00 and daily is 225.00. The working line reads: 7.5 hours a day · 1,800 hours a year · yearly = 30 × 1,800 = 54,000. All figures are before tax."
+  },
+  "alt": "Salary to Hourly Calculator with pay amount, period tabs, hours and days fields, five results",
+  "shot": [
+   1216,
+   467
+  ]
+ },
+ "password-generator": {
+  "about": [
+   "This generator makes new passwords for accounts, Wi-Fi networks, admin panels and shared logins, either as random characters or as a string of ordinary words. It is useful when setting up staff accounts in bulk, replacing a weak password after a breach warning, or creating something you need to read out to a colleague over the phone.",
+   "Each character or word is drawn with your browser's secure random generator, using a method that avoids any bias towards certain characters. If a password is missing one of the character types you ticked, it is thrown away and drawn again. The strength label comes from the number of possible combinations, measured in bits, and the passphrase list holds 535 common words."
+  ],
+  "uses": [
+   "Create twenty first-day passwords when onboarding a new team",
+   "Set a long Wi-Fi password that guests can still type from paper",
+   "Replace a reused password after a data breach warning email",
+   "Make a memorable passphrase for a password manager's master login"
+  ],
+  "tips": [
+   "Passphrases need more words than you might expect: five words is rated Weak at about 45 bits, while nine words reaches Strong at about 82 bits.",
+   "Turn on Add a number in passphrase mode to put one digit on a random word. It adds a little strength and satisfies sites that demand a number.",
+   "Use the How many list to make 1, 5, 10 or 20 at once, then Copy all to paste the whole set into a spreadsheet."
+  ],
+  "example": {
+   "title": "A 16-character password versus words",
+   "text": "With the length slider on 16 and uppercase, lowercase, numbers and symbols all ticked, the pool has 87 characters and the meter reads Very strong · about 103 bits. Ticking Leave out look-alikes cuts the pool to 81 characters, giving about 101 bits. Switch to Passphrase with 9 words and a hyphen separator and the meter reads Strong · about 82 bits."
+  },
+  "alt": "Password Generator with length slider, character options, strength meter and list of passwords",
+  "shot": [
+   1216,
+   782
+  ]
+ },
+ "uuid-generator": {
+  "about": [
+   "A UUID is a 36-character ID that you can create anywhere without asking a central database for the next number. Backend developers use them as primary keys, testers use them to fill fixture files, and analysts use them to tag records that come from several systems. This page makes up to 1,000 at a time and can also tell you about one you already have.",
+   "Version 4 sets 122 of the 128 bits at random. Version 7 puts the current time in milliseconds in the first 48 bits, then adds a counter so IDs made in the same millisecond still sort in the order they were created, followed by random bits. The checker reads the version and variant digits and, for time-based versions, shows when the ID was made."
+  ],
+  "uses": [
+   "Seed a test database with 500 unique primary keys",
+   "Pick time-ordered IDs for a new orders table in PostgreSQL",
+   "Find out when a version 7 ID in a log was created",
+   "Generate uppercase GUIDs in braces for a Windows registry or config file"
+  ],
+  "tips": [
+   "Untick Hyphens to get the 32-character form that some databases and URLs prefer. Uppercase and Braces can be combined for the Microsoft style.",
+   "Paste any UUID into Check a UUID to confirm it is valid. It accepts braces or a urn:uuid: prefix and also recognises the all-zero nil UUID.",
+   "Press Download .txt to save the batch as one ID per line, named uuids-v4.txt or uuids-v7.txt, ready to import into a script."
+  ],
+  "example": {
+   "title": "Reading the time from v7",
+   "text": "Paste 01a230d5-1280-7abc-9def-0123456789ab into Check a UUID. The tool reads the 13th hex digit as the version and the 17th as the variant, then turns the first 12 hex digits into a timestamp. It shows: Version 7 · variant RFC 9562 / 4122 · created 2026-12-01 09:00:00.000 UTC."
+  },
+  "alt": "UUID Generator with version 4 and 7 tabs, format options, UUID list and checker",
+  "shot": [
+   1216,
+   716
+  ]
+ },
+ "utm-builder": {
+  "about": [
+   "Marketers, small business owners and agencies use this builder to tag the links they share in ads, newsletters, social posts and printed flyers. Once the tags are on, your analytics reports can split visits by where they came from and which campaign sent them, instead of lumping them together as direct or referral traffic.",
+   "The tool adds up to five utm_ parameters to the end of your link in a fixed order: source, medium, campaign, term and content. Values are cleaned to match your settings and percent-encoded so they stay intact. Any query values and #anchor already on the link are kept as written, and an old utm_ value is replaced only when you fill in that same field."
+  ],
+  "uses": [
+   "Tag every link in a monthly newsletter with the same campaign name",
+   "Track which Instagram story brought people to a sale page",
+   "Print a QR code on a shop flyer that reports as offline traffic",
+   "Tell two versions of a LinkedIn ad apart using the content field"
+  ],
+  "tips": [
+   "Quick fill buttons set source and medium for Google Ads, Facebook, Instagram, LinkedIn, Newsletter and WhatsApp, then move your cursor to the campaign field.",
+   "Choose what spaces become: underscore, hyphen or %20. Pick one style and use it for every campaign so your reports group names together.",
+   "If you leave out source, medium or campaign, an amber note tells you which one is missing, since analytics tools expect all three."
+  ],
+  "example": {
+   "title": "Newsletter link with an anchor",
+   "text": "Enter https://shop.example.com/sale?ref=home#offers, press Newsletter and type Winter Sale 2026 as the campaign, with lowercase on and spaces set to underscore. The link becomes https://shop.example.com/sale?ref=home&utm_source=newsletter&utm_medium=email&utm_campaign=winter_sale_2026#offers. The existing ref value and the #offers anchor are kept, and a QR code of the full link appears beside it."
+  },
+  "alt": "UTM Link Builder with link field, quick fill presets, campaign fields, tagged link and QR code",
+  "shot": [
+   1216,
+   572
+  ]
+ },
+ "base64-encoder": {
+  "about": [
+   "Base64 turns any text or file into a string of plain letters, digits and a few symbols, so it can travel through systems that only accept text. Developers reach for it when building API requests, reading token contents, putting small icons inside CSS, or checking what an email attachment or webhook body really contains.",
+   "Text is first converted to UTF-8 bytes, so accented letters, Arabic and emoji come back exactly as they went in. Every three bytes become four Base64 characters, which is why the output is about a third longer than the input. When decoding, the tool accepts both the standard and URL-safe alphabets, ignores spaces and line breaks, and adds missing padding for you."
+  ],
+  "uses": [
+   "Decode the payload part of a token to see what it contains",
+   "Turn a small SVG logo into a data: URI for a CSS file",
+   "Build a Basic authentication header value while testing an API",
+   "Recover an attachment from raw Base64 copied out of an email source"
+  ],
+  "tips": [
+   "Tick Line breaks every 76 when the result is going into an email or PEM-style file. The option is ignored for URL-safe output, which stays on one line.",
+   "After loading a file, Copy as data: URI gives you the full data:type;base64 string, ready to paste into an img tag or a CSS background.",
+   "Use Swap to send the result back into the input and flip direction. It is a quick way to confirm a round trip returns your original text."
+  ],
+  "example": {
+   "title": "Encoding text with an accent",
+   "text": "Type Café ☕ in Encode mode. The status reads 9 bytes (UTF-8) → 12 characters, because é takes 2 bytes and the cup emoji takes 3. The output is Q2Fmw6kg4piV. Encoding Hello, GRIT gives SGVsbG8sIEdSSVQ= (11 bytes, 16 characters), and with URL-safe ticked the trailing = is dropped: SGVsbG8sIEdSSVQ."
+  },
+  "alt": "Base64 encoder with Encode and Decode tabs, URL-safe option, text input and Base64 output",
+  "shot": [
+   1216,
+   683
+  ]
+ },
+ "url-encoder": {
+  "about": [
+   "Links can only carry a limited set of characters, so spaces, accents, ampersands and slashes inside a value must be written as % codes. Web developers, SEO specialists and marketers use this tool to prepare query values, read messy tracking links, and work out why a parameter arrives at a server cut short or garbled.",
+   "Encoding uses the same two functions your browser does. The Part of a URL option encodes everything except letters, digits and a few safe marks, while the Whole URL option leaves the characters that shape a link alone. Each character is turned into UTF-8 bytes first, so é becomes %C3%A9. The breakdown panel splits a link into protocol, host, path, fragment and each decoded parameter."
+  ],
+  "uses": [
+   "Encode a search phrase with an ampersand before adding it to a link",
+   "Read a long redirect link full of %2F and %3D codes",
+   "List every tracking parameter in an ad link you received",
+   "Fix a shared link to a page whose name contains accents or spaces"
+  ],
+  "tips": [
+   "In Decode mode, tick Treat + as a space when the text came from an HTML form or a search box, where spaces are often sent as +.",
+   "Use Whole URL only on a complete link. For one value that sits after = in a query, use Part of a URL so & and = are encoded.",
+   "If some % codes are broken, the tool still decodes the valid parts and leaves the rest untouched, with a note, so you can spot the damage."
+  ],
+  "example": {
+   "title": "Encoding a value with symbols",
+   "text": "In Encode mode with Part of a URL selected, type café & bar / 50%. The result is caf%C3%A9%20%26%20bar%20%2F%2050%25. Tick Spaces as + and it becomes caf%C3%A9+%26+bar+%2F+50%25. Switch to Whole URL and enter https://example.com/menu/café & bar?q=red shoes to get https://example.com/menu/caf%C3%A9%20&%20bar?q=red%20shoes."
+  },
+  "alt": "URL encoder with Encode and Decode tabs, encoding type menu, result box and URL breakdown table",
+  "shot": [
+   1216,
+   748
+  ]
+ },
+ "hash-generator": {
+  "about": [
+   "A hash is a short fingerprint of some data: change one byte and the fingerprint changes completely. This tool is for anyone who needs to confirm a download is intact, check that two files are identical, or produce the checksum a system asks for, such as a SHA-256 value for a release note or a build script.",
+   "MD5 is computed by code written into the page, following RFC 1321, and the four SHA hashes come from your browser's built-in Web Crypto functions. Text is hashed as UTF-8 bytes exactly as typed, including spaces and line breaks. The compare box checks your pasted value against all five results at once, so you do not need to know which kind of hash you were given."
+  ],
+  "uses": [
+   "Verify a downloaded Linux image against the SHA-256 on its website",
+   "Confirm a file copied to a backup drive was not altered",
+   "Create an MD5 checksum that an older upload form requires",
+   "Check whether two documents with different names have identical contents"
+  ],
+  "tips": [
+   "You can paste a checksum with a label such as sha256: in front, and in either case. The compare box strips the label and ignores upper or lower case.",
+   "Remember that a trailing line break changes the hash. If your text result differs from a command-line one, check for an extra newline at the end.",
+   "When there is no match, the tool names the hash type it expected from the length, such as 64 characters for SHA-256, which helps spot a partial paste."
+  ],
+  "example": {
+   "title": "Hashing the word hello",
+   "text": "Type hello with no line break. The info line shows 5 bytes. MD5 is 5d41402abc4b2a76b9719d911017c592 and SHA-256 is 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824. Press Enter after the word and the SHA-256 changes to 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03, because the line break is now part of the input."
+  },
+  "alt": "Hash Generator with text and file tabs, five hash results and an expected-hash compare box",
+  "shot": [
+   1216,
+   729
+  ]
+ },
+ "regex-tester": {
+  "about": [
+   "Regular expressions describe text patterns such as email addresses, dates or order numbers. This tester is for developers writing validation rules, analysts cleaning exported data, and anyone learning the syntax who wants to see exactly what a pattern catches before using it in code, a spreadsheet formula or a find-and-replace box.",
+   "Your pattern runs with the same regular expression engine as JavaScript, inside a separate background worker. That means a pattern that would spin forever cannot lock up the page: after 1.5 seconds the worker is stopped and replaced. The match list records each match's position and capture groups, and up to 5,000 matches are collected from long texts."
+  ],
+  "uses": [
+   "Build a pattern that finds UK postcodes in an address list",
+   "Reformat dates from year-month-day to day/month/year with one replace",
+   "Pull order numbers out of a pasted block of email text",
+   "Learn how lookahead works by watching highlights change as you type"
+  ],
+  "tips": [
+   "Hover over each flag to see what it does. The tick boxes and the flags field stay in sync, so you can type gi or tick them instead.",
+   "In the replace box, use $1 for a numbered group, $<name> for a named group and $& for the whole match. The result updates beside it.",
+   "Press Copy regex to copy the pattern with slashes and flags, such as /\\d+/g, ready to paste into JavaScript code."
+  ],
+  "example": {
+   "title": "Swapping date order with groups",
+   "text": "Use the pattern (?<y>\\d{4})-(?<m>\\d{2})-(?<d>\\d{2}) with the g flag on the text Invoices due 2026-01-15 and 2026-02-28. The status shows 2 matches, and the match list gives index 13 and 28, with groups 2026, 01, 15 and 2026, 02, 28. With $<d>/$<m>/$<y> as the replacement, the result reads Invoices due 15/01/2026 and 28/02/2026."
+  },
+  "alt": "Regex Tester with pattern and flags, highlighted matches, match table and replace preview",
+  "shot": [
+   1216,
+   857
+  ]
+ },
+ "csv-to-json": {
+  "about": [
+   "This converter moves data between spreadsheets and code. Export a sheet as CSV and get JSON ready for an app, a mock API or a content file, or take a JSON array from an API and get a CSV that opens in a spreadsheet. It suits developers, data analysts and anyone moving product lists, contacts or reports between tools.",
+   "The CSV reader follows RFC 4180, so quoted fields can hold commas, line breaks and doubled quotes. Auto-detect tries comma, semicolon, tab and pipe on the first rows and keeps the one that gives the most even column count. Blank header cells are named column_1 and so on, and repeated header names get _2 added, so no data is overwritten."
+  ],
+  "uses": [
+   "Turn a product sheet into JSON for a static website",
+   "Convert a European Excel export that uses semicolons",
+   "Flatten an API response into a CSV for a weekly report",
+   "Build mock data for a front-end prototype from a spreadsheet"
+  ],
+  "tips": [
+   "When JSON is wrapped in an object like {\"items\": [...]}, the tool uses the first array it finds inside, so you need not trim the wrapper by hand.",
+   "Downloaded CSV files start with a byte order mark, which helps Excel open accented letters and other scripts correctly instead of showing garbled text.",
+   "Press Use result as input to send the output back the other way. It is a quick check that a round trip keeps your data intact."
+  ],
+  "example": {
+   "title": "Semicolon export to typed JSON",
+   "text": "Paste three lines: name;city;age;member, then Sara;Dubai, UAE;31;true, then Omar;Sharjah;;false. With auto-detect and type detection on, the status reads 2 rows · 4 columns · semicolon-separated (detected). The JSON holds {\"name\": \"Sara\", \"city\": \"Dubai, UAE\", \"age\": 31, \"member\": true} and {\"name\": \"Omar\", \"city\": \"Sharjah\", \"age\": null, \"member\": false}."
+  },
+  "alt": "CSV to JSON Converter with direction tabs, delimiter and indent options, CSV input and JSON output",
+  "shot": [
+   1216,
+   810
+  ]
+ }
+}
