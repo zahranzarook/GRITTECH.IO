@@ -646,7 +646,7 @@ export const FREE_TOOLS = [
       ['Are these passwords really random?', 'Yes. Every character is picked with your browser\'s cryptographic random generator (crypto.getRandomValues), using a method that gives every character an equal chance.'],
       ['Is my password sent or saved anywhere?', 'No. Passwords are made on your device and are not stored or sent. Only your settings, such as the length, are remembered in this browser.'],
       ['What do the strength bits mean?', 'Bits of entropy measure how many guesses a random password would take: each extra bit doubles it. Around 60 bits is fair, 80 or more is strong. It assumes the password was generated here, not chosen by a person.'],
-      ['Password or passphrase: which should I use?', 'Both are strong at the same number of bits. A passphrase like Maple-Rocket-Lunar-Otter-Spice is easier to type and remember; a random password is shorter for the same strength.'],
+      ['Password or passphrase: which should I use?', 'Strength comes from the bits, not the style. A passphrase is easier to type and remember but needs more words to be strong: the meter shows about 9 words for Strong. A random password reaches the same strength in fewer characters.'],
       ['What does "leave out look-alikes" do?', 'It removes characters that are easy to confuse, such as I, l, 1, O, 0 and o, which helps when you have to read a password aloud or type it from paper.'],
     ],
     related: ['hash-generator', 'uuid-generator', 'qr-code-generator'], upgrade: studio('gritcode', 'GritCode') },
