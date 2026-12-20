@@ -50,7 +50,7 @@ const PROJECT_STAGES = ['Brief', 'Quote', 'Build', 'Review', 'Live'];
 const params = new URLSearchParams(location.search);
 // ?demo shows the whole dashboard with sample data, without signing in (nothing is read or written).
 const DEMO = params.has('demo');
-const EMPTY = () => ({ user: null, profile: null, purchases: [], downloads: [], projects: [], enrollments: {}, tools: [], subscriptions: [], invoices: [], saved: [], tickets: [], notices: [], memberships: [], unlocks: [], access: null });
+const EMPTY = () => ({ user: null, profile: null, purchases: [], downloads: [], projects: [], enrollments: {}, tools: [], subscriptions: [], invoices: [], saved: [], tickets: [], notices: [], memberships: [], unlocks: [], access: null, reviews: {} });
 let state = EMPTY();
 let authMode = params.get('mode') === 'signup' ? 'signup' : 'signin';
 let currentTab = params.get('tab') || 'overview';
@@ -260,11 +260,12 @@ async function loadMemberData(user) {
     sub('purchases', 'purchasedAt'), sub('downloads', 'downloadedAt'), sub('projects', 'updatedAt'), sub('enrollments'),
     sub('tools'), sub('subscriptions'), sub('invoices', 'paidAt'), sub('saved', 'addedAt'), sub('tickets', 'createdAt'),
   ]);
-  const [memberships, unlocks, access] = await Promise.all([
+  const [memberships, unlocks, access, reviews] = await Promise.all([
     getDocs(query(collection(db, 'memberships'), where('uid', '==', user.uid))).then(q => q.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
     sub('unlocks', 'unlockedAt'), payApi('/me/access').catch(() => null),
+    getDocs(query(collection(db, 'reviews'), where('uid', '==', user.uid))).then(q => Object.fromEntries(q.docs.map(d => [d.data().productId, d.data()]))).catch(() => ({})),
   ]);
-  Object.assign(state, { purchases, downloads, projects, tools, subscriptions, invoices, saved, tickets, memberships, unlocks, access,
+  Object.assign(state, { purchases, downloads, projects, tools, subscriptions, invoices, saved, tickets, memberships, unlocks, access, reviews,
     enrollments: Object.fromEntries(enrollments.map(e => [e.id, e])) });
   await loadLearning(() => getDoc(doc(db, 'users', user.uid, 'learning', 'progress')).then(d => (d.exists() ? JSON.parse(d.data().json || 'null') : null)));
 }
@@ -553,6 +554,76 @@ function studioList() {
     </div></div>`;
 }
 
+// ---- Reviews ----------------------------------------------------------------
+// One review per product, written by a member who bought it (it is in their purchases). Reviews wait for GRIT to
+// approve them, then show on the product's page at the next site update (firestore.rules: reviews/{uid}__{productId}).
+const reviewable = id => PRODUCTS.some(p => p.id === id && p.cat !== 'studio');
+const ownsForReview = id => state.purchases.some(p => p.id === id);
+const REVIEW_STATE = { pending: 'Review waiting for approval', approved: 'Your review is live', rejected: 'Review not published' };
+function reviewButton(id) {
+  if (!reviewable(id)) return '';
+  const r = state.reviews[id];
+  return `<button type="button" data-write-review="${esc(id)}" class="${r ? 'text-industrialSage' : 'text-industrialLime'} hover:text-softWhite">${r ? `${esc(REVIEW_STATE[r.status] || 'Your review')} · Edit` : '★ Write a review'}</button>`;
+}
+const shortName = () => { const n = (state.profile?.name || '').trim().split(/\s+/).filter(Boolean); return n.length ? (n.length > 1 ? `${n[0]} ${n[n.length - 1][0]}.` : n[0]) : ''; };
+function openReview(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p || !reviewable(id)) return;
+  if (!ownsForReview(id)) { toast(`Only members who own ${p.title} can review it.`); return; }
+  const r = state.reviews[id] || {};
+  const box = document.createElement('div');
+  box.className = 'mt-modal';
+  box.innerHTML = `<form class="mt-plate p-6 w-full max-w-lg space-y-4" role="dialog" aria-modal="true" aria-labelledby="rv-h" novalidate>
+    <div class="flex items-center justify-between gap-3"><h3 id="rv-h" class="font-display font-bold text-lg text-softWhite">Review ${esc(p.title)}</h3>
+      <button type="button" data-rv-close class="text-industrialSage hover:text-softWhite" aria-label="Close">${icon('i-close', 'ico')}</button></div>
+    ${r.status === 'rejected' ? '<p class="mt-well px-3 py-2 text-xs text-softWhite/80">This review wasn\'t published. You can edit it and send it again, or email hello@grittech.io to ask why.</p>' : ''}
+    <fieldset><legend class="mt-label block mb-2">Your rating</legend>
+      <div class="flex gap-1" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<label class="cursor-pointer"><input type="radio" name="rating" value="${n}" class="sr-only" ${r.rating === n ? 'checked' : ''} required><span data-star="${n}" class="block text-2xl leading-none text-softWhite/25" aria-hidden="true">★</span><span class="sr-only">${n} star${n > 1 ? 's' : ''}</span></label>`).join('')}</div></fieldset>
+    <label class="block space-y-1.5"><span class="mt-label block">Headline</span><input name="title" class="mt-input" maxlength="80" required value="${esc(r.title || '')}" placeholder="Sum it up in a few words"></label>
+    <label class="block space-y-1.5"><span class="mt-label block">Your review</span><textarea name="text" class="mt-input" rows="5" minlength="20" maxlength="1500" required placeholder="What did you use it for? What worked, and what could be better?">${esc(r.text || '')}</textarea></label>
+    <label class="block space-y-1.5"><span class="mt-label block">Name shown with your review</span><input name="name" class="mt-input" maxlength="40" required value="${esc(r.name || shortName())}" placeholder="e.g. Sara K."></label>
+    <p class="text-xs text-industrialSage">Reviews are checked by the GRIT team before they appear on the product page, marked as a verified buyer. Your email is never shown. Editing a review sends it for approval again.</p>
+    <p data-rv-err class="text-sm text-red-300 hidden" role="alert"></p>
+    <div class="flex flex-wrap gap-2"><button type="submit" class="mt-btn mt-btn--primary">${state.reviews[id] ? 'Save changes' : 'Send review'}</button>
+      ${state.reviews[id] ? '<button type="button" data-rv-delete class="mt-btn">Delete review</button>' : ''}</div>
+  </form>`;
+  const form = box.querySelector('form'), err = box.querySelector('[data-rv-err]');
+  const paint = () => { const v = +(form.elements.rating.value || 0); box.querySelectorAll('[data-star]').forEach(s => s.classList.toggle('text-industrialLime', +s.dataset.star <= v)); };
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  form.addEventListener('change', paint); paint();
+  box.addEventListener('click', async e => {
+    if (e.target === box || e.target.closest('[data-rv-close]')) return close();
+    if (e.target.closest('[data-rv-delete]')) {
+      const b = e.target.closest('[data-rv-delete]');
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; return; }
+      try { if (!DEMO) await deleteDoc(doc(db, 'reviews', `${state.user.uid}__${id}`)); delete state.reviews[id]; close(); selectTab(currentTab); toast('Review deleted.'); }
+      catch { toast('Could not delete the review. Please try again.'); }
+    }
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = form.elements, data = { rating: +f.rating.value, title: f.title.value.trim(), text: f.text.value.trim(), name: f.name.value.trim() };
+    const bad = !data.rating ? 'Choose a star rating.' : data.title.length < 2 ? 'Add a short headline.' : data.text.length < 20 ? 'Write at least 20 characters about it.' : !data.name ? 'Add the name to show with your review.' : '';
+    if (bad) { err.textContent = bad; err.classList.remove('hidden'); return; }
+    const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    const prev = state.reviews[id];
+    const review = { uid: state.user?.uid || 'demo', productId: id, ...data, status: 'pending', createdAt: prev?.createdAt || serverTimestamp(), updatedAt: serverTimestamp() };
+    try {
+      const ref = doc(db, 'reviews', `${state.user?.uid}__${id}`);
+      if (!DEMO) await setDoc(ref, review);
+      // Keep the server's copy (its createdAt is needed, unchanged, for the next edit).
+      state.reviews[id] = DEMO ? { ...review, createdAt: new Date() } : (await getDoc(ref)).data();
+      close(); selectTab(currentTab);
+      toast(prev ? 'Changes saved. Your review will show again once approved.' : 'Thank you! Your review will show on the product page once it\'s approved.');
+      if (!DEMO) notify(`New review — ${p.title} (${data.rating}★)`, { product: p.title, rating: data.rating, headline: data.title });
+    } catch { err.textContent = 'Could not send your review. Please try again.'; err.classList.remove('hidden'); btn.disabled = false; }
+  });
+  document.addEventListener('keydown', onKey);
+  document.body.append(box);
+  form.elements.title.focus();
+}
+
 function renderPurchases() {
   if (!state.purchases.length) {
     return sectionHead('My Purchases', 'Themes, UI kits and files you buy live here, with their licence and every update.') + passCard() +
@@ -587,6 +658,7 @@ function renderPurchases() {
             ${p.licenceKey ? `<button type="button" data-copy-text="${esc(p.licenceKey)}" class="text-industrialSage hover:text-softWhite">Licence key: <span class="text-softWhite">${esc(p.licenceKey)}</span> ⧉</button>` : ''}
             ${p.invoiceId ? `<button type="button" data-invoice="${esc(p.invoiceId)}" class="text-industrialSage hover:text-softWhite">Invoice ${esc(p.invoiceId)}</button>` : ''}
             <a href="/licence/" class="text-industrialSage hover:text-softWhite">Licence terms</a>
+            ${reviewButton(p.id)}
           </div>
         </article>`;
       }).join('')}
@@ -1002,10 +1074,11 @@ document.addEventListener('click', async e => {
     } catch (err) { toast(err.message); pb.disabled = false; }
     return;
   }
-  const t = e.target.closest('[data-tab],[data-goto],[data-download],[data-free],[data-copy-text],[data-invoice],[data-lesson],[data-lesson-files],[data-cert],[data-devices],[data-open-tool],[data-plan],[data-cancel],[data-paymethod],[data-billing-details],[data-unsave],[data-review],[data-export]');
+  const t = e.target.closest('[data-tab],[data-goto],[data-download],[data-free],[data-copy-text],[data-invoice],[data-lesson],[data-lesson-files],[data-cert],[data-devices],[data-open-tool],[data-plan],[data-cancel],[data-paymethod],[data-billing-details],[data-unsave],[data-review],[data-export],[data-write-review]');
   if (!t) return;
   const ds = t.dataset;
-  if (ds.tab && t.closest('#dash-nav')) selectTab(ds.tab);
+  if ('writeReview' in ds) openReview(ds.writeReview);
+  else if (ds.tab && t.closest('#dash-nav')) selectTab(ds.tab);
   else if (ds.goto) selectTab(ds.goto);
   else if ('copyText' in ds) { try { await navigator.clipboard.writeText(ds.copyText); toast('Key copied.'); } catch { toast(ds.copyText); } }
   else if ('unsave' in ds) { state.saved = state.saved.filter(x => x.id !== ds.unsave); if (!DEMO) deleteDoc(doc(db, 'users', state.user.uid, 'saved', ds.unsave)).catch(() => {}); renderDashboard(); selectTab('saved'); toast('Removed from Saved.'); }
@@ -1050,7 +1123,7 @@ async function init() {
     // Sample learner: halfway through Understanding AI.
     await loadLearning(async () => ({ v: 1, profile: { xp: 145, streakDays: 3, badges: ['first-lesson'], review: {} },
       courses: { 'understanding-ai': { lastLessonId: 'c03', lessons: { c01: { status: 'completed' }, c02: { status: 'completed' }, c03: { status: 'in_progress', step: 1 } } } } }));
-    show('view-dashboard'); renderDashboard(); return;
+    show('view-dashboard'); renderDashboard(); if (params.get('review')) openReview(params.get('review')); return;
   }
   if (!isConfigured) { show('view-setup'); return; }
 
@@ -1078,6 +1151,7 @@ async function init() {
     }
     show('view-dashboard');
     renderDashboard();
+    if (params.get('review')) openReview(params.get('review'));
     // Signed in from the cart: carry on to checkout.
     if (checkoutPending() || params.get('next') === 'checkout') { toast('Taking you to secure checkout…'); startCheckout(toast); }
   });

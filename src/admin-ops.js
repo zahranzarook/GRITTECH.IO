@@ -50,10 +50,10 @@ const mailto = (to, subject, body = '') => `mailto:${encodeURIComponent(to)}?sub
 const ACCESS = {
   owner: null, manager: null, // null = everything
   sales: ['overview', 'orders', 'enquiries', 'customers', 'marketing'],
-  support: ['overview', 'orders', 'customers', 'support', 'keys'],
+  support: ['overview', 'orders', 'customers', 'support', 'reviews', 'keys'],
   viewer: ['overview', 'marketing', 'health'],
 };
-const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', lq: '', lpath: 'all', tickets: 'Open', cq: '', customer: null, payFor: null, refund: null, links: null, kq: '', kst: 'all', made: null } };
+const S = { role: 'viewer', user: null, demo: false, tab: 'overview', data: {}, ui: { orders: 'all', kind: 'all', oq: '', leads: 'open', lq: '', lpath: 'all', tickets: 'Open', reviews: 'pending', cq: '', customer: null, payFor: null, refund: null, links: null, kq: '', kst: 'all', made: null } };
 const can = (...roles) => S.role === 'owner' || roles.includes(S.role);
 const range = () => window.gritAdmin?.range || 30;
 const toast = m => window.gritAdmin?.toast(m);
@@ -69,10 +69,11 @@ const LOAD = {
   catalog: async () => Object.fromEntries((await getDocs(collection(db, 'catalog'))).docs.map(d => [d.id, d.data()])),
   config: async () => { const [a, p] = await Promise.all(['alerts', 'payments'].map(n => getDoc(doc(db, 'config', n)).then(s => s.data() || {}).catch(() => ({})))); return { alerts: { newOrder: true, daily: true, weekly: true, ...a }, payments: { live: false, ...p } }; },
   team: async () => (await getDocs(collection(db, 'team'))).docs.map(d => ({ id: d.id, ...d.data() })),
+  reviews: async () => (await getDocs(collection(db, 'reviews'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toD(b.updatedAt || b.createdAt) || 0) - (toD(a.updatedAt || a.createdAt) || 0)),
   licences: async () => (await getDocs(collection(db, 'licences'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toD(b.issuedAt) || 0) - (toD(a.issuedAt) || 0)),
 };
 const NEEDS = {
-  orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'],
+  orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'], reviews: ['reviews', 'users'],
   products: ['catalog', 'events', 'orders', 'memberships'], keys: ['licences'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
 };
 async function need(names, fresh = false) {
@@ -111,6 +112,7 @@ function badges() {
   const set = (k, n) => { const e = document.querySelector(`[data-badge="${k}"]`); if (e) e.textContent = n ? String(n) : ''; };
   if (S.data.leads) set('enquiries', S.data.leads.filter(l => isEnquiry(l) && (l.status || 'new') === 'new').length);
   if (S.data.tickets) set('support', S.data.tickets.filter(t => t.status === 'Open').length);
+  if (S.data.reviews) set('reviews', S.data.reviews.filter(r => r.status === 'pending').length);
 }
 
 // ---------------------------------------------------------------- Orders
@@ -300,6 +302,31 @@ function supportView() {
   return head('Support', 'Requests from the member area', btn('reload', 'Refresh'))
     + plate(`${fmt(all.filter(t => t.status === 'Open').length)} open`, 'Replies show up in the member\'s account. Use "Email instead" to also send it to their inbox.',
       `<div class="mb-3">${seg('tickets', S.ui.tickets, [['Open', 'Open'], ['Answered', 'Answered'], ['Closed', 'Closed'], ['all', 'All']])}</div><div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No support requests yet.')}</div>`);
+}
+
+// ---------------------------------------------------------------- Reviews
+// Buyers' reviews (written in their account, firestore.rules: reviews). Approved ones are public: the site build puts them
+// on the product page, with the star rating in its structured data, at the next deploy.
+const stars = n => `<span class="text-industrialLime tracking-wider" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<span class="text-softWhite/25">${'★'.repeat(5 - n)}</span></span>`;
+function reviewsView() {
+  const users = Object.fromEntries((S.data.users || []).map(u => [u.id, u]));
+  const all = S.data.reviews || [];
+  const list = all.filter(r => S.ui.reviews === 'all' || r.status === S.ui.reviews);
+  const cards = list.slice(0, 200).map(r => {
+    const u = users[r.uid] || {}, p = prod(r.productId);
+    return `<article class="ad-card">
+      <div class="flex flex-wrap items-start justify-between gap-3"><div>${stars(r.rating)} <b class="text-softWhite">${esc(r.title)}</b>
+        <span class="block text-xs text-industrialSage">${esc(p?.title || r.productId)} · shown as "${esc(r.name)}" · ${esc(u.email || r.uid)} · ${when(r.updatedAt || r.createdAt)}</span></div>${st(r.status, { pending: 'Waiting', approved: 'Live', rejected: 'Not published' }[r.status])}</div>
+      <p class="text-sm text-softWhite/85 whitespace-pre-wrap">${esc(r.text)}</p>
+      ${can('manager', 'support') ? `<textarea class="mt-input !text-sm" rows="2" maxlength="1000" placeholder="Optional public reply from GRIT, shown under the review." data-rreply="${esc(r.id)}">${esc(r.reply || '')}</textarea>
+      <div class="flex flex-wrap gap-2">${r.status !== 'approved' ? btn('review-status', 'Approve', 'mt-btn--primary', `data-id="${esc(r.id)}" data-val="approved"`) : btn('review-status', 'Save reply', '', `data-id="${esc(r.id)}" data-val="approved"`)}
+        ${r.status !== 'rejected' ? btn('review-status', r.status === 'approved' ? 'Take down' : 'Reject', '', `data-id="${esc(r.id)}" data-val="rejected"`) : ''}
+        ${p && p.cat !== 'studio' ? `<a class="mt-btn mt-btn--sm" href="/market/${esc(STORE.find(c => c.cat === p.cat)?.slug || '')}/${esc(p.id)}/" target="_blank" rel="noopener">Product page</a>` : ''}</div>` : ''}
+    </article>`;
+  });
+  return head('Reviews', 'From verified buyers', btn('reload', 'Refresh'))
+    + plate(`${fmt(all.filter(r => r.status === 'pending').length)} waiting`, 'Only buyers can write a review. Approved reviews appear on the product page, with stars in Google, at the next site update.',
+      `<div class="mb-3">${seg('reviews', S.ui.reviews, [['pending', 'Waiting'], ['approved', 'Live'], ['rejected', 'Not published'], ['all', 'All']])}</div><div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No reviews yet. Buyers can write one from My Purchases in their account.')}</div>`);
 }
 
 // ---------------------------------------------------------------- Products
@@ -514,7 +541,7 @@ function settingsView() {
         <button class="mt-btn mt-btn--sm mt-btn--primary" type="submit">Add</button></form>` : '<p class="text-xs text-industrialSage mt-3">Only the owner (@grittech.io) can change the team.</p>'}`);
 }
 
-const VIEW = { orders: ordersView, enquiries: enquiriesView, customers: customersView, support: supportView, products: productsView, keys: keysView, marketing: marketingView, health: healthView, settings: settingsView };
+const VIEW = { orders: ordersView, enquiries: enquiriesView, customers: customersView, support: supportView, reviews: reviewsView, products: productsView, keys: keysView, marketing: marketingView, health: healthView, settings: settingsView };
 
 // ---------------------------------------------------------------- Excel
 async function excel(name, sheets) {
@@ -590,6 +617,12 @@ async function act(a, el) {
     return;
   }
   if (a === 'ticket-status') { const [uid, tid] = id.split('/'), t = S.data.tickets.find(x => x.uid === uid && x.id === tid), v = el.dataset.val; if (await save(() => updateDoc(doc(db, 'users', uid, 'tickets', tid), { status: v, updatedAt: serverTimestamp() }), v === 'Closed' ? 'Closed.' : 'Reopened.')) { t.status = v; render(); } return; }
+  if (a === 'review-status') {
+    const r = S.data.reviews.find(x => x.id === id), v = el.dataset.val, reply = (document.querySelector(`[data-rreply="${id}"]`)?.value || '').trim();
+    const data = { status: v, reply, reviewedAt: serverTimestamp(), reviewedBy: S.user?.email || 'GRIT' };
+    if (await save(() => updateDoc(doc(db, 'reviews', id), data), v === 'approved' ? 'Approved. It shows on the product page at the next site update.' : 'Review won\'t be shown.')) { Object.assign(r, data, { reviewedAt: new Date() }); render(); }
+    return;
+  }
   // The site and checkout read a cached copy of the catalog from the payments server; refresh it after a save.
   const refreshSiteCatalog = () => { if (!S.demo) payApi('/admin/catalog-refresh', { method: 'POST' }).catch(() => {}); };
   if (a === 'save-product') {
@@ -753,7 +786,7 @@ export function initOps({ user, role, toast: _t, demo = false }) {
   addEventListener('grit-range', () => { if (S.tab !== 'overview') render(); });
   loadHealth();
   // Badges for the inbox tabs.
-  const pre = [...(!allowed || allowed.includes('enquiries') ? ['leads'] : []), ...(!allowed || allowed.includes('support') ? ['tickets'] : [])];
+  const pre = [...(!allowed || allowed.includes('enquiries') ? ['leads'] : []), ...(!allowed || allowed.includes('support') ? ['tickets'] : []), ...(!allowed || allowed.includes('reviews') ? ['reviews'] : [])];
   need(pre).then(badges);
   const start = location.hash.slice(1);
   if (start && VIEW[start]) openTab(start);
@@ -786,6 +819,9 @@ const DEMO = (() => {
   ];
   const tickets = [{ id: 't1', uid: 'u1', subject: 'A Market purchase', message: 'How do I change the colours in the Atlas theme?', status: 'Open', createdAt: ago(0.6) },
     { id: 't2', uid: 'u2', subject: 'Billing', message: 'Can I get an invoice with my company name?', status: 'Answered', replies: [{ text: 'Sure, sent to your email.', at: ago(1), by: 'hello@grittech.io' }], createdAt: ago(2) }];
+  const reviews = [
+    { id: 'u3__atlas-travel', uid: 'u3', productId: 'atlas-travel', rating: 5, title: 'Had our visa site live in a weekend', text: 'Clean code and the booking section was exactly what we needed. Changing the colours took ten minutes.', name: 'Sara A.', status: 'pending', createdAt: ago(0.3), updatedAt: ago(0.3) },
+    { id: 'u1__grit-ui-bundle', uid: 'u1', productId: 'grit-ui-bundle', rating: 4, title: 'Saves a lot of time', text: 'Great set of components. I would love a few more dashboard charts in the next update.', name: 'Omar K.', status: 'approved', reply: 'Thanks Omar, more charts are coming in 1.2.', createdAt: ago(4), updatedAt: ago(4) }];
   const events = {};
   days(180).forEach((k, i) => {
     const v = Math.round((6 + i * 0.12) * (0.7 + rnd() * 0.6));
@@ -797,7 +833,7 @@ const DEMO = (() => {
       campaigns: rnd() > 0.6 ? { 'december-themes': Math.round(rnd() * 5) } : {}, errors: rnd() > 0.9 ? { home: 1 } : {}, slow: rnd() > 0.85 ? { 'market~website-themes': 1 } : {} };
   });
   return {
-    orders: () => orders, users: () => users, leads: () => leads, tickets: () => tickets, events: () => events,
+    orders: () => orders, users: () => users, leads: () => leads, tickets: () => tickets, events: () => events, reviews: () => reviews,
     memberships: () => [
       { id: 'u1__founders-pass', uid: 'u1', plan: 'founders-pass', kind: 'monthly', status: 'active', price: 49, anchor: ago(9), paidUntil: new Date(Date.now() + 21 * 864e5) },
       { id: 'u3__noob-to-nerd', uid: 'u3', plan: 'noob-to-nerd', kind: 'monthly', status: 'active', anchor: ago(12), paidUntil: ago(-18) },

@@ -159,6 +159,39 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Product reviews, one per member and product ({uid}__{productId}). Only a member who owns the product
+    // (it is in their purchases) can write one. Every new or edited review waits as 'pending' until
+    // GRIT approves it; only approved reviews are public (the site build reads them for the product pages).
+    match /reviews/{id} {
+      function owns(pid) { return exists(/databases/$(database)/documents/users/$(request.auth.uid)/purchases/$(pid)); }
+      function valid(d) {
+        return d.keys().hasOnly(['uid', 'productId', 'rating', 'title', 'text', 'name', 'status', 'createdAt', 'updatedAt'])
+          && d.uid == request.auth.uid && d.productId is string && d.productId.size() <= 80
+          && id == request.auth.uid + '__' + d.productId
+          && d.rating is int && d.rating >= 1 && d.rating <= 5
+          && d.title is string && d.title.size() >= 2 && d.title.size() <= 80
+          && d.text is string && d.text.size() >= 20 && d.text.size() <= 1500
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+          && d.status == 'pending' && d.updatedAt == request.time;
+      }
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || staff(['manager', 'support']);
+      allow create: if signedIn() && request.auth.token.email_verified == true
+        && valid(request.resource.data) && request.resource.data.createdAt == request.time
+        && owns(request.resource.data.productId);
+      // The member edits their review: it goes back to 'pending' (and any GRIT reply is cleared).
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && valid(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.productId == resource.data.productId && owns(resource.data.productId);
+      // GRIT approves or rejects, and may add a short public reply.
+      allow update: if staff(['manager', 'support'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && optStr(request.resource.data, 'reply', 1000);
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || staff(['manager']);
+    }
+
     // Orders: written only by the payments server. Staff read them.
     match /orders/{id} { allow read: if staff(['manager', 'sales', 'support']); allow write: if false; }
     // GRIT AI Office product keys: written only by the payments server, read by GRIT staff in Admin.
