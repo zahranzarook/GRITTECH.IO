@@ -71,6 +71,26 @@
     ],
     "redirects": [
       {
+        "regex": "^/market/icons-assets/(icons-travel|icons-realestate|icons-food|icons-fitness|angular-icons)(/.*)?$",
+        "destination": "/market/icons-assets/",
+        "type": 301
+      },
+      {
+        "regex": "^/previews/icons-(travel|realestate|food|fitness)(/.*)?$",
+        "destination": "/market/icons-assets/",
+        "type": 301
+      },
+      {
+        "regex": "^/market/website-themes/studio-portfolio(/.*)?$",
+        "destination": "/market/website-themes/",
+        "type": 301
+      },
+      {
+        "regex": "^/market/ui-elements/obsidian-ui(/.*)?$",
+        "destination": "/market/ui-elements/",
+        "type": 301
+      },
+      {
         "regex": "^/prompter$",
         "destination": "/prompter/",
         "type": 301
