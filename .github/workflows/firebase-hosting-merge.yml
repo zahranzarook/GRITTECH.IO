@@ -1,8 +1,12 @@
-# Deploys the live site whenever main changes.
+# Deploys the live site whenever main changes, and once a day so newly approved buyer reviews
+# (read at build time by scripts/reviews.mjs) reach the product pages without a merge.
 name: Deploy live on merge
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 1 * * *' # 05:17 Dubai time
+  workflow_dispatch:
 # One live deploy at a time, newest last: an older deploy can never finish after a newer one and overwrite it.
 concurrency:
   group: deploy-live
@@ -38,5 +42,6 @@ jobs:
           channelId: live
       # Ping Bing and the other IndexNow engines with every URL in the new sitemap. Never blocks the deploy.
       - name: Notify search engines (IndexNow)
+        if: ${{ github.event_name == 'push' }}
         continue-on-error: true
         run: node tools/indexnow.mjs
