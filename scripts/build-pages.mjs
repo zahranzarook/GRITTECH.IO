@@ -600,6 +600,7 @@ ${includes}${(pack => pack ? `
           <p class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage">Connects: ${esc(w.accounts.map(plain).join(' · '))}</p>
         </li>`).join('\n        ')}
       </ol>
+      <p class="text-sm text-softWhite/70 leading-relaxed">Packs for other industries: ${PRODUCTS.filter(q => q.id !== p.id && q.id.startsWith('ai-workflows-') && WF_PACKS[q.id.replace(/^ai-workflows-/, '')]).map(q => `<a href="${productHref(q)}" class="text-industrialLime underline underline-offset-4 hover:text-softWhite">${esc(q.title.replace(/ AI Workflows$/, ''))}</a>`).join(' · ')}.</p>
     </section>` : '')(isWorkflowPack ? WF_PACKS[p.id.replace(/^ai-workflows-/, '')] : null)}
 ${faqFor(qa)}
 

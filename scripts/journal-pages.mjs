@@ -137,9 +137,9 @@ export async function buildJournalPages({ page, esc, ico, SITE, breadcrumbLd }) 
   ].join(' ');
 
   const related = p => {
-    const same = posts.filter(x => x !== p && x.category === p.category);
-    const rest = posts.filter(x => x !== p && x.category !== p.category);
-    return [...same, ...rest].slice(0, 3);
+    // Posts that point at the same pages first (same topic), then the same category, then the newest.
+    const score = x => x.links.filter(l => p.links.includes(l)).length * 2 + (x.category === p.category ? 1 : 0);
+    return posts.filter(x => x !== p).map((x, i) => [x, score(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(([x]) => x);
   };
   const card = (p, { h = 'h2', lazy = true } = {}) => `
       <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-cat="${esc(kicker(p))}">
