@@ -19,6 +19,7 @@ import { appsBody, appsLd, APP_TITLE, APP_DESC, APP_OG } from './apps-page.mjs';
 import { aiBody, aiLd, AI_TITLE, AI_DESC, AI_OG } from './ai-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
+import { launchBody } from './launch-page.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
 import { SKILL_LABEL, SKILL_SETS, SKILL_BUNDLE } from '../src/ai-skills.js';
@@ -117,9 +118,10 @@ region('services', tiles(SERVICES.filter(s => s.slug !== 'ads-video'), '/service
 // Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
 region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
 // GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
-// The flagship is the big 2x2 tile; the last tool a wide card next to it, or a full-width card when it starts a row of its own.
+// The flagship is the big 2x2 tile; the last tool a wide card next to it, or a full-width card when it starts a row of its own
+// (two tools left on the last row: both wide, so the row is filled).
 region('tools', TOOLS.map((t, i) => `
-          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ((TOOLS.length - 1) % 4 === 1 ? ' mt-tile--full' : ' mt-tile--wide') : ''} p-1.5">
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ((TOOLS.length - 1) % 4 === 1 ? ' mt-tile--full' : ' mt-tile--wide') : i === TOOLS.length - 2 && (TOOLS.length - 1) % 4 === 2 ? ' mt-tile--wide' : ''} p-1.5">
             ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
@@ -672,13 +674,14 @@ ${faqFor(qa)}
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
 // "Last updated" on the /products/ pages: the date the page's content last changed. Set by hand (from the git history
 // of the page's source) and changed whenever the page's text or offer changes; never the build date.
-const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-17' };
+const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-17', waqt: '2026-12-21' };
 const updatedLine = slug => PAGE_UPDATED[slug] ? `
     <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage -mt-5 mb-8">Last updated <time datetime="${PAGE_UPDATED[slug]}">${new Date(PAGE_UPDATED[slug] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>` : '';
 for (const t of TOOLS) {
   if (t.slug === 'grit-studio') continue; // built below from scripts/studio-page.mjs
   const others = TOOLS.filter(x => x.slug !== t.slug);
-  const body = `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}
+  // Phone apps launching on the App Store / Google Play use the launch page (scripts/launch-page.mjs).
+  const body = t.launch ? launchBody(t, others, { esc, ico, crumb, updated: updatedLine(t.slug) }) : `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-14 border-b border-softWhite/10">
       <div class="lg:col-span-6 space-y-5">
@@ -829,12 +832,12 @@ ${t.faq ? `    <section id="faq" class="pb-14">
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
     ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: t.openAlt ? [t.open, t.openAlt.href].map(u => /^https?:/.test(u) ? u : SITE + u) : /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
     // Several offers (for example a free app with a one-time Pro upgrade), each written out on the page.
-    ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/#pricing` })) } : {}),
+    ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', availability: `https://schema.org/${o.availability || 'InStock'}`, url: `${SITE}/products/${t.slug}/${t.launch ? '#get' : '#pricing'}` })) } : {}),
     ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
   writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
-    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${videoLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
+    head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${videoLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.launch ? `\n  <meta property="og:title" content="${esc(t.seoTitle)}" />\n  <meta property="og:description" content="${esc(t.seoDesc)}" />\n  <meta property="og:image" content="${SITE}${t.media}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
 }
 
 // --- Grit Studio: the sales page and one page per app ----------------------------
