@@ -96,6 +96,11 @@
         "type": 301
       },
       {
+        "regex": "^/cricket$",
+        "destination": "/cricket/",
+        "type": 301
+      },
+      {
         "source": "/market/ui-elements/library",
         "destination": "/market/ui-elements/",
         "type": 301

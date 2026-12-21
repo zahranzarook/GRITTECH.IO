@@ -1,0 +1,55 @@
+// Short hits are made in code. The street (breeze, birds, tuk-tuks, voices) is recordings in snd/, loaded after the first tap.
+let A, out, noise; export const snd = { on: true };
+export function unlock() {
+  if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createDynamicsCompressor(); const g = snd.g = A.createGain(); g.gain.value = snd.on ? .9 : 0; out.connect(g).connect(A.destination);
+    noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambience(); }
+  if (A.state !== 'running') A.resume?.();
+}
+export function mute(b) { snd.on = !b; if (A) snd.g.gain.setTargetAtTime(b ? 0 : .9, A.currentTime, .03); }
+const env = (g, t, a, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+function ns(t, { a = .002, d = .1, v = .3, f = 1000, q = 1, type = 'bandpass', to }) { const s = A.createBufferSource(); s.buffer = noise; s.loop = true; const b = A.createBiquadFilter(); b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + a + d); b.Q.value = q; const g = A.createGain(); env(g, t, a, v, d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + a + d + .05); }
+function tone(t, { f = 440, to, a = .002, d = .1, v = .2, type = 'sine' }) { const o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + d); const g = A.createGain(); env(g, t, a, v, d); o.connect(g).connect(out); o.start(t); o.stop(t + a + d + .05); }
+// ---------- recordings
+const NAMES = ['breeze', 'birds', 'koel', 'crow', 'tuktuk', 'horn', 'bell', 'dog', 'cheer', 'groan', 'crack', 'lorry'], clips = {}; let street;
+const load = n => fetch(`snd/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(b => clips[n] = b).catch(() => { });
+function clip(n, t, { v = 1, pan = 0, to, rate = 1, bus = out } = {}) {
+  if (!clips[n]) return false; const s = A.createBufferSource(); s.buffer = clips[n]; s.playbackRate.value = rate; const g = A.createGain(); g.gain.value = v; let e = g;
+  if (A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.setValueAtTime(pan, t); if (to !== undefined) p.pan.linearRampToValueAtTime(to, t + clips[n].duration / rate); g.connect(p); e = p; } s.connect(g); e.connect(bus); s.start(t); return true;
+}
+function loop(n, v) {       // fold the last second over the first, so the loop has no click or gap
+  const b = clips[n]; if (!b) return; const r = b.sampleRate, d = b.getChannelData(0), s0 = r * .1 | 0, x = r | 0, len = d.length - 2 * s0 - x, o = A.createBuffer(1, len, r), q = o.getChannelData(0); for (let i = 0; i < len; i++) q[i] = d[s0 + i]; for (let i = 0; i < x; i++) { const k = i / x; q[i] = d[s0 + i] * Math.sqrt(k) + d[s0 + len + i] * Math.sqrt(1 - k); }
+  const s = A.createBufferSource(); s.buffer = o; s.loop = true; const g = A.createGain(); g.gain.setValueAtTime(0, A.currentTime); g.gain.linearRampToValueAtTime(v, A.currentTime + 2); s.connect(g).connect(street); s.start(0, Math.random() * o.duration); return g;
+}
+async function ambience() {
+  street = A.createGain(); street.connect(out); await Promise.all(NAMES.map(load)); const wind = loop('breeze', .06); loop('birds', .26);
+  const gust = () => { if (wind) wind.gain.setTargetAtTime(.03 + Math.random() * .06, A.currentTime, 1.8); setTimeout(gust, 3500 + Math.random() * 4000); }; setTimeout(gust, 3000);
+  let last = ''; const life = () => { if (A.state === 'running' && snd.on && !document.hidden) { const side = Math.random() < .5 ? -1 : 1, all = ['koel', 'koel', 'tuktuk', 'tuktuk', 'crow', 'dog', 'horn'].filter(n => n !== last), n = last = all[Math.random() * all.length | 0], t = A.currentTime + .05;
+      clip(n, t, { v: { koel: .26, tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10 }[n], pan: n === 'tuktuk' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
+    setTimeout(life, 6500 + Math.random() * 8000); }; setTimeout(life, 2500);
+}
+// a sound that belongs to somebody on the street
+export const near = (n, v, pan = 0, to) => { if (A && street && snd.on && A.state === 'running') clip(n, A.currentTime + .03, { v, pan, to, rate: to === undefined ? .97 + Math.random() * .05 : 1, bus: street }); };
+const vo = (t, f, d, v) => { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.35, t + d * .35); o.frequency.linearRampToValueAtTime(f * .95, t + d); const g = A.createGain(); env(g, t, d * .25, v, d * .75); for (const [F, q, k] of [[780, 7, 1], [1250, 9, .6]]) { const b = A.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = F * (1 + Math.random() * .1); b.Q.value = q; const h = A.createGain(); h.gain.value = k; o.connect(b).connect(h).connect(g); } g.connect(out); o.start(t); o.stop(t + d + .1); };
+const S = {
+  bat: (t, k) => { clip('crack', t, { v: .9 * k, rate: .95 + Math.random() * .1 }); ns(t, { f: 1900, q: 1.2, d: .045, v: .5 * k }); tone(t, { f: 620, to: 310, d: .09, v: .35 * k, type: 'triangle' }); tone(t, { f: 1240, to: 900, d: .05, v: .10 * k, type: 'square' }); ns(t + .01, { f: 350, q: .7, d: .16, v: .22 * k }); },
+  edge: t => { ns(t, { f: 3400, q: 3, d: .03, v: .5 }); tone(t, { f: 900, to: 600, d: .04, v: .2, type: 'triangle' }); },
+  bounce: (t, k) => { tone(t, { f: 190, to: 85, d: .09, v: .5 * k }); ns(t, { f: 700, d: .05, v: .16 * k }); },
+  whoosh: (t, k) => ns(t, { f: 500, to: 1700, q: .9, a: .05, d: .15, v: .20 * k }),
+  tap: t => { tone(t, { f: 520, to: 760, d: .06, v: .16, type: 'triangle' }); },
+  step: (t, k) => ns(t, { f: 420, q: .8, d: .05, v: .05 * k }),
+  catch: t => { ns(t, { f: 900, q: .8, d: .06, v: .5 }); tone(t, { f: 240, to: 130, d: .08, v: .4 }); },
+  throw: t => ns(t, { f: 900, to: 400, a: .03, d: .14, v: .12 }),
+  stumps: t => { for (let i = 0; i < 7; i++) { const u = t + i * .035 + Math.random() * .02; tone(u, { f: 700 + Math.random() * 900, d: .07, v: .3 / (1 + i * .3), type: 'triangle' }); ns(u, { f: 2200, q: 3, d: .03, v: .25 / (1 + i * .4) }); } },
+  cheer: (t, k) => { if (clip('cheer', t, { v: .25 + .55 * k, rate: .96 + Math.random() * .1 })) { if (k > .8) clip('cheer', t + .35, { v: .35, rate: .86, pan: .4 }); return; } ns(t, { f: 1100, q: .5, a: .22, d: 1.9 * k, v: .30 * k }); for (let i = 0; i < 9 * k; i++) vo(t + Math.random() * .5, 170 + Math.random() * 230, .6 + Math.random() * .9, .055); for (let i = 0; i < 40 * k; i++) ns(t + .25 + Math.random() * 1.8, { f: 1300 + Math.random() * 900, q: 1.5, d: .02, v: .07 }); },
+  groan: t => { if (clip('groan', t, { v: .9 })) return; for (let i = 0; i < 6; i++) { const f = 210 + Math.random() * 90, o = t + Math.random() * .15; vo(o, f * .8, 1.0, .05); } },
+  howzat: t => { for (let i = 0; i < 6; i++) { const f = 220 + i * 31, o = t + Math.random() * .06; vo(o, f, .28, .07); vo(o + .27, f * 1.35, .55, .08); } },
+  glass: t => { for (let i = 0; i < 16; i++) tone(t + Math.random() * .4, { f: 2600 + Math.random() * 4200, d: .10 + Math.random() * .12, v: .06 }); ns(t, { f: 5200, q: .8, d: .22, v: .4 }); },
+  horn: t => clip('horn', t, { v: .4, pan: -.4 }), dog: t => clip('dog', t, { v: .45, pan: .3 }), tuktuk: t => clip('tuktuk', t, { v: .6, pan: -.8, to: .8 }),
+  bell: t => { if (clip('bell', t, { v: .55 })) return; for (let i = 0; i < 6; i++) for (const [f, v] of [[2090, .10], [3140, .05], [5230, .03]]) tone(t + i * .13, { f: f * (i % 2 ? 1 : 1.02), d: .28, v }); },
+  boom: t => { tone(t, { f: 130, to: 40, d: .5, v: .7 }); ns(t, { f: 300, to: 90, q: .6, d: .4, v: .35, type: 'lowpass' }); tone(t, { f: 392, to: 392, d: .5, v: .12, type: 'sawtooth' }); tone(t, { f: 587, to: 587, d: .5, v: .10, type: 'sawtooth' }); },
+  run: t => { tone(t, { f: 660, d: .06, v: .15, type: 'square' }); tone(t + .07, { f: 880, d: .08, v: .15, type: 'square' }); },
+  win: t => [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, { f, d: .3, v: .22, type: 'triangle' })),
+  lose: t => [440, 392, 330].forEach((f, i) => tone(t + i * .18, { f, d: .35, v: .2, type: 'triangle' })),
+};
+export const play = (n, k = 1, delay = 0) => { if (A && snd.on && A.state === 'running') S[n](A.currentTime + delay, k); };
+export const _test = { clips, get ctx() { return A; } };
