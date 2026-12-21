@@ -3,6 +3,8 @@
 // the products themselves are sold under Tools and in GRIT Market.
 // Media: public/media/work/<slug>/ (cover.webp 1600x900 + cover-800.webp; phone screens <name>.webp + <name>-400.webp).
 // Keep every fact true: dates, stack and status come from the project, never estimates.
+// Story fields: hook (opening), challenge (paragraphs), decisions ([choice, why]), build ([feature, detail]), lessons.
+export const CASE_UPDATED = '2026-12-21';
 
 export const CASE_TYPES = [['App', 'Apps'], ['Template', 'App templates'], ['Website', 'Websites']];
 
@@ -15,7 +17,10 @@ export const CASE_STUDIES = [
     summary: 'People scroll on the toilet anyway, so we gave them 20 one-thumb mini games, a throne timer and a share card. One Flutter codebase, Blender 3D art, ads plus a Pro upgrade.',
     facts: [['Built in', '5 days'], ['Stack', 'Flutter'], ['Platforms', 'iPhone, then Android'], ['Money', 'AdMob + $2.99 Pro']],
     status: 'In App Store review',
-    problem: 'Mobile games are crowded. To stand out, a game needs a reason to open it every day and a reason to share it. Everyone already takes a phone to the bathroom, so we built a game around that break: sit down, start the clock, play.',
+    hook: "Most mobile games die in the store because nobody has a reason to open them twice. We had five days, no ad budget and one unfair advantage: everyone already plays on their phone in the bathroom.",
+    challenge: ["The game market is saturated, and the closest competitor already had 21 games and thousands of ratings. Building more of the same would not get noticed, and we had no budget to buy installs.", "So the brief became: give people a reason to open it every day, a reason to share it, and a way to earn from day one, then ship it in under a week without cutting corners on Apple's privacy rules."],
+    decisions: [["One Flutter codebase, not two native apps", "With five days, writing the game twice in Swift and Kotlin was never an option. Flutter let one codebase target the App Store and Google Play."], ["Build the hook before the games", "The throne timer and the Throne Report share card were in the very first build, before most games existed. The share card is the marketing: every session can become a Reel or a story."], ["Swap drawn stickers for 3D renders", "The first builds used stickers drawn in code. They worked, but looked like every other casual game. Rendering King Loo and his wardrobe in Blender gave the app a toy-like look that stands out in store screenshots."], ["Make every sound in code", "Every tap has a sound. Synthesising the effects kept the app small and avoided licensing sound packs."], ["Launch on Apple first", "Our Apple account was approved; a new personal Google Play account needs a 14-day closed test with 12 testers first. Apple went first and Google Play follows."]],
+    lessons: ["Ship the shareable moment first: features are easy to add later, a reason to talk about the app is not.", "Plan time for App Review. Apple asked for a screen recording and more information before reviewing, so the notes and video belong in the launch plan."],
     build: [
       ['One codebase for iPhone and Android', 'Built in Flutter, so the same code ships to the App Store and Google Play.'],
       ['20 one-thumb mini games', 'Swat, unroll, dodge and match games that are quick to learn but hard to master, plus Bathroom Battle: two players on one phone.'],
@@ -44,7 +49,10 @@ export const CASE_STUDIES = [
     summary: 'Waqt started as a prayer times web app. We wrapped the same code as native iPhone and Android apps, with offline times, reminders and a private tracker, and got it ready for both stores.',
     facts: [['Stack', 'Next.js + Capacitor'], ['Platforms', 'iPhone and Android'], ['Data', 'Stays on the phone'], ['Price', 'Free, no ads']],
     status: 'Coming to the App Store and Google Play',
-    problem: 'Prayer apps are often full of ads and ask for an account. We wanted one that opens straight to the next prayer, reminds you before a prayer\'s time ends, and keeps your prayer log private.',
+    hook: "Waqt already worked as a website. The question was whether we could turn the same code into real iPhone and Android apps, with notifications and offline prayer times, without rewriting it.",
+    challenge: ["Many prayer apps are crowded with ads and ask for an account before you can see the next prayer. People want the opposite: open the app, see the time, get a reminder before it is too late.", "The technical problem was reach. A web app cannot reliably notify you or work offline, but rewriting it twice as native apps would double the work and the bugs."],
+    decisions: [["Wrap the web app with Capacitor", "The Next.js app runs inside Capacitor, which packages it as native iPhone and Android apps with real notifications. One codebase serves the web and both stores."], ["Calculate prayer times on the phone", "The adhan engine runs on the device, so times work offline, cost nothing to serve and never send your location to us."], ["Reminders that stop when you pray", "Reminders come 30, 20, 10 and 5 minutes before a prayer's time ends, and stop as soon as you tap I prayed. Helpful, never nagging."], ["Turn analytics off in the apps", "Web analytics stay on the website only. The app builds carry none, so the store privacy label can honestly say Data not collected."], ["iPhone only on Apple", "Leaving out iPad kept the build, the screenshots and App Review simple for version one."]],
+    lessons: ["Check store names early: plain \"Waqt\" was already taken on the App Store, so the listing became \"Waqt: Prayer & Habit Tracker\".", "A good web app is often most of a mobile app. Packaging it can be days of work instead of months."],
     build: [
       ['One codebase, web and native', 'The web app (Next.js) runs inside Capacitor, so the same code becomes the iPhone and Android apps.'],
       ['Prayer times on the phone', 'Times are worked out with the adhan engine on the device, so they work offline. Waqt picks the method for your country and lets you change it.'],
@@ -72,9 +80,12 @@ export const CASE_STUDIES = [
     summary: 'Small shops take orders in WhatsApp and Instagram, then reply with "thank you dear" instead of a receipt. We built a keyboard that makes a branded PDF invoice right inside the chat.',
     facts: [['Stack', 'Kotlin + SwiftUI'], ['Platforms', 'Android and iPhone'], ['Data', 'Stays on the phone'], ['Money', 'Free + $9.99 Pro']],
     status: 'Android beta live · iPhone in TestFlight',
-    problem: 'Customers order by message, but invoice apps live outside the chat. Switching apps, retyping the order and sending a file takes too long, so most small sellers never send a proper receipt.',
+    hook: "Small sellers take orders in WhatsApp and Instagram all day, then reply \"thank you dear\" instead of sending a receipt. The problem was never the invoice. It was leaving the chat to make one.",
+    challenge: ["Invoice apps exist, but they live outside the conversation. Switching apps, retyping the customer and the items, exporting a PDF and sharing it back takes minutes, so most sellers skip it.", "We needed the invoice to happen where the order happens: inside any chat app, in a few taps, and without sending a seller's customer list to anyone."],
+    decisions: [["A keyboard instead of another app", "A keyboard opens inside every chat app. Sellers tap the customer and the items and the PDF is made right there."], ["Native code on each phone", "Keyboards are native-only territory, so Android got Kotlin and iPhone got SwiftUI, with a web simulator to design the flow once."], ["A keyboard that never goes online", "Phones warn that keyboards can collect what you type. Keeping all data on the phone, with no network at all, makes the privacy promise real."], ["Copy and paste on iPhone", "iPhone keyboards cannot attach files, so the PDF is copied for the seller to paste. On Android it goes straight into the chat."], ["Pay once, not monthly", "Free covers unlimited receipts; Pro is $9.99 once. The Android beta takes payment through Ziina on our own server until it is on Google Play."]],
+    lessons: ["Real use beats guesses: preset chips like Deposit and Balance were replaced with a typed description in 0.8.2 after daily use showed they got in the way.", "Sideloaded betas get flagged by Play Protect over time, so store distribution matters as much as the code."],
     build: [
-      ['A keyboard, not another app', 'Native keyboards in Kotlin (Android) and SwiftUI (iPhone) that work in WhatsApp, Instagram, Messenger, Telegram or texts.'],
+      ['Works in every chat app', 'Native keyboards in Kotlin (Android) and SwiftUI (iPhone) that work in WhatsApp, Instagram, Messenger, Telegram or texts.'],
       ['PDF in the chat', 'On Android the PDF goes straight into the chat; on iPhone it is copied to paste. Eight receipt designs with your logo, VAT and numbering.'],
       ['Private by design', 'Customers, products and invoices are saved on the phone, and the keyboard never goes online.'],
       ['Pay once with Ziina', 'The Android beta unlocks Pro through a Ziina payment on our own Cloudflare Worker; the store versions use Google Play and App Store purchases.'],
@@ -99,7 +110,10 @@ export const CASE_STUDIES = [
     summary: 'A full matrimony app you can click through: sign-up, a 6-step profile, matches, proposals, chat and premium plans. Built as a template so a client can launch their own brand fast.',
     facts: [['Built in', '2 days'], ['Screens', 'Sign-up to chat'], ['Editions', '4 brands'], ['Price', '$49.99 template']],
     status: 'Live in GRIT Market',
-    problem: 'Matrimony and marriage-proposal apps are a big market, but building one from scratch takes months. Founders need to see the whole product, and test it on people, before they pay for a build.',
+    hook: "A matrimony app takes months to build, and founders usually have to pay for most of it before anyone has tried the idea. We wanted founders to click through the whole product first.",
+    challenge: ["Matrimony apps carry a lot: family-managed profiles, privacy for photos, proposal etiquette, safety tools and premium plans. Missing any one of them makes the product feel unready.", "The goal was a demo complete enough to test with real people and to sell as a template, ready to rebrand for different communities and markets."],
+    decisions: [["Clickable demo first, backend later", "The whole app runs in the browser with sample data, so a founder can test it on people before paying for accounts, payments and moderation."], ["Global, not one region", "Twenty sample profiles across cities like Dubai, Lisbon, Lagos and New York, and four editions for different faiths and communities."], ["Limits that drive upgrades", "A daily free proposal limit and premium-only replies give free users a reason to upgrade, the way successful matrimony apps earn."], ["Safety built in", "An 18+ check, photo blur, block, report and delete are part of the first version, not an add-on."]],
+    lessons: ["Keep the look in one layer. A hand-painted style that felt special on day one felt heavy on day two, and because the style was separate it was replaced with a modern skin in hours."],
     build: [
       ['The whole app, clickable', 'Sign-up with OTP and an 18+ check, profile for self or family, a 6-step profile builder, matches, search and filters.'],
       ['Proposals and chat', 'Proposals with a daily free limit, requests, and chat once a proposal is accepted.'],
@@ -126,7 +140,10 @@ export const CASE_STUDIES = [
     summary: 'A salon and beauty booking app that clients can book, pay a deposit and collect loyalty points in. Built from a design reference into a full clickable app and an app template.',
     facts: [['Built in', '2 days'], ['Flow', 'Find to pay'], ['Cities', '6 currencies'], ['Price', '$49.99 template']],
     status: 'Live in GRIT Market',
-    problem: 'Salons lose bookings to phone tag and no-shows. They need an app where clients choose a stylist and a time, show their inspiration photos, and pay a deposit so the slot is kept.',
+    hook: "Salons lose money twice: to clients who never show up, and to bookings that die in phone tag. Glow Room had to fix both while looking good enough for a beauty brand.",
+    challenge: ["A salon booking is more than a time slot. Clients want to pick a stylist, show what they want, and change plans; salons want a commitment so the chair is not empty.", "It also had to work for one salon or a marketplace of many, in different cities and currencies."],
+    decisions: [["A 50% deposit on every booking", "Paying part up front is the simplest way to cut no-shows, and it is built into the review step."], ["Inspiration photos on the booking", "Clients add photos of the look they want, so the stylist is ready before they sit down."], ["Earn from day one", "A Glow+ membership, a loyalty card with points and an ad slot let a salon or a marketplace earn beyond bookings."], ["Find the look with working versions", "Instead of mood boards, the client reacted to working builds: glass, then matte nude, then blush pink with thin black outlines."]],
+    lessons: ["Showing a working app beats describing one: four design rounds fit into two days because each round was clickable."],
     build: [
       ['The full booking flow', 'Onboarding, salon page, services, stylist, date and time slots, review and a 50% deposit.'],
       ['Inspo board', 'Clients add inspiration photos to their booking so the stylist knows what they want.'],
@@ -153,7 +170,10 @@ export const CASE_STUDIES = [
     summary: 'Our own site is services, a digital store, free courses, member accounts and our apps in one fast, matte design. Every page is built for Google and for AI answers.',
     facts: [['Stack', 'Vite + Tailwind'], ['Pages', '190+ indexed'], ['Payments', 'Ziina cards'], ['Hosting', 'Firebase']],
     status: 'Live',
-    problem: 'A tech company\'s site has to sell services, sell products, teach and support members, and still load fast and rank. Most sites bolt these together from different tools.',
+    hook: "A tech company's own website is its first case study. Ours had to sell services, run a store, teach courses and host member accounts, while staying fast and easy to find on Google.",
+    challenge: ["Most sites stitch these jobs together from separate tools: a page builder, a shop plugin, a course platform. That gets slow, expensive and hard to keep consistent.", "We also wanted every new product to go live in minutes, and every page to be ready for search engines and AI answers without manual work."],
+    decisions: [["Pages generated from data", "Products, services and case studies live in data files, and a build script turns them into static pages. A new product is one entry, and pages load fast from a CDN."], ["Our own payment server", "Card payments run through Ziina on a small Cloudflare Worker, which suits a UAE company and keeps checkout under our control."], ["Visit counts without cookies", "Our own counter records page views and countries by day, with no cookies and no personal data, so we learn what works without tracking anyone."], ["An SEO audit on every change", "Every change gets a preview link and an audit for titles, descriptions, headings, structured data and broken links before it can go live."]],
+    lessons: ["Structure beats volume: because every page is built from the same data and rules, 190+ pages stay consistent without extra work."],
     build: [
       ['Fast static pages', 'Vite and Tailwind with our Matte Tactile design system. Pages are generated from data, so a new product is one entry.'],
       ['A real store', 'Website themes, app themes, UI kits and AI workflows with card payments through Ziina on our own Cloudflare Worker.'],

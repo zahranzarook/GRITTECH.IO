@@ -3,7 +3,7 @@
 // Each page tells the build story (problem, build, money, timeline, result) and ends with "Build me one like this",
 // so Built at GRIT sells our services while Tools sells the products.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { CASE_STUDIES, CASE_TYPES } from '../src/case-studies.js';
+import { CASE_STUDIES, CASE_TYPES, CASE_UPDATED } from '../src/case-studies.js';
 
 const cover = c => `/media/work/${c.slug}/cover.webp`;
 const typeLabel = t => (CASE_TYPES.find(([k]) => k === t) || [t, t])[1].replace(/s$/, '');
@@ -93,6 +93,7 @@ export function buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd }) {
         <figure class="mt-plate p-1.5 space-y-2"><img src="${src}" srcset="${src.replace('.webp', '-800.webp')} 800w, ${src} 1600w" sizes="(min-width: 640px) 50vw, 100vw" alt="${esc(cap)}" loading="lazy" decoding="async" class="w-full h-auto rounded-lg" /><figcaption class="font-mono text-[10.5px] uppercase tracking-wider text-industrialSage px-1.5 pb-1">${esc(cap)}</figcaption></figure>`).join('')}
       </div>`;
     const others = CASE_STUDIES.filter(x => x.slug !== c.slug).slice(0, 3);
+    let n = 0; const num = () => String(++n).padStart(2, '0'); // section numbers, so a missing section leaves no gap
     const body = `${crumbs([['Work', '/work/'], [c.name, `/work/${c.slug}/`]])}
 
     <header class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-12 border-b border-softWhite/10">
@@ -117,49 +118,69 @@ export function buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd }) {
       </dl>
     </header>
 
+    <article class="cs-story">
     <section class="py-14 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-4 space-y-3">
-        <span class="mt-label text-industrialLime block">01 · The problem</span>
-        <h2 class="mt-h2 text-3xl text-softWhite">Why we built ${esc(c.name)}</h2>
+        <span class="mt-label text-industrialLime block">${num()} · The challenge</span>
+        <h2 class="mt-h2 text-3xl text-softWhite">The problem ${esc(c.name)} solves</h2>
       </div>
-      <p class="lg:col-span-8 text-lg text-softWhite/80">${esc(c.problem)}</p>
+      <div class="lg:col-span-8 space-y-5">
+        <p class="cs-hook">${esc(c.hook)}</p>
+        ${c.challenge.map(t => `<p class="text-lg text-softWhite/75">${esc(t)}</p>`).join('\n        ')}
+      </div>
     </section>
 
     <section class="py-14 border-b border-softWhite/10">
-      <span class="mt-label text-industrialLime block mb-3">02 · How we built it</span>
-      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">How ${esc(c.name)} was built</h2>
-      <ol class="grid grid-cols-1 md:grid-cols-2 gap-4">${c.build.map(([h, p], i) => `
-        <li class="mt-well p-5 flex gap-4"><span class="mt-key !w-9 !h-9 shrink-0 text-xs text-industrialLime">${i + 1}</span><span class="space-y-1.5"><h3 class="font-display font-bold text-base text-softWhite">${esc(h)}</h3><p class="text-sm text-softWhite/70">${esc(p)}</p></span></li>`).join('')}
+      <span class="mt-label text-industrialLime block mb-3">${num()} · Key decisions</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">The decisions that shaped ${esc(c.name)}</h2>
+      <p class="text-softWhite/70 max-w-2xl mb-8">Every build is a set of trade-offs. These are the calls that mattered most, and why we made them.</p>
+      <ol class="cs-decisions">${c.decisions.map(([h, p], i) => `
+        <li><span class="cs-decisions__n">${String(i + 1).padStart(2, '0')}</span><div><h3 class="font-display font-bold text-lg text-softWhite">${esc(h)}</h3><p class="text-softWhite/75">${esc(p)}</p></div></li>`).join('')}
       </ol>
     </section>
 
     <section class="py-14 border-b border-softWhite/10">
-      <span class="mt-label text-industrialLime block mb-3">03 · Screens</span>
+      <span class="mt-label text-industrialLime block mb-3">${num()} · What we built</span>
+      <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">What's inside ${esc(c.name)}</h2>
+      <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">${c.build.map(([h, p]) => `
+        <li class="mt-well p-5 flex gap-4"><span class="mt-key !w-9 !h-9 shrink-0 text-industrialLime">${ico('i-check')}</span><span class="space-y-1.5"><h3 class="font-display font-bold text-base text-softWhite">${esc(h)}</h3><p class="text-sm text-softWhite/70">${esc(p)}</p></span></li>`).join('')}
+      </ul>
+    </section>
+
+    <section class="py-14 border-b border-softWhite/10">
+      <span class="mt-label text-industrialLime block mb-3">${num()} · Screens</span>
       <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-8">${esc(c.name)}, screen by screen</h2>
       ${shots}
     </section>
 
-    <section class="py-14 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="py-14 border-b border-softWhite/10 grid grid-cols-1 ${c.timeline.length ? 'lg:grid-cols-2' : ''} gap-6">
       <div class="mt-plate p-7 space-y-3">
-        <span class="mt-label text-industrialLime block">04 · How it makes money</span>
+        <span class="mt-label text-industrialLime block">${num()} · How it makes money</span>
+        <h2 class="font-display font-bold text-xl text-softWhite">The business model</h2>
         <p class="text-softWhite/80">${esc(c.money)}</p>
-      </div>
+      </div>${c.timeline.length ? `
       <div class="mt-plate p-7 space-y-4">
-        <span class="mt-label text-industrialLime block">05 · ${c.timeline.length ? 'Timeline' : 'Result'}</span>
-        ${c.timeline.length ? `<ol class="cs-time">${c.timeline.map(([d, t]) => `<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join('')}</ol>` : `<p class="text-softWhite/80">${esc(c.result)}</p>`}
-      </div>
+        <span class="mt-label text-industrialLime block">${num()} · Timeline</span>
+        <h2 class="font-display font-bold text-xl text-softWhite">From idea to ${esc(c.status.toLowerCase().startsWith('live') ? 'live' : 'launch')}</h2>
+        <ol class="cs-time">${c.timeline.map(([d, t]) => `<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+      </div>` : ''}
     </section>
 
     <section class="py-14 border-b border-softWhite/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-4 space-y-3">
-        <span class="mt-label text-industrialLime block">The result</span>
+        <span class="mt-label text-industrialLime block">${num()} · The result</span>
         <h2 class="mt-h2 text-3xl text-softWhite">Where ${esc(c.name)} is now</h2>
       </div>
-      <div class="lg:col-span-8 space-y-5">
+      <div class="lg:col-span-8 space-y-6">
         <p class="text-lg text-softWhite/80">${esc(c.result)}</p>
+        <div class="mt-plate p-6 space-y-3">
+          <h3 class="mt-label text-industrialLime">What we learned</h3>
+          <ul class="space-y-2.5">${c.lessons.map(l => `<li class="text-softWhite/80 flex gap-3">${ico('i-check', 'ico text-industrialLime shrink-0 mt-1')}<span>${esc(l)}</span></li>`).join('')}</ul>
+        </div>
         <div class="flex flex-wrap gap-3">${c.links.map(([l, href]) => `<a href="${href}" class="mt-btn">${esc(l)} →</a>`).join('')}</div>
       </div>
     </section>
+    </article>
 
     <section id="faq" class="py-14 border-b border-softWhite/10">
       <span class="mt-label text-industrialLime block mb-3">Questions</span>
@@ -176,7 +197,8 @@ ${cta(c)}
       </div>
     </section>`;
     const ld = [
-      { '@type': 'Article', '@id': `${url}#article`, headline: c.title, description: c.seoDesc, url, image: SITE + cover(c), inLanguage: 'en',
+      { '@type': 'Article', '@id': `${url}#article`, headline: c.title, description: c.seoDesc, url, image: SITE + cover(c), inLanguage: 'en', articleSection: 'Case studies', datePublished: CASE_UPDATED, dateModified: CASE_UPDATED,
+        mainEntityOfPage: url, wordCount: [c.summary, c.hook, ...c.challenge, ...c.decisions.flat(), ...c.build.flat(), c.money, c.result, ...c.lessons].join(' ').split(/\s+/).length,
         author: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' }, publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
         about: { '@type': c.type === 'Website' ? 'WebSite' : 'SoftwareApplication', name: c.name, ...(c.type === 'Website' ? { url: SITE + '/' } : { applicationCategory: c.type === 'Template' ? 'DeveloperApplication' : 'MobileApplication', operatingSystem: 'iOS, Android' }) } },
       { '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },

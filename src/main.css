@@ -2448,3 +2448,9 @@ html.fd-locked { overflow: hidden; }
 .cs-time b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--c-lime)); font-weight: 500; }
 .cs-time span { color: rgb(var(--c-soft) / 0.8); font-size: 15px; }
 [data-work-grid] > [hidden] { display: none; }
+.cs-hook { font-family: 'Manrope', system-ui, sans-serif; font-size: clamp(20px, 2vw, 26px); line-height: 1.4; color: rgb(var(--c-soft)); border-left: 3px solid rgb(var(--c-lime)); padding-left: 18px; }
+.cs-decisions { display: grid; gap: 0; border-top: 1px solid rgb(var(--c-soft) / 0.1); }
+.cs-decisions li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid rgb(var(--c-soft) / 0.1); }
+.cs-decisions li > div { display: grid; gap: 6px; max-width: 46rem; }
+.cs-decisions__n { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 22px; color: rgb(var(--c-lime)); line-height: 1.2; }
+@media (min-width: 1024px) { .cs-decisions li > div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; max-width: none; } }
