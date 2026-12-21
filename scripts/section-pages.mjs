@@ -1,4 +1,4 @@
-// Real, indexable pages for the homepage's Services, Work and About sections: /services/, /work/, /about/.
+// Real, indexable pages for the homepage's Services and About sections: /services/, /about/ (/work/: scripts/case-studies.mjs).
 // The homepage keeps its own sections; these pages give Google (and AI answer engines) a URL for each topic.
 // Called from build-pages.mjs, which passes in its shared page shell and helpers.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -72,46 +72,7 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
     ]),
   }));
 
-  // --- /work/ ---------------------------------------------------------------
-  // The homepage keeps its work list in its page script; read it from there so both stay in step.
-  const m = home.match(/const work = (\[[\s\S]*?\n {4}\]);/);
-  if (!m) throw new Error('section-pages: could not find the work list in index.html');
-  const work = new Function(`return ${m[1]}`)();
-  const workBody = `${crumb('Work')}
-    <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
-      <span class="mt-label text-industrialLime block">Recent work</span>
-      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Built at GRIT.</h1>
-      <p class="text-lg sm:text-xl text-softWhite/75">Websites, apps, AI tools and AI ad campaigns we have built for clients and for ourselves.</p>
-    </header>
-    <section class="py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      ${work.map(w => {
-        const href = w.link || `/?start=${w.start}`;
-        return `
-      <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-        ${w.media ? `<div class="mt-media"><img src="${w.media}" alt="${esc(w.title)}" loading="lazy" decoding="async" /></div>`
-                  : `<div class="mt-media" data-media="">${ico(w.icon, 'ico')}<span class="mt-media__label">Preview soon</span></div>`}
-        <div class="px-1.5 pb-1.5 flex flex-col gap-1.5 flex-1">
-          <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">${esc(w.type)}</span>
-          <h2 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="${href}" class="mt-tile__link">${esc(w.title)}</a></h2>
-          <p class="text-sm text-softWhite/70 flex-1">${esc(w.text)}</p>
-          <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
-            <span class="text-industrialSage truncate">${esc(w.tag)}</span>
-            <span class="text-industrialLime shrink-0">${esc(w.link === '/' ? 'Visit →' : w.linkText)}</span>
-          </div>
-        </div>
-      </article>`;
-      }).join('')}
-    </section>${cta}`;
-  write('work', page({
-    title: 'Our Work: Websites, Apps, AI Tools & Ads — GRIT Technologies',
-    desc: 'Recent GRIT Technologies projects: websites, client portals, the GRIT AI Office, the NYRA AI receptionist and AI product ad campaigns.',
-    route: 'work', body: workBody,
-    head: head('/work/', [
-      { '@type': 'CollectionPage', '@id': `${SITE}/work/#page`, name: 'GRIT Technologies work', url: `${SITE}/work/`, isPartOf: { '@id': `${SITE}/#website` },
-        mainEntity: { '@type': 'ItemList', itemListElement: work.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.title, description: w.text })) } },
-      breadcrumbLd([['Work', '/work/']]),
-    ]),
-  }));
+  // /work/ and the case study pages are built by scripts/case-studies.mjs.
 
   // --- /about/ --------------------------------------------------------------
   const areas = [

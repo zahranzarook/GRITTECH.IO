@@ -2396,3 +2396,61 @@ html.fd-locked { overflow: hidden; }
   .ws-pkgs--3 .ws-pkg__inc { grid-template-columns: 1fr; }
 }
 @media (min-width: 1200px) { .ws-care--2 { grid-template-columns: 1fr 1fr; } }
+
+/* ===== APP LAUNCH PAGE (.ln-, scripts/launch-page.mjs) ===== */
+.ln-icon { width: 72px; height: 72px; border-radius: 22%; flex: none; border: 1px solid var(--mt-rim); box-shadow: 0 10px 24px var(--mt-shadow-dark); }
+/* Store badges: black like the official ones, in every skin; "Coming soon" is a dashed outline. */
+.ln-badge { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 14px; border-radius: 12px; background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, 0.28); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+.ln-badge svg { width: 26px; height: 26px; flex: none; }
+.ln-badge span { display: flex; flex-direction: column; line-height: 1.1; }
+.ln-badge small { font-size: 10px; letter-spacing: .02em; opacity: .8; }
+.ln-badge b { font-family: 'Manrope', system-ui, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.ln-badge:hover { transform: translateY(-1px); border-color: rgb(var(--c-lime) / 0.7); }
+.ln-badge.is-soon { background: transparent; color: rgb(var(--c-soft)); border-style: dashed; border-color: rgb(var(--c-soft) / 0.35); }
+.ln-badge.is-soon small { color: rgb(var(--c-lime)); opacity: 1; font-family: 'JetBrains Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; font-size: 9.5px; }
+.ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; max-width: 36rem; border-top: 1px solid rgb(var(--c-soft) / 0.1); padding-top: 18px; }
+.ln-facts > div { padding: 0 14px; border-left: 1px solid rgb(var(--c-soft) / 0.1); }
+.ln-facts > div:first-child { padding-left: 0; border-left: 0; }
+.ln-facts dt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--c-sage)); }
+.ln-facts dd { font-family: 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 18px; color: rgb(var(--c-soft)); margin-top: 2px; }
+/* Phone frame: graphite body, thin light rim, rounded screen. */
+.ln-phone { position: relative; border-radius: 34px; padding: 7px; background: #1b1f1c; border: 1px solid rgba(233, 236, 231, 0.22); box-shadow: 0 24px 48px var(--mt-shadow-dark), inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.ln-phone img { display: block; width: 100%; height: auto; border-radius: 27px; background: #111; }
+.ln-stack { position: relative; max-width: 420px; margin: 0 auto; aspect-ratio: 420 / 620; }
+.ln-stack .ln-phone { position: absolute; width: 62%; }
+.ln-phone--front { left: 0; top: 0; z-index: 2; }
+.ln-phone--back { right: 0; top: 9%; opacity: .9; transform: rotate(4deg); }
+.ln-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; }
+.ln-rail > li { scroll-snap-align: start; }
+.ln-rail figcaption { margin-top: 14px; font-size: 13px; color: rgb(var(--c-soft) / 0.78); display: flex; gap: 8px; }
+.ln-rail figcaption span { font-family: 'JetBrains Mono', ui-monospace, monospace; color: rgb(var(--c-lime)); }
+.ln-feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
+.ln-feature__shot { max-width: 260px; width: 70%; margin: 0 auto; }
+@media (min-width: 1024px) {
+  .ln-feature { grid-template-columns: 5fr 7fr; gap: 64px; }
+  .ln-feature.is-flipped { grid-template-columns: 7fr 5fr; }
+  .ln-feature.is-flipped .ln-feature__shot { order: 2; }
+  .ln-feature__shot { width: 100%; }
+}
+@media (max-width: 640px) {
+  .ln-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .ln-facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ln-rail { grid-auto-columns: 46%; gap: 14px; }
+  .ln-stack { max-width: 300px; }
+  .ln-feature__shot { width: 60%; }
+}
+
+/* ===== CASE STUDIES (.cs-, scripts/case-studies.mjs) ===== */
+.cs-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cs-time { display: grid; gap: 12px; }
+.cs-time li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid rgb(var(--c-soft) / 0.08); }
+.cs-time li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cs-time b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--c-lime)); font-weight: 500; }
+.cs-time span { color: rgb(var(--c-soft) / 0.8); font-size: 15px; }
+[data-work-grid] > [hidden] { display: none; }
+.cs-hook { font-family: 'Manrope', system-ui, sans-serif; font-size: clamp(20px, 2vw, 26px); line-height: 1.4; color: rgb(var(--c-soft)); border-left: 3px solid rgb(var(--c-lime)); padding-left: 18px; }
+.cs-decisions { display: grid; gap: 0; border-top: 1px solid rgb(var(--c-soft) / 0.1); }
+.cs-decisions li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid rgb(var(--c-soft) / 0.1); }
+.cs-decisions li > div { display: grid; gap: 6px; max-width: 46rem; }
+.cs-decisions__n { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 22px; color: rgb(var(--c-lime)); line-height: 1.2; }
+@media (min-width: 1024px) { .cs-decisions li > div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; max-width: none; } }

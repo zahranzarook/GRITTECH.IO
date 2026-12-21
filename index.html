@@ -56,6 +56,7 @@
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M9 3h6l2 2v4l-2 2H9L7 9V5z M3 21v-3l3-4h12l3 4v3z"/></symbol>
     <symbol id="i-social" viewBox="0 0 24 24"><path d="M3 4h18v12H10l-5 4v-4H3z M7 8h10 M7 12h6"/></symbol>
     <symbol id="i-studio" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M6 16h4 M12 16h6 M6 12h8 M16 12h2 M14 6.5l3 2-3 2z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M6 21V10l6-6 6 6v11 M3 21h18 M14 11.5a3 3 0 1 0 0 5 3.5 3.5 0 0 1 0-5z"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2c1.5 3 3 4.5 6 6l2-3 5 2v4l-2 2C10 21 3 14 3 5z"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z M3 12h18 M12 3c-3.5 4-3.5 14 0 18 M12 3c3.5 4 3.5 14 0 18"/></symbol>
     <symbol id="i-office" viewBox="0 0 24 24"><path d="M3 21V8l4-4h10l4 4v13z M9 21v-5h6v5 M7 9h3 M14 9h3 M7 12.5h3 M14 12.5h3"/></symbol>
@@ -370,7 +371,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <!-- @tiles:tools -->
-          <article class="mt-tile mt-plate mt-lift mt-tool mt-tool--flagship mt-tile--feature p-1.5">
+          <article class="mt-tile mt-plate mt-lift mt-tool mt-tool--flagship p-1.5">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/products/grit-ai-office/office.webp" srcset="/media/products/grit-ai-office/office-800.webp 800w, /media/products/grit-ai-office/office.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/spy.webp" srcset="/media/products/grit-ai-office/spy-800.webp 800w, /media/products/grit-ai-office/spy.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/outreach.webp" srcset="/media/products/grit-ai-office/outreach-800.webp 800w, /media/products/grit-ai-office/outreach.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/products/grit-ai-office/video.webp" srcset="/media/products/grit-ai-office/video-800.webp 800w, /media/products/grit-ai-office/video.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT AI Office How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
@@ -460,7 +461,7 @@
               </div>
             </div>
           </article>
-          <article class="mt-tile mt-plate mt-lift mt-tool mt-tile--full p-1.5">
+          <article class="mt-tile mt-plate mt-lift mt-tool p-1.5">
             <div class="mt-media "><img class="mt-slide is-active" src="/media/products/grit-receipts/send.webp" srcset="/media/products/grit-receipts/send-800.webp 800w, /media/products/grit-receipts/send.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="GRIT Receipts Overview" loading="lazy" decoding="async" /></div>
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
@@ -478,28 +479,45 @@
               </div>
             </div>
           </article>
+          <article class="mt-tile mt-plate mt-lift mt-tool p-1.5">
+            <div class="mt-media "><img class="mt-slide is-active" src="/media/products/waqt/overview.webp" srcset="/media/products/waqt/overview-800.webp 800w, /media/products/waqt/overview.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Waqt Overview" loading="lazy" decoding="async" /></div>
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg></span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">Prayer times app</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/waqt/" class="mt-tile__link">Waqt</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-sm text-softWhite/70">Know the next prayer. Keep your streak.</p>
+              <div class="mt-tool__ways mt-auto">
+                <span class="mt-tag">iPhone</span><span class="mt-tag">Android</span>
+                <span class="mt-tag mt-tag--accent">Coming soon</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift mt-tool p-1.5">
+            <div class="mt-media "><img class="mt-slide is-active" src="/media/products/free-tools/directory.webp" srcset="/media/products/free-tools/directory-800.webp 800w, /media/products/free-tools/directory.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Free online tools Overview" loading="lazy" decoding="async" /></div>
+            <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
+              <div class="flex items-center gap-3">
+                <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg></span>
+                <div class="min-w-0">
+                  <span class="mt-label text-industrialLime block">Free · In your browser</span>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/free-tools/" class="mt-tile__link">Free online tools</a></h3>
+                </div>
+                <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-sm text-softWhite/70">45+ free tools: convert files, edit PDFs and images, make QR codes and more. No sign-up.</p>
+              <div class="mt-tool__ways mt-auto">
+                <span class="mt-tag">Converters</span><span class="mt-tag">PDF</span><span class="mt-tag">Image</span>
+                <span class="mt-tag mt-tag--accent">Free</span>
+              </div>
+            </div>
+          </article>
           <!-- /@tiles:tools -->
         </div>
 
-        <!-- Free online tools: links to the /free-tools/ directory (scripts/free-tools-pages.mjs) -->
-        <article class="mt-tile mt-plate mt-lift p-1.5 mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 items-center">
-          <div class="mt-media"><img src="/media/products/free-tools/directory.webp" srcset="/media/products/free-tools/directory-800.webp 800w, /media/products/free-tools/directory.webp 1376w" sizes="(min-width: 768px) 50vw, 100vw" alt="GRIT free online tools directory" loading="lazy" decoding="async" /></div>
-          <div class="px-2.5 pb-3 md:py-4 md:pr-6 flex flex-col gap-4">
-            <div class="flex items-center gap-3">
-              <span class="mt-key !w-10 shrink-0 text-industrialLime"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg></span>
-              <div class="min-w-0">
-                <span class="mt-label text-industrialLime block">Free · In your browser</span>
-                <h3 class="font-display font-bold text-xl leading-tight text-softWhite"><a href="/free-tools/" class="mt-tile__link">Free online tools</a></h3>
-              </div>
-              <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
-            </div>
-            <p class="text-sm sm:text-base text-softWhite/75">45+ free tools: convert files, edit PDFs and images, make QR codes, barcodes, passwords and invoices, and run everyday calculators. No sign-up, no limits, and your files never leave your device.</p>
-            <div class="mt-tool__ways">
-              <span class="mt-tag">Converters</span><span class="mt-tag">PDF</span><span class="mt-tag">Image</span><span class="mt-tag">Calculators</span><span class="mt-tag">Generators</span><span class="mt-tag">Developer</span>
-              <span class="mt-tag mt-tag--accent">Free</span>
-            </div>
-          </div>
-        </article>
       </div>
     </section>
 
@@ -621,18 +639,93 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
           <div class="space-y-3">
-            <span class="mt-label text-industrialLime block">05 // Recent work</span>
+            <span class="mt-label text-industrialLime block">05 // Case studies</span>
             <h2 class="mt-h2 text-3xl sm:text-5xl text-softWhite">Built at GRIT.</h2>
+            <p class="text-sm text-softWhite/70 max-w-md">How we build apps and websites: the problem, the stack, the timeline and the result. <a href="/work/" class="text-industrialLime hover:text-softWhite">All case studies →</a></p>
           </div>
-          <div class="mt-seg" id="work-filters" role="tablist" aria-label="Filter work">
-            <button type="button" role="tab" aria-selected="true" data-work="all" onclick="filterWork('all')">All</button>
-            <button type="button" role="tab" aria-selected="false" data-work="Website" onclick="filterWork('Website')">Websites</button>
-            <button type="button" role="tab" aria-selected="false" data-work="App" onclick="filterWork('App')">Apps</button>
-            <button type="button" role="tab" aria-selected="false" data-work="Tool" onclick="filterWork('Tool')">Tools</button>
-            <button type="button" role="tab" aria-selected="false" data-work="Creative" onclick="filterWork('Creative')">AI Ads</button>
-          </div>
+          <!-- @tiles:work-filters --><div class="mt-seg" data-work-filters role="tablist" aria-label="Filter case studies">
+          <button type="button" role="tab" aria-selected="true" data-work="all">All</button>
+          <button type="button" role="tab" aria-selected="false" data-work="App">Apps</button>
+          <button type="button" role="tab" aria-selected="false" data-work="Template">App templates</button>
+          <button type="button" role="tab" aria-selected="false" data-work="Website">Websites</button>
+        </div><!-- /@tiles:work-filters -->
         </div>
-        <div id="work-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        <!-- Case study cards are built from src/case-studies.js by scripts/case-studies.mjs (@tiles:work) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" data-work-grid>
+          <!-- @tiles:work -->
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="App">
+            <div class="mt-media"><img src="/media/work/poop-break/cover.webp" srcset="/media/work/poop-break/cover-800.webp 800w, /media/work/poop-break/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Poop Break case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">5 days</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/poop-break/" class="mt-tile__link">Poop Break: from a joke to the App Store in 5 days</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">People scroll on the toilet anyway, so we gave them 20 one-thumb mini games, a throne timer and a share card. One Flutter codebase, Blender 3D art, ads plus a Pro upgrade.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">In App Store review</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="App">
+            <div class="mt-media"><img src="/media/work/waqt/cover.webp" srcset="/media/work/waqt/cover-800.webp 800w, /media/work/waqt/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Waqt case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">Next.js + Capacitor</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/waqt/" class="mt-tile__link">Waqt: a web app turned into a native prayer app</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">Waqt started as a prayer times web app. We wrapped the same code as native iPhone and Android apps, with offline times, reminders and a private tracker, and got it ready for both stores.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">Coming to the App Store and Google Play</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="App">
+            <div class="mt-media"><img src="/media/work/grit-receipts/cover.webp" srcset="/media/work/grit-receipts/cover-800.webp 800w, /media/work/grit-receipts/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="GRIT Receipts case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">Kotlin + SwiftUI</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/grit-receipts/" class="mt-tile__link">GRIT Receipts: invoices sent from inside any chat</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">Small shops take orders in WhatsApp and Instagram, then reply with &quot;thank you dear&quot; instead of a receipt. We built a keyboard that makes a branded PDF invoice right inside the chat.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">Android beta live · iPhone in TestFlight</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="Template">
+            <div class="mt-media"><img src="/media/work/rishta-matrimony-app/cover.webp" srcset="/media/work/rishta-matrimony-app/cover-800.webp 800w, /media/work/rishta-matrimony-app/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Rishta case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App template</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">2 days</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/rishta-matrimony-app/" class="mt-tile__link">Rishta: a matrimony app designed and shipped in 2 days</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">A full matrimony app you can click through: sign-up, a 6-step profile, matches, proposals, chat and premium plans. Built as a template so a client can launch their own brand fast.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">Live in GRIT Market</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="Template">
+            <div class="mt-media"><img src="/media/work/glow-room-salon-app/cover.webp" srcset="/media/work/glow-room-salon-app/cover-800.webp 800w, /media/work/glow-room-salon-app/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Glow Room case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App template</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">2 days</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/glow-room-salon-app/" class="mt-tile__link">Glow Room: a salon booking app from reference to launch in 2 days</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">A salon and beauty booking app that clients can book, pay a deposit and collect loyalty points in. Built from a design reference into a full clickable app and an app template.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">Live in GRIT Market</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="Website">
+            <div class="mt-media"><img src="/media/work/grittech-website/cover.webp" srcset="/media/work/grittech-website/cover-800.webp 800w, /media/work/grittech-website/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="grittech.io case study" loading="lazy" decoding="async" /></div>
+            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">Website</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">Vite + Tailwind</span></div>
+              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/grittech-website/" class="mt-tile__link">grittech.io: a website, store and academy in one</a></h3>
+              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">Our own site is services, a digital store, free courses, member accounts and our apps in one fast, matte design. Every page is built for Google and for AI answers.</p>
+              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span class="text-industrialSage truncate">Live</span>
+                <span class="text-industrialLime shrink-0">Read the case study →</span>
+              </div>
+            </div>
+          </article><!-- /@tiles:work -->
+        </div>
       </div>
     </section>
 
@@ -882,38 +975,6 @@
     const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
 
     // Recent work (add real projects here; set media to a screenshot or video in /public/media/)
-    const work = [
-      { type: 'Website', title: 'GRIT Technologies Website', media: '/media/work/grittech-site.webp', text: 'This site: services, market and member area in one matte design.', icon: 'i-web', bar: 'grittech.io', tag: 'Website · Market · Accounts', link: '/', linkText: 'You\'re on it →' },
-      { type: 'Tool', title: 'GRIT AI Office', media: '', text: 'Our own team of AI agents, running locally. They plan, write and file our content every day.', icon: 'i-office', bar: 'GRIT AI Office', tag: 'Local AI agents · Flagship', link: '/products/grit-ai-office/', linkText: 'See it →' },
-      { type: 'Website', title: 'Client Portal & Billing Hub', media: '/media/work/client-portal.webp', text: 'Onboarding, invoices and project tracking in one login.', icon: 'i-file', bar: 'Client portal', tag: 'Web platform', start: 'saas', linkText: 'Build me one →' },
-      { type: 'Tool', title: 'NYRA AI Receptionist', media: '/media/work/nyra-receptionist.webp', text: 'Answers calls and WhatsApp, books appointments, day and night.', icon: 'i-voice', bar: 'NYRA', tag: 'Voice AI', start: 'nyra', linkText: 'Get NYRA →' },
-      { type: 'Creative', title: 'AI Product Ad Campaign', media: '/media/work/ad-campaign.webp', text: 'Launch ads in every format, from one script.', icon: 'i-play', bar: 'Ad campaign', tag: 'AI ads & content', start: 'creative', linkText: 'Make mine →' },
-    ];
-
-    // =========================================================
-    // RECENT WORK
-    // =========================================================
-    function filterWork(type) {
-      document.querySelectorAll('#work-filters button').forEach(b => b.setAttribute('aria-selected', b.dataset.work === type ? 'true' : 'false'));
-      const list = work.filter(w => type === 'all' || w.type === type);
-      document.getElementById('work-grid').innerHTML = list.length ? list.map(w => `
-        <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
-          ${w.media
-            ? `<div class="mt-media">${/\.(mp4|webm)$/i.test(w.media) ? `<video src="${w.media}" autoplay muted loop playsinline></video>` : `<img src="${w.media}" alt="" loading="lazy" />`}</div>`
-            : `<div class="mt-media" data-media="">${icon(w.icon, 'ico')}<span class="mt-media__label">Preview soon</span></div>`}
-          <div class="px-1.5 pb-1.5 flex flex-col gap-1.5 flex-1">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">${w.type}</span>
-            <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite">${w.link ? `<a href="${w.link}" class="mt-tile__link">${w.title}</a>` : w.title}</h3>
-            <p class="text-[13px] text-softWhite/70 flex-1">${w.text}</p>
-            <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
-              <span class="text-industrialSage truncate">${w.tag}</span>
-              ${w.link ? `<span class="text-industrialLime shrink-0">${w.linkText}</span>`
-                       : `<button type="button" onclick="openProjectModal('${w.start}')" class="relative z-[3] text-industrialLime hover:text-softWhite shrink-0">${w.linkText}</button>`}
-            </div>
-          </div>
-        </article>`).join('')
-        : `<div class="col-span-full mt-well p-10 text-center space-y-2"><p class="font-display font-bold text-softWhite">Our first apps are on the way.</p><p class="text-sm text-softWhite/70">Have an app idea? <button type="button" onclick="openProjectModal('app')" class="text-industrialLime hover:text-softWhite">Let's build it →</button></p></div>`;
-    }
 
     // =========================================================
     // CART (shared with market pages via localStorage; checkout runs in src/pay.js)
@@ -1047,7 +1108,6 @@
     // INIT
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
-      filterWork('all');
       updateCartUI();
       window.addEventListener('storage', updateCartUI);
 
@@ -1108,5 +1168,6 @@
   <script type="module" src="/src/pay.js"></script>
   <script type="module" src="/src/enquiry-flow.js"></script>
   <script type="module" src="/src/before-after.js"></script>
+  <script type="module" src="/src/work.js"></script>
 </body>
 </html>
