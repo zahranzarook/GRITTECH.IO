@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "0.8.1-beta",
-  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=9",
-  "notes": "Expand keeps the chosen customer first in the Customer row."
+  "versionCode": 10,
+  "versionName": "0.8.2-beta",
+  "url": "https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=10",
+  "notes": "Type what an amount is for, Pro with Ziina, and a new app icon."
 }
