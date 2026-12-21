@@ -46,6 +46,7 @@ const S = {
   glass: t => { for (let i = 0; i < 16; i++) tone(t + Math.random() * .4, { f: 2600 + Math.random() * 4200, d: .10 + Math.random() * .12, v: .06 }); ns(t, { f: 5200, q: .8, d: .22, v: .4 }); },
   horn: t => clip('horn', t, { v: .4, pan: -.4 }), dog: t => clip('dog', t, { v: .45, pan: .3 }), tuktuk: t => clip('tuktuk', t, { v: .6, pan: -.8, to: .8 }),
   bell: t => { if (clip('bell', t, { v: .55 })) return; for (let i = 0; i < 6; i++) for (const [f, v] of [[2090, .10], [3140, .05], [5230, .03]]) tone(t + i * .13, { f: f * (i % 2 ? 1 : 1.02), d: .28, v }); },
+  ping: t => [[0, 988], [.13, 1319], [.55, 988], [.68, 1319]].forEach(([d, f]) => { tone(t + d, { f, d: .22, v: .22, type: 'triangle' }); tone(t + d, { f: f * 2, d: .12, v: .05 }); }),
   boom: t => { tone(t, { f: 130, to: 40, d: .5, v: .7 }); ns(t, { f: 300, to: 90, q: .6, d: .4, v: .35, type: 'lowpass' }); tone(t, { f: 392, to: 392, d: .5, v: .12, type: 'sawtooth' }); tone(t, { f: 587, to: 587, d: .5, v: .10, type: 'sawtooth' }); },
   run: t => { tone(t, { f: 660, d: .06, v: .15, type: 'square' }); tone(t + .07, { f: 880, d: .08, v: .15, type: 'square' }); },
   win: t => [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, { f, d: .3, v: .22, type: 'triangle' })),
