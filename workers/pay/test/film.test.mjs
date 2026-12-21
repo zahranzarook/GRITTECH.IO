@@ -90,3 +90,25 @@ test('the return page', async () => {
   const c = await worker.fetch(new Request('https://pay.grittech.io/film/done?s=cancel'), env);
   assert.match(await c.text(), /Nothing was charged/);
 });
+
+// GRIT Receipts Pro for the Android beta from grittech.io: the same unlock, its own orders, devices and signature domain.
+test('GRIT Receipts: pay in the app, the phone gets its own signed unlock', async () => {
+  const c = await call('/receipts/checkout', { device: MAC(5) });
+  assert.ok(c.url.startsWith('https://pay.ziina.com/')); assert.equal(made[0].amount, 999); assert.match(made[0].message, /^GRIT Receipts Pro/);
+  assert.match(made[0].success_url, /\/receipts\/done\?s=success$/);
+  assert.equal((await call('/receipts/unlock', { device: MAC(5) })).status, 'pending');
+  pay('pi_1');
+  const u = await call('/receipts/unlock', { device: MAC(5) });
+  assert.equal(u.status, 'paid');
+  const [body, sig] = u.unlock.split('.');
+  const pub = await crypto.subtle.importKey('raw', Uint8Array.from((await L.publicKeyHex(env)).match(/../g).map(h => parseInt(h, 16))), { name: 'Ed25519' }, false, ['verify']);
+  const json = new TextDecoder().decode(b64d(body));
+  assert.ok(await crypto.subtle.verify({ name: 'Ed25519' }, pub, b64d(sig), new TextEncoder().encode('GRIT Receipts Pro unlock\n' + json)));
+  assert.equal(JSON.parse(json).p, 'grit-receipts');
+  const o = await fs.getDoc(env, `orders/${c.order}`);
+  assert.equal(o.kind, 'receipts'); assert.equal(o.items[0].id, 'grit-receipts-pro-android');
+  // A Film Studio unlock for the same id knows nothing of this order, and the other way round.
+  assert.equal((await call('/film/unlock', { device: MAC(5) })).status, 'none');
+  const r = await worker.fetch(new Request('https://pay.grittech.io/receipts/done?s=success'), env);
+  assert.match(await r.text(), /GRIT Receipts/);
+});
