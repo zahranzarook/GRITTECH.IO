@@ -324,10 +324,18 @@ function* dogScene() {
   }
   wipe(true); yield wait(.30); W.folk.loose(false); shotCam = null; for (const p of all) p.look = null;
 }
+// 6 PM: Amma wants everyone home. The first match always gets her message, later about every second one
+let ammaAt = -1; const ammaOff = () => { $('amma').classList.remove('show'); };
+function* ammaScene() {
+  ammaAt = -1; store.set('amma', 1); $('dusk').classList.add('on'); mode = 'ready'; buttons(); yield wait(.5); play('ping'); $('amma').classList.add('show'); try { navigator.vibrate?.([90, 70, 90]); } catch { }
+  const from = clock; let ans = ''; $('amP').onclick = () => { if (clock - from > .5) ans = 'play'; }; $('amH').onclick = () => { if (clock - from > .5) { play('tap'); ammaOff(); menu(); toast('Good child!', 'good'); } };
+  yield () => ans; play('tap'); ammaOff(); yield wait(.35); bubble(bowling ? bowler : striker(), 'ONE MORE OVER, AMMA!', 'y', 1.5); yield wait(1.6, true);
+}
 function* innings() {
   let dogs = 0;
   while (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
     setup(); if (m.balls && !dogs && (dogNow || !store.get('dog') || rnd() < .035)) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
+    if (ammaAt > 0 && m.balls >= ammaAt) yield* ammaScene();
     const need = m.target - m.runs, left = m.total - m.balls; if (m.balls === 0) { yield wait(.4); toast(bowling ? `Stop them reaching ${m.target}` : `Score ${m.target} from ${m.total} balls`); yield wait(1.1); }
     else yield wait(.35);
     if (!bowling && m.balls === 0 && m.level === 1 && !store.get('seen')) { $('hint').innerHTML = HINT; $('hint').classList.add('show'); yield wait(3.2, true); $('hint').classList.remove('show'); store.set('seen', 1); }
@@ -417,7 +425,7 @@ const goal = (b, l) => b ? Math.max(15, 25 - l) : Math.min(48, 16 + l * 4);
 // the player's side always wears teal
 const KIT = [TEAL, RED].map(k => ['shirt', 'trim', 'shorts'].map(n => { const c = new THREE.Color(k[n]); return V(c.r, c.g, c.b); }));
 function kits() { for (const p of all) { const k = KIT[(reds.includes(p) ? 1 : 0) ^ (bowling ? 1 : 0)], u = p.mBody.uniforms.pal.value; k.forEach((c, i) => u[i + 1] = c); } }
-function start(b = bowling) { bowling = b === true; kits(); seen.length = 0; tgt.x = tgt.y = 0; setKnob(); m.level = store.get(bowling ? 'blevel' : 'level', 1); m.runs = m.wk = m.balls = 0; m.on = 0; m.total = 12; m.target = goal(bowling, m.level); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); script = innings(); waiting = null; mode = 'ready'; }
+function start(b = bowling) { bowling = b === true; kits(); seen.length = 0; tgt.x = tgt.y = 0; setKnob(); m.level = store.get(bowling ? 'blevel' : 'level', 1); m.runs = m.wk = m.balls = 0; m.on = 0; m.total = 12; m.target = goal(bowling, m.level); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); ammaOff(); $('dusk').classList.remove('on'); ammaAt = !store.get('amma') || rnd() < .5 ? 4 + (rnd() * 4 | 0) : -1; script = innings(); waiting = null; mode = 'ready'; }
 
 // ---------- frame
 function step(real) {
@@ -490,8 +498,8 @@ $('pause').onclick = () => { paused = !paused; $('paused').classList.toggle('sho
 $('quit').onclick = () => { paused = false; $('paused').classList.remove('show'); menu(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && document.body.classList.contains('playing') && script) { paused = true; $('paused').classList.add('show'); } });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
-function menu() { bowling = false; kits(); script = null; unban(); wipe(false); setup(); mode = 'menu'; buttons(); document.body.classList.remove('playing'); $('end').className = 'panel'; $('share').classList.remove('show'); $('menu').classList.add('show'); { const a = store.get('level', 1), b = store.get('blevel', 1); $('lvA').textContent = `Chase ${goal(false, a)}`; $('lvB').textContent = `Defend ${goal(true, b) - 1}`; } const p = striker(); p.pos.set(.18, 0, -5.4); p.yaw = -.12; p.look = null; p.play(M.lean, 0); p.expr.value = 1; const o = other(); o.pos.set(1.15, 0, -6.4); o.yaw = -.2; o.play(M.idle, 0); o.expr.value = 1; o.look = null; camera(9); }
+function menu() { ammaOff(); $('dusk').classList.remove('on'); bowling = false; kits(); script = null; unban(); wipe(false); setup(); mode = 'menu'; buttons(); document.body.classList.remove('playing'); $('end').className = 'panel'; $('share').classList.remove('show'); $('menu').classList.add('show'); { const a = store.get('level', 1), b = store.get('blevel', 1); $('lvA').textContent = `Chase ${goal(false, a)}`; $('lvB').textContent = `Defend ${goal(true, b) - 1}`; } const p = striker(); p.pos.set(.18, 0, -5.4); p.yaw = -.12; p.look = null; p.play(M.lean, 0); p.expr.value = 1; const o = other(); o.pos.set(1.15, 0, -6.4); o.yaw = -.2; o.play(M.idle, 0); o.expr.value = 1; o.look = null; camera(9); }
 setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%';
 
-if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, tgt, ai, del2, askShare, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, tgt, ai, del2, askShare, set ammaAt(v) { ammaAt = v; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && quality > .55) { quality -= .15; slowF = 0; n = 0; size(); } } }); }
