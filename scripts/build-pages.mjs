@@ -20,6 +20,7 @@ import { aiBody, aiLd, AI_TITLE, AI_DESC, AI_OG } from './ai-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { launchBody } from './launch-page.mjs';
+import { buildCaseStudies, caseTiles, caseFilters } from './case-studies.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
 import { SKILL_LABEL, SKILL_SETS, SKILL_BUNDLE } from '../src/ai-skills.js';
@@ -117,18 +118,20 @@ const region = (name, html) => {
 region('services', tiles(SERVICES.filter(s => s.slug !== 'ads-video'), '/services', 'Cover soon'));
 // Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
 region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
-// GRIT Tools: product cards with a screenshot slideshow, like the other homepage tiles.
-// The flagship is the big 2x2 tile; the last tool a wide card next to it, or a full-width card when it starts a row of its own
-// (two tools left on the last row: both wide, so the row is filled).
-region('tools', TOOLS.map((t, i) => `
-          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship mt-tile--feature' : i === TOOLS.length - 1 ? ((TOOLS.length - 1) % 4 === 1 ? ' mt-tile--full' : ' mt-tile--wide') : i === TOOLS.length - 2 && (TOOLS.length - 1) % 4 === 2 ? ' mt-tile--wide' : ''} p-1.5">
+// GRIT Tools: product cards with a screenshot slideshow, all the same size (4 across on wide screens), so the grid
+// has no gaps. The flagship keeps its lime rim; the last card links to the free online tools (/free-tools/).
+const FREE_TOOLS_TILE = { slug: '', href: '/free-tools/', icon: 'i-grid', name: 'Free online tools', label: 'Free · In your browser', status: 'Free',
+  line: '45+ free tools: convert files, edit PDFs and images, make QR codes and more. No sign-up.', ways: ['Converters', 'PDF', 'Image'],
+  shots: '/media/products/free-tools/directory.webp' };
+region('tools', [...TOOLS, FREE_TOOLS_TILE].map(t => `
+          <article class="mt-tile mt-plate mt-lift mt-tool${t.flagship ? ' mt-tool--flagship' : ''} p-1.5">
             ${media(t.shots || t.media, t.icon, 'Preview soon', '', { name: t.name, controls: true })}
             <div class="px-1.5 pb-1.5 flex flex-col gap-3 flex-1">
               <div class="flex items-center gap-3">
                 <span class="mt-key !w-10 shrink-0 text-industrialLime">${ico(t.icon)}</span>
                 <div class="min-w-0">
                   <span class="mt-label text-industrialLime block">${esc(t.label)}</span>
-                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="/products/${t.slug}/" class="mt-tile__link">${esc(t.name)}</a></h3>
+                  <h3 class="font-display font-bold text-lg leading-tight text-softWhite"><a href="${t.href || `/products/${t.slug}/`}" class="mt-tile__link">${esc(t.name)}</a></h3>
                 </div>
                 <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
               </div>
@@ -139,6 +142,9 @@ region('tools', TOOLS.map((t, i) => `
               </div>
             </div>
           </article>`).join(''));
+// Built at GRIT: case study cards and their filters (src/case-studies.js, scripts/case-studies.mjs).
+region('work', caseTiles({ esc }));
+region('work-filters', caseFilters());
 writeFileSync(HOME, home);
 
 // --- Page shell -----------------------------------------------------------
@@ -1235,6 +1241,7 @@ legalPage({
 }
 
 buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
+buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd });
 buildUaePage({ page, esc, ico, SITE, breadcrumbLd });
 const academyCount = await buildAcademyPages({ page, esc, ico, SITE, breadcrumbLd });
 console.log(`build-pages: ${academyCount} Academy program pages under /learn/.`);

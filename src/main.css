@@ -2439,3 +2439,12 @@ html.fd-locked { overflow: hidden; }
   .ln-stack { max-width: 300px; }
   .ln-feature__shot { width: 60%; }
 }
+
+/* ===== CASE STUDIES (.cs-, scripts/case-studies.mjs) ===== */
+.cs-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cs-time { display: grid; gap: 12px; }
+.cs-time li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid rgb(var(--c-soft) / 0.08); }
+.cs-time li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cs-time b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: rgb(var(--c-lime)); font-weight: 500; }
+.cs-time span { color: rgb(var(--c-soft) / 0.8); font-size: 15px; }
+[data-work-grid] > [hidden] { display: none; }
