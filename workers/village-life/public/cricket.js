@@ -1,8 +1,9 @@
 import * as THREE from './three.module.min.js';
 import { Player, world, run } from './rig.js';
 import * as M from './moves.js';
-import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './scene.js';
+import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
 import { play, near, unlock, hush, mute, snd } from './audio.js';
+import { makePost } from './post.js';
 
 const $ = i => document.getElementById(i), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, G = 9.8, STEP = 1 / 120, BALL_R = .06;
@@ -11,16 +12,16 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('lostba
 
 // ---------- start-up
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.TEST });
-const names = ['street', 'grass', 'rain', 'palm', 'mango', 'daisy', 'bush'], tex = {}; let got = 0;
+const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
-const W = buildScene(R, tex), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .08, 220);
-let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1;
+const W = buildScene(R, tex), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
+let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
 const fx = $('fx').getContext('2d');
 const rtA = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: true, stencilBuffer: true }), rtB = new THREE.WebGLRenderTarget(8, 8);
-function size() { vw = innerWidth; vh = innerHeight; R.setPixelRatio(dpr * quality); R.setSize(vw, vh, false); cam.aspect = vw / vh; const d = Math.min(1.5, dpr); $('fx').width = vw * d; $('fx').height = vh * d; fx.setTransform(d, 0, 0, d, 0, 0); rtA.setSize(Math.max(8, vw / 4 | 0), Math.max(8, vh / 4 | 0)); rtB.setSize(rtA.width, rtA.height); }
+function size() { vw = innerWidth; vh = innerHeight; R.setPixelRatio(dpr * quality); R.setSize(vw, vh, false); post?.size(vw * dpr * quality, vh * dpr * quality); cam.aspect = vw / vh; const d = Math.min(1.5, dpr); $('fx').width = vw * d; $('fx').height = vh * d; fx.setTransform(d, 0, 0, d, 0, 0); rtA.setSize(Math.max(8, vw / 4 | 0), Math.max(8, vh / 4 | 0)); rtB.setSize(rtA.width, rtA.height); }
 addEventListener('resize', size); size();
 // split screen: pane 1 follows the ball, pane 2 follows the batters running
-const split = { k: 0, on: false, hold: 0, cut: null }, cam2 = new THREE.PerspectiveCamera(46, 1, .08, 220), P1 = [0, 0, 1, 1], P2 = [0, 0, 1, 1];
+const split = { k: 0, on: false, hold: 0, cut: null }, cam2 = new THREE.PerspectiveCamera(46, 1, .12, 900), P1 = [0, 0, 1, 1], P2 = [0, 0, 1, 1];
 function panes() { const k = split.k, w = vw > vh * .9; if (w) { const x = Math.round(lerp(vw, vw * .5, k)); P1.splice(0, 4, 0, 0, x, vh); P2.splice(0, 4, x, 0, Math.max(1, vw - x), vh); } else { const y = Math.round(lerp(vh, vh * .45, k)); P1.splice(0, 4, 0, 0, vw, y); P2.splice(0, 4, 0, y, vw, Math.max(1, vh - y)); } cam.aspect = P1[2] / P1[3]; }
 const blurS = new THREE.Scene(), blurC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), blurM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, last: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){u=uv; gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `varying vec2 u; uniform sampler2D t; uniform vec2 d; uniform float last; void main(){ if(last>.5){ vec3 c=texture2D(t,u).rgb; gl_FragColor=vec4(c*.82,1.);
@@ -365,7 +366,7 @@ function* innings() {
   if (win) { m.level++; store.set(bowling ? 'blevel' : 'level', m.level); } $('end').className = 'panel show ' + (win ? 'win' : 'lose'); askShare(win); dispatchEvent(new CustomEvent('matchend', { detail: { win, more: !win && !bowling && m.wk < m.wkts && m.total === 12 } }));
 }
 // a small, polite invitation: after the second match, then only now and again, and never again once shared
-const LINK = 'https://cricket.grittech.io/', INVITE = 'Come and play ගමේ Cricket with me!'; let brag = INVITE;
+const LINK = 'https://villagelife.grittech.io/cricket', INVITE = 'Come and play ගමේ Cricket in Village Life with me!'; let brag = INVITE;
 function askShare(win) {
   brag = win ? (bowling ? `I kept them to ${m.runs} in ගමේ Cricket. Can you?` : `I chased ${m.target} in ගමේ Cricket. Can you?`) : bowling ? INVITE : `I made ${m.runs} in ගමේ Cricket. Can you beat me?`;
   const n = store.get('ends', 0) + 1; store.set('ends', n); if (store.get('shared', false) || n < store.get('askAt', 2)) return; store.set('askAt', n + 6);
@@ -443,7 +444,7 @@ function step(real) {
   if (mode === 'after') for (const f of reds) if (f.clip?.run) { f.sp = 0; f.play(M.ready, .25); }
   const danger = mode === 'play' && B.hit && B.bounces === 0 && B.p.y > FLAG_H - .5 && rad(B.p) > 18; W.flags.material.uniforms.warn.value = danger || (aiming() && aim.p > .8) ? 1 : 0;
   splitStep(paused ? 0 : dt0); camera(dt || (paused ? 0 : dt0));
-  for (const p of all) { p.detail(p === hero || p === mate || cam.position.distanceTo(p.pos) < 9 || (split.k && bat.includes(p)) || mode === 'menu'); p.update(dt); }
+  for (const p of all) { p.detail(p === hero || p === mate || cam.position.distanceTo(p.pos) < 9 || (split.k && bat.includes(p)) || mode === 'menu'); p.soft = p.clip && (p.clip.run || p.clip.loop) ? 24 : 0; p.update(dt); }
   if (B.held) { B.held.bone('handR', B.p, HANDR); } B.spin && W.ball.rotateX(dt * (B.live ? 14 : 0));
   W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.faceCards(cam);
   const pu = W.blades.material.uniforms.push.value; [striker(), bowler, ball0.chase?.f, B].forEach((q, i) => { const o = q?.pos || q?.p; if (o) pu[i].set(o.x, o.z, q === B ? (B.p.y < .3 ? .8 : 0) : 1); });
@@ -458,10 +459,12 @@ Player.px.value = .0011;
 function draw() { R.info.autoReset = false; R.info.reset();
   Player.px.value = .0030 * Math.tan(cam.fov * Math.PI / 360) * (hero ? .85 : 1) * (700 / Math.max(500, vh)) ** .3;
   if (!hero && split.k) {
-    const base = Player.px.value * .8; R.setScissorTest(true);
-    for (const [c, q] of [[cam, P1], [cam2, P2]]) { if (q[2] < 2 || q[3] < 2) continue; Player.px.value = .0030 * Math.tan(c.fov * Math.PI / 360) * (700 / Math.max(500, vh)) ** .3 * Math.min(1.7, vh / q[3]) * .85; if (c === cam2) W.faceCards(cam2); R.setViewport(q[0], vh - q[1] - q[3], q[2], q[3]); R.setScissor(q[0], vh - q[1] - q[3], q[2], q[3]); R.render(S, c); }
-    R.setScissorTest(false); R.setViewport(0, 0, vw, vh); return;
+    const both = (T, h, u) => { T.scissorTest = true; for (const [c, q] of [[cam, P1], [cam2, P2]]) { if (q[2] < 2 || q[3] < 2) continue; Player.px.value = .0030 * Math.tan(c.fov * Math.PI / 360) * (700 / Math.max(500, vh)) ** .3 * Math.min(1.7, vh / q[3]) * .85; if (c === cam2) W.faceCards(cam2); T.viewport.set(q[0] * u, (vh - q[1] - q[3]) * u, q[2] * u, q[3] * u); T.scissor.copy(T.viewport); T.on(); R.render(S, c); } T.scissorTest = false; T.viewport.set(0, 0, vw * u, vh * u); T.on(); };
+    if (post) { post.focus.set(60, .4); post.render(S, cam, full => { full.on = () => R.setRenderTarget(full); both(full, vh, full.width / vw); }); }
+    else both({ viewport: new THREE.Vector4(), scissor: new THREE.Vector4(), on() { R.setScissorTest(this.scissorTest); R.setViewport(this.viewport); R.setScissor(this.scissor); } }, vh, 1);
+    return;
   }
+  if (post) { if (hero) post.focus.set(Math.max(1, cam.position.distanceTo(hero.pos)), .9); else post.focus.set(60, .4); post.render(S, cam); return; }
   if (!hero) { R.render(S, cam); return; }
   // close-up: world goes soft behind, the player stays sharp
   hero.group.visible = false; if (mate) mate.group.visible = false; W.leaves.visible = false; R.setRenderTarget(rtA); R.clear(); R.render(S, cam);
@@ -499,6 +502,7 @@ const HINT = $('hint').innerHTML; $('play').onclick = () => { unlock(); play('ta
 window.cricket = { more() { if (mode !== 'end') return; m.total += 6; $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); setup(); hud(); script = innings(); waiting = null; mode = 'ready'; toast('One more over, Amma!', 'good'); }, hush, tap: () => play('tap') };
 const snB = $('snd'); const showSnd = () => { snB.setAttribute('aria-pressed', snd.on); snB.classList.toggle('off', !snd.on); }; snB.onclick = () => { unlock(); mute(snd.on); store.set('mute', !snd.on); play('tap'); showSnd(); }; if (store.get('mute', false)) mute(true); showSnd();
 $('pause').onclick = () => { paused = !paused; $('paused').classList.toggle('show', paused); play('tap'); }; $('resume').onclick = () => { paused = false; $('paused').classList.remove('show'); unlock(); };
+$('toMain').onclick = () => { play('tap'); if (parent !== window) parent.postMessage('village:home', '*'); else location.href = './'; };
 $('quit').onclick = () => { paused = false; $('paused').classList.remove('show'); menu(); };
 document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && document.body.classList.contains('playing') && script) { paused = true; $('paused').classList.add('show'); } });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
@@ -507,4 +511,4 @@ function menu() { ammaOff(); $('dusk').classList.remove('on'); bowling = false; 
 setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%';
 
 if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, tgt, ai, del2, askShare, set ammaAt(v) { ammaAt = v; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
-else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && quality > .55) { quality -= .15; slowF = 0; n = 0; size(); } } }); }
+else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }

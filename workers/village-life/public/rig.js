@@ -50,7 +50,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 void main(){
   int m=int(vM+.5); vec3 c=pal[m];
   vec3 N=normalize(vN), V=normalize(cameraPosition-vW);
-  float brush=(n3(vR*vec3(38.,16.,38.))-.5)*.30+(n3(vR*90.)-.5)*.12;     // painted, slightly broken shadow edge
+  float brush=(n3(vR*vec3(22.,9.,22.))-.5)*.16;     // painted, slightly broken shadow edge
   float nl=dot(N,sun)+brush;
   vec2 g=vW.xz-sun.xz/sun.y*vW.y;                                        // follow the sun down to the ground
   float s=mix(.0,1.,texture2D(shade,(g-shadeBox.xy)/shadeBox.zw).r)*sunlit;
@@ -59,9 +59,10 @@ void main(){
     if(vRN.z>.05){ vec2 u=vec2(vR.x/.22+.5,(vR.y-1.50)/.22); vec4 f=texture2D(face,vec2((u.x+expr)/4.,u.y)); c=mix(c,f.rgb,f.a*smoothstep(.05,.25,vRN.z)); }
     nl+=.12;
   }
-  float lit=smoothstep(-.03,.07,nl), hi=smoothstep(.62,.70,nl);
+  if(m==1||m==3){ float fd=n3(vec3(vR.x*16.+vR.y*9.,vR.y*7.-abs(vR.x)*12.,vR.z*14.)); fd=1.-abs(fd*2.-1.); float at=m==1?.45+.55*smoothstep(1.12,.92,vR.y):.8; nl-=smoothstep(.62,.95,fd)*.30*at; c*=1.-smoothstep(.70,.97,fd)*.16*at; c*=.90+.20*n3(vR*vec3(6.,4.,6.)); }
+  float lit=smoothstep(-.05,.11,nl), hi=smoothstep(.62,.80,nl);
   vec3 dark=c*vec3(.50,.52,.66)+vec3(.012,.02,.045);
-  vec3 sunc=c*vec3(1.10,1.02,.88)+hi*c*vec3(.16,.12,.03);
+  vec3 sunc=c*vec3(1.17,1.04,.82)+hi*c*vec3(.16,.12,.03);
   vec3 o=mix(dark,sunc,lit);
   vec3 inShade=mix(c*vec3(.36,.46,.55),c*vec3(.52,.63,.64),lit);
   o=mix(inShade,o,s);
@@ -116,7 +117,7 @@ function faceTex(brow, lip) {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-const col = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
+export const col = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
 
 // ---------- pose channels
 const CH = { hip: 3, hipR: 3, spine: 3, chest: 3, head: 3, hL: 3, hR: 3, pL: 3, pR: 3, fL: 3, fR: 3, tL: 2, tR: 2, kL: 3, kR: 3, bat: 3, dir: 3, face: 3, grip: 1, loc: 1 };
@@ -165,6 +166,27 @@ export function runPose(ph, sp, out, carryBat) {
   if (carryBat) { S('grip', 0, .5); }
   p[OFF.pL] = .35; p[OFF.pR] = -.35; out.set(p); return out;
 }
+const LEG = new Uint8Array(NP); for (const k of ['fL', 'fR', 'tL', 'tR', 'hip', 'hipR']) LEG.fill(1, OFF[k], OFF[k] + CH[k]);
+const TOE = cyc([[0, -.40], [.10, -.02], [.36, .03], [.52, .42], [.62, .86], [.74, .62], [.90, -.26]]);
+const mixf = (a, b, k) => a + (b - a) * k, ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+export const gaitLen = sp => .72 + .43 * Math.min(6, sp);
+export function gait(ph, sp, out) {
+  const k = ease((sp - 1.7) / 2.6), a0 = Math.min(1, sp / 1.1), C = gaitLen(sp) * a0, D = mixf(.62, .38, k), p = pose({}), S = (key, i, v) => { p[OFF[key] + i] = v; };
+  for (const [f, t, h, o, s] of [['fL', 'tL', 'hL', 0, 1], ['fR', 'tR', 'hR', .5, -1]]) {
+    let u = ph + o; u -= Math.floor(u); const A = D * C / 2; let z, y = 0;
+    if (u < D) z = A - C * u; else { const w = (u - D) / (1 - D), w2 = w * w, w3 = w2 * w, m = -C * (1 - D); z = (2 * w3 - 3 * w2 + 1) * -A + (w3 - 2 * w2 + w) * m + (3 * w2 - 2 * w3) * A + (w3 - w2) * m; const b = Math.pow(w, mixf(.9, .75, k)); y = Math.sin(Math.PI * b) ** 1.25 * mixf(.085, .36, k) * a0; }
+    const ut = u < D ? u / D * .62 : .62 + (u - D) / (1 - D) * .38, tl = TOE(ut, 1) * mixf(.75, 1.25, k) * a0;
+    S(f, 0, s * mixf(.075, .05, k)); S(f, 1, y + Math.max(0, tl) * .03); S(f, 2, z + mixf(.02, -.02, k)); S(t, 0, tl); S(t, 1, s * .10 * (1 - k));
+    // the arm hangs from the shoulder like a pendulum: it goes with the other leg, a little late, bends as it comes forward and crosses in front
+    const q = -Math.cos(2 * Math.PI * (u - .06)) * a0, f1 = Math.max(0, q), b1 = Math.max(0, -q);
+    S(h, 0, s * mixf(.245 - .085 * f1 + .02 * b1, .215 - .10 * f1 + .03 * b1, k)); S(h, 1, mixf(-.375 + .115 * f1 + .03 * b1, -.10 + .17 * f1 - .05 * b1, k)); S(h, 2, mixf(.04 + .27 * f1 - .20 * b1, .08 + .24 * f1 - .24 * b1, k)); S('p' + f[1], 0, s * mixf(.35, .55, k)); S('p' + f[1], 2, -1);
+  }
+  // weight: the hips drop as each foot lands, rise over it, and slide across to it; the chest turns and tips the other way
+  const mid = ph - D / 2, b = Math.cos(4 * Math.PI * (mid - .02)), sw = Math.cos(2 * Math.PI * mid), sl = Math.cos(2 * Math.PI * (mid - .05)), tw = Math.sin(2 * Math.PI * (ph + .25)), tl2 = Math.sin(2 * Math.PI * (ph + .21));
+  S('hip', 0, mixf(.036, .014, k) * sw * a0); S('hip', 1, mixf(-.040 + .024 * b * a0, -.085 - .042 * b, k)); S('hip', 2, mixf(.010, .03, k) * Math.cos(4 * Math.PI * (mid + .1)) * a0);
+  S('hipR', 0, .10 * k + .035 * a0); S('hipR', 1, -tw * mixf(.17, .22, k) * a0); S('hipR', 2, -mixf(.085, .05, k) * sw * a0);
+  S('spine', 0, .02 + .12 * k + .018 * b * a0); S('spine', 1, tl2 * .10 * a0); S('spine', 2, .075 * sl * a0); S('chest', 0, .02 + .05 * k - .02 * b * a0); S('chest', 1, tl2 * mixf(.24, .40, k) * a0); S('chest', 2, .045 * sl * a0); S('head', 0, .02 + .025 * Math.cos(4 * Math.PI * (mid - .10)) * a0); S('head', 1, tl2 * .03); S('head', 2, -.02 * sl * a0); out.set(p); return out;
+}
 export const strideLen = sp => .95 + .27 * Math.min(6.5, sp);
 
 // ---------- solver
@@ -208,17 +230,19 @@ export class Player {
     for (const n in this.parts) this.lods.push([this.parts[n], geo(n), GEO_HAS(n + '_lo') ? geo(n + '_lo') : geo(n)]);
     scene.add(this.group);
   }
-  play(c, fade = .15, t = 0) { if (this.clip === c && c.loop) return this; this.old.set(this.cur); this.mix = 0; this.mixT = Math.max(.001, fade); this.clip = c; this.t = t; return this; }
+  play(c, fade = .15, t = 0) { if (this.clip === c && c.loop) return this; if (this.clip && this.clip.run && c.run) { this.clip = c; return this; } this.old.set(this.cur); this.mix = 0; this.mixT = Math.max(.001, fade); this.clip = c; this.t = t; return this; }
   face(x, z) { return Math.atan2(x - this.pos.x, z - this.pos.z); }
   update(dt) {
     this.t += dt * (this.rate || 1);
     if (this.clip) {
-      if (this.clip.run) { this.ph += dt * this.clip.speed / strideLen(this.clip.speed); runPose(this.ph, this.clip.speed, this.P, this.o.bat); }
+      if (this.clip.run) { this.gs = this.gs === undefined || this.mix === 0 ? this.clip.speed : this.gs + (this.clip.speed - this.gs) * (1 - Math.exp(-dt * 9)); this.ph += dt * this.gs / (gaitLen(this.gs) * Math.min(1, this.gs / 1.1) || 1); gait(this.ph, this.gs, this.P); if (this.o.bat) this.P[OFF.grip] = .5; }
       else this.clip(this.t, this.P);
     }
     if (this.mod) this.mod(this.P, OFF);
     this.mix = Math.min(1, this.mix + dt / this.mixT); const k = this.mix * this.mix * (3 - 2 * this.mix);
-    for (let i = 0; i < NP; i++) this.cur[i] = this.old[i] + (this.P[i] - this.old[i]) * k;
+    const F = this.soft || 0, fk = F && dt > 0 && this.warm ? 1 - Math.exp(-dt * F) : 1; const go = this.clip?.run; for (let i = 0; i < NP; i++) { const w = this.old[i] + (this.P[i] - this.old[i]) * k; this.cur[i] = this.cur[i] + (w - this.cur[i]) * (go && this.mix === 1 && LEG[i] ? 1 : fk); }
+    if (dt > .0005) { const B = this.body ||= { x: this.pos.x, z: this.pos.z, yaw: this.yaw, v: 0, a: 0, av: 0, w: 0, wv: 0 }, h = Math.min(dt, .05), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), far = Math.hypot(this.pos.x - B.x, this.pos.z - B.z) > 2, v = far ? 0 : ((this.pos.x - B.x) * sn + (this.pos.z - B.z) * cs) / dt; let dy = this.yaw - B.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)) / dt; B.x = this.pos.x; B.z = this.pos.z; B.yaw = this.yaw; const acc = far ? 0 : Math.max(-9, Math.min(9, (v - B.v) / dt)); B.v += (v - B.v) * (1 - Math.exp(-dt * 14)); const on = this.clip && (go || this.clip.easy) ? 1 : 0, ta = on * Math.max(-.16, Math.min(.17, acc * .034)), tw = on * Math.max(-.55, Math.min(.55, dy * .13));
+      B.av += ((ta - B.a) * 90 - B.av * 11) * h; B.a += B.av * h; B.wv += ((tw - B.w) * 70 - B.wv * 13) * h; B.w += B.wv * h; const c = this.cur, O = OFF, K = this.felt ||= [0, 0]; c[O.spine] += B.a - K[0] * (1 - fk); c[O.head] -= (B.a - K[0] * (1 - fk)) * .6; K[0] = B.a; c[O.head + 1] += (B.w - K[1]) + K[1] * fk; K[1] = B.w; }
     // where to look, turned smoothly
     let ly = 0, lp = 0; if (this.look) { const dx = this.look.x - this.pos.x, dz = this.look.z - this.pos.z; ly = Math.atan2(dx, dz) - this.yaw; ly = Math.atan2(Math.sin(ly), Math.cos(ly)); ly = Math.max(-1.45, Math.min(1.45, ly)); lp = -Math.atan2((this.look.y || 0) - 1.6, Math.hypot(dx, dz)); lp = Math.max(-.7, Math.min(.6, lp)); }
     const e = 1 - Math.exp(-dt * 14); this.lookY += (ly - this.lookY) * e; this.lookP += (lp - this.lookP) * e; this.lookW += ((this.look ? 1 : 0) - this.lookW) * e;
@@ -289,18 +313,20 @@ export class Player {
     // to matrices
     const root = this._root ||= new THREE.Matrix4(), r2 = this._r2 ||= new THREE.Matrix4();
     root.makeRotationY(this.yaw).scale(_a.set(this.scale, this.scale, this.scale)).setPosition(this.pos.x, this.y, this.pos.z);
-    if (this.tilt) root.multiply(r2.makeRotationX(this.tilt));
+    if (this.bank) root.multiply(r2.makeRotationZ(this.bank)); if (this.tilt) root.multiply(r2.makeRotationX(this.tilt));
     for (let i = 0; i < NB; i++) { const m = this.bm[i]; m.makeRotationFromQuaternion(q[i]); _a.copy(REST[i]).applyQuaternion(q[i]); m.setPosition(p[i].x - _a.x, p[i].y - _a.y, p[i].z - _a.z); m.premultiply(root); }
   }
+  boneIndex(name) { return BI[name]; }
   bone(name, out, local) { const i = BI[name]; return out.copy(local || REST[i]).applyMatrix4(this.bm[i]); }
   detail(hi) { if (this.hi === hi) return; this.hi = hi; for (const [ms, a, b] of this.lods) for (const m of ms) m.geometry = hi ? a : b; }
   show(b) { this.group.visible = b; }
+  noShadow(b) { for (const n in this.parts) this.parts[n][2].visible = !b; }
 }
 Player.px = { value: .0011 };
 // Things on the street, drawn with the same light, ink line and shadow as the players
 export class Prop {
   constructor(scene, name, pal, shadow = true) {
-    this.m = new THREE.Matrix4(); this.pos = v(); this.r = new THREE.Euler(0, 0, 0, 'YXZ'); this.s = v().set(1, 1, 1); const U = { bones: { value: Array(NB).fill(this.m) }, ...world, shade: OPEN };
+    this.m = new THREE.Matrix4(); this.pos = v(); this.r = new THREE.Euler(0, 0, 0, 'YXZ'); this.s = v().set(1, 1, 1); const U = { bones: { value: Array(NB).fill(this.m) }, ...world };
     const ms = [new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: pal.map(col) }, face: { value: null }, expr: { value: 0 }, flash: { value: 0 } } }),
       new THREE.ShaderMaterial({ vertexShader: lineV, fragmentShader: lineF, side: THREE.BackSide, uniforms: { ...U, px: Player.px, col: { value: col('#23141c') } } })];
     if (shadow) ms.push(new THREE.ShaderMaterial({ vertexShader: shadowV, fragmentShader: shadowF, uniforms: U, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));

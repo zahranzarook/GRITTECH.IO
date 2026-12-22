@@ -1,0 +1,27 @@
+// The way there: every road as one net of points, so a line can be drawn along the roads to any place.
+import * as THREE from './three.module.min.js';
+import * as G from './map.js';
+const N = [], hyp = Math.hypot;
+{ const lines = [[G.LOOP, 1], [G.HIGH, 1], [G.LANE], ...G.LINKS.map(l => [l]), ...G.PATHS.map(l => [l])], ends = [];
+  lines.forEach(([l, closed], id) => { const st = Math.max(1, Math.round(4.5 / hyp(l[1][0] - l[0][0], l[1][1] - l[0][1]))), pts = l.filter((_, i) => i % st === 0 || i === l.length - 1), a = N.length; pts.forEach(p => N.push({ x: p[0], z: p[1], id, e: [] })); const b = N.length - 1; for (let i = a; i < b; i++) join(i, i + 1); if (closed) join(b, a); else ends.push(a, b); });
+  for (const i of ends) { let m = 14, k = -1; N.forEach((q, j) => { if (q.id === N[i].id) return; const d = hyp(q.x - N[i].x, q.z - N[i].z); if (d < m) { m = d; k = j; } }); if (k >= 0) join(i, k); }
+}
+function join(i, j) { const d = hyp(N[i].x - N[j].x, N[i].z - N[j].z); N[i].e.push([j, d]); N[j].e.push([i, d]); }
+// the cost of leaving the road: slower, never through the river, and better not through a house
+function rough(ax, az, bx, bz) { const l = hyp(bx - ax, bz - az), n = Math.ceil(l / 2); for (let i = 1; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (G.floorAt(x, z) < -.5 && !G.inBridge(x, z)) return l * 1.4 + 500; } return l * 1.4 + (l > 1.5 && G.blocked(ax, az, bx, bz) < .97 ? 14 : 0); }
+const close = (x, z, n) => N.map((q, i) => [hyp(q.x - x, q.z - z), i]).sort((a, b) => a[0] - b[0]).slice(0, n);
+export function routeTo(g) {
+  const D = new Float64Array(N.length).fill(1e9), next = new Int32Array(N.length).fill(-1), seen = new Uint8Array(N.length); for (const [, i] of close(g.x, g.z, 10)) D[i] = rough(g.x, g.z, N[i].x, N[i].z);
+  for (;;) { let m = 1e9, k = -1; for (let i = 0; i < N.length; i++) if (!seen[i] && D[i] < m) { m = D[i]; k = i; } if (k < 0) break; seen[k] = 1; for (const [j, d] of N[k].e) if (m + d < D[j]) { D[j] = m + d; next[j] = k; } }
+  const to = { x: g.x, z: g.z };
+  return { to, from(p) { const l = hyp(p.x - to.x, p.z - to.z); let m = l < 60 ? rough(p.x, p.z, to.x, to.z) : 1e8, k = -1; for (const [, i] of close(p.x, p.z, 10)) { const c = rough(p.x, p.z, N[i].x, N[i].z) + D[i]; if (c < m) { m = c; k = i; } } const out = [[p.x, p.z]]; for (; k >= 0; k = next[k]) out.push([N[k].x, N[k].z]); out.push([to.x, to.z]); return out; } };
+}
+export const length = p => { let l = 0; for (let i = 1; i < p.length; i++) l += hyp(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+// the place d metres along; side > 0 is the left of the road
+export function along(p, d, side = 0) { for (let i = 1; i < p.length; i++) { const dx = p[i][0] - p[i - 1][0], dz = p[i][1] - p[i - 1][1], l = hyp(dx, dz); if (l < .01) continue; if (d <= l || i === p.length - 1) { const k = Math.min(1, d / l), h = Math.atan2(dx, dz); return { x: p[i - 1][0] + dx * k + Math.cos(h) * side, z: p[i - 1][1] + dz * k - Math.sin(h) * side, h }; } d -= l; } return { x: p[0][0], z: p[0][1], h: 0 }; }
+// arrows that run along the ground, the way to go
+export function arrows(S) {
+  const n = 13, g = new THREE.BufferGeometry(), v = []; for (const s of [-1, 1]) v.push(0, 0, .55, 0, 0, .05, s * .62, 0, -.55, 0, 0, .05, s * .62, 0, -1.0, s * .62, 0, -.55); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#ff4fa0', side: THREE.DoubleSide, transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), n); m.frustumCulled = false; m.renderOrder = 2; S.add(m); const o = new THREE.Object3D(); o.rotation.order = 'YXZ';
+  return (path, t) => { m.visible = !!path; if (!path) return; const L = length(path); for (let i = 0; i < n; i++) { const d = 3 + ((i * 3.1 + t * 5) % (n * 3.1)), a = along(path, d), k = d > L - 1.5 ? 0 : Math.min(1, (d - 3) / 3, (3 + n * 3.1 - d) / 5); o.position.set(a.x, Math.max(G.floorAt(a.x, a.z), -.5) + .07, a.z); o.rotation.y = a.h; o.scale.setScalar(Math.max(.001, k * 1.35)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; };
+}

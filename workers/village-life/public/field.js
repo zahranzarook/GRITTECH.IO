@@ -1,7 +1,9 @@
-// The painted street: ground, tree shade, grass, houses, fence with flags, ball and stumps.
+// The cricket field, in its own corner of the village: ground, grass, fence with flags, ball and stumps.
 import * as THREE from './three.module.min.js';
 import { world } from './rig.js';
 import { makeFolk } from './folk.js';
+import { buildPark } from './map.js';
+import { Kit, solid, many, lod, FOG } from './kit.js';
 export const C0 = { x: 0, z: -8 }, R_LINE = 26, R_FENCE = 30.5, FLAG_H = 5.6, R_WALL = 34;
 export const Z_BAT = 0, Z_BOWL = -17, CREASE = 1.2;
 
@@ -15,30 +17,28 @@ export function lightAt(x, z) {         // 1 = sunshine, 0 = under the trees
   k -= .34 * Math.exp(-(((x - 3.4) / 3.2) ** 2 + ((z - 4.2) / 2.6) ** 2));        // shade in the near corner
   k -= .30 * Math.exp(-(((x + 11) / 5) ** 2 + ((z + 4) / 6) ** 2)); k -= .26 * Math.exp(-(((x - 12) / 6) ** 2 + ((z + 17) / 4) ** 2));
   k += .20 * Math.exp(-((x / 2.4) ** 2 + ((z + 8) / 9) ** 2));                          // the pitch stays bright
+  k += .7 * sm(r, 1.02, 1.12);                                                          // past the boundary only real trees and houses give shade
   k += (N(x * 2.3, z * 2.3) - .5) * .12 + (N(x * 6, z * 6) - .5) * .06;
   return sm(k, .49, .545);
 }
 export function buildScene(renderer, tex) {
   const S = new THREE.Scene();
-  // shade map
-  const n = 768, d = new Uint8Array(n * n * 4);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = (j * n + i) * 4; d[o] = 255 * lightAt(-40 + 80 * (i + .5) / n, -48 + 80 * (j + .5) / n); d[o + 3] = 255; }
-  const sh = new THREE.DataTexture(d, n, n); sh.magFilter = THREE.LinearFilter; sh.minFilter = THREE.LinearMipmapLinearFilter; sh.generateMipmaps = true; sh.needsUpdate = true; world.shade.value = sh;
-  const grass = tex.grass; grass.wrapS = grass.wrapT = THREE.MirroredRepeatWrapping; grass.anisotropy = 8;
-  const GRADE = `
-  vec3 grade(vec3 t,float s,float v){ float l=dot(t,vec3(.3,.6,.1)); l=smoothstep(.10,.42,l);
-    vec3 lit=mix(vec3(.13,.27,.024),vec3(.52,.66,.095),l); lit=mix(lit,lit*vec3(1.16,1.04,.70),v);
-    vec3 dk=mix(vec3(.012,.082,.062),vec3(.050,.205,.088),l); return mix(dk,lit,s); }`;
+  const grass = tex.grass, park = buildPark(S, grass, C0, lightAt), GRADE = park.GRADE;
   // ground
-  const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass } },
-    vertexShader: `varying vec2 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `precision highp float; varying vec2 w; uniform sampler2D grass,shade; uniform vec4 shadeBox; uniform float time,sunlit; ${GRADE}
+  const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass }, splat: { value: park.splat } },
+    vertexShader: `varying vec2 w; varying vec3 W; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; W=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
+    fragmentShader: `precision highp float; varying vec2 w; varying vec3 W; uniform sampler2D grass,shade,splat; uniform vec4 shadeBox; uniform float time,sunlit; ${GRADE} ${FOG}
     float seg(float x,float c,float h,float s){return 1.-smoothstep(h,h+s,abs(x-c));}
     void main(){
-      vec3 a=texture2D(grass,w*.155).rgb, b=texture2D(grass,w.yx*.061+.3).rgb, big=texture2D(grass,w*.017).rgb; vec3 t=a*.68+b*.32; float br=dot(a,vec3(.333));
-      vec2 sw=vec2(sin(time*.7+w.y*.35),cos(time*.55+w.x*.3))*.10;                       // leaves move, so the shade does too
-      float s=texture2D(shade,(w+sw-shadeBox.xy)/shadeBox.zw).r*sunlit;
+      vec3 a=texture2D(grass,w*.155).rgb; a=mix(a,texture2D(grass,w*.155,4.).rgb,.25); vec3 b=texture2D(grass,w.yx*.061+.3,3.).rgb, big=texture2D(grass,w*.017).rgb; vec3 t=a*.68+b*.32; float br=dot(a,vec3(.333));
+      vec2 sw=vec2(sin(time*.7+w.y*.35),cos(time*.55+w.x*.3))*.10+(a.rg-.42)*.5+(b.rg-.42)*.6;        // leaves move, so the shade does too, and its edge is brushed
+      vec2 su=(w+sw-shadeBox.xy)/shadeBox.zw; float out_=step(.5,max(abs(su.x-.5),abs(su.y-.5))); float s=mix(smoothstep(.30,.70,texture2D(shade,su).r),1.,out_)*sunlit*(1.-.62*cloud(w,time));
       vec3 c=grade(t,s,smoothstep(.36,.52,big.g));
+      float r=length(w-vec2(${C0.x.toFixed(1)},${C0.z.toFixed(1)}));
+      // the ring road, and bare earth by the gates and doors
+      vec3 earth=mix(vec3(.48,.27,.12),vec3(.76,.50,.26),smoothstep(.28,.55,br+b.g*.25)); float wob=(br-.38)*2.2+(b.g-.42)*2.6;
+      float road=smoothstep(2.5,1.7,abs(r-35.8)+wob*.5), rut=smoothstep(.55,.15,abs(abs(r-35.8)-.85)+wob*.2)*.16, yard=mix(smoothstep(.30,.55,texture2D(splat,su).g+(br-.38)*.25),0.,out_), bare=max(road*(.94-rut*.4),yard*.9);
+      c=mix(c,mix(earth*vec3(.30,.36,.48),earth*(1.06-rut),s),bare);
       // worn pitch
       float e=(br-.38)*2.4+(b.g-.5)*1.4; float px=abs(w.x)+e*.40, pz=abs(w.y+8.5)+e*.9;
       float p=(1.-smoothstep(1.02,1.34,px))*(1.-smoothstep(9.3,10.3,pz));
@@ -48,45 +48,19 @@ export function buildScene(renderer, tex) {
       float k=(1.-smoothstep(.25,.60,.52-br+.2)) ; float ch=0.;
       ch=max(ch,seg(w.y,-1.2,.030,.02)*seg(w.x,0.,1.5,.05)); ch=max(ch,seg(w.y,-15.8,.030,.02)*seg(w.x,0.,1.5,.05));
       ch=max(ch,seg(w.y,0.,.025,.02)*seg(w.x,0.,1.15,.05)); ch=max(ch,seg(w.y,-17.,.025,.02)*seg(w.x,0.,1.15,.05));
-      float r=length(w-vec2(${C0.x.toFixed(1)},${C0.z.toFixed(1)})); ch=max(ch,seg(r,${R_LINE.toFixed(1)},.075,.04));
+      ch=max(ch,seg(r,${R_LINE.toFixed(1)},.075,.04));
       c=mix(c,mix(vec3(.34,.50,.50),vec3(1.,.97,.86),s),ch*(.55+.45*k));
-      c*=1.-.30*smoothstep(30.,34.,r);
-      gl_FragColor=vec4(c,1.);
+      gl_FragColor=vec4(haze(c,distance(cameraPosition,W)),1.);
       #include <colorspace_fragment>
     }` });
-  const g = new THREE.Mesh(new THREE.CircleGeometry(R_WALL + 2, 64), gm); g.rotation.x = -Math.PI / 2; g.position.set(C0.x, 0, C0.z); g.renderOrder = 0; S.add(g);
-  // houses: one painting, mirrored round the park
-  const st = tex.street; st.wrapS = THREE.MirroredRepeatWrapping; st.anisotropy = 8; const TILE = Math.PI * 2 / 4, H = R_WALL * TILE / 3 * 1.18, base = H * .105 + .75;
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R_WALL, R_WALL, H, 96, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { map: { value: st }, sunlit: world.sunlit },
-    vertexShader: `varying vec2 u; void main(){u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 u; uniform sampler2D map; uniform float sunlit; void main(){ float e=abs(fract(u.x*4.)-.5)*2.; e=smoothstep(.60,.80,e); vec3 c=texture2D(map,vec2((1.-u.x)*4.+.0,u.y)).rgb; c=pow(c,vec3(.94))*1.04; gl_FragColor=vec4(c,1.-smoothstep(mix(.80,.52,e),mix(.985,.72,e),u.y));
-    #include <colorspace_fragment>
-    }` }));
-  wall.position.set(C0.x, H / 2 - base, C0.z); wall.rotation.y = -Math.PI / 4; wall.renderOrder = -1; S.add(wall);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: `varying vec3 p; void main(){p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 p; float h(vec2 a){return fract(sin(dot(a,vec2(12.9,78.2)))*43758.5);} float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    void main(){ vec3 c=mix(vec3(.12,.36,.72),vec3(.030,.135,.44),smoothstep(.2,.9,p.y)); gl_FragColor=vec4(c,1.);
-    #include <colorspace_fragment>
-    }` })); sky.position.set(0, -4, -8); sky.renderOrder = -2; S.add(sky);
-  // painted cut-outs that always face the middle
-  const cards = [];
-  const card = (t, x, z, h, o = {}) => {
-    const im = t.image, w = h * im.width / im.height, G = new THREE.PlaneGeometry(w, h, 6, 6); G.translate(0, h / 2 - h * (o.sink ?? .015), 0);
-    const m = new THREE.Mesh(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: t }, time: world.time, k: { value: o.sway ?? 0 }, dim: { value: o.dim ?? 1 }, ph: { value: x }, sunlit: world.sunlit },
-      vertexShader: `varying vec2 u; uniform float time,k,ph; void main(){u=uv; vec3 p=position; float a=u.y*u.y; p.x+=k*a*(sin(time*1.1+ph)+.4*sin(time*2.7+ph*2.)); p.y+=k*.25*a*sin(time*1.9+ph+u.x*6.); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec2 u; uniform sampler2D map; uniform float dim; void main(){ vec4 c=texture2D(map,u); if(c.a<.02)discard; gl_FragColor=vec4(c.rgb*dim,c.a);
-      #include <colorspace_fragment>
-      }` })); m.position.set(x, 0, z); m.scale.x = o.flip ? -1 : 1; m.renderOrder = 1; S.add(m); cards.push(m); return m;
-  };
+  const g = new THREE.Mesh(new THREE.CircleGeometry(420, 48), gm); g.rotation.x = -Math.PI / 2; g.position.set(C0.x, 0, C0.z); g.renderOrder = 0; S.add(g);
   const ring = (a, r) => [C0.x + Math.sin(a) * r, C0.z - Math.cos(a) * r];     // 0 = straight ahead, + = right
-  for (const [k, a, r, h, o] of [['palm', -.40, 32, 13, { sway: .25 }], ['rain', .80, 32.8, 17.5, { sway: .10 }], ['rain', -.80, 32.8, 17.5, { sway: .10, flip: 1 }], ['mango', -1.62, 32, 8.5, { sway: .08 }], ['rain', -1.35, 32, 13, { sway: .10, flip: 1 }], ['palm', 1.12, 32.5, 14, { sway: .25, flip: 1 }], ['mango', 1.42, 32, 9, { sway: .08 }], ['rain', 2.36, 32.5, 18, { sway: .1 }], ['palm', -1.9, 32, 14, { sway: .25 }], ['rain', -2.36, 32.5, 18, { sway: .1 }], ['palm', 1.9, 32, 13, { sway: .25 }], ['mango', 3.14, 31, 11, { sway: .1 }]]) card(tex[k], ...ring(a, r), h, o);
-  for (let i = 0; i < 30; i++) { const a = -Math.PI + i / 30 * 6.283 + rr(-.06, .06); if ((a > -.42 && a < .52) || Math.abs(a - .92) < .07 || Math.abs(a + 1.12) < .1) continue; card(tex[rnd() < .55 ? 'bush' : 'daisy'], ...ring(a, rr(29.6, 31.2)), rr(1.0, 1.7), { sway: .05, flip: rnd() < .5, dim: rr(.72, 1) }); }
-  for (const [a, r, h] of [[-.27, 30.6, 1.2], [-.16, 30.8, 1.1], [.07, 30.6, 1.2], [.22, 30.8, 1.2], [.33, 30.6, 1.1]]) card(tex.bush, ...ring(a, r), h, { sway: .05, dim: .85 });
   const folk = makeFolk(S, ring);           // the neighbours, in the same drawing style as the players
-  const flowers = Array.from({ length: 7 }, (_, i) => { const m = card(tex.daisy, 0, 0, .34, { sway: .035, flip: i & 1 }); m.visible = false; m.renderOrder = 7; return m; });
+  const flowers = Array.from({ length: 7 }, (_, i) => { const k = new Kit(), c = [['#fffaf0', '#ffc61e'], ['#f28ab0', '#ffe27a'], ['#fffaf0', '#f5a623']][i % 3]; for (const [X, Z, h] of [[0, 0, .33], [.09, .04, .24], [-.08, .05, .20]]) { k.tube([X, 0, Z], [X + .01, h, Z], .006, .005, '#4f9a35', { seg: 6 }); k.quad([X, h * .3, Z], [X + .05, h * .5, Z + .02], [X + .09, h * .52, Z], [X + .05, h * .4, Z - .02], '#58a83c', 3, [0, 1, 0]);
+    for (let q = 0; q < 9; q++) { const b = q * .6981, e = .058; const at = (w, l) => [X + Math.cos(w) * l, h + Math.sin(w) * l, Z + .012]; k.quad(at(b, .012), at(b - .24, e * .8), at(b, e * 1.12), at(b + .24, e * .8), c[0], 3, [0, .4, 1]); } k.blob(X, h, Z + .014, .021, .021, .012, c[1], { detail: 0 }); } const m = solid(S, k); m.traverse(o => { o.renderOrder = 7; }); m.visible = false; return m; });
   // fence: bamboo poles with a rope of flags. Over the flags is out.
-  const post = new THREE.MeshBasicMaterial({ color: '#8a6234' }), pg = new THREE.CylinderGeometry(.045, .065, FLAG_H + .25, 6), P = 26, poles = new THREE.InstancedMesh(pg, post, P), mm = new THREE.Matrix4();
-  for (let i = 0; i < P; i++) { const [x, z] = ring(i / P * 6.283, R_FENCE); mm.makeTranslation(x, (FLAG_H + .25) / 2, z); poles.setMatrixAt(i, mm); } poles.frustumCulled = false; poles.renderOrder = 1; S.add(poles);
+  const P = 26, pole = new Kit(); pole.tube([0, 0, 0], [0, FLAG_H + .25, 0], .065, .045, '#a87a42', { seg: 7 }); for (let y = .7; y < FLAG_H; y += .8) pole.tube([0, y, 0], [0, y + .05, 0], .070, .070, '#8a6234', { seg: 7, line: false });
+  many(S, pole, Array.from({ length: P }, (_, i) => { const [x, z] = ring(i / P * 6.283, R_FENCE); return [x, 0, z, i, 1]; }), { cell: 200 });
   const fp = [], fc = [], fs = [], cols = ['#e8432e', '#ffd23c', '#fff4dc', '#e8432e', '#29b5a8'].map(c => new THREE.Color(c)), FN = P * 7;
   const at = i => { const [x, z] = ring(i / FN * 6.283, R_FENCE), u = (i % 7) / 7; return [x, FLAG_H - .30 * 4 * u * (1 - u), z]; };
   for (let i = 0; i < FN; i++) { const a = at(i), b = at(i + 1), c = cols[i % 5], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .62, (a[2] + b[2]) / 2], l = (p, q, t) => p + (q - p) * t; fp.push(l(a[0], b[0], .14), l(a[1], b[1], .14), l(a[2], b[2], .14), ...m, l(a[0], b[0], .86), l(a[1], b[1], .86), l(a[2], b[2], .86)); for (const s of [0, 1, 0]) { fc.push(c.r, c.g, c.b); fs.push(s, i); }
@@ -100,14 +74,14 @@ export function buildScene(renderer, tex) {
   const bl = [], bs = []; for (let i = 0; i < 6; i++) { const a = rr(-.5, .5), x = rr(-.13, .13), z = rr(-.08, .08), h = rr(.55, 1), w = rr(.012, .022); bl.push(x - w, 0, z, x + w, 0, z, x + a * .08 + w * .7, h * .55, z, x - w, 0, z, x + a * .08 + w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 + w * .7, h * .55, z, x + a * .24, h, z); bs.push(...Array(9).fill(rnd())); }
   const NG = 10500, bg = new THREE.InstancedBufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('v', new THREE.Float32BufferAttribute(bs, 1));
   const io = new Float32Array(NG * 4); let q = 0; while (q < NG) { const near = q < NG * .36, r = near ? 0 : q > NG * .72 ? rr(R_LINE + .15, R_LINE + 3.4) : Math.sqrt(rnd()) * (R_WALL - 1), a = rnd() * 6.283; const x = near ? rr(-9, 9) : C0.x + Math.sin(a) * r, z = near ? rr(-14, 5) : C0.z + Math.cos(a) * r; if (Math.abs(x) < 1.35 && z > -19 && z < 1.8) continue; const edge = Math.hypot(x - C0.x, z - C0.z); if (N(x * .5 + 7, z * .5) < .36 && edge < 24) continue; const far = sm(edge, 24, 29); io.set([x, z, rr(.055, .13) + far * rr(.08, .30), rnd()], q++ * 4); }
-  bg.setAttribute('io', new THREE.InstancedBufferAttribute(io, 4)); bg.instanceCount = NG;
+  bg.setAttribute('io', new THREE.InstancedBufferAttribute(io, 4)); bg.instanceCount = matchMedia('(pointer:coarse)').matches ? NG * .8 | 0 : NG;
   const blades = new THREE.Mesh(bg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...world, grass: { value: grass }, push: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, 0)) } },
-    vertexShader: `attribute float v; attribute vec4 io; uniform float time,sunlit; uniform sampler2D shade; uniform vec4 shadeBox; uniform vec3 push[4]; varying float s; varying float y; varying float r; varying vec2 w;
+    vertexShader: `attribute float v; attribute vec4 io; uniform float time,sunlit; uniform sampler2D shade; uniform vec4 shadeBox; uniform vec3 push[4]; varying float s; varying float y; varying float r; varying vec2 w; ${GRADE}
     void main(){ vec3 p=position; y=p.y; r=fract(v+io.w); float a=io.w*6.28; float c=cos(a*.25-.78),q=sin(a*.25-.78); float sc=.7+io.z*4.; p=vec3((p.x*c+p.z*q)*sc,p.y*io.z*1.6,(-p.x*q+p.z*c)*sc); p*=smoothstep(.75,1.7,distance(cameraPosition.xz,io.xy)); vec3 o=vec3(io.x,0.,io.y)+p;
       float wd=sin(time*2.1+io.x*.7+io.y*.4)+.5*sin(time*4.3+io.x*2.); o.x+=wd*y*y*io.z*.45;
       for(int i=0;i<4;i++){ vec2 d=o.xz-push[i].xy; float k=max(0.,1.-length(d)/.5)*push[i].z; o.xz+=normalize(d+.001)*k*y*.14; o.y*=1.-.5*k; }
-      w=vec2(io.x,io.y); s=texture2D(shade,(w-shadeBox.xy)/shadeBox.zw).r*sunlit; gl_Position=projectionMatrix*viewMatrix*vec4(o,1.); }`,
-    fragmentShader: `precision highp float; varying float s,y,r; varying vec2 w; uniform sampler2D grass; ${GRADE} void main(){ vec3 t=texture2D(grass,w*.155).rgb; vec3 c=grade(t*(.86+.62*y+.15*r),s,.25+.5*r); c=mix(c*.86,c*vec3(1.22,1.13,.95),y*y); gl_FragColor=vec4(c,1.);
+      w=vec2(io.x,io.y); s=smoothstep(.30,.70,texture2D(shade,(w-shadeBox.xy)/shadeBox.zw).r)*sunlit*(1.-.62*cloud(w,time)); gl_Position=projectionMatrix*viewMatrix*vec4(o,1.); }`,
+    fragmentShader: `precision highp float; varying float s,y,r; varying vec2 w; uniform sampler2D grass; ${GRADE} void main(){ vec3 t=texture2D(grass,w*.155).rgb; vec3 c=grade(mix(t,texture2D(grass,w*.155,4.).rgb,.5)*(.88+.56*y+.12*r),s,.25+.5*r); c=mix(c*.86,c*vec3(1.22,1.13,.95),y*y); gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     }` })); blades.frustumCulled = false; blades.renderOrder = 1; S.add(blades);
   // leaves and pollen drifting through
@@ -152,5 +126,5 @@ export function buildScene(renderer, tex) {
     fragmentShader: `varying vec2 u; uniform float t,a; void main(){ float r=length(u); float k=smoothstep(.10,.03,abs(r-.40)); float q=mix(.95,.40,t); k=max(k,smoothstep(.07,.02,abs(r-q))*.9); k=max(k,smoothstep(.12,.08,r)); gl_FragColor=vec4(1.,.80,.08,k*a);
     #include <colorspace_fragment>
     }` })); spot.rotation.x = -Math.PI / 2; spot.position.y = .016; spot.renderOrder = 2; S.add(spot);
-  return { S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, cards, flowers, folk, ring, wall, faceCards(cam) { folk.cull(cam); for (const m of cards) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
+  return { S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
 }

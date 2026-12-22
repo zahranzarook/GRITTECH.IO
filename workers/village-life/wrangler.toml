@@ -1,13 +1,14 @@
-# ගමේ Cricket, the free browser game: https://cricket.grittech.io
+# Village Life, the free browser game (open world, and village cricket at /cricket): https://villagelife.grittech.io
 # The game is static files, which Cloudflare serves free however many people play.
 # src/index.js runs only for the player counter: once per player per day, and for /players.
-# Deployed by .github/workflows/cricket.yml.
+# Deployed by .github/workflows/village-life.yml.
+# The worker keeps its first name because the player counter's numbers belong to it.
 name = "grit-cricket"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
 workers_dev = false
-routes = [{ pattern = "cricket.grittech.io", custom_domain = true }]
+routes = [{ pattern = "villagelife.grittech.io", custom_domain = true }]
 
 [assets]
 directory = "./public"
