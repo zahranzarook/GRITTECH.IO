@@ -1,4 +1,4 @@
-# Deploys ගමේ Cricket (workers/cricket -> https://cricket.grittech.io) to Cloudflare as static files.
+# Deploys ගමේ Cricket (workers/cricket -> https://cricket.grittech.io) to Cloudflare, with its player counter.
 # Runs when the game changes on main, or by hand (Actions tab -> Run workflow).
 # Uses the same CLOUDFLARE_API_TOKEN secret as the payments server.
 name: Deploy cricket game
@@ -28,7 +28,7 @@ jobs:
       - name: Check the game answers
         run: |
           for i in $(seq 1 30); do
-            if curl -sf https://cricket.grittech.io/game.js | cmp -s - public/game.js && curl -sf https://cricket.grittech.io/ | grep -q 'id="play"'; then echo "Live."; exit 0; fi
+            if curl -sf https://cricket.grittech.io/game.js | cmp -s - public/game.js && curl -sf https://cricket.grittech.io/ | grep -q 'id="play"' && curl -sf https://cricket.grittech.io/players | grep -q 'players in all'; then echo "Live."; exit 0; fi
             sleep 10
           done
           echo "::error::cricket.grittech.io is not serving this version yet."; exit 1

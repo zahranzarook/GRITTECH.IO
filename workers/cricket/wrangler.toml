@@ -1,7 +1,9 @@
 # ගමේ Cricket, the free browser game: https://cricket.grittech.io
-# Static files only (no code runs here), so Cloudflare serves it free however many people play.
+# The game is static files, which Cloudflare serves free however many people play.
+# src/index.js runs only for the player counter: once per player per day, and for /players.
 # Deployed by .github/workflows/cricket.yml.
 name = "grit-cricket"
+main = "src/index.js"
 compatibility_date = "2026-11-01"
 account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
 workers_dev = false
@@ -9,3 +11,11 @@ routes = [{ pattern = "cricket.grittech.io", custom_domain = true }]
 
 [assets]
 directory = "./public"
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
