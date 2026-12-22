@@ -18,7 +18,7 @@ const bell = clip([[0, { ...L, hL: [.26, -.22, .20], pL: [1, 0, -.3], hR: [-.22,
 // sitting on the low wall, feet swinging
 const SIT = { ...L, hip: [0, -.23, -.04], hipR: [-.08, 0, 0], spine: [.10, 0, 0], hL: [.24, -.30, .03], hR: [-.24, -.30, .03], pL: [.8, 0, -.7], pR: [-.8, 0, -.7], kL: [.10, .7, 1], kR: [-.10, .7, 1], fL: [.09, .12, .46], fR: [-.09, .12, .38] };
 const sit = clip([[0, SIT], [.55, { fL: [.09, .13, .30], fR: [-.09, .13, .50] }], [1.1, { fL: [.09, .12, .46], fR: [-.09, .12, .38] }], [1.7, { fL: [.09, .13, .34], fR: [-.09, .13, .48], chest: [0, .08, 0] }], [2.3, SIT]], true);
-const short = (P, O) => { for (const f of [O.fL, O.fR]) { P[f + 2] *= .62; P[f + 1] *= .6; } };      // a sarong only allows small steps
+const short = window.WORLD ? () => { } : (P, O) => { for (const f of [O.fL, O.fR]) { P[f + 2] *= .62; P[f + 1] *= .6; } };      // a sarong only allows small steps
 const stroll = (P, O) => { P.set(BEHIND.hL, O.hL); P.set(BEHIND.hR, O.hR); P.set(BEHIND.pL, O.pL); P.set(BEHIND.pR, O.pR); P[O.chest + 1] *= .4; short(P, O); };
 const WHITE = '#fff4e2', INK = '#2b2530';
 const PAL = {
@@ -55,9 +55,9 @@ export function makeFolk(S, ring0) {
   const F = {}, props = [], people = [], face = a => -(a + turnBy);
   const put = (o, a, r, y = 0) => { const [x, z] = ringAt(a, r); o.pos.set(x, y, z); o.a = a; o.rr = r; return o; };
   const prop = (n, pal, a, r, turn = 0, sc = 1, shadow = true) => { const p = put(new Prop(S, n, pal, shadow), a, r); p.turn = turn; p.r.y = face(a) + turn; p.s.setScalar(sc); p.set(); props.push(p); return p; };
-  const man = (n, a, r, o) => { const p = put(new Player(S, { open: true, geo: ['f_' + n], ...o, shoe: o.shoe || '#6a4a35', sock: o.sock || o.skin }), a, r); p.yaw = face(a); p.y = 0; p.expr.value = 0; p.busy = 0; people.push(p); return F[n] = p; };
-  // street furniture
-  F.tuk = prop('p_tuk', PAL.tuk, -.215, 29.7, .22, 1.12); const tuk2 = prop('p_tuk', GREEN, -1.12, 30.4, -.3, 1.12); { const stick = stickers(S); stick(F.tuk); stick(tuk2); } prop('p_stall', PAL.stall, -.338, 29.9, .06, 1.02); F.cart = prop('p_cart', PAL.cart, .160, 28.9, .16, 1);
+  const W_ = window.WORLD;      // the international game: no tuk-tuks, and the neighbours wear shirts and shorts
+  const man = (n, a, r, o) => { const p = put(new Player(S, { open: true, ...(W_ ? { style: { aunty: 'long', girl: 'pony' }[n] || 'short', ...(n === 'seller' && { hat: 'cap' }) } : { geo: ['f_' + n] }), ...o, ...(W_ && o.scale < .8 && { sock: '#fffaf0' }), shoe: o.shoe || '#6a4a35', sock: o.sock || o.skin }), a, r); p.yaw = face(a); p.y = 0; p.expr.value = 0; p.busy = 0; people.push(p); return F[n] = p; };
+  if (!W_) { F.tuk = prop('p_tuk', PAL.tuk, -.215, 29.7, .22, 1.12); const tuk2 = prop('p_tuk', GREEN, -1.12, 30.4, -.3, 1.12), stick = stickers(S); stick(F.tuk); stick(tuk2); } prop('p_stall', PAL.stall, -.338, 29.9, .06, 1.02); F.cart = prop('p_cart', PAL.cart, .160, 28.9, .16, 1);
   for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
   for (const a of [.47, .92]) prop('p_bench', PAL.stall, a, 29, 0, 1.05); prop('p_wall', PAL.stall, .278, 28.95, 0, 1);
   // people

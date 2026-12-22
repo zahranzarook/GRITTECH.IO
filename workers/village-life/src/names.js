@@ -13,6 +13,12 @@ const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g' };
 const once = (s) => s.replace(/(.)\1+/gu, '$1'), fold = (s) => Array.from(plain(s), (c) => ALIKE[c] && !/[a-z0-9]/.test(c) ? ALIKE[c] : c).join('');
 const twice = (s) => s.replace(/(.)\1+/gu, '$1$1'), parts = PART.map(fold), whole = new Set(WHOLE);
 
+// a line of chat: at most 80 letters, and rude words become stars
+export const chat = (s) => Array.from(String(s ?? '').replace(/[\p{C}<>]/gu, (c) => (c === '\u200d' ? c : ' ')).replace(/\s+/g, ' ').trim()).slice(0, 80).join('').replace(/[\p{L}\p{M}\p{N}\u200d@$*]+/gu, (w) => {
+  const f = fold(w), forms = [f, Array.from(f, (c) => LEET[c] ?? c).join('')].flatMap((x) => [once(x), twice(x)]), mild = /^(admin|system|player|grit|moderator|anonymous|null|undefined|kill|hell|damn|crap|balls|balla)$/i.test(w);
+  return !mild && forms.some((x) => whole.has(x) || parts.some((p) => x.includes(p) && !/^(grittech|villagelife)$/.test(p))) ? '***' : w;
+});
+
 // why a name can't be used, or '' when it is fine
 export function wrong(name) {
   const n = Array.from(name).length; if (n < 2 || n > 12 || !/\p{L}/u.test(name) || keyOf(name).length < 2) return 'bad';

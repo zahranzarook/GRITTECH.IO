@@ -1,6 +1,7 @@
 // A cricket match between two friends. The room passes messages from one phone to the other, remembers who is
 // playing and the score after every ball, and sleeps whenever nobody is sending anything.
 import { DurableObject } from 'cloudflare:workers';
+import { chat } from './names.js';
 
 const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -54,6 +55,7 @@ export class Room extends DurableObject {
       return;
     }
     if (m.t === 'res' && m.s && m.game === this.r.game && m.epoch === this.r.epoch) { this.r.s = m.s; await this.save(); }
+    if (m.t === 'txt') { const x = chat(m.x); if (x) this.tell(1 - me, { t: 'txt', x }); return; }
     try { this.seat(1 - me)?.send(raw); } catch { /* gone */ }
   }
 

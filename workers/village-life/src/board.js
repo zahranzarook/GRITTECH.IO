@@ -1,5 +1,5 @@
 // The cricket leaderboard: one nickname per player, no account and no email. It keeps the name, the player code (hashed),
-// the country and the batting totals, and nothing else.
+// the country, the batting totals and a picture if the player adds one. Reports of a picture keep a hash, never an address.
 import { DurableObject } from 'cloudflare:workers';
 import { clean, keyOf, wrong } from './names.js';
 
@@ -7,7 +7,8 @@ const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';         // no 0, O, 1, I or L
 const TOP = 50, DEEP = 3000;                               // rows shown, and how far down a player is told their rank
 const HOUR = 36e5, DAY = 864e5, LONGEST = 30;              // the longest innings is five overs
 // What the board may use in a day, so that the free plan always has room for the rest of the account.
-export const LIMITS = { send: 12000, join: 3000, login: 1500, top: 8000 };
+export const LIMITS = { send: 12000, join: 3000, login: 1500, top: 8000, face: 1500, report: 500 };
+const REPORTS = 2;                                         // this many different people hide a photo for everybody
 const NUMS = ['runs', 'balls', 'sixes', 'fours', 'matches', 'best'];
 
 const dubai = (t) => new Date(t + 4 * HOUR);
@@ -28,13 +29,22 @@ export function real(d) {
   return o;
 }
 
+// a drawn face, a small JPEG photo, or '' for no picture; null when it is something else
+export function picture(s) {
+  if (s === '' || /^f[0-7]$/.test(s)) return s;
+  if (typeof s !== 'string' || s.length > 7000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(s)) return null;
+  try { const b = atob(s.slice(23)), n = b.length; return b.charCodeAt(n - 2) === 255 && b.charCodeAt(n - 1) === 217 ? s : null; } catch { return null; }
+}
+
 export class Board extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, name TEXT NOT NULL, salt TEXT NOT NULL, code TEXT NOT NULL, country TEXT NOT NULL,
       runs INTEGER NOT NULL, balls INTEGER NOT NULL, sixes INTEGER NOT NULL, fours INTEGER NOT NULL, matches INTEGER NOT NULL, best INTEGER NOT NULL,
       day TEXT NOT NULL, dayruns INTEGER NOT NULL, week TEXT NOT NULL, weekruns INTEGER NOT NULL, at INTEGER NOT NULL, done TEXT NOT NULL);
-      CREATE INDEX IF NOT EXISTS by_runs ON players (runs DESC); CREATE INDEX IF NOT EXISTS by_day ON players (day, dayruns DESC); CREATE INDEX IF NOT EXISTS by_week ON players (week, weekruns DESC);`);
+      CREATE INDEX IF NOT EXISTS by_runs ON players (runs DESC); CREATE INDEX IF NOT EXISTS by_day ON players (day, dayruns DESC); CREATE INDEX IF NOT EXISTS by_week ON players (week, weekruns DESC);
+      CREATE TABLE IF NOT EXISTS faces (id INTEGER PRIMARY KEY, pic TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS reports (id INTEGER, who TEXT, PRIMARY KEY (id, who)) WITHOUT ROWID;`);
     this.lists = {}; this.fails = new Map(); this.joins = new Map();
     const u = ctx.storage.kv.get('used'); this.used = u ?? { day: '', n: {} }; this.dirty = 0; if (u) for (const k in u.n) u.n[k] += 10;      // up to ten were not written down
   }
@@ -84,6 +94,22 @@ export class Board extends DurableObject {
       key, name, salt, h, country, d.runs, d.balls, d.sixes, d.fours, d.matches, Math.min(d.best, d.runs), dayOf(t), now, weekOf(t), now, t, n);
     const p = this.one(key); this.place(p); return say(200, { name, code, totals: this.totals(p), rank: this.rank('all', p.id) });
   }
+  face(id) { const f = this.sql.exec('SELECT pic, hidden FROM faces WHERE id = ?', id).toArray()[0]; return f && !(f.hidden && f.pic.length > 2) ? f.pic : ''; }
+  // sets, changes or takes away the player's own picture. After a photo was hidden the player can only use the drawn faces
+  async setFace(m) {
+    if (!this.allow('face')) return say(429, { why: 'day' }); const pic = picture(m.pic); if (pic === null) return say(400, { why: 'pic' });
+    const { p, slow } = await this.who(m.name, m.code); if (slow) return say(429, { why: 'hour' }); if (!p) return say(401, { why: 'code' });
+    const old = this.sql.exec('SELECT pic, hidden FROM faces WHERE id = ?', p.id).toArray()[0]; if (old?.hidden && pic.length > 2) return say(403, { why: 'hidden' });
+    if (old?.pic !== pic) { this.sql.exec('INSERT INTO faces (id, pic) VALUES (?, ?) ON CONFLICT DO UPDATE SET pic = excluded.pic', p.id, pic); this.sql.exec('DELETE FROM reports WHERE id = ?', p.id); }
+    return say(200, { pic });
+  }
+  async report(m, from) {
+    if (!this.allow('report') || this.often(this.joins, 'r' + from, 20)) return say(429, { why: 'day' });
+    const p = this.one(keyOf(clean(m.about))), pic = p && this.face(p.id); if (!pic || pic.length < 3) return say(200, {});
+    this.sql.exec('INSERT OR IGNORE INTO reports VALUES (?, ?)', p.id, await hash(p.salt, from));
+    if (this.sql.exec('SELECT COUNT(*) AS n FROM reports WHERE id = ?', p.id).toArray()[0].n >= REPORTS) this.sql.exec("UPDATE faces SET hidden = 1, pic = '' WHERE id = ?", p.id);
+    return say(200, {});
+  }
   free(name) {
     const out = [], base = Array.from(name.replace(/\d+$/, '').trim() || name);
     for (let i = 0; i < 24 && out.length < 3; i++) { const n = String(crypto.getRandomValues(new Uint8Array(1))[0] % 90 + 10 + (i > 11 ? 100 : 0)), s = base.slice(0, 12 - n.length).join('') + n; if (!out.includes(s) && !wrong(s) && !this.one(keyOf(s))) out.push(s); }
@@ -98,7 +124,7 @@ export class Board extends DurableObject {
   async login(m) {
     if (!this.allow('login')) return say(429, { why: 'day' });
     const { p, slow } = await this.who(m.name, m.code); if (slow) return say(429, { why: 'hour' }); if (!p) return say(401, { why: 'code' });
-    return say(200, { name: p.name, totals: this.totals(p) });
+    return say(200, { name: p.name, totals: this.totals(p), pic: this.face(p.id) });
   }
   async send(m) {
     if (!this.allow('send')) return say(429, { why: 'day' });
@@ -118,7 +144,7 @@ export class Board extends DurableObject {
   }
   top(by, name) {
     if (!this.allow('top')) return say(429, { why: 'day' }); if (!['day', 'week', 'all'].includes(by)) by = 'all';
-    const { rows } = this.list(by), row = (r, i) => ({ n: i + 1, name: r.name, c: r.country, runs: r.runs }), out = [];
+    const { rows } = this.list(by), row = (r, i) => ({ n: i + 1, name: r.name, c: r.country, runs: r.runs, pic: this.face(r.id) || undefined }), out = [];
     for (let i = 0; i < rows.length && i < TOP; i++) out.push(wrong(rows[i].name) ? { ...row(rows[i], i), name: 'Player' } : row(rows[i], i));        // a word added to the list later hides old names too
     let me = null; if (name) { const p = this.one(keyOf(clean(name))); if (p) { const i = this.rank(by, p.id); me = { n: i, runs: i ? rows[i - 1].runs : 0 }; } }
     return say(200, { by, rows: out, me });

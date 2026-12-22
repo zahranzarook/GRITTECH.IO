@@ -24,6 +24,8 @@
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo for your leaderboard picture, if you want one.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>This lets the ads that keep the game free be more relevant to you.</string>
 	<key>SKAdNetworkItems</key>
