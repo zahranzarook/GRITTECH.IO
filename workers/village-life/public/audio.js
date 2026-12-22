@@ -11,7 +11,7 @@ const env = (g, t, a, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearR
 function ns(t, { a = .002, d = .1, v = .3, f = 1000, q = 1, type = 'bandpass', to }) { const s = A.createBufferSource(); s.buffer = noise; s.loop = true; const b = A.createBiquadFilter(); b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + a + d); b.Q.value = q; const g = A.createGain(); env(g, t, a, v, d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + a + d + .05); }
 function tone(t, { f = 440, to, a = .002, d = .1, v = .2, type = 'sine' }) { const o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + d); const g = A.createGain(); env(g, t, a, v, d); o.connect(g).connect(out); o.start(t); o.stop(t + a + d + .05); }
 // ---------- recordings
-const NAMES = ['breeze', 'birds', 'koel', 'crow', 'tuktuk', 'horn', 'bell', 'dog', 'cheer', 'groan', 'crack', ...(window.CRICKET ? ['lorry'] : [])], clips = {}; let street;
+const NAMES = ['breeze', 'birds', 'koel', 'crow', 'tuktuk', 'horn', 'bell', 'dog', 'cheer', 'crack', ...(window.CRICKET ? ['lorry'] : [])], clips = {}; let street;
 const load = n => fetch(`snd/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(b => clips[n] = b).catch(() => { });
 function clip(n, t, { v = 1, pan = 0, to, rate = 1, bus = out } = {}) {
   if (!clips[n]) return false; const s = A.createBufferSource(); s.buffer = clips[n]; s.playbackRate.value = rate; const g = A.createGain(); g.gain.value = v; let e = g;
@@ -44,7 +44,6 @@ const S = {
   throw: t => ns(t, { f: 900, to: 400, a: .03, d: .14, v: .12 }),
   stumps: t => { for (let i = 0; i < 7; i++) { const u = t + i * .035 + Math.random() * .02; tone(u, { f: 700 + Math.random() * 900, d: .07, v: .3 / (1 + i * .3), type: 'triangle' }); ns(u, { f: 2200, q: 3, d: .03, v: .25 / (1 + i * .4) }); } },
   cheer: (t, k) => { if (clip('cheer', t, { v: .25 + .55 * k, rate: .96 + Math.random() * .1 })) { if (k > .8) clip('cheer', t + .35, { v: .35, rate: .86, pan: .4 }); return; } ns(t, { f: 1100, q: .5, a: .22, d: 1.9 * k, v: .30 * k }); for (let i = 0; i < 9 * k; i++) vo(t + Math.random() * .5, 170 + Math.random() * 230, .6 + Math.random() * .9, .055); for (let i = 0; i < 40 * k; i++) ns(t + .25 + Math.random() * 1.8, { f: 1300 + Math.random() * 900, q: 1.5, d: .02, v: .07 }); },
-  groan: t => { if (clip('groan', t, { v: .9 })) return; for (let i = 0; i < 6; i++) { const f = 210 + Math.random() * 90, o = t + Math.random() * .15; vo(o, f * .8, 1.0, .05); } },
   howzat: t => { for (let i = 0; i < 6; i++) { const f = 220 + i * 31, o = t + Math.random() * .06; vo(o, f, .28, .07); vo(o + .27, f * 1.35, .55, .08); } },
   glass: t => { for (let i = 0; i < 16; i++) tone(t + Math.random() * .4, { f: 2600 + Math.random() * 4200, d: .10 + Math.random() * .12, v: .06 }); ns(t, { f: 5200, q: .8, d: .22, v: .4 }); },
   horn: t => clip('horn', t, { v: .4, pan: -.4 }), dog: t => clip('dog', t, { v: .45, pan: .3 }), tuktuk: t => clip('tuktuk', t, { v: .6, pan: -.8, to: .8 }),
