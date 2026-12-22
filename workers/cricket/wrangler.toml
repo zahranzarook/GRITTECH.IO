@@ -1,0 +1,11 @@
+# ගමේ Cricket, the free browser game: https://cricket.grittech.io
+# Static files only (no code runs here), so Cloudflare serves it free however many people play.
+# Deployed by .github/workflows/cricket.yml.
+name = "grit-cricket"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = false
+routes = [{ pattern = "cricket.grittech.io", custom_domain = true }]
+
+[assets]
+directory = "./site"
