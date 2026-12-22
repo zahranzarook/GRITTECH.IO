@@ -17,8 +17,8 @@ const me = (code) => {
 
 export const known = (code) => { try { return !!sessionStorage.getItem('lostball.room.' + code); } catch { return false; } };
 
-export async function makeRoom(overs) {
-  const r = await fetch(`${http}/room?overs=${overs}`, { method: 'POST' });
+export async function makeRoom(overs, rules) {
+  const r = await fetch(`${http}/room?overs=${overs}&rules=${rules}`, { method: 'POST' });
   if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
 }
 export async function findRoom(code) {
@@ -42,7 +42,7 @@ export function join(code, name, on) {
   function dial() {
     const w = ws = new WebSocket(`${sock}/room/${code}`); heard = performance.now();
     const slow = setTimeout(() => { if (ws === w && w.readyState !== 1) lost(); }, 8000);
-    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
+    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2 })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
     w.onclose = (e) => { clearTimeout(slow); if (ws === w) lost(e.code); }; w.onerror = () => { };
     w.onmessage = (e) => {
       heard = performance.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data);

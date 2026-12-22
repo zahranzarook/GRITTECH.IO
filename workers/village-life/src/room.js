@@ -16,13 +16,13 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.r = (await ctx.storage.get('room')) ?? null; });
   }
   async save() { await this.ctx.storage.put('room', this.r); }
-  async create(overs) {
+  async create(overs, rules) {
     if (this.r) return false;
-    this.r = { overs: overs === 1 ? 1 : 2, who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
+    this.r = { overs: [1, 2, 3, 4, 5].includes(overs) ? overs : 2, rules: rules === 'international' ? rules : 'village', who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return true;
   }
-  look() { return this.r && { name: this.r.who[0]?.name ?? '', overs: this.r.overs }; }
+  look() { return this.r && { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village' }; }
   async alarm() {
     if (this.ctx.getWebSockets().length) return void await this.ctx.storage.setAlarm(Date.now() + KEEP);
     this.r = null; await this.ctx.storage.deleteAll();
@@ -64,16 +64,19 @@ export class Room extends DurableObject {
     if (i < 0) i = [0, 1].findIndex((k) => !this.seat(k));      // someone left for good: their place is free
     if (i < 0) return ws.close(4001, 'full');
     const old = this.seat(i); ws.serializeAttachment({ i }); if (old) { old.serializeAttachment(null); old.close(4002, 'opened somewhere else'); }
-    r.who[i] = { id, name: clean(m.name) };
+    r.who[i] = { id, name: clean(m.name), v: m.v === 2 ? 2 : 1 };
     ws.send(JSON.stringify({ t: 'you', i, overs: r.overs, names: r.who.map((w) => w?.name ?? '') }));
     if (!this.seat(1 - i)) { await this.save(); return; }
     if (!r.game) return this.begin();
     r.epoch++; await this.save(); this.both(this.state());
   }
-  state() { const r = this.r; return { t: 'go', game: r.game, epoch: r.epoch, first: r.first, seed: r.seed, overs: r.overs, names: r.who.map((w) => w?.name ?? ''), s: r.s }; }
+  state() { const r = this.r; return { t: 'go', game: r.game, epoch: r.epoch, first: r.first, seed: r.seed, overs: r.overs, rules: r.play?.rules ?? 'village', wkts: r.play?.wkts ?? 3, names: r.who.map((w) => w?.name ?? ''), s: r.s }; }
   async begin() {
     const r = this.r; r.first = r.game ? 1 - r.first : crypto.getRandomValues(new Uint8Array(1))[0] & 1;      // the toss, then turn about
-    r.game++; r.epoch++; r.again = []; r.s = null; r.seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    r.game++; r.epoch++; r.again = []; r.s = null;
+    // a page opened before the rules choice existed only knows village rules and three wickets
+    const both = r.who.every((w) => w?.v === 2); r.play = { rules: both ? r.rules ?? 'village' : 'village', wkts: both ? Math.max(3, r.overs + 1) : 3 };
+    r.seed = crypto.getRandomValues(new Uint32Array(1))[0];
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP); this.both(this.state());
   }
   // a phone that leaves on purpose closes with code 1000; anything else is a lost connection that may come back
