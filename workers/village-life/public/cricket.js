@@ -270,10 +270,12 @@ const del2 = { kind: '', tap: 0, at: 0 }, ai = { t: 0, on: false }, seen = [];
 function pickBall(k) { if (mode !== 'bset') return; del2.kind = k; del2.tap = 0; mode = 'brun'; play('tap'); toast(KINDS[k].name, 'good'); buttons(); }
 function letGo() { if (mode !== 'brun' || del2.tap || del2.at === Infinity) return; del2.tap = now; play('whoosh', .6); }
 function* bowlRun() {
+  let far = 0;
   mode = 'bset'; buttons(); const first = !store.get('seenB'); if (first) { $('hint').innerHTML = '<p>Push the stick to choose where the ball lands.</p><p>Pick a ball. Then tap again when the yellow ring closes.</p>'; $('hint').classList.add('show'); }
   yield () => mode === 'brun'; $('hint').classList.remove('show'); store.set('seenB', 1);
-  if (vs) { del2.at = Infinity; yield () => heard('set'); tell('pk'); const t = performance.now() + 1000 * (vs.line.lag + .15); yield () => performance.now() >= t; }      // the batter's phone runs a little ahead, so the shot is known here in time
-  const T0 = -17.3; bowler.sp = 1; { let z = bowler.pos.z, v = 1, t = 0; while (z < T0) { v = Math.min(5, v + 7 / 120); z += v / 120; t += 1 / 120; } del2.at = now + t + M.RELEASE - (vs ? .48 : .10); }
+  if (vs) { del2.at = Infinity; yield () => heard('set'); far = clamp(vs.line.lag - .15, 0, .3); tell('pk'); const t = performance.now() + 1000 * (vs.line.lag + .15 + far); yield () => performance.now() >= t; }      // the batter's phone runs a little ahead, so the shot is known here in time.
+  // friends far from the server get a longer lead, and an earlier ring for the bowler to match
+  const T0 = -17.3; bowler.sp = 1; { let z = bowler.pos.z, v = 1, t = 0; while (z < T0) { v = Math.min(5, v + 7 / 120); z += v / 120; t += 1 / 120; } del2.at = now + t + M.RELEASE - (vs ? .48 + 2 * far : .10); }
   timing = { btn: true, t: del2.at };
   while (bowler.pos.z < T0) { bowler.sp = Math.min(5.0, bowler.sp + 7 * dtG); bowler.pos.z += bowler.sp * dtG; bowler.play(run(bowler.sp), .15); if (bowler.pos.z > -19.2 && striker().clip === M.batStance) striker().play(M.batLift, .1); yield 0; }
   bowler.pos.z = T0; bowler.play(M.bowl, .09); yield () => bowler.t >= M.RELEASE; timing = null; if (vs && !vs.o) letFly();
@@ -410,7 +412,7 @@ function beginVs(go, line) {
   vs = { line, i: line.i, go, b: 0, box: vs?.box ?? {}, u: 0, s: go.s ? structuredClone(go.s) : { inn: 0, on: 0, sc: [[0, 0, 0], [0, 0, 0]] }, sw: null, no: false, o: null, away: '', since: 0 };
   for (const k in vs.box) if (!k.startsWith(go.epoch + '.')) delete vs.box[k];
   ammaOff(); $('dusk').classList.remove('on'); ammaAt = -1; unban(); W.folk.loose(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
-  slow = 1; slowT = 0; document.body.classList.add('playing', 'vs'); if (again) toast('Same ball again!', 'good'); script = versus(); waiting = null; mode = 'ready';
+  slow = 1; slowT = 0; document.body.classList.add('playing', 'vs'); if (again) toast('Same ball again!', 'good'); script = versus(); waiting = null; mode = 'ready'; for (let i = 0; i < 5; i++) setTimeout(() => line.ping(), i * 350);       // how far apart are we?
 }
 // news from the friend's phone or the room
 function fromFriend(q) {
