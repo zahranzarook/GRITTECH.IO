@@ -8,4 +8,4 @@ workers_dev = false
 routes = [{ pattern = "cricket.grittech.io", custom_domain = true }]
 
 [assets]
-directory = "./site"
+directory = "./public"
