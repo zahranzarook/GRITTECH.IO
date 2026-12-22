@@ -96,8 +96,8 @@
         "type": 301
       },
       {
-        "regex": "^/cricket$",
-        "destination": "/cricket/",
+        "regex": "^/cricket(/.*)?$",
+        "destination": "https://cricket.grittech.io/",
         "type": 301
       },
       {
