@@ -1,7 +1,11 @@
 // Player counter for Village Life. The game's own files are served without running this code;
-// it only answers POST /played (once per player per day) and GET /players (the numbers).
+// it only answers POST /played (once per player per day), GET /players (the numbers)
+// and /room (cricket between two friends, see room.js).
 import { DurableObject } from 'cloudflare:workers';
+import { CODE, newCode } from './room.js';
+export { Room } from './room.js';
 
+const ROOMS_A_DAY = 1200;
 const day = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Dubai's date
 
 export class Counter extends DurableObject {
@@ -12,6 +16,12 @@ export class Counter extends DurableObject {
   }
   add(country, fresh) {
     this.sql.exec('INSERT INTO played VALUES (?, ?, 1, ?) ON CONFLICT DO UPDATE SET players = players + 1, fresh = fresh + excluded.fresh', day(), country, fresh ? 1 : 0);
+  }
+  // new rooms are limited each day (UTC, like Cloudflare's own limit), so that friend matches never outgrow the free plan
+  room() {
+    const d = new Date().toISOString().slice(0, 10), n = (this.ctx.storage.kv.get('rooms')?.[d] ?? 0) + 1;
+    if (n > ROOMS_A_DAY) return false;
+    this.ctx.storage.kv.put('rooms', { [d]: n }); return true;
   }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
@@ -35,6 +45,8 @@ const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;
 
+const room = (env, code) => env.ROOM.get(env.ROOM.idFromName(code));
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), counter = () => env.COUNTER.get(env.COUNTER.idFromName('all'));
@@ -45,6 +57,20 @@ export default {
     }
     if (url.pathname === '/players' && req.method === 'GET') {
       return new Response(page(await counter().read()), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (url.pathname === '/room' && req.method === 'POST') {
+      if (req.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 });
+      if (!await counter().room()) return new Response(null, { status: 429 });
+      const overs = Number(url.searchParams.get('overs'));
+      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs)) return Response.json({ code }); }
+      return new Response(null, { status: 503 });
+    }
+    const code = url.pathname.match(/^\/room\/([^/]+)$/)?.[1];
+    if (code && req.method === 'GET') {
+      if (!CODE.test(code)) return new Response('No such match', { status: 404 });
+      if (req.headers.get('Upgrade') === 'websocket') return req.headers.get('Origin') === url.origin ? room(env, code).fetch(req) : new Response(null, { status: 403 });
+      const seen = await room(env, code).look();
+      return Response.json(seen, { status: seen ? 200 : 404, headers: { 'Cache-Control': 'no-store' } });
     }
     return new Response('Not found', { status: 404 });
   },
