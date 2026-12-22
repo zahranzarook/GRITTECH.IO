@@ -466,7 +466,7 @@ function* overs() {
       yield 0;
     }
     if (bowler.clip === M.bowl) { bowler.pos.z += M.BOWL_TRAVEL * clamp(bowler.t, 0, 1); bowler.play(M.ready, .05); }
-    let r = ball0.res || { runs: run2.n }; if (vs) r = yield* agree(r); ball0.dead = true; if (!bowling) scored(r); if (!r.wide) { m.balls++; if (r.out) buzz([60, 50, 60]); else if (r.runs === 6) tally.six++; else if (r.runs === 4) tally.four++; if (!r.runs) tally.dot++; } timing = null; if (mode === 'play') mode = 'after'; buttons();
+    let r = ball0.res || { runs: run2.n }; if (vs) r = yield* agree(r); ball0.dead = true; if (!bowling) scored(r); if (!r.wide) { m.balls++; if (r.out) buzz([60, 50, 60]); else if (r.runs === 6) tally.six++; else if (r.runs === 4) tally.four++; if (!r.runs) tally.dot++; } keep(r); timing = null; if (mode === 'play') mode = 'after'; buttons();
     if (r.wide) { m.runs++; hud(); toast('Wide: 1 run, bowl it again'); yield wait(1.1); }
     else if (r.out) { m.wk++; m.runs += r.runs; hud(); yield* outScene(r); if (r.out !== 'RUN OUT' && 0) m.on ^= 1; if (m.wk < m.wkts) { m.on ^= 1; } }
     else if (r.runs === 6) { m.runs += 6; yield* sixScene(); }
@@ -641,7 +641,8 @@ function kits() {
 // a match of the player's own: any target up to 250 and up to 20 overs. It is kept after every ball, so a long one can be left and finished later
 const MOST = 250, LONG = 20, overS = n => `${n} over${n === 1 ? '' : 's'}`, own = () => { const o = store.get('own', null) ?? {}; return { on: o.on === true, t: clamp(o.t | 0 || 60, 1, MOST), o: clamp(o.o | 0 || 5, 1, LONG) }; };
 const going = () => { const g = store.get('going', null); return g && g.own && g.balls < g.total && g.wk < g.wkts && g.runs < g.target ? g : null; };
-const KEEP = ['runs', 'wk', 'balls', 'on', 'target', 'total', 'wkts', 'level', 'own'], keep = () => { if (m.own && !vs) store.set('going', { ...Object.fromEntries(KEEP.map(k => [k, m[k]])), b: bowling, intl }); };
+const KEEP = ['runs', 'wk', 'balls', 'on', 'target', 'total', 'wkts', 'level', 'own'], // saved as soon as a ball counts (r = its result, not yet added to m), so leaving during the scene can't undo it
+  keep = r => { if (!m.own || vs) return; const g = { ...Object.fromEntries(KEEP.map(k => [k, m[k]])), b: bowling, intl }; if (r) { g.runs += r.wide ? 1 : r.runs; if (r.out) { if (++g.wk < g.wkts) g.on ^= 1; } else if (!r.wide && r.runs < 4 && r.runs & 1) g.on ^= 1; } store.set('going', g); };
 function start(b = bowling, e = null, g = null) { ev = e; board.close?.(); more.close(); Object.assign(tally, { six: 0, four: 0, dot: 0 }); bowling = b === true; intl = RULES(); m.wkts = 3; spot0.x = spot0.y = 0; kits(); seen.length = 0; tgt.x = tgt.y = 0; setKnob(); m.level = store.get(bowling ? 'blevel' : 'level', 1); m.runs = m.wk = m.balls = 0; m.on = 0; m.total = 12; m.own = null; if (ev) m.level = ev.level; m.target = ev?.target ?? goal(bowling, m.level); if (g) { for (const k of KEEP) m[k] = g[k]; intl = g.intl; } else if (!ev && own().on) { const o = own(); m.own = { t: o.t, o: o.o }; m.target = o.t; m.total = o.o * 6; m.wkts = clamp(o.o + 1, 3, 10); } if (!ev) store.set('going', null); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); ammaOff(); $('dusk').classList.remove('on'); ammaAt = !store.get('amma') || rnd() < .5 ? m.balls + 4 + (rnd() * Math.max(4, m.total * .6 - m.balls) | 0) : -1; script = innings(); waiting = null; mode = 'ready'; }
 
 // ---------- frame
