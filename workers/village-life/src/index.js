@@ -1,7 +1,12 @@
 // Player counter for Village Life. The game's own files are served without running this code;
-// it only answers POST /played (once per player per day) and GET /players (the numbers).
+// it only answers POST /played (once per player per day), GET /players (the numbers)
+// and /room (cricket between two friends, see room.js).
 import { DurableObject } from 'cloudflare:workers';
+import { CODE, newCode } from './room.js';
+export { Room } from './room.js';
 
+const ROOMS_A_DAY = 1200;
+const APPS = ['https://localhost', 'capacitor://localhost'];      // the Android and iPhone apps
 const day = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Dubai's date
 
 export class Counter extends DurableObject {
@@ -13,9 +18,16 @@ export class Counter extends DurableObject {
   add(country, fresh) {
     this.sql.exec('INSERT INTO played VALUES (?, ?, 1, ?) ON CONFLICT DO UPDATE SET players = players + 1, fresh = fresh + excluded.fresh', day(), country, fresh ? 1 : 0);
   }
+  // new rooms are limited each day (UTC, like Cloudflare's own limit), so that friend matches never outgrow the free plan
+  room() {
+    const d = new Date().toISOString().slice(0, 10), n = (this.ctx.storage.kv.get('rooms')?.[d] ?? 0) + 1;
+    if (n > ROOMS_A_DAY) return false;
+    this.ctx.storage.kv.put('rooms', { [d]: n }); return true;
+  }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
+      rooms: this.ctx.storage.kv.get('rooms')?.[new Date().toISOString().slice(0, 10)] ?? 0,
       total: all('SELECT COALESCE(SUM(fresh), 0) AS n FROM played')[0].n,
       today: all('SELECT COALESCE(SUM(players), 0) AS n FROM played WHERE day = ?', day())[0].n,
       days: all('SELECT day, SUM(players) AS players, SUM(fresh) AS fresh FROM played GROUP BY day ORDER BY day DESC LIMIT 30'),
@@ -31,13 +43,16 @@ const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <style>body{margin:0;background:#101211;color:#e9ece7;font:16px/1.5 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:32px 20px}h1{font-size:22px;margin:0 0 20px}h2{font-size:16px;margin:32px 0 6px}
 .two{display:flex;gap:12px}.two div{flex:1;background:#1b1f1c;border-radius:14px;padding:16px}.two b{display:block;font-size:36px;line-height:1.15}table{width:100%;border-collapse:collapse}td,th{padding:9px 0;border-bottom:1px solid #2b302c;text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th,p,.two span{color:#9aa39b}p{font-size:14px}</style></head>
 <body><main><h1>Village Life players</h1><div class="two"><div><b>${num(s.total)}</b><span>players in all</span></div><div><b>${num(s.today)}</b><span>played today</span></div></div>
+<h2>Friend matches</h2><p id="rooms" data-rooms="${s.rooms}" data-limit="${ROOMS_A_DAY}">${num(s.rooms)} of ${num(ROOMS_A_DAY)} free match rooms used today. The count starts again at 4 AM Dubai time.</p>
 <h2>By day</h2><table><tr><th>Day</th><th>Played</th><th>First time</th></tr>${s.days.map((d) => `<tr><td>${date(d.day)}</td><td>${num(d.players)}</td><td>${num(d.fresh)}</td></tr>`).join('')}</table>
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;
 
+const room = (env, code) => env.ROOM.get(env.ROOM.idFromName(code));
+
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), counter = () => env.COUNTER.get(env.COUNTER.idFromName('all'));
+    const url = new URL(req.url), from = req.headers.get('Origin'), app = APPS.includes(from), ours = app || from === url.origin, counter = () => env.COUNTER.get(env.COUNTER.idFromName('all'));
     if (url.pathname === '/played' && req.method === 'POST') {
       if (req.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 });
       await counter().add(/^[A-Z][A-Z0-9]$/.test(req.cf?.country) ? req.cf.country : 'XX', url.searchParams.has('new'));
@@ -45,6 +60,21 @@ export default {
     }
     if (url.pathname === '/players' && req.method === 'GET') {
       return new Response(page(await counter().read()), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (url.pathname === '/room' && req.method === 'POST') {
+      if (!ours) return new Response(null, { status: 403 });
+      const headers = app ? { 'Access-Control-Allow-Origin': from } : {};
+      if (!await counter().room()) return new Response(null, { status: 429, headers });
+      const overs = Number(url.searchParams.get('overs'));
+      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs)) return Response.json({ code }, { headers }); }
+      return new Response(null, { status: 503 });
+    }
+    const code = url.pathname.match(/^\/room\/([^/]+)$/)?.[1];
+    if (code && req.method === 'GET') {
+      if (!CODE.test(code)) return new Response('No such match', { status: 404, headers: app ? { 'Access-Control-Allow-Origin': from } : {} });
+      if (req.headers.get('Upgrade') === 'websocket') return ours ? room(env, code).fetch(req) : new Response(null, { status: 403 });
+      const seen = await room(env, code).look();
+      return Response.json(seen, { status: seen ? 200 : 404, headers: { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) } });
     }
     return new Response('Not found', { status: 404 });
   },

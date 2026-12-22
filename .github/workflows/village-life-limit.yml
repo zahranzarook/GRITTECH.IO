@@ -1,0 +1,26 @@
+# Tells the owner by GitHub email when friend matches in Village Life come close to the free daily limit.
+# Looks once an hour at the numbers on https://villagelife.grittech.io/players and opens one issue a day at most.
+name: Village Life free limit
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          page=$(curl -sf https://villagelife.grittech.io/players)
+          used=$(grep -o 'data-rooms="[0-9]*"' <<< "$page" | tr -dc 0-9 || true); limit=$(grep -o 'data-limit="[0-9]*"' <<< "$page" | tr -dc 0-9 || true)
+          if [ -z "$used" ] || [ -z "$limit" ]; then echo "The page has no match count yet."; exit 0; fi
+          echo "$used of $limit match rooms used today."
+          [ $((used * 100)) -ge $((limit * 75)) ] || exit 0
+          title="Village Life: friend matches are near the free limit ($(date -u +%F))"
+          if gh issue list -R "$REPO" --state all --limit 30 --json title --jq '.[].title' | grep -qxF "$title"; then echo "Already told today."; exit 0; fi
+          gh issue create -R "$REPO" --assignee "$OWNER" --title "$title" --body "$used of $limit free match rooms are used today. At the limit, new friend matches wait until 4 AM Dubai time and solo play carries on. Cloudflare's paid plan starts at \$5 a month: https://developers.cloudflare.com/workers/platform/pricing/"
