@@ -5,7 +5,7 @@ import { clean, keyOf, wrong } from './names.js';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';         // no 0, O, 1, I or L
 const TOP = 50, DEEP = 3000;                               // rows shown, and how far down a player is told their rank
-const HOUR = 36e5, DAY = 864e5, LONGEST = 30;              // the longest innings is five overs
+const HOUR = 36e5, DAY = 864e5, LONGEST = 120, MOST = 260;  // the longest innings is twenty overs, and a chase ends at 250
 // What the board may use in a day, so that the free plan always has room for the rest of the account.
 export const LIMITS = { send: 12000, join: 3000, login: 1500, top: 8000, face: 1500, report: 500 };
 const REPORTS = 2, NAMED = 5;                              // this many different people hide a photo, or a name, for everybody
@@ -25,7 +25,7 @@ export function real(d) {
   for (const k of NUMS) { const v = d[k]; if (!Number.isInteger(v) || v < 0 || v > 1e6) return null; o[k] = v; }
   if (o.sixes * 6 + o.fours * 4 > o.runs || o.sixes + o.fours > o.balls) return null;
   if (o.runs > 6 * o.balls + 6 * (o.matches + 1) || o.balls > LONGEST * (o.matches + 1) || o.matches > o.balls + 3) return null;      // the few extra runs are wides
-  if (o.best > 6 * LONGEST + 20) return null;
+  if (o.best > MOST) return null;
   return o;
 }
 
@@ -84,7 +84,7 @@ export class Board extends DurableObject {
     // what was scored before the player had a name comes along once, but only a believable amount of it
     const big = d.balls > 1500 ? 1500 / d.balls : 1, fast = d.balls > 60 && d.runs > 4.5 * d.balls ? 4.5 * d.balls / d.runs : 1;
     for (const k of NUMS) if (k !== 'best') d[k] = Math.floor(d[k] * big * (['runs', 'sixes', 'fours'].includes(k) ? fast : 1));
-    const code = secret(), salt = random(12), h = await hash(salt, code), key = keyOf(name), t = Date.now(), now = d.balls <= 60 ? d.runs : 0, n = String(m.n ?? '').slice(0, 16);
+    const code = secret(), salt = random(12), h = await hash(salt, code), key = keyOf(name), t = Date.now(), now = d.balls <= LONGEST ? d.runs : 0, n = String(m.n ?? '').slice(0, 16);
     // nothing waits between this look and the insert, so two people can never get the same name
     const old = this.one(key);
     if (old && n.length === 16 && old.done === n && t - old.at < HOUR) {           // the same phone asking again, because the first answer got lost on the way
