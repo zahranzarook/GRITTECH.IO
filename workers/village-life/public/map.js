@@ -38,6 +38,8 @@ export function collide(p, r) {
   const e = Math.hypot(p.x, p.z) > 0 ? Math.max(Math.abs(p.x), Math.abs(p.z)) - EDGE : 0; if (e > 0) { p.x = Math.max(-EDGE, Math.min(EDGE, p.x)); p.z = Math.max(-EDGE, Math.min(EDGE, p.z)); hit = Math.max(hit, e); }
   return hit;
 }
+// a pole or a thin trunk right here: too thin to stop the camera, wide enough to hide a face
+export const thin = (x, z) => { for (const o of grid[cellOf(x, z)] || []) if (!o.box && o.r <= .25 && Math.hypot(x - o.x, z - o.z) < .55) return true; return false; };
 export function blocked(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .35); for (let i = 1; i <= n; i++) { const p = { x: lerp(ax, bx, i / n), z: lerp(az, bz, i / n) }; for (const o of grid[cellOf(p.x, p.z)] || []) { const dx = p.x - o.x, dz = p.z - o.z; if (!o.box) { if (o.r > .25 && i / n > .5 && dx * dx + dz * dz < (o.r + .3) ** 2) return i / n; continue; } if (Math.abs(dx * o.c - dz * o.s) < o.w + .25 && Math.abs(dx * o.s + dz * o.c) < o.d + .25) return i / n; } } return 1; }
 
 // ---------- buildings (front faces +z)

@@ -13,8 +13,8 @@
     return;
   }
   const ios = C.getPlatform() === 'ios', { AdMobPlus: Ads, NativePurchases: Shop } = C.Plugins, $ = i => document.getElementById(i);
-  // Google's public TEST ad units. Replace them (and the app ids in AndroidManifest.xml and Info.plist) before a store release.
-  const UNIT = ios ? { full: 'ca-app-pub-3940256099942544/4411468910', reward: 'ca-app-pub-3940256099942544/1712485313' }
+  // iPhone: our own AdMob units, one set for each app. Android: still Google's public TEST units; replace them (and the app ids in AndroidManifest.xml) before a Play release.
+  const OURS = 'ca-app-pub-2187993901328616/', UNIT = ios ? window.WORLD ? { full: OURS + '8926069993', reward: OURS + '4986824982' } : { full: OURS + '7881590796', reward: OURS + '8656129768' }
     : { full: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' };
   const PRO = window.WORLD ? 'villagecricket_pro' : 'villagelife_pro', EVERY = 2, GAP = 90e3;           // a full-screen ad at most every 2nd match and 90 seconds apart
   const get = k => localStorage.getItem('app-' + k), set = (k, v) => localStorage.setItem('app-' + k, v);
@@ -54,12 +54,12 @@
   const close = () => $('pro').classList.remove('show'), offer = () => { const b = $('moreB'); if (b) b.hidden = !(b.dataset.on === '1' && (pro || ad.reward.ready)); $('moreN').hidden = pro; };
 
   // ---------- its few buttons
-  document.head.insertAdjacentHTML('beforeend', `<style>#proB{pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:16px;height:44px;padding:0 18px}#proB[hidden],#moreB[hidden],#proV[hidden],#moreN[hidden]{display:none}#moreB{background:var(--r);color:#fff;font-size:28px;padding:11px 26px 8px}#moreB small{display:block;font:800 14px/1.2 Baloo}#pro{background:#101b2ac9;justify-content:center;z-index:6}#proG{margin:2px auto 0;display:block;font-size:27px;padding:11px 26px 8px}#pro .row{display:flex;flex-wrap:wrap;justify-content:center}#pro .row .txt{padding:12px;font-size:16px}@media(max-height:700px) and (orientation:portrait){#proB{height:34px;font-size:14px}}@media(max-height:480px){#proB{height:46px;position:absolute;left:calc(190px + var(--sl));bottom:calc(12px + var(--sb))}}</style>`);
+  document.head.insertAdjacentHTML('beforeend', `<style>#proB{pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:16px;height:44px;padding:0 18px}#proB[hidden],#moreB[hidden],#proV[hidden],#moreN[hidden]{display:none}#moreB{background:var(--r);color:#fff;font-size:28px;padding:11px 26px 8px}#moreB small{display:block;font:800 14px/1.2 Baloo}#pro{background:#101b2ac9;justify-content:center;z-index:6}#proG{margin:2px auto 0;display:block;font-size:27px;padding:11px 26px 8px}#pro .row{display:flex;flex-wrap:wrap;justify-content:center}#pro .row .txt{padding:12px;font-size:16px}@media(max-height:700px) and (orientation:portrait){#proB{height:34px;font-size:14px}}@media(max-height:480px){#proB{height:46px;position:absolute;left:auto;right:calc(12px + var(--sr));top:calc(8px + var(--st));height:38px}}</style>`);
   document.querySelector('#menu .bot').insertAdjacentHTML('beforeend', '<button id="proB">Remove ads</button>');
   $('again').insertAdjacentHTML('beforebegin', '<button id="moreB" class="go" hidden>One more over<small id="moreN">Watch an ad for 6 more balls</small></button>');
   $('paused').insertAdjacentHTML('beforebegin', '<div id="pro" class="panel" role="dialog" aria-label="Pro"><div class="sheet"><h3>Play without ads</h3><p id="proT"></p><button id="proG" class="go">Get Pro</button><div class="row"><button id="proR" class="txt">Restore purchase</button><button id="proV" class="txt" hidden>Ad privacy choices</button><button id="proX" class="txt">Close</button></div></div></div>');
   const tap = f => () => { window.cricket.tap(); f(); };
-  $('proB').onclick = tap(() => { say('Pay once. No more ads, and "One more over" is free every match.'); $('pro').classList.add('show'); prices(); });
+  $('proB').onclick = tap(() => { say('Pay once, for life. You never see an ad again, and "One more over" is free every match.'); $('pro').classList.add('show'); prices(); });
   $('proG').onclick = tap(buy); $('proR').onclick = tap(restore); $('proX').onclick = tap(close); $('proV').onclick = tap(() => Ads.showPrivacyOptionsForm().catch(() => { }));
   $('moreB').onclick = tap(async () => { $('moreB').hidden = true; $('moreB').dataset.on = '0'; if (pro || await show('reward')) window.cricket.more(); });
   addEventListener('matchend', e => { ends++; $('moreB').dataset.on = e.detail.more ? '1' : '0'; offer(); if (!pro) begin(); });
