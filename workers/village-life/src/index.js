@@ -72,7 +72,7 @@ export default {
       for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules)) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
     }
-    const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report)$/)?.[1];
+    const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report|remove)$/)?.[1];
     if (ask) {
       const headers = { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) }; let r;
       if (ask === 'top') { if (req.method !== 'GET') return new Response(null, { status: 405 }); r = await board().top(url.searchParams.get('by'), url.searchParams.get('name')?.slice(0, 40)); }
