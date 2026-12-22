@@ -97,7 +97,7 @@
       },
       {
         "regex": "^/cricket(/.*)?$",
-        "destination": "https://cricket.grittech.io/",
+        "destination": "https://villagelife.grittech.io/",
         "type": 301
       },
       {

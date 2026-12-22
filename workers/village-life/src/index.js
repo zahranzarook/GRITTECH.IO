@@ -1,4 +1,4 @@
-// Player counter for ගමේ Cricket. The game's own files are served without running this code;
+// Player counter for Village Life. The game's own files are served without running this code;
 // it only answers POST /played (once per player per day) and GET /players (the numbers).
 import { DurableObject } from 'cloudflare:workers';
 
@@ -27,10 +27,10 @@ export class Counter extends DurableObject {
 const num = (n) => Number(n).toLocaleString('en-US');
 const place = (c) => { try { return c === 'XX' || c === 'T1' ? 'Unknown' : new Intl.DisplayNames(['en'], { type: 'region' }).of(c); } catch { return 'Unknown'; } };
 const date = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Players · ගමේ Cricket</title>
+const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Players · Village Life</title>
 <style>body{margin:0;background:#101211;color:#e9ece7;font:16px/1.5 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:32px 20px}h1{font-size:22px;margin:0 0 20px}h2{font-size:16px;margin:32px 0 6px}
 .two{display:flex;gap:12px}.two div{flex:1;background:#1b1f1c;border-radius:14px;padding:16px}.two b{display:block;font-size:36px;line-height:1.15}table{width:100%;border-collapse:collapse}td,th{padding:9px 0;border-bottom:1px solid #2b302c;text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th,p,.two span{color:#9aa39b}p{font-size:14px}</style></head>
-<body><main><h1>ගමේ Cricket players</h1><div class="two"><div><b>${num(s.total)}</b><span>players in all</span></div><div><b>${num(s.today)}</b><span>played today</span></div></div>
+<body><main><h1>Village Life players</h1><div class="two"><div><b>${num(s.total)}</b><span>players in all</span></div><div><b>${num(s.today)}</b><span>played today</span></div></div>
 <h2>By day</h2><table><tr><th>Day</th><th>Played</th><th>First time</th></tr>${s.days.map((d) => `<tr><td>${date(d.day)}</td><td>${num(d.players)}</td><td>${num(d.fresh)}</td></tr>`).join('')}</table>
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;

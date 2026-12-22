@@ -1,0 +1,38 @@
+# Deploys Village Life (workers/village-life -> https://villagelife.grittech.io) to Cloudflare, with its player counter,
+# and the forward from its first address, https://cricket.grittech.io (workers/village-life-old-address).
+# Runs when the game changes on main, or by hand (Actions tab -> Run workflow).
+# Uses the same CLOUDFLARE_API_TOKEN secret as the payments server.
+name: Deploy Village Life
+on:
+  push:
+    branches: [main]
+    paths: ['workers/village-life/**', 'workers/village-life-old-address/**', '.github/workflows/village-life.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: village-life
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    defaults:
+      run:
+        working-directory: workers/village-life
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes wrangler@4 deploy
+      - name: Forward the old address
+        run: npx --yes wrangler@4 deploy
+        working-directory: workers/village-life-old-address
+      # A new address can take a few minutes to get its certificate.
+      - name: Check the game answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf https://villagelife.grittech.io/main.js | cmp -s - public/main.js && curl -sf https://villagelife.grittech.io/ | grep -q 'id="goC"' && curl -sf https://villagelife.grittech.io/cricket | grep -q 'id="playB"' && curl -sf https://villagelife.grittech.io/players | grep -q 'players in all' && curl -s -o /dev/null -w '%{redirect_url}' https://cricket.grittech.io/ | grep -qx 'https://villagelife.grittech.io/'; then echo "Live."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::villagelife.grittech.io is not serving this version yet."; exit 1

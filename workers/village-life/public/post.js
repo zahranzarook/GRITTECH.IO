@@ -1,0 +1,19 @@
+// The last touch on a computer: a soft glow round bright things, a little warmth in the light, blue in the shade, darker corners.
+import * as THREE from './three.module.min.js';
+const V = `varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
+export function makePost(R) {
+  const T = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o }), full = T({ samples: 4, depthBuffer: true, stencilBuffer: true, depthTexture: Object.assign(new THREE.DepthTexture(4, 4, THREE.UnsignedInt248Type), { format: THREE.DepthStencilFormat }) }), e = T(), f = T(), a = T(), b = T(), c = T(), d = T();
+  const M = (f, u) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: V, fragmentShader: `precision highp float; varying vec2 u; uniform sampler2D t; ${f}`, uniforms: { t: { value: null }, ...u } });
+  const bright = M(`uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i==0||i==3?-1.:1.,i<2?-1.:1.)*px; c+=min(texture2D(t,u+o).rgb,vec3(2.)); } c*=.25; float l=dot(c,vec3(.3,.55,.15)); gl_FragColor=vec4(c*smoothstep(.42,.95,l),1.); }`, { px: { value: new THREE.Vector2() } });
+  const copy = M(`uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++) c+=min(texture2D(t,u+vec2(i==0||i==3?-1.:1.,i<2?-1.:1.)*px).rgb,vec3(3.)); gl_FragColor=vec4(c*.25,1.); }`, { px: { value: new THREE.Vector2() } });
+  const blur = M(`uniform vec2 px; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+px*1.38).rgb+texture2D(t,u-px*1.38).rgb)*.316; c+=(texture2D(t,u+px*3.23).rgb+texture2D(t,u-px*3.23).rgb)*.0703; gl_FragColor=vec4(c,1.); }`, { px: { value: new THREE.Vector2() } });
+  const last = M(`uniform sampler2D g1,g2,far,depth; uniform float asp; uniform vec2 focus; void main(){ vec3 c=texture2D(t,u).rgb; float z=texture2D(depth,u).r; z=.12*900./(900.-z*(900.-.12)); c=mix(c,texture2D(far,u).rgb,smoothstep(focus.x*1.5,focus.x*4.,z)*focus.y); vec3 g=texture2D(g1,u).rgb*.55+texture2D(g2,u).rgb*.75; c+=g*.17; float l=dot(c,vec3(.3,.6,.1)); c=mix(vec3(l),c,1.14); c=mix(c,c*c*(3.-2.*min(c,1.)),.22); c*=mix(vec3(.93,.99,1.10),vec3(1.05,1.01,.94),smoothstep(.04,.45,l)); vec2 q=(u-.5)*vec2(min(asp,1.4),1.); c*=1.-.34*smoothstep(.32,.95,length(q)); c=c/(1.+max(c-.82,0.)*.9);
+    c=clamp(c,0.,1.); gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.); }`, { g1: { value: b.texture }, g2: { value: d.texture }, asp: { value: 1 }, far: { value: e.texture }, depth: { value: full.depthTexture }, focus: { value: new THREE.Vector2(60, .4) } });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), last), cam = new THREE.Camera(); q.frustumCulled = false; const S2 = new THREE.Scene(); S2.add(q);
+  const pass = (m, src, dst, x, y) => { m.uniforms.t.value = src.texture; m.uniforms.px?.value.set(x, y); q.material = m; R.setRenderTarget(dst); R.render(S2, cam); };
+  return {
+    focus: last.uniforms.focus.value,
+    size(w, h) { w = Math.max(4, w | 0); h = Math.max(4, h | 0); full.setSize(w, h); for (const [t, k] of [[a, 4], [b, 4], [e, 4], [f, 4], [c, 10], [d, 10]]) t.setSize(Math.max(2, w / k | 0), Math.max(2, h / k | 0)); last.uniforms.asp.value = w / h; },
+    render(S, camera, scene) { R.setRenderTarget(full); if (scene) scene(full); else R.render(S, camera); const i = { ...R.info.render }; pass(copy, full, e, 1 / full.width, 1 / full.height); const w = this.focus.y > .6 ? 1.7 : .8; pass(blur, e, f, w / e.width, 0); pass(blur, f, e, 0, w / e.height); pass(bright, full, a, 1 / full.width, 1 / full.height); pass(blur, a, b, 1 / a.width, 0); pass(blur, b, a, 0, 1 / a.height); pass(blur, a, b, 1 / a.width, 1 / a.height); pass(blur, b, c, 1 / b.width, 0); pass(blur, c, d, 1 / c.width, 0); pass(blur, d, c, 0, 1 / c.height); pass(blur, c, d, 1.6 / c.width, 0); pass(last, full, null, 0, 0); this.info = i; },
+  };
+}

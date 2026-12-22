@@ -1,0 +1,11 @@
+# The game's first address, https://cricket.grittech.io, forwards to https://villagelife.grittech.io.
+# Only a _redirects file, so Cloudflare serves it free however many people follow old links.
+# Deployed by .github/workflows/village-life.yml.
+name = "grit-cricket-old-address"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = false
+routes = [{ pattern = "cricket.grittech.io", custom_domain = true }]
+
+[assets]
+directory = "./public"

@@ -71,17 +71,17 @@ export function makeFolk(S, ring0) {
   const D = put({ pos: new THREE.Vector3(), hop: 0, ly: 0, lp: 0 }, -.066, 28.5); F.dog = D; D.b = prop('p_dog', PAL.dog, -.066, 28.5, 0, 1.15); D.h = prop('p_doghead', PAL.dog, -.066, 28.5, 0, 1.15, false); D.t = prop('p_dogtail', PAL.dog, -.066, 28.5, 0, 1.15, false);
   const H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; props.push(H);        // the same dog when it gets loose
   F.loose = b => { H.off = !b; for (const p of [D.b, D.h, D.t]) p.off = b; };
-  // the far road is part of the painting, up behind the flower bed. The scrap lorry crawls along it now and then.
-  const ROAD = 3.42, TR = F.truck = { a: 0, dir: 1, on: false, t: 0, puff: 0, parts: ['p_lorry', 'p_lload', 'p_lwheel', 'p_lwheel'].map(n => { const q = prop(n, LORRY, 0, 33.42, 0, .92, false); q.off = true; return q; }) };
-  const under = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#4a3c4c', transparent: true, opacity: .42, depthWrite: false })); under.scale.set(3.3, .16, 1); under.renderOrder = 0; under.visible = false; S.add(under);
+  // the ring road behind the flower bed. The scrap lorry crawls along it now and then.
+  const ROAD = .02, RR = 35.8, TR = F.truck = { a: 0, dir: 1, on: false, t: 0, puff: 0, parts: ['p_lorry', 'p_lload', 'p_lwheel', 'p_lwheel'].map(n => { const q = prop(n, LORRY, 0, RR, 0, .92, false); q.off = true; return q; }) };
+  const under = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#4a3c4c', transparent: true, opacity: .42, depthWrite: false })); under.scale.set(3.3, 1.35, 1); under.rotation.order = 'YXZ'; under.rotation.x = -Math.PI / 2; under.renderOrder = 0; under.visible = false; S.add(under);
   F.lorry = () => { if (TR.on) return false; TR.on = true; TR.dir = 1; TR.a = -.86; TR.t = 0; return true; };
   const driveLorry = dt => {
-    if (TR.on) { TR.t += dt; TR.a += dt * 3.3 / 33.42; if (TR.a > .92) TR.on = false; }
+    if (TR.on) { TR.t += dt; TR.a += dt * 3.3 / RR; if (TR.a > .92) TR.on = false; }
     under.visible = TR.on; for (const q of TR.parts) q.off = !TR.on; if (!TR.on) return;
-    const [x, z] = ringAt(TR.a, 33.42), y = face(TR.a), k = .92, c = Math.cos(y), s = Math.sin(y), t = TR.t, bump = Math.abs(Math.sin(t * 2.1)) * Math.sin(t * 17) * .018 + Math.sin(t * 31) * .006, roll = Math.sin(t * 2.7) * .012 + Math.sin(t * 9) * .004;
-    const at = (q, lx, ly, rz) => { q.pos.set(x + lx * k * c, ROAD + ly * k, z - lx * k * s); q.a = TR.a; q.rr = 33.42; q.r.y = y; q.r.z = rz; q.set(); };
+    const [x, z] = ringAt(TR.a, RR), y = face(TR.a), k = .92, c = Math.cos(y), s = Math.sin(y), t = TR.t, bump = Math.abs(Math.sin(t * 2.1)) * Math.sin(t * 17) * .018 + Math.sin(t * 31) * .006, roll = Math.sin(t * 2.7) * .012 + Math.sin(t * 9) * .004;
+    const at = (q, lx, ly, rz) => { q.pos.set(x + lx * k * c, ROAD + ly * k, z - lx * k * s); q.a = TR.a; q.rr = RR; q.r.y = y; q.r.z = rz; q.set(); };
     at(TR.parts[0], 0, bump, roll); at(TR.parts[1], 0, bump * 1.6 + Math.max(0, Math.sin(t * 13)) * .012, roll * 1.9 + Math.sin(t * 11) * .005); at(TR.parts[2], 2.42, .47, -t * 7); at(TR.parts[3], -1.55, .47, -t * 7);
-    const [ux, uz] = ringAt(TR.a, 33.8); under.position.set(ux, ROAD + .03, uz); under.rotation.y = y; TR.puff -= dt; if (TR.puff < 0) { TR.puff = rnd(.35, .7); F.onPuff?.(new THREE.Vector3(x - 3.0 * k * c, ROAD + .5, z + 3.0 * k * s)); }
+    const [ux, uz] = ringAt(TR.a, RR); under.position.set(ux, ROAD + .03, uz); under.rotation.y = y; TR.puff -= dt; if (TR.puff < 0) { TR.puff = rnd(.35, .7); F.onPuff?.(new THREE.Vector3(x - 3.0 * k * c, ROAD + .5, z + 3.0 * k * s)); }
   };
 
   const turn = (p, y, dt, k = 5) => { let d = y - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.exp(-dt * k)); };
