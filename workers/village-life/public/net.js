@@ -1,8 +1,11 @@
 // The line between two phones: joins a room, survives a lost connection, and measures the delay.
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const http = location.origin, sock = http.replace(/^http/, 'ws');
-// the preview inside claude.ai and the phone app have no room server behind them
-export const online = /^https?:$/.test(location.protocol) && /(^|\.)(grittech\.io|workers\.dev|localhost)$|^127\.0\.0\.1$/.test(location.hostname) && !window.Capacitor;
+// the phone apps carry the game inside them, so they call the website's rooms by name
+const app = !!window.Capacitor?.isNativePlatform?.();
+export const site = app ? 'https://villagelife.grittech.io' : location.origin;
+const http = site, sock = http.replace(/^http/, 'ws');
+// the preview inside claude.ai has no room server behind it
+export const online = app || /^https?:$/.test(location.protocol) && /(^|\.)(grittech\.io|workers\.dev|localhost)$|^127\.0\.0\.1$/.test(location.hostname);
 
 const me = (code) => {
   const k = 'lostball.room.' + code;

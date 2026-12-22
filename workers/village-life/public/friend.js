@@ -1,7 +1,7 @@
 // "Play a friend": make a match, send the link, or join with a link or a code.
-import { online, makeRoom, findRoom, join, known } from './net.js';
+import { site, online, makeRoom, findRoom, join, known } from './net.js';
 
-const $ = (i) => document.getElementById(i), LINK = location.origin + location.pathname;
+const $ = (i) => document.getElementById(i), LINK = site + (site === location.origin ? location.pathname : '/cricket');
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
 const WHY = { full: 'This match already has two players.', moved: 'This match is open in another tab.', lost: 'The connection was lost. Check your internet and try again.', error: 'Something went wrong. Please try again.' };
 
