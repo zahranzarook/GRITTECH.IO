@@ -1,5 +1,5 @@
 // Phone app only: AdMob ads, the Pro purchase that removes them, and Google's consent form.
-// sync.sh adds this file to the app's copy of the page. The website never loads it.
+// Both apps, Village Life and Village Cricket (window.WORLD), use this one file; sync.sh adds it to the app's copy of the page. The website never loads it.
 (() => {
   const C = window.Capacitor; if (!C?.isNativePlatform?.()) return;
   // the village page: only the phone's back button. Ads and Pro live in the cricket match
@@ -12,7 +12,7 @@
   // Google's public TEST ad units. Replace them (and the app ids in AndroidManifest.xml and Info.plist) before a store release.
   const UNIT = ios ? { full: 'ca-app-pub-3940256099942544/4411468910', reward: 'ca-app-pub-3940256099942544/1712485313' }
     : { full: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' };
-  const PRO = 'villagelife_pro', EVERY = 2, GAP = 90e3;           // a full-screen ad at most every 2nd match and 90 seconds apart
+  const PRO = window.WORLD ? 'villagecricket_pro' : 'villagelife_pro', EVERY = 2, GAP = 90e3;           // a full-screen ad at most every 2nd match and 90 seconds apart
   const get = k => localStorage.getItem('app-' + k), set = (k, v) => localStorage.setItem('app-' + k, v);
   let pro = get('pro') === '1', started, canAds = false, privacy = false, ends = 0, last = Date.now(), price = '';
 
@@ -31,7 +31,7 @@
   async function begin() {
     if (started) return; started = true;
     try {
-      await Ads.start(); await Ads.configRequest({ maxAdContentRating: 'G' });
+      await Ads.start(); await Ads.configRequest({ maxAdContentRating: 'PG' });
       let c = await Ads.requestConsentInfo({}); if (c.isConsentFormAvailable && c.status === 'REQUIRED') c = await Ads.showConsentForm();
       privacy = c.privacyOptionsRequirementStatus === 'REQUIRED'; canAds = c.canRequestAds; $('proV').hidden = !privacy;
       if (canAds && ios) { const s = await Ads.trackingAuthorizationStatus(); if (s.status === 0) await Ads.requestTrackingAuthorization(); }

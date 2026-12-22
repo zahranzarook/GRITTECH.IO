@@ -1,0 +1,9 @@
+{
+  "appId": "io.grittech.villagecricket",
+  "appName": "Village Cricket",
+  "webDir": "www",
+  "backgroundColor": "#1c4a3c",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#1c4a3c", "androidScaleType": "CENTER_CROP", "showSpinner": false } }
+}
