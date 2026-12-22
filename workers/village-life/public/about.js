@@ -15,7 +15,7 @@ export function about({ name, tap, brands }) {
 <div class="duo"><section><h3>Put your brand in the game</h3><p>${brands} Your brand becomes part of the fun, and players remember it.</p><a href="${mail('Advertise in ' + name)}">Advertise with us</a></section>
 <section><h3>Want your own game, app or website?</h3><p>We design and build games, mobile apps and websites, from the first idea to launch day. Tell us yours.</p><a href="${mail('I want to build a game, app or website')}">Start your project</a></section></div>
 <div class="at"><a href="${web}" target="_blank" rel="noopener">www.grittech.io</a><a href="${mail(name)}">hello@grittech.io</a></div>
-<small>&copy; 2026 GRIT Technologies FZE LLC, UAE. All rights reserved. <a href="https://grittech.io/privacy/" target="_blank" rel="noopener">Privacy</a></small><button id="abX" class="txt">Close</button></div></div>`);
+<small>&copy; 2026 GRIT Technologies FZE LLC, UAE. All rights reserved. <a href="https://grittech.io/village-life/privacy/" target="_blank" rel="noopener">Privacy</a></small><button id="abX" class="txt">Close</button></div></div>`);
   const close = () => { if (!$('about').classList.contains('show')) return false; $('about').classList.remove('show'); $('abGo').focus({ preventScroll: true }); return true; };
   $('abGo').onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = 0; $('abt').focus({ preventScroll: true }); }; $('abX').onclick = () => { tap(); close(); };
   $('about').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
