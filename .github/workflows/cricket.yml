@@ -28,7 +28,7 @@ jobs:
       - name: Check the game answers
         run: |
           for i in $(seq 1 30); do
-            if curl -sf https://cricket.grittech.io/game.js | cmp -s - site/game.js && curl -sf https://cricket.grittech.io/ | grep -q 'id="play"'; then echo "Live."; exit 0; fi
+            if curl -sf https://cricket.grittech.io/game.js | cmp -s - public/game.js && curl -sf https://cricket.grittech.io/ | grep -q 'id="play"'; then echo "Live."; exit 0; fi
             sleep 10
           done
           echo "::error::cricket.grittech.io is not serving this version yet."; exit 1
