@@ -72,14 +72,15 @@ export default {
       for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules)) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
     }
-    const ask = url.pathname.match(/^\/board\/(top|join|login|send)$/)?.[1];
+    const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report)$/)?.[1];
     if (ask) {
       const headers = { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) }; let r;
       if (ask === 'top') { if (req.method !== 'GET') return new Response(null, { status: 405 }); r = await board().top(url.searchParams.get('by'), url.searchParams.get('name')?.slice(0, 40)); }
       else {
-        if (req.method !== 'POST' || !ours) return new Response(null, { status: 403 }); if (Number(req.headers.get('Content-Length')) > 1000) return new Response(null, { status: 413 });
-        let m; try { m = JSON.parse((await req.text()).slice(0, 1000)); } catch { /* not ours */ } if (!m || typeof m !== 'object') return new Response(null, { status: 400, headers });
-        r = ask === 'join' ? await board().join(m, /^[A-Z]{2}$/.test(req.cf?.country) ? req.cf.country : 'XX', req.headers.get('CF-Connecting-IP') ?? '') : await board()[ask](m);
+        const most = ask === 'face' ? 7500 : 1000;       // a picture is the only long message
+        if (req.method !== 'POST' || !ours) return new Response(null, { status: 403 }); if (Number(req.headers.get('Content-Length')) > most) return new Response(null, { status: 413 });
+        let m; try { m = JSON.parse((await req.text()).slice(0, most)); } catch { /* not ours */ } if (!m || typeof m !== 'object') return new Response(null, { status: 400, headers });
+        r = ask === 'join' ? await board().join(m, /^[A-Z]{2}$/.test(req.cf?.country) ? req.cf.country : 'XX', req.headers.get('CF-Connecting-IP') ?? '') : ask === 'report' ? await board().report(m, req.headers.get('CF-Connecting-IP') ?? '') : await board()[ask === 'face' ? 'setFace' : ask](m);
       }
       return Response.json(r.body, { status: r.status, headers });
     }

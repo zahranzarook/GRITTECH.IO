@@ -38,7 +38,7 @@ export class Traffic {
   step(dt, cam, body, race) {
     for (const b of this.list) {
       b.off = race && b.road !== this.HIGH; const d = Math.hypot(b.pos.x - cam.position.x, b.pos.z - cam.position.z), vis = !b.off && d < (b.type === 'bus' ? 300 : 120); if (b.off) { this.hooks.draw(b, dt, false, d); if (b.g) b.g.visible = b.sh.visible = false; continue; }
-      let go = b.max; const room = this.room(b, body); if (room < 16) go = Math.min(go, Math.max(0, (room - 2) * .75)); if (b.type === 'bus') { const a = b.road.at(b.s + 13, 0, b.dir), t = Math.abs(wrap(a.h - b.h)); go *= 1 - Math.min(.55, t * .8); }
+      let go = b.max; let room = this.room(b, body); if (room < 6 && b.v < .3 && !(b.wait > 0)) b.stuck = (b.stuck || 0) + dt; else if (b.v > 3) b.stuck = 0; if (b.stuck > 8) room = this.room(b, []); if (room < 16) go = Math.min(go, Math.max(0, (room - 2) * .75)); if (b.type === 'bus') { const a = b.road.at(b.s + 13, 0, b.dir), t = Math.abs(wrap(a.h - b.h)); go *= 1 - Math.min(.55, t * .8); }
       if (room < 6 && go < .6 && body.length && this.blocker(b, body) && (b.horn = (b.horn || 0) - dt) < 0) { b.horn = 6; if (d < 45) this.hooks.horn(b, d); }
       if (b.type === 'bus') {
         if (b.wait > 0) { b.wait -= dt; go = 0; if (b.wait <= 0) b.halt = null; }

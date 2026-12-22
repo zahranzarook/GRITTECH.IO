@@ -1,7 +1,7 @@
 // "Play a friend": make a match, send the link, or join with a link or a code.
 import { site, online, makeRoom, findRoom, join, known } from './net.js';
 
-const $ = (i) => document.getElementById(i), LINK = site + (site === location.origin ? location.pathname : '/cricket');
+const $ = (i) => document.getElementById(i), LINK = site + (site === location.origin ? location.pathname : '/cricket'), WORLD = !!window.WORLD;
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
 const WHY = { full: 'This match already has two players.', moved: 'This match is open in another tab.', lost: 'The connection was lost. Check your internet and try again.', error: 'Something went wrong. Please try again.' };
 
@@ -10,7 +10,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys }) {
   const sheet = $('duo'), say = (t, bad) => { $('dSay').textContent = t; $('dSay').classList.toggle('bad', !!bad); };
   const show = (s, title, text) => { sheet.dataset.s = s; $('dT').textContent = title; say(text); sheet.classList.add('show'); };
   let line = null, code = '', invited = '', overs = 2, busy = false, started = false;
-  const link = () => `${LINK}?room=${code}`, tidy = () => { if (location.search) history.replaceState(null, '', location.pathname); };
+  const link = () => `${LINK}?room=${code}${WORLD ? '&world' : ''}`, tidy = () => { if (location.search) history.replaceState(null, '', location.pathname + (WORLD ? '?world' : '')); };
   const name = () => { const n = $('dName').value.replace(/[<>]/g, '').trim().slice(0, 12); if (!n) { say('Type your name first.', true); $('dName').focus(); return ''; } keep('name', n); return n; };
   const drop = () => { line?.leave(); line = null; started = false; };
   const each = (n) => `${n} over${n === 1 ? '' : 's'} each`, setOvers = (n) => { overs = Math.min(5, Math.max(1, n)); $('dN').textContent = each(overs); $('dLess').disabled = overs === 1; $('dMore').disabled = overs === 5; };
@@ -18,7 +18,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys }) {
 
   // the room stays in the address, so a phone that reloads the page finds its way back into the match
   function enter() {
-    started = false; history.replaceState(null, '', `${location.pathname}?room=${code}`);
+    started = false; history.replaceState(null, '', `${location.pathname}?room=${code}${WORLD ? '&world' : ''}`);
     const n = keep('name') || 'Friend';
     line = join(code, n, (m) => {
       if (m.t === 'you') { line.i = m.i; if (started) return; if (m.i === 0) wait(); else say('Joining...'); }

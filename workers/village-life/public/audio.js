@@ -1,4 +1,5 @@
 // Short hits are made in code. The street (breeze, birds, tuk-tuks, voices) is recordings in snd/, loaded after the first tap.
+import { makeBaila } from './baila.js';
 let A, out, noise; export const snd = { on: true };
 export function unlock() {
   if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createDynamicsCompressor(); const g = snd.g = A.createGain(); g.gain.value = snd.on ? .9 : 0; out.connect(g).connect(A.destination);
@@ -11,7 +12,7 @@ const env = (g, t, a, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearR
 function ns(t, { a = .002, d = .1, v = .3, f = 1000, q = 1, type = 'bandpass', to }) { const s = A.createBufferSource(); s.buffer = noise; s.loop = true; const b = A.createBiquadFilter(); b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + a + d); b.Q.value = q; const g = A.createGain(); env(g, t, a, v, d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + a + d + .05); }
 function tone(t, { f = 440, to, a = .002, d = .1, v = .2, type = 'sine' }) { const o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + d); const g = A.createGain(); env(g, t, a, v, d); o.connect(g).connect(out); o.start(t); o.stop(t + a + d + .05); }
 // ---------- recordings
-const NAMES = ['breeze', 'birds', 'koel', 'crow', 'tuktuk', 'horn', 'bell', 'dog', 'cheer', 'crack', ...(window.CRICKET ? ['lorry'] : [])], clips = {}; let street;
+const NAMES = ['breeze', 'birds', 'koel', 'crow', ...(window.WORLD ? [] : ['tuktuk']), 'horn', 'bell', 'dog', 'cheer', 'crack', ...(window.CRICKET && !window.WORLD ? ['lorry'] : [])], clips = {}; let street;
 const load = n => fetch(`snd/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).then(b => clips[n] = b).catch(() => { });
 function clip(n, t, { v = 1, pan = 0, to, rate = 1, bus = out } = {}) {
   if (!clips[n]) return false; const s = A.createBufferSource(); s.buffer = clips[n]; s.playbackRate.value = rate; const g = A.createGain(); g.gain.value = v; let e = g;
@@ -24,10 +25,12 @@ function loop(n, v) {       // fold the last second over the first, so the loop 
 async function ambience() {
   street = A.createGain(); street.connect(out); await Promise.all(NAMES.map(load)); const wind = loop('breeze', .06); loop('birds', .26);
   const gust = () => { if (wind) wind.gain.setTargetAtTime(.03 + Math.random() * .06, A.currentTime, 1.8); setTimeout(gust, 3500 + Math.random() * 4000); }; setTimeout(gust, 3000);
-  let last = ''; const life = () => { if (A.state === 'running' && snd.on && !document.hidden) { const side = Math.random() < .5 ? -1 : 1, all = ['koel', 'koel', 'tuktuk', 'tuktuk', 'crow', 'dog', 'horn'].filter(n => n !== last), n = last = all[Math.random() * all.length | 0], t = A.currentTime + .05;
+  let last = ''; const life = () => { if (A.state === 'running' && snd.on && !document.hidden) { const side = Math.random() < .5 ? -1 : 1, all = ['koel', 'koel', 'tuktuk', 'tuktuk', 'crow', 'dog', 'horn'].filter(n => n !== last && clips[n]), n = last = all[Math.random() * all.length | 0], t = A.currentTime + .05;
       clip(n, t, { v: { koel: .26, tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10 }[n], pan: n === 'tuktuk' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
     setTimeout(life, 6500 + Math.random() * 8000); }; setTimeout(life, 2500);
 }
+// the music on the bus. It waits for the first tap, like every other sound
+let tape; export function baila(b) { if (!A || !tape && !b) return; (tape ||= makeBaila(A, noise, out)).play(b); }
 // a sound that belongs to somebody on the street
 export const near = (n, v, pan = 0, to) => { if (A && street && snd.on && A.state === 'running') clip(n, A.currentTime + .03, { v, pan, to, rate: to === undefined ? .97 + Math.random() * .05 : 1, bus: street }); };
 const vo = (t, f, d, v) => { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.35, t + d * .35); o.frequency.linearRampToValueAtTime(f * .95, t + d); const g = A.createGain(); env(g, t, d * .25, v, d * .75); for (const [F, q, k] of [[780, 7, 1], [1250, 9, .6]]) { const b = A.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = F * (1 + Math.random() * .1); b.Q.value = q; const h = A.createGain(); h.gain.value = k; o.connect(b).connect(h).connect(g); } g.connect(out); o.start(t); o.stop(t + d + .1); };

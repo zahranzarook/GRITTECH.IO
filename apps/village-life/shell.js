@@ -5,7 +5,7 @@
   // the village page: only the phone's back button. Ads and Pro live in the cricket match
   if (!window.CRICKET) {
     const at = i => document.getElementById(i), on = i => at(i)?.classList.contains('show');
-    C.Plugins.App.addListener('backButton', () => { if (on('list')) at('back').click(); else if (on('choose')) at('unpick').click(); else if (on('menu')) C.Plugins.App.exitApp(); else at('menuB').click(); });
+    C.Plugins.App.addListener('backButton', () => { if (on('about')) at('abX').click(); else if (on('list')) at('back').click(); else if (on('choose')) at('unpick').click(); else if (on('menu')) C.Plugins.App.exitApp(); else at('menuB').click(); });
     return;
   }
   const ios = C.getPlatform() === 'ios', { AdMobPlus: Ads, NativePurchases: Shop } = C.Plugins, $ = i => document.getElementById(i);
