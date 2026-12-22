@@ -29,7 +29,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys }) {
   }
   function wait() {
     show('wait', 'Call your friend', 'Send this link. The match starts when they open it.'); $('dBig').textContent = code;
-    const text = `${keep('name')} challenges you to ගමේ Cricket! Tap to play:`; $('dWa').href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + link())}`; $('dMo').hidden = !sys;
+    const text = `${keep('name')} challenges you to Village Cricket! Tap to play:`; $('dWa').href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + link())}`; $('dMo').hidden = !sys;
   }
   async function make() {
     if (busy || !name()) return; busy = true; say('Making your match...');
@@ -48,7 +48,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys }) {
   $('dJoin').onclick = () => { unlock(); play('tap'); go(invited || $('dCode').value); };
   $('dName').onkeydown = $('dCode').onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (invited || e.target === $('dCode')) go(invited || $('dCode').value); else make(); };
   $('dCp').onclick = async () => { play('tap'); try { await navigator.clipboard.writeText(link()); say('Link copied. Paste it to your friend.'); } catch { say(link()); } };
-  $('dMo').onclick = async () => { play('tap'); try { await sys({ title: 'ගමේ Cricket', text: `${keep('name')} challenges you to ගමේ Cricket!`, url: link() }); } catch { /* closed */ } };
+  $('dMo').onclick = async () => { play('tap'); try { await sys({ title: 'Village Cricket', text: `${keep('name')} challenges you to Village Cricket!`, url: link() }); } catch { /* closed */ } };
   $('dWa').addEventListener('click', () => play('tap'));
   $('dX').onclick = () => { play('tap'); drop(); tidy(); sheet.classList.remove('show'); home(); };
 

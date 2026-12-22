@@ -1,7 +1,7 @@
 # Village Life, the free browser game (open world, and village cricket at /cricket): https://villagelife.grittech.io
 # The game is static files, which Cloudflare serves free however many people play.
 # src/index.js runs for the player counter (once per player per day, and /players)
-# and for matches between two friends (/room, src/room.js).
+# for matches between two friends (/room, src/room.js), and for the leaderboard (/board, src/board.js).
 # Deployed by .github/workflows/village-life.yml.
 # The worker keeps its first name because the player counter's numbers belong to it.
 name = "grit-cricket"
@@ -30,6 +30,14 @@ new_sqlite_classes = ["Counter"]
 tag = "v2"
 new_sqlite_classes = ["Room"]
 
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Board"]
+
 # A separate copy for trying a pull request on real phones, with its own rooms and its own counter.
 [env.test]
 name = "village-life-test"
@@ -47,3 +55,11 @@ class_name = "Room"
 [[env.test.migrations]]
 tag = "v1"
 new_sqlite_classes = ["Counter", "Room"]
+
+[[env.test.durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
+
+[[env.test.migrations]]
+tag = "v2"
+new_sqlite_classes = ["Board"]
