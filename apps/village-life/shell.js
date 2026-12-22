@@ -2,6 +2,10 @@
 // Both apps, Village Life and Village Cricket (window.WORLD), use this one file; sync.sh adds it to the app's copy of the page. The website never loads it.
 (() => {
   const C = window.Capacitor; if (!C?.isNativePlatform?.()) return;
+  // the opening picture stays until the game is drawn, so there is never an empty screen
+  const ld = document.getElementById('load'), hide = () => C.Plugins.SplashScreen?.hide({ fadeOutDuration: 250 }); let shown = false;
+  const up = () => { if (shown || ld && !ld.classList.contains('gone')) return; shown = true; requestAnimationFrame(() => requestAnimationFrame(hide)); };
+  if (ld) new MutationObserver(up).observe(ld, { attributes: true, attributeFilter: ['class'] }); up(); setTimeout(hide, 15000);
   // the village page: only the phone's back button. Ads and Pro live in the cricket match
   if (!window.CRICKET) {
     const at = i => document.getElementById(i), on = i => at(i)?.classList.contains('show');
@@ -50,7 +54,7 @@
   const close = () => $('pro').classList.remove('show'), offer = () => { const b = $('moreB'); if (b) b.hidden = !(b.dataset.on === '1' && (pro || ad.reward.ready)); $('moreN').hidden = pro; };
 
   // ---------- its few buttons
-  document.head.insertAdjacentHTML('beforeend', `<style>#proB{pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:16px;height:44px;padding:0 18px}#proB[hidden],#moreB[hidden],#proV[hidden],#moreN[hidden]{display:none}#moreB{background:var(--r);color:#fff;font-size:28px;padding:11px 26px 8px}#moreB small{display:block;font:800 14px/1.2 Baloo}#pro{background:#101b2ac9;justify-content:center;z-index:6}#proG{margin:2px auto 0;display:block;font-size:27px;padding:11px 26px 8px}#pro .row{display:flex;flex-wrap:wrap;justify-content:center}#pro .row .txt{padding:12px;font-size:16px}@media(max-height:480px){#proB{height:38px}}</style>`);
+  document.head.insertAdjacentHTML('beforeend', `<style>#proB{pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:16px;height:44px;padding:0 18px}#proB[hidden],#moreB[hidden],#proV[hidden],#moreN[hidden]{display:none}#moreB{background:var(--r);color:#fff;font-size:28px;padding:11px 26px 8px}#moreB small{display:block;font:800 14px/1.2 Baloo}#pro{background:#101b2ac9;justify-content:center;z-index:6}#proG{margin:2px auto 0;display:block;font-size:27px;padding:11px 26px 8px}#pro .row{display:flex;flex-wrap:wrap;justify-content:center}#pro .row .txt{padding:12px;font-size:16px}@media(max-height:700px) and (orientation:portrait){#proB{height:34px;font-size:14px}}@media(max-height:480px){#proB{height:46px;position:absolute;left:calc(190px + var(--sl));bottom:calc(12px + var(--sb))}}</style>`);
   document.querySelector('#menu .bot').insertAdjacentHTML('beforeend', '<button id="proB">Remove ads</button>');
   $('again').insertAdjacentHTML('beforebegin', '<button id="moreB" class="go" hidden>One more over<small id="moreN">Watch an ad for 6 more balls</small></button>');
   $('paused').insertAdjacentHTML('beforebegin', '<div id="pro" class="panel" role="dialog" aria-label="Pro"><div class="sheet"><h3>Play without ads</h3><p id="proT"></p><button id="proG" class="go">Get Pro</button><div class="row"><button id="proR" class="txt">Restore purchase</button><button id="proV" class="txt" hidden>Ad privacy choices</button><button id="proX" class="txt">Close</button></div></div></div>');
