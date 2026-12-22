@@ -2,7 +2,7 @@
 # Copy the game (workers/village-life/public, or the folder given) into the app, add the app-only script, and update both native projects.
 # Needs Node 24. The game is the same files as the website, so every feature of the game is in the app.
 set -e; cd "$(dirname "$0")"; rm -rf www; cp -r "${1:-../../workers/village-life/public}" www
-rm -f www/dev.html www/cdev.html www/view.html www/wrap.html www/played.js www/art/share.jpg www/_headers www/robots.txt www/sitemap.xml; cp shell.js www/
+rm -f www/dev.html www/cdev.html www/view.html www/wrap.html www/played.js www/art/share.jpg www/art/share-cricket.jpg www/_headers www/robots.txt www/sitemap.xml; cp shell.js www/
 for p in index cricket; do
   sed -i.bak -e 's#<script type="module" src="played.js"></script>##' -e 's#</body>#<script defer src="shell.js"></script></body>#' -e '/application\/ld+json/d' www/$p.html
   rm -f www/$p.html.bak; grep -q shell.js www/$p.html; ! grep -q played.js www/$p.html

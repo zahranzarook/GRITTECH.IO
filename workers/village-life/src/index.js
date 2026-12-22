@@ -1,9 +1,11 @@
 // Player counter for Village Life. The game's own files are served without running this code;
 // it only answers POST /played (once per player per day), GET /players (the numbers)
-// and /room (cricket between two friends, see room.js).
+// /room (cricket between two friends, see room.js) and /board (the leaderboard, see board.js).
 import { DurableObject } from 'cloudflare:workers';
 import { CODE, newCode } from './room.js';
+import { LIMITS } from './board.js';
 export { Room } from './room.js';
+export { Board } from './board.js';
 
 const ROOMS_A_DAY = 1200;
 const APPS = ['https://localhost', 'capacitor://localhost'];      // the Android and iPhone apps
@@ -44,6 +46,7 @@ const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 .two{display:flex;gap:12px}.two div{flex:1;background:#1b1f1c;border-radius:14px;padding:16px}.two b{display:block;font-size:36px;line-height:1.15}table{width:100%;border-collapse:collapse}td,th{padding:9px 0;border-bottom:1px solid #2b302c;text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th,p,.two span{color:#9aa39b}p{font-size:14px}</style></head>
 <body><main><h1>Village Life players</h1><div class="two"><div><b>${num(s.total)}</b><span>players in all</span></div><div><b>${num(s.today)}</b><span>played today</span></div></div>
 <h2>Friend matches</h2><p id="rooms" data-rooms="${s.rooms}" data-limit="${ROOMS_A_DAY}">${num(s.rooms)} of ${num(ROOMS_A_DAY)} free match rooms used today. The count starts again at 4 AM Dubai time.</p>
+<h2>Leaderboard</h2><p>${num(s.names)} players have a name on the board. ${num(s.sent)} of ${num(LIMITS.send)} free score updates used today.</p>
 <h2>By day</h2><table><tr><th>Day</th><th>Played</th><th>First time</th></tr>${s.days.map((d) => `<tr><td>${date(d.day)}</td><td>${num(d.players)}</td><td>${num(d.fresh)}</td></tr>`).join('')}</table>
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;
@@ -52,14 +55,14 @@ const room = (env, code) => env.ROOM.get(env.ROOM.idFromName(code));
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), from = req.headers.get('Origin'), app = APPS.includes(from), ours = app || from === url.origin, counter = () => env.COUNTER.get(env.COUNTER.idFromName('all'));
+    const url = new URL(req.url), from = req.headers.get('Origin'), app = APPS.includes(from), ours = app || from === url.origin, counter = () => env.COUNTER.get(env.COUNTER.idFromName('all')), board = () => env.BOARD.get(env.BOARD.idFromName('all'));
     if (url.pathname === '/played' && req.method === 'POST') {
       if (req.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 });
       await counter().add(/^[A-Z][A-Z0-9]$/.test(req.cf?.country) ? req.cf.country : 'XX', url.searchParams.has('new'));
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/players' && req.method === 'GET') {
-      return new Response(page(await counter().read()), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      return new Response(page({ ...await counter().read(), ...await board().numbers() }), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname === '/room' && req.method === 'POST') {
       if (!ours) return new Response(null, { status: 403 });
@@ -68,6 +71,17 @@ export default {
       const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules');
       for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules)) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
+    }
+    const ask = url.pathname.match(/^\/board\/(top|join|login|send)$/)?.[1];
+    if (ask) {
+      const headers = { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) }; let r;
+      if (ask === 'top') { if (req.method !== 'GET') return new Response(null, { status: 405 }); r = await board().top(url.searchParams.get('by'), url.searchParams.get('name')?.slice(0, 40)); }
+      else {
+        if (req.method !== 'POST' || !ours) return new Response(null, { status: 403 }); if (Number(req.headers.get('Content-Length')) > 1000) return new Response(null, { status: 413 });
+        let m; try { m = JSON.parse((await req.text()).slice(0, 1000)); } catch { /* not ours */ } if (!m || typeof m !== 'object') return new Response(null, { status: 400, headers });
+        r = ask === 'join' ? await board().join(m, /^[A-Z]{2}$/.test(req.cf?.country) ? req.cf.country : 'XX', req.headers.get('CF-Connecting-IP') ?? '') : await board()[ask](m);
+      }
+      return Response.json(r.body, { status: r.status, headers });
     }
     const code = url.pathname.match(/^\/room\/([^/]+)$/)?.[1];
     if (code && req.method === 'GET') {
