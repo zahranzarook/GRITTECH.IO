@@ -1,0 +1,26 @@
+{
+  "name": "village-life-app",
+  "version": "1.0.0",
+  "description": "Village Life phone app (Capacitor)",
+  "scripts": {
+    "sync": "./sync.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capgo/capacitor-admob": "^9.0.3",
+    "@capgo/native-purchases": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
