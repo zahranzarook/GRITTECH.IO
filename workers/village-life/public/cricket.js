@@ -398,7 +398,7 @@ function camera(dt) {
   C.k = 5; const st = striker();
   if (shotCam) shotCam(dt);
   else if (bowling && ['ready', 'bset', 'brun', 'bowl', 'past'].includes(mode)) { const z = Math.min(bowler.pos.z, -17.3), w = wide(); C.tp.set(w ? -.55 : -.16, w ? 2.7 : 3.1, z - (w ? 3.8 : 5.2)); C.tl.set(w ? -.1 : .02, w ? .6 : -.5, -5.2); C.tf = w ? 36 : 50; C.k = 6; }
-  else if (mode === 'menu') { const a = clock * .10; C.tp.set(.5 + Math.sin(a) * .6, 1.45, -1.0); C.tl.set(wide() ? 1.5 : .42, wide() ? 1.15 : .60, -5.6); C.tf = wide() ? 34 : 46; }
+  else if (mode === 'menu') { const a = clock * .10; C.tp.set(.5 + Math.sin(a) * .6, 1.45, -1.0); C.tl.set(wide() ? 1.5 : .42, wide() ? 1.15 : vh / vw > 2 ? (document.body.classList.contains('played') ? 1.0 : .74) : .60, -5.6); C.tf = wide() ? 34 : 46; }
   else if (mode === 'play' || mode === 'after') { const q = B.p; const b = clamp(rad(q) / R_LINE, 0, 1); C.tp.set(.35 + q.x * .30, 2.7 + b * 1.6 + clamp(q.y - 3, 0, 8) * .10, 3.7 + (q.z > -2 ? 3.4 + Math.max(0, q.z) * .5 : 0) - b * 5.5 * clamp(-q.z / 20, 0, 1)); C.tl.set(q.x, clamp(q.y * .8 + .3, .4, 9), q.z); const d = C.tp.distanceTo(q); const wd = cam.aspect > .9; C.tf = clamp((wd ? 46 : 62) - d * .7, wd ? 26 : 32, 62); C.k = 5.5; }
   else { C.tp.set(...VIEW()[0]); C.tl.set(...VIEW()[1]); C.tf = wide() ? 42 : 58; C.k = 7; }
   const e = 1 - Math.exp(-dt * C.k), e2 = 1 - Math.exp(-dt * C.k * 1.5); C.p.lerp(C.tp, e); C.l.lerp(C.tl, e2); C.f += (C.tf - C.f) * e;
