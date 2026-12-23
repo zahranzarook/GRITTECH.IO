@@ -569,6 +569,8 @@ function chat(t, mine) { const p = document.createElement('p'), c = $('chat'); p
 $('sayB').onclick = () => { play('tap'); $('sayB').classList.remove('new'); $('says').classList.toggle('show'); $('chat').scrollTop = 1e6; };
 let lastSay = 0; $('sayF').onsubmit = e => { e.preventDefault(); const t = $('sayT').value.trim(); if (!t || !vs || performance.now() - lastSay < 700) return; lastSay = performance.now(); vs.line.send({ t: 'txt', x: t }); chat(t, true); $('sayT').value = ''; $('sayT').blur(); $('says').classList.remove('show'); };
 $('sayM').onclick = () => { quiet = !quiet; play('tap'); $('sayM').textContent = quiet ? "Show friend's messages" : "Hide friend's messages"; };
+// reporting a friend: their messages are hidden at once, and an email to us opens with what they wrote (the server keeps no messages)
+$('sayR').onclick = () => { play('tap'); if (!quiet) $('sayM').click(); const said = [...$('chat').children].filter(p => p.className !== 'me').slice(-10).map(p => p.textContent).join('\n'); location.href = `mailto:hello@grittech.io?subject=${encodeURIComponent('Report messages from ' + friend())}&body=${encodeURIComponent('What happened:\n\n\nTheir last messages:\n' + said)}`; };
 // a small, polite invitation: after the second match, then only now and again, and never again once shared
 const LINK = 'https://villagelife.grittech.io/cricket' + (WORLD ? '?world' : ''), INVITE = 'Come and play Village Cricket with me!'; let brag = INVITE;
 function askShare(win) {

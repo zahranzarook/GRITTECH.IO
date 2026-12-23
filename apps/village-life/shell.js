@@ -13,9 +13,9 @@
     return;
   }
   const ios = C.getPlatform() === 'ios', { AdMobPlus: Ads, NativePurchases: Shop } = C.Plugins, $ = i => document.getElementById(i);
-  // iPhone: our own AdMob units, one set for each app. Android: still Google's public TEST units; replace them (and the app ids in AndroidManifest.xml) before a Play release.
-  const OURS = 'ca-app-pub-2187993901328616/', UNIT = ios ? window.WORLD ? { full: OURS + '8926069993', reward: OURS + '4986824982' } : { full: OURS + '7881590796', reward: OURS + '8656129768' }
-    : { full: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' };
+  // our own AdMob units: one set for each app and phone. window.ADTEST=1 (test builds only) switches to Google's public test units
+  const OURS = 'ca-app-pub-2187993901328616/', [full, reward] = window.WORLD ? ios ? ['8926069993', '4986824982'] : ['8440365126', '4317800630'] : ios ? ['7881590796', '8656129768'] : ['5622630095', '8312885964'];
+  const UNIT = window.ADTEST ? { full: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' } : { full: OURS + full, reward: OURS + reward };
   const PRO = window.WORLD ? 'villagecricket_pro' : 'villagelife_pro', EVERY = 2, GAP = 90e3;           // a full-screen ad at most every 2nd match and 90 seconds apart
   const get = k => localStorage.getItem('app-' + k), set = (k, v) => localStorage.setItem('app-' + k, v);
   let pro = get('pro') === '1', started, canAds = false, privacy = false, ends = 0, last = Date.now(), price = '';

@@ -7,6 +7,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The upload key stays outside this public repo: run Gradle with VILLAGE_KEY=/path/to/key.properties to get a signed bundle.
+def keyFile = System.getenv('VILLAGE_KEY') ? file(System.getenv('VILLAGE_KEY')) : null
+def key = new Properties()
+if (keyFile) keyFile.withInputStream { key.load(it) }
+
 android {
     namespace = "io.grittech.villagecricket"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,9 +27,18 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (keyFile) release {
+            storeFile new File(keyFile.parentFile, key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.keyPassword
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            if (keyFile) signingConfig signingConfigs.release
+            minifyEnabled false        // shrinking removed code that the ads library starts by name, and the app closed on opening
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
