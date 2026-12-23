@@ -38,7 +38,7 @@ android {
     buildTypes {
         release {
             if (keyFile) signingConfig signingConfigs.release
-            minifyEnabled true
+            minifyEnabled false        // shrinking removed code that the ads library starts by name, and the app closed on opening
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
