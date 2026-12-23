@@ -1,0 +1,73 @@
+# Builds the Android apps, Village Life and Village Cricket, and tries the release version on an emulator.
+# Runs on the branch claude/android-release, or by hand (Actions tab -> Run workflow). It publishes nothing and uses no secrets.
+# The store bundle (.aab) it makes is NOT signed: it has to be signed with our own upload key before Google Play takes it.
+name: Village Android apps
+on:
+  push:
+    branches: [claude/android-release]
+    paths: ['apps/**', '.github/workflows/village-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: village-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [village-life, village-cricket]
+    env:
+      PKG: ${{ matrix.app == 'village-life' && 'io.grittech.villagelife' || 'io.grittech.villagecricket' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Copy the game in
+        working-directory: apps/${{ matrix.app }}
+        run: npm ci --no-audit --no-fund && ./sync.sh
+      - name: Build the release bundle and app
+        working-directory: apps/${{ matrix.app }}/android
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: Collect and describe
+        run: |
+          mkdir -p out && cd apps/${{ matrix.app }}/android/app/build/outputs
+          cp bundle/release/*.aab "$GITHUB_WORKSPACE/out/${{ matrix.app }}-unsigned.aab"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/test.jks -storepass testing -keypass testing -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+          "$BT/zipalign" -f -P 16 4 apk/release/*.apk /tmp/a.apk
+          "$BT/apksigner" sign --ks /tmp/test.jks --ks-pass pass:testing --out /tmp/app.apk /tmp/a.apk
+          "$BT/aapt2" dump badging /tmp/app.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|native-code" | tee "$GITHUB_WORKSPACE/out/about.txt"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml /tmp/app.apk | grep -A2 -E "APPLICATION_ID|billingclient.version" | tee -a "$GITHUB_WORKSPACE/out/about.txt"
+          ls -la "$GITHUB_WORKSPACE/out" /tmp/app.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-bundle
+          path: out
+          retention-days: 14
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-36;google_apis;x86_64"
+          "$SM/sdkmanager" --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1 || { tail -20 /tmp/sdk.log; exit 1; }
+          echo no | "$SM/avdmanager" create avd -n t -k "$IMG" -d pixel_7 --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/emu.log 2>&1 &
+          ADB="$ANDROID_HOME/platform-tools/adb"; timeout 300 "$ADB" wait-for-device
+          for i in $(seq 1 100); do [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          sleep 15; "$ADB" shell settings put global window_animation_scale 0
+      - name: Try the app
+        run: APP=${{ matrix.app }} bash apps/village-life/try-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.app }}-pictures
+          path: shots
+          retention-days: 14
