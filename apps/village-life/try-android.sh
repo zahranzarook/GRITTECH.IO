@@ -6,6 +6,7 @@ shot() { n=$((n+1)); adb exec-out screencap -p > "shots/$n-$1.png"; }
 alive() { adb shell pidof "$PKG" > /dev/null || { echo "The app is not running ($1)"; adb logcat -d -b crash | tail -60; adb logcat -d > shots/log.txt; exit 1; }; }
 size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}; echo "screen $W x $H"
 tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }          # in thousandths of the screen
+adb shell settings put secure immersive_mode_confirmations confirmed        # else the phone's own "Viewing full screen" note covers the game
 adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity"
 sleep 15; shot start; sleep 45; shot menu; alive menu
 if [ "$APP" = village-cricket ]; then tap 330 650; sleep 45; shot match; sleep 60; shot later; alive match; else tap 500 840; sleep 30; shot play; tap 860 860; sleep 20; shot later; alive play; fi
