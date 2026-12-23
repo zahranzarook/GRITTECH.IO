@@ -9,7 +9,7 @@ tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }          # in thous
 adb shell settings put secure immersive_mode_confirmations confirmed        # else the phone's own "Viewing full screen" note covers the game
 adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity"
 sleep 15; shot start; sleep 45; shot menu; alive menu
-if [ "$APP" = village-cricket ]; then tap 330 650; sleep 45; shot match; sleep 60; shot later; alive match; else tap 500 840; sleep 30; shot play; tap 860 860; sleep 20; shot later; alive play; fi
+if [ "$APP" = village-cricket ]; then tap 330 650; sleep 45; shot match; sleep 60; shot later; alive match; else tap 500 840; sleep 30; shot play; tap 500 750; sleep 60; shot world; tap 860 860; sleep 15; shot later; alive world; fi
 adb shell input keyevent BACK; sleep 5; shot back
 adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 8; shot again; alive again
 adb logcat -d | grep -iE "$PKG|chromium|Capacitor|AndroidRuntime|billing" | grep -iE " E |error|exception|fatal" | head -40
