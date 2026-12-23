@@ -1,0 +1,15 @@
+#!/bin/bash
+# Used by .github/workflows/village-android.yml: opens the release app on the emulator, plays a little and takes pictures.
+# Fails when the app crashes or closes.
+export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p shots; n=0
+shot() { n=$((n+1)); adb exec-out screencap -p > "shots/$n-$1.png"; }
+alive() { adb shell pidof "$PKG" > /dev/null || { echo "The app is not running ($1)"; adb logcat -d -b crash | tail -60; adb logcat -d > shots/log.txt; exit 1; }; }
+size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}; echo "screen $W x $H"
+tap() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }          # in thousandths of the screen
+adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity"
+sleep 15; shot start; sleep 45; shot menu; alive menu
+if [ "$APP" = village-cricket ]; then tap 330 650; sleep 45; shot match; sleep 60; shot later; alive match; else tap 500 840; sleep 30; shot play; tap 860 860; sleep 20; shot later; alive play; fi
+adb shell input keyevent BACK; sleep 5; shot back
+adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 8; shot again; alive again
+adb logcat -d | grep -iE "$PKG|chromium|Capacitor|AndroidRuntime|billing" | grep -iE " E |error|exception|fatal" | head -40
+adb logcat -d > shots/log.txt; echo "still running"
