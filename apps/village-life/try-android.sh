@@ -13,3 +13,8 @@ adb shell input keyevent BACK; sleep 5; shot back
 adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 8; shot again; alive again
 adb logcat -d | grep -iE "$PKG|chromium|Capacitor|AndroidRuntime|billing" | grep -iE " E |error|exception|fatal" | head -40
 adb logcat -d > shots/log.txt; echo "still running"
+
+# one small sheet of the pictures in the log, for whoever can't download the artifact
+command -v montage > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null 2>&1
+montage shots/*.png -tile x1 -geometry 300x+6+6 -background '#888' -quality 60 /tmp/sheet.jpg && { echo SHEET-START; base64 -w 200 /tmp/sheet.jpg; echo SHEET-END; }
+exit 0
