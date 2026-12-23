@@ -60,6 +60,23 @@ export const SERVICES = [
     idealFor: 'Service businesses, retailers, startups and teams that work on the move.',
   },
   {
+    // Its page is scripts/games-page.mjs; the games themselves are in src/games.js.
+    slug: 'game-development', key: 'game', icon: 'i-game', name: 'Game Development',
+    media: ['/media/games/village-life/race.webp', '/media/games/dead-ceylon/shootout.webp', '/media/games/poop-break/cover.webp', '/media/games/village-life/cricket.webp'],
+    title: 'Have a game in mind?',
+    tagline: 'Arcade, racing, promotional and 3D games for phones and browsers, for your own project or your company.',
+    card: 'Arcade, racing, brand and 3D games.',
+    build: [
+      ['i-game', 'Arcade games', 'Quick, one-thumb games people replay.'],
+      ['i-play', 'Racing games', 'Cars, bikes and rivals to beat.'],
+      ['i-bag', 'Promotional games', 'Your brand in a game people choose to play.'],
+      ['i-shape', '3D action games', 'Characters, missions and atmosphere.'],
+      ['i-globe', 'Open world games', 'Places to explore, with stories to follow.'],
+      ['i-user', 'Multiplayer games', 'Friend matches and leaderboards.'],
+    ],
+    idealFor: 'Brands and agencies, event teams, startups and anyone with a game idea.',
+  },
+  {
     slug: 'ai-automation', key: 'ai', icon: 'i-auto', name: 'AI & Automation', media: slides('ai-automation'),
     title: 'AI that does real work.',
     tagline: 'Hand the repetitive jobs to AI that works around the clock.',

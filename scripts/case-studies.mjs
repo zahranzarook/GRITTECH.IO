@@ -62,7 +62,7 @@ export function buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd }) {
 
   // --- /work/: every case study -------------------------------------------------
   const title = 'Case Studies: Apps and Websites Built at GRIT Technologies';
-  const desc = 'How GRIT builds apps, app templates and websites: the problem, the stack, the timeline and the result, from Poop Break and Waqt to grittech.io.';
+  const desc = 'How GRIT builds apps, app templates and websites: the problem, the stack, the timeline and the result, from Waqt and GRIT Receipts to grittech.io.';
   write('work', page({ title, desc, route: 'work',
     body: `${crumbs([['Work', '/work/']])}
     <header class="pb-10 border-b border-softWhite/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">

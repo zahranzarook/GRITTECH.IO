@@ -20,6 +20,7 @@ const NEEDS = [
   ['website', 'Website', 'i-web', 'A new website, or a revamp of the one you have.'],
   ['webapp', 'Web app / platform', 'i-file', 'Client portals, dashboards, booking, SaaS.'],
   ['app', 'Mobile app', 'i-app', 'iOS, Android or both.'],
+  ['game', 'Game', 'i-game', 'Arcade, racing, brand or 3D.'],
   ['ai', 'AI automation', 'i-auto', 'Agents, assistants and workflows that do the work.'],
   ['creative', 'Creative / video', 'i-play', 'AI product shoots, video ads, avatars.'],
   ['unsure', 'Not sure yet', 'i-search', "Tell us the goal, we'll suggest the build."],
@@ -30,6 +31,7 @@ const needOf = k => NEEDS.find(n => n[0] === k);
 const STARTS = {
   website: [['revamp', 'I already have a website and need a revamp', 'Revamp existing website'], ['new', "I'm starting from scratch", 'New build']],
   creative: [['existing', 'I have a brand and products to promote', 'Existing brand'], ['new', "I'm launching something new", 'New launch']],
+  game: [['new', 'I have a game idea', 'New game idea'], ['existing', 'I have a brand or campaign to promote', 'Brand or campaign'], ['improve', 'I have a game that needs work', 'Existing game']],
   unsure: [['existing', 'I already have a website or app', 'Existing website or app'], ['new', "I don't have one, I'm starting from the beginning", 'Starting from scratch']],
   other: [['existing', 'I have an existing product', 'Existing product'], ['new', 'New idea', 'New idea']],
 };
@@ -40,6 +42,8 @@ const BIZ = ['Restaurant or café', 'Retail or online shop', 'Clinic or healthca
 const WEB_FEATURES = ['Booking', 'Shop', 'Blog', 'Contact form', 'Client portal', 'Gallery', 'Multilingual'];
 const APP_FEATURES = ['User accounts', 'Client portal', 'Dashboards & reports', 'Booking', 'Payments', 'Integrations / APIs', 'Admin panel'];
 const PLATFORMS = ['iOS', 'Android', 'Both', 'Not sure'];
+const GAME_TYPES = ['Arcade', 'Racing', 'Promotional', '3D action', 'Open world', 'Sports or multiplayer'];
+const GAME_WHERE = ['In the browser', 'iPhone and Android', 'Both', 'Not sure'];
 const CREATIVE = [['shoot', 'Ad visuals / product shoot'], ['video', 'Video ad'], ['motion', 'Motion graphics'], ['avatar', 'AI avatar'], ['engine', 'Monthly content engine']];
 
 const TIMELINES = ['ASAP', '1–2 months', '3+ months', 'Just exploring'];
@@ -51,8 +55,8 @@ const REPLY = [['email', 'Email', 'i-mail'], ['meet', 'Google Meet', 'i-globe'],
 const TOTAL = 6;
 const TITLES = ['What do you need?', 'Where are you starting?', 'A few details', 'Timeline and budget', 'How should we reach you?', 'Anything else?'];
 
-// Old links: /?start=web|app|saas|nyra|ai|creative|other
-const START_KEYS = { web: 'website', website: 'website', app: 'app', saas: 'webapp', webapp: 'webapp', nyra: 'ai', ai: 'ai', creative: 'creative', other: 'unsure', unsure: 'unsure' };
+// Old links: /?start=web|app|game|saas|nyra|ai|creative|other
+const START_KEYS = { web: 'website', website: 'website', app: 'app', saas: 'webapp', webapp: 'webapp', game: 'game', nyra: 'ai', ai: 'ai', creative: 'creative', other: 'unsure', unsure: 'unsure' };
 
 // Where the visitor came from: utm_source (+ campaign) or the referring site, remembered for this visit.
 function source() {
@@ -135,8 +139,8 @@ export function mountEnquiryFlow(root, opts = {}) {
     if (a.url && (a.path === 'revamp' || a.path === 'existing')) d.push(['Current site / product', a.url]);
     if (n === 'website' && a.path === 'revamp' && a.issues.length) d.push(["What isn't working", a.issues.join(', ')]);
     if (a.biz) d.push(['Business type', a.biz]);
-    if (a.features.length) d.push(['Main pages / features', a.features.join(', ')]);
-    if (n === 'app' && a.platforms) d.push(['Platforms', a.platforms]);
+    if (a.features.length) d.push([n === 'game' ? 'Kind of game' : 'Main pages / features', a.features.join(', ')]);
+    if ((n === 'app' || n === 'game') && a.platforms) d.push(['Platforms', a.platforms]);
     if (n === 'ai' && a.process) d.push(['Process to automate', a.process]);
     if (n === 'creative' && a.creative.length) d.push(['Creative type', creativeLabel()]);
     if (n === 'creative' && a.link) d.push(['Product photos / link', a.link]);
@@ -178,6 +182,7 @@ export function mountEnquiryFlow(root, opts = {}) {
       if (n === 'website') return chips('biz', BIZ, 'Type of business') + chips('features', WEB_FEATURES, 'Main pages or features', true);
       if (n === 'webapp') return (have ? input('url', 'Link to it <i>(optional)</i>', 'type="text" inputmode="url" maxlength="300"', 'app.yourbusiness.com') : '') + chips('features', APP_FEATURES, 'What should it do?', true);
       if (n === 'app') return chips('platforms', PLATFORMS, 'Which platforms?') + (have ? input('url', 'Link to the app or website <i>(optional)</i>', 'type="text" inputmode="url" maxlength="300"') : '');
+      if (n === 'game') return chips('features', GAME_TYPES, 'What kind of game?', true) + chips('platforms', GAME_WHERE, 'Where should people play it?') + (have ? input('url', 'Your website or brand page <i>(optional)</i>', 'type="text" inputmode="url" maxlength="300"') : '');
       if (n === 'ai') return input('process', 'What process should we automate?', 'type="text" maxlength="300"', 'e.g. answering WhatsApp enquiries, sorting invoices');
       if (n === 'creative') return chips('creative', CREATIVE, 'What do you need?', true) + input('link', 'Link to your product or photos <i>(optional)</i>', 'type="text" inputmode="url" maxlength="300"', 'Google Drive, Instagram or your website');
       return chips('biz', BIZ, 'Type of business') + (have ? input('url', 'Your website or app <i>(optional)</i>', 'type="text" inputmode="url" maxlength="300"') : '');

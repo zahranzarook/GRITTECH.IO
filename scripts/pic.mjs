@@ -12,6 +12,7 @@ export function pic(src, alt, { w, h, eager = false, cls = '', sizes = '(min-wid
 export const SERVICE_PIC = {
   websites: ['/media/websites-1.webp', 'A business website shown on a laptop and a phone'],
   'mobile-apps': ['/media/mobile-apps-1.webp', 'Three phones showing a booking app: treatments, a time picker and a calendar'],
+  'game-development': ['/media/games/village-life/race.webp', 'Friends racing bicycles through a village in our game Village Life'],
   'ai-automation': ['/media/ai-automation-1.webp', 'A phone where an AI assistant books an appointment in chat, next to a week calendar'],
   'ads-video': ['/media/ads-video-1.webp', 'An AI-made ad for a perfume: the bottle on a plinth and the same ad on a phone'],
 };

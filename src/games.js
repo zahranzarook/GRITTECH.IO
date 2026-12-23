@@ -1,0 +1,56 @@
+// The games we have built and the kinds of games we take on, shown on /services/game-development/ (scripts/games-page.mjs).
+// This is the only place on the site where our games appear. Media: public/media/games/<slug>/ (wide pictures 1376x774
+// with an -800.webp copy; phone screens 660 wide with a -400.webp copy). Every picture is a real screen from the game.
+// Keep every fact true: status, platforms and features come from the game itself. The games are written for adults;
+// never describe them as made for kids.
+const M = '/media/games';
+
+export const GAMES = [
+  {
+    slug: 'village-life', cover: 'race', name: 'Village Life', kind: 'Open world adventure', status: 'Play free in your browser',
+    line: 'One evening back in the village. Race bicycles, catch the bus to town, find a lost puppy and play cricket until it is too dark to see the ball.',
+    seo: 'A small open world set in a Sri Lankan village, with 20 missions, bicycles, buses, a tuk-tuk and a full cricket game.',
+    facts: [['Type', '3D open world'], ['Runs on', 'Any browser'], ['Next', 'iPhone app'], ['Built with', 'Three.js']],
+    made: ['A whole village, town, lake and river that load in a web page', '20 missions with a map, a route and short scenes', 'Village Cricket inside, with friend matches phone to phone', 'Online leaderboards with no account needed'],
+    video: `${M}/village-life/gameplay.mp4`,
+    shots: [['race-start', 'The village bicycle race'], ['race', 'Racing friends through the village'], ['cricket', 'Village Cricket, ready to bat'], ['town', 'Walking into town'], ['paddy', 'The paddy fields']],
+    play: 'https://villagelife.grittech.io/', links: [['Play Village Cricket', 'https://villagelife.grittech.io/cricket']],
+    genre: ['Adventure', 'Sports'], platform: ['Web browser'], live: true,
+  },
+  {
+    slug: 'dead-ceylon', cover: 'shootout', name: 'Dead Ceylon', kind: '3D first-person shooter', status: 'In development',
+    line: 'Colombo, after dark. The power is out, the streets are not empty, and the last boat leaves from Galle Face. Fight your way there.',
+    seo: 'A zombie first-person shooter set on real Colombo streets, from Pettah to Galle Face, built in Unity.',
+    facts: [['Type', 'First-person shooter'], ['Made for', 'Phones'], ['Set in', 'Colombo, Sri Lanka'], ['Built with', 'Unity + Blender']],
+    made: ['Real places: Keyzer Street, Fort station, Old Parliament and Galle Face', 'Rain, torchlight and street lamps that set the mood', 'Six kinds of infected, and sudden rushes', 'A bus you drive through the city yourself'],
+    video: `${M}/dead-ceylon/gameplay.mp4`,
+    shots: [['shootout', 'Holding Keyzer Street'], ['evacuation', 'The evacuation point at Galle Face'], ['clock-tower', 'The clock tower, lights out'], ['bus', 'Driving the bus out of Pettah'], ['brute', 'A brute outside Old Parliament']],
+    links: [], credit: 'Map data © OpenStreetMap contributors, Overture Maps Foundation.',
+    genre: ['Shooter', 'Survival horror'], platform: ['iOS', 'Android'],
+  },
+  {
+    slug: 'poop-break', cover: 'cover', name: 'Poop Break', kind: 'Arcade mini games', status: 'In App Store review',
+    line: 'Everyone plays on the toilet. So we made 20 one-thumb games for it, a throne timer, and a report card you will want to send to your friends.',
+    seo: 'Twenty one-thumb arcade games for a toilet break, with a two-player battle, a throne timer and a share card.',
+    facts: [['Type', '20 mini games'], ['Runs on', 'iPhone, then Android'], ['Idea to App Store', '5 days'], ['Built with', 'Flutter + Blender']],
+    made: ['20 quick games you play with one thumb', 'Bathroom Battle: two players on one phone', 'King Loo and his wardrobe, made in 3D', 'Free with ads, or a one-time $2.99 Pro'],
+    phones: [['home', 'Start the clock and pick a game'], ['battle', 'Bathroom Battle for two'], ['game', 'One of the 20 mini games'], ['wardrobe', 'Dressing King Loo'], ['report', 'The Throne Report share card']],
+    links: [], genre: ['Arcade', 'Casual'], platform: ['iOS'],
+  },
+];
+
+// Game types: the clickable boxes. [key, name, short line, longer text, features, picture, picture text]
+export const GAME_TYPES = [
+  ['arcade', 'Arcade game', 'Easy to start, hard to put down.', 'One thumb, thirty seconds, one more try. Small games are the quickest to make and the easiest to share.',
+    ['Tap, dodge and match', 'High scores', 'Daily challenge', 'Two players, one phone'], `${M}/poop-break/cover.webp`, 'Poop Break, our arcade game: three phone screens'],
+  ['racing', 'Racing game', 'Cars, bikes, boats, anything that moves.', 'Speed, corners and somebody to beat. We build the track, the feel of the ride and the rivals.',
+    ['Your own tracks', 'Rivals that race back', 'Upgrades', 'Best lap times'], `${M}/village-life/race-start.webp`, 'The start of the bicycle race in Village Life'],
+  ['promo', 'Promotional game', 'Your brand, played instead of skipped.', 'A short game in your colours, opened from a link or a QR code. Made for launches, events, shops and campaigns.',
+    ['Your logo and products', 'No download', 'Leaderboard for prizes', 'See how many played'], `${M}/brand-racer.webp`, 'A racing game with a brand name on the billboards'],
+  ['3d', '3D action game', 'Big worlds, real atmosphere.', 'Characters, weapons, weather and light. For ideas that need to look and feel like a full game.',
+    ['First or third person', 'Enemies that hunt you', 'Missions', 'Sound and voices'], `${M}/dead-ceylon/shootout.webp`, 'Dead Ceylon, our 3D shooter, on a wet Colombo street'],
+  ['world', 'Open world and story', 'A place people want to come back to.', 'A town, an island or a memory. Players explore, meet people and find things to do at their own pace.',
+    ['A map to explore', 'Missions and scenes', 'Shops and rewards', 'Vehicles to drive'], `${M}/village-life/town.webp`, 'Walking into town in Village Life'],
+  ['multi', 'Sports and multiplayer', 'Better with somebody to beat.', 'Friends join from a link and play from their own phones. Add leaderboards and they will come back to defend their place.',
+    ['Play a friend by link', 'Leaderboards', 'Tournaments and cups', 'Chat'], `${M}/village-life/cricket.webp`, 'Village Cricket, a batter waiting for the ball'],
+];

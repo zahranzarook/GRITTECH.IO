@@ -36,6 +36,7 @@
     <symbol id="grit-logo" viewBox="0 0 1483 399"><path fill="currentColor" fill-rule="evenodd" d="M1069 0 L1120 61 L1246 62 L1246 399 L1306 399 L1306 63 L1432 61 L1483 0Z M962 0 L961 399 L1022 399 L1023 0Z M481 0 L619 121 L591 61 L829 62 L525 248 L525 399 L586 354 L586 283 L665 234 L819 399 L901 399 L720 203 L891 96 L890 0Z M439 0 L382 0 L0 209 L350 399 L439 399 L438 176 L318 176 L260 208 L315 237 L378 238 L377 343 L127 208 L377 73 L379 114 L439 61Z"/></symbol>
     <symbol id="i-web" viewBox="0 0 24 24"><path d="M3 4h15l3 3v13H3z M3 9h18 M6 6.5h2"/></symbol>
     <symbol id="i-app" viewBox="0 0 24 24"><path d="M6 2h10l2 2v18H6z M10 18h4"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 6h12l4 5v7h-4l-3-3H9l-3 3H2v-7z M8 9v4 M6 11h4 M15 10h2 M17 12.5h2"/></symbol>
     <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 14h7v7h-7z M10 6.5h4l3.5 3.5V14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M10 8.5l5 3.5-5 3.5z"/></symbol>
     <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l-1.5 13h-13z M9 8V5l2-2h2l2 2v3"/></symbol>
@@ -141,7 +142,7 @@
           <h1 class="mt-h1 mt-hero__title text-softWhite">
             BUILDING<br/><span class="text-industrialLime">WHAT'S NEXT.</span>
           </h1>
-          <p class="mt-hero__lede">Websites, apps and AI automation for growing businesses. Want to build it yourself? Learn AI for free with GRIT Academy.</p>
+          <p class="mt-hero__lede">Websites, apps, games and AI automation for growing businesses. Want to build it yourself? Learn AI for free with GRIT Academy.</p>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             <button type="button" onclick="openProjectModal()" class="mt-btn mt-btn--primary">Start a Project →</button>
             <a href="#market" class="mt-btn">Browse the Market</a>
@@ -152,6 +153,7 @@
           <span class="mt-label mt-hero__paths-label">I'm looking for</span>
           <a href="/services/websites/"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Website</a>
           <a href="/services/mobile-apps/"><svg viewBox="0 0 24 24"><use href="#i-app"/></svg>Mobile app</a>
+          <a href="/services/game-development/"><svg viewBox="0 0 24 24"><use href="#i-game"/></svg>Game</a>
           <button type="button" onclick="openProjectModal('ai')"><svg viewBox="0 0 24 24"><use href="#i-auto"/></svg>AI automation</button>
           <a href="#market"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>Themes &amp; UI</a>
           <a href="#tools"><svg viewBox="0 0 24 24"><use href="#i-tools"/></svg>Tools</a>
@@ -161,10 +163,10 @@
     </section>
 
     <!-- Moving strip: what we do, in a glance -->
-    <div class="mt-marquee" aria-label="Websites, mobile apps, AI automation, AI agents, AI ads and content, website themes, UI kits, app themes, GRIT AI Office, free online tools, free learning programs. Reply within 24 hours.">
+    <div class="mt-marquee" aria-label="Websites, mobile apps, games, AI automation, AI agents, AI ads and content, website themes, UI kits, app themes, GRIT AI Office, free online tools, free learning programs. Reply within 24 hours.">
       <div class="mt-marquee__track" aria-hidden="true">
-        <span>Websites</span><span>Mobile Apps</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
-        <span>Websites</span><span>Mobile Apps</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
+        <span>Websites</span><span>Mobile Apps</span><span>Games</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
+        <span>Websites</span><span>Mobile Apps</span><span>Games</span><span>AI Automation</span><span>AI Agents</span><span>AI Ads &amp; Content</span><span>Website Themes</span><span>UI Kits</span><span>App Themes</span><span>GRIT AI Office</span><span>Free Online Tools</span><span><b class="mt-marquee__item">Learn for FREE<small>Free learning programs</small></b></span><span>Reply in 24h</span>
       </div>
     </div>
 
@@ -181,7 +183,7 @@
           <a href="#contact" class="mt-btn mt-btn--sm self-start lg:self-auto">Not sure? Ask Us</a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- @tiles:services -->
           <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
             <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/websites-1.webp" srcset="/media/websites-1-800.webp 800w, /media/websites-1.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-2.webp" srcset="/media/websites-2-800.webp 800w, /media/websites-2.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-3.webp" srcset="/media/websites-3-800.webp 800w, /media/websites-3.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/websites-4.webp" srcset="/media/websites-4-800.webp 800w, /media/websites-4.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Websites How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
@@ -201,6 +203,16 @@
                 <span class="mt-tile__arrow" aria-hidden="true">→</span>
               </div>
               <p class="text-xs leading-relaxed text-softWhite/65">iOS and Android apps, from idea to app store.</p>
+            </div>
+          </article>
+          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
+            <div class="mt-media mt-slides " data-slides><img class="mt-slide is-active" src="/media/games/village-life/race.webp" srcset="/media/games/village-life/race-800.webp 800w, /media/games/village-life/race.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Game Development Overview" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/games/dead-ceylon/shootout.webp" srcset="/media/games/dead-ceylon/shootout-800.webp 800w, /media/games/dead-ceylon/shootout.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Game Development Features" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/games/poop-break/cover.webp" srcset="/media/games/poop-break/cover-800.webp 800w, /media/games/poop-break/cover.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Game Development Examples" loading="lazy" decoding="async" /><img class="mt-slide" src="/media/games/village-life/cricket.webp" srcset="/media/games/village-life/cricket-800.webp 800w, /media/games/village-life/cricket.webp 1376w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Game Development How it works" loading="lazy" decoding="async" /><button type="button" class="mt-slides__arrow mt-slides__arrow--prev" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button type="button" class="mt-slides__arrow mt-slides__arrow--next" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="mt-slides__dots"><button type="button" data-dot aria-label="Show slide 1" aria-current="true"></button><button type="button" data-dot aria-label="Show slide 2" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 3" aria-current="false"></button><button type="button" data-dot aria-label="Show slide 4" aria-current="false"></button></div></div>
+            <div class="px-1.5 pb-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-[15px] leading-snug text-softWhite"><a href="/services/game-development/" class="mt-tile__link">Game Development</a></h3>
+                <span class="mt-tile__arrow" aria-hidden="true">→</span>
+              </div>
+              <p class="text-xs leading-relaxed text-softWhite/65">Arcade, racing, brand and 3D games.</p>
             </div>
           </article>
           <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2">
@@ -654,18 +666,6 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" data-work-grid>
           <!-- @tiles:work -->
           <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="App">
-            <div class="mt-media"><img src="/media/work/poop-break/cover.webp" srcset="/media/work/poop-break/cover-800.webp 800w, /media/work/poop-break/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Poop Break case study" loading="lazy" decoding="async" /></div>
-            <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
-              <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">5 days</span></div>
-              <h3 class="font-display font-bold text-[17px] leading-snug text-softWhite"><a href="/work/poop-break/" class="mt-tile__link">Poop Break: from a joke to the App Store in 5 days</a></h3>
-              <p class="text-[13px] text-softWhite/70 flex-1 cs-clamp">People scroll on the toilet anyway, so we gave them 20 one-thumb mini games, a throne timer and a share card. One Flutter codebase, Blender 3D art, ads plus a Pro upgrade.</p>
-              <div class="pt-2 mt-1 border-t border-softWhite/10 flex items-center justify-between gap-2 font-mono text-[10.5px]">
-                <span class="text-industrialSage truncate">In App Store review</span>
-                <span class="text-industrialLime shrink-0">Read the case study →</span>
-              </div>
-            </div>
-          </article>
-          <article class="mt-tile mt-plate mt-lift p-1.5 flex flex-col gap-2" data-type="App">
             <div class="mt-media"><img src="/media/work/waqt/cover.webp" srcset="/media/work/waqt/cover-800.webp 800w, /media/work/waqt/cover.webp 1600w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="1600" height="900" alt="Waqt case study" loading="lazy" decoding="async" /></div>
             <div class="px-2 pb-2 pt-1 flex flex-col gap-2 flex-1">
               <div class="flex items-center justify-between gap-2"><span class="font-mono text-[10px] uppercase tracking-wider text-industrialLime">App</span><span class="font-mono text-[10px] uppercase tracking-wider text-industrialSage truncate">Next.js + Capacitor</span></div>
@@ -894,6 +894,7 @@
             <li><a href="/services/" class="hover:text-industrialLime">All services</a></li>
             <li><a href="/services/websites/" class="hover:text-industrialLime">Websites</a></li>
             <li><a href="/services/mobile-apps/" class="hover:text-industrialLime">Mobile apps</a></li>
+            <li><a href="/services/game-development/" class="hover:text-industrialLime">Game development</a></li>
             <li><a href="/services/ai-automation/" class="hover:text-industrialLime">AI &amp; automation</a></li>
             <li><a href="/services/ads-video/" class="hover:text-industrialLime">AI ads &amp; content</a></li>
           </ul>

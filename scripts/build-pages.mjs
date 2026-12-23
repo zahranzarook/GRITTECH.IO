@@ -16,6 +16,7 @@ import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { buildAlternativesPages } from './alternatives-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
 import { appsBody, appsLd, APP_TITLE, APP_DESC, APP_OG } from './apps-page.mjs';
+import { gamesBody, gamesLd, GAME_TITLE, GAME_DESC, GAME_OG } from './games-page.mjs';
 import { aiBody, aiLd, AI_TITLE, AI_DESC, AI_OG } from './ai-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
@@ -114,7 +115,7 @@ const region = (name, html) => {
   if (!re.test(home)) throw new Error(`build-pages: missing @tiles:${name} markers in index.html`);
   home = home.replace(re, `$1${html}$2`);
 };
-// AI Ads & Content is shown by the AI product shoots block under these tiles, so the tile row is the three main services.
+// AI Ads & Content is shown by the AI product shoots block under these tiles, so the tile row is the four main services.
 region('services', tiles(SERVICES.filter(s => s.slug !== 'ads-video'), '/services', 'Cover soon'));
 // Market: the first category is the big 2x2 tile, the last one a full-width card under the grid.
 region('market', tiles(STORE, '/market', 'Preview soon', (i, n) => i === 0 ? 'mt-tile--feature' : i === n - 1 ? 'mt-tile--full' : ''));
@@ -227,6 +228,21 @@ for (const s of SERVICES) {
     writeFileSync('services/mobile-apps/index.html', page({ title: APP_TITLE, desc: APP_DESC, route: 'services', body,
       extra: '  <script type="module" src="/src/websites-service.js"></script>',
       head: `  <link rel="canonical" href="${SITE}/services/mobile-apps/" />\n  <meta property="og:image" content="${SITE}${APP_OG.img}" />\n  <meta property="og:image:width" content="1376" />\n  <meta property="og:image:height" content="768" />\n  <meta property="og:image:alt" content="${esc(APP_OG.alt)}" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
+    continue;
+  }
+  if (s.slug === 'game-development') {  // its own page: game builder, playable racer, our games and an enquiry form (scripts/games-page.mjs)
+    const body = gamesBody({ esc, ico, crumb }) + `
+
+    <section class="pt-6">
+      <span class="mt-label block mb-4">Other services</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${miniTiles(SERVICES, '/services', s.slug)}
+      </div>
+    </section>`;
+    mkdirSync('services/game-development', { recursive: true });
+    const ld = { '@context': 'https://schema.org', '@graph': [...gamesLd(SITE), breadcrumbLd([['Services', '/services/'], [s.name, '/services/game-development/']])] };
+    writeFileSync('services/game-development/index.html', page({ title: GAME_TITLE, desc: GAME_DESC, route: 'services', body,
+      extra: '  <script type="module" src="/src/games-service.js"></script>',
+      head: `  <link rel="canonical" href="${SITE}/services/game-development/" />\n  <meta property="og:image" content="${SITE}${GAME_OG.img}" />\n  <meta property="og:image:width" content="1376" />\n  <meta property="og:image:height" content="774" />\n  <meta property="og:image:alt" content="${esc(GAME_OG.alt)}" />\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>` }));
     continue;
   }
   if (s.slug === 'ads-video') {  // its own page: product shoots, video ads, motion graphics, content engine (scripts/ads-page.mjs)
