@@ -96,6 +96,11 @@
         "type": 301
       },
       {
+        "regex": "^/work/poop-break(/.*)?$",
+        "destination": "/services/game-development/#poop-break",
+        "type": 301
+      },
+      {
         "regex": "^/cricket(/.*)?$",
         "destination": "https://villagelife.grittech.io/",
         "type": 301

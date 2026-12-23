@@ -31,8 +31,8 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
   const services = `${crumb('Services')}
     <header class="pb-12 border-b border-softWhite/10 space-y-5 max-w-3xl">
       <span class="mt-label text-industrialLime block">For businesses</span>
-      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps, AI automation and AI ads for growing businesses.</h1>
-      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies designs and builds websites, mobile apps, AI agents and AI-made ads for businesses worldwide. Every project starts with a clear written quote, and nothing goes live until you have reviewed it.</p>
+      <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">Websites, apps, games, AI automation and AI ads for growing businesses.</h1>
+      <p class="text-lg sm:text-xl text-softWhite/75">GRIT Technologies designs and builds websites, mobile apps, games, AI agents and AI-made ads for businesses worldwide. Every project starts with a clear written quote, and nothing goes live until you have reviewed it.</p>
     </header>
 
     <section class="py-14 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -62,8 +62,8 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
       <p class="text-softWhite/70">In Dubai, Abu Dhabi or elsewhere in the Emirates? <a href="/uae/" class="text-industrialLime hover:text-softWhite">See prices in AED and what we set up for UAE businesses →</a></p>
     </section>${cta}`;
   write('services', page({
-    title: 'Services: Websites, Apps, AI Automation & Ads | GRIT',
-    desc: 'GRIT Technologies builds websites, iOS and Android apps, AI agents and automation, and AI-made ads for growing businesses worldwide. Clear written quotes.',
+    title: 'Services: Websites, Apps, Games, AI & Ads | GRIT',
+    desc: 'GRIT Technologies builds websites, iOS and Android apps, games, AI agents and automation, and AI-made ads for businesses worldwide. Clear written quotes.',
     route: 'services', body: services,
     head: head('/services/', [
       { '@type': 'CollectionPage', '@id': `${SITE}/services/#page`, name: 'GRIT Technologies services', url: `${SITE}/services/`, isPartOf: { '@id': `${SITE}/#website` },
@@ -76,7 +76,7 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
 
   // --- /about/ --------------------------------------------------------------
   const areas = [
-    ['GRIT Software', 'Websites, apps and platforms.', '/services/websites/', 'Websites'],
+    ['GRIT Software', 'Websites, apps, games and platforms.', '/services/websites/', 'Websites'],
     ['GRIT Intelligence', 'AI agents and automation.', '/services/ai-automation/', 'AI & automation'],
     ['GRIT Creative', 'AI ads, video and content.', '/services/ads-video/', 'AI ads & content'],
     ['GRIT Resources', 'Website themes, app themes, UI kits and AI skills.', '/market/website-themes/', 'Market'],
@@ -95,6 +95,7 @@ export function buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadc
           <a href="/#contact" class="mt-btn mt-btn--primary">Start a project</a>
           <a href="/services/websites/" class="mt-btn">Websites</a>
           <a href="/services/mobile-apps/" class="mt-btn">Mobile apps</a>
+          <a href="/services/game-development/" class="mt-btn">Games</a>
           <a href="/services/ai-automation/" class="mt-btn">AI automation</a>
         </div>
       </div>

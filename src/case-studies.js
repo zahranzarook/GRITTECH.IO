@@ -1,6 +1,7 @@
 // Case studies: "Built at GRIT" on the homepage, /work/ and one page per project at /work/<slug>/
 // (built by scripts/case-studies.mjs). Each one tells the build story and sells the matching service;
 // the products themselves are sold under Tools and in GRIT Market.
+// Our games are not here: they live on /services/game-development/ (src/games.js).
 // Media: public/media/work/<slug>/ (cover.webp 1600x900 + cover-800.webp; phone screens <name>.webp + <name>-400.webp).
 // Keep every fact true: dates, stack and status come from the project, never estimates.
 // Story fields: hook (opening), challenge (paragraphs), decisions ([choice, why]), build ([feature, detail]), lessons.
@@ -9,38 +10,6 @@ export const CASE_UPDATED = '2026-12-21';
 export const CASE_TYPES = [['App', 'Apps'], ['Template', 'App templates'], ['Website', 'Websites']];
 
 export const CASE_STUDIES = [
-  {
-    slug: 'poop-break', type: 'App', name: 'Poop Break', client: 'GRIT (our own app)',
-    title: 'Poop Break: from a joke to the App Store in 5 days',
-    seoTitle: 'Poop Break case study: a mobile game built in 5 days | GRIT',
-    seoDesc: 'How GRIT took Poop Break, a toilet mini-games app, from idea to App Store submission in 5 days with Flutter, Blender 3D art, AdMob and a $2.99 Pro.',
-    summary: 'People scroll on the toilet anyway, so we gave them 20 one-thumb mini games, a throne timer and a share card. One Flutter codebase, Blender 3D art, ads plus a Pro upgrade.',
-    facts: [['Built in', '5 days'], ['Stack', 'Flutter'], ['Platforms', 'iPhone, then Android'], ['Money', 'AdMob + $2.99 Pro']],
-    status: 'In App Store review',
-    hook: "Most mobile games die in the store because nobody has a reason to open them twice. We had five days, no ad budget and one unfair advantage: everyone already plays on their phone in the bathroom.",
-    challenge: ["The game market is saturated, and the closest competitor already had 21 games and thousands of ratings. Building more of the same would not get noticed, and we had no budget to buy installs.", "So the brief became: give people a reason to open it every day, a reason to share it, and a way to earn from day one, then ship it in under a week without cutting corners on Apple's privacy rules."],
-    decisions: [["One Flutter codebase, not two native apps", "With five days, writing the game twice in Swift and Kotlin was never an option. Flutter let one codebase target the App Store and Google Play."], ["Build the hook before the games", "The throne timer and the Throne Report share card were in the very first build, before most games existed. The share card is the marketing: every session can become a Reel or a story."], ["Swap drawn stickers for 3D renders", "The first builds used stickers drawn in code. They worked, but looked like every other casual game. Rendering King Loo and his wardrobe in Blender gave the app a toy-like look that stands out in store screenshots."], ["Make every sound in code", "Every tap has a sound. Synthesising the effects kept the app small and avoided licensing sound packs."], ["Launch on Apple first", "Our Apple account was approved; a new personal Google Play account needs a 14-day closed test with 12 testers first. Apple went first and Google Play follows."]],
-    lessons: ["Ship the shareable moment first: features are easy to add later, a reason to talk about the app is not.", "Plan time for App Review. Apple asked for a screen recording and more information before reviewing, so the notes and video belong in the launch plan."],
-    build: [
-      ['One codebase for iPhone and Android', 'Built in Flutter, so the same code ships to the App Store and Google Play.'],
-      ['20 one-thumb mini games', 'Swat, unroll, dodge and match games that are quick to learn but hard to master, plus Bathroom Battle: two players on one phone.'],
-      ['3D art from Blender', 'King Loo, his wardrobe of hats and seats, and the bathroom scenes are rendered in Blender and dropped into the app.'],
-      ['Sound on every tap', 'Sound effects are synthesised in code, with volume and mute in the app.'],
-      ['Built to be shared', 'A throne timer scores each break, and the Throne Report share card is made for Reels and stories. Daily Dump brings players back every day.'],
-      ['Store-ready from day one', 'Google consent message, App Tracking Transparency, a privacy manifest and a public privacy policy.'],
-    ],
-    money: 'Free with banner and full-screen ads through AdMob. Poop Break Pro is a one-time $2.99 in-app purchase that removes the ads.',
-    timeline: [['15 Dec', 'The idea: games for your toilet break.'], ['18 Dec', 'First build with the throne timer, then all 20 games.'], ['20 Dec', 'Blender 3D art, then submitted to Apple with Pro and real ads.']],
-    result: 'Poop Break was submitted to the App Store 5 days after the idea, with ads and a Pro upgrade ready to earn from day one. Google Play follows.',
-    screens: [['home', 'Home: start the clock and pick a game'], ['battle', 'Bathroom Battle: two players on one phone'], ['game', 'One of the 20 mini games'], ['wardrobe', 'King Loo\'s wardrobe'], ['report', 'The Throne Report share card']],
-    links: [['Privacy policy', '/poop-break/privacy/']],
-    service: ['Mobile app development', '/services/mobile-apps/'],
-    faq: [
-      ['How long did it take to build Poop Break?', 'Five days: the idea came on 15 December and the app was submitted to the App Store on 20 December, with ads and a Pro upgrade.'],
-      ['What was Poop Break built with?', 'Flutter for one codebase on iPhone and Android, Blender for the 3D art, AdMob for ads and an App Store in-app purchase for Pro.'],
-      ['How does Poop Break make money?', 'It is free with AdMob ads, and a one-time $2.99 Pro upgrade removes them.'],
-    ],
-  },
   {
     slug: 'waqt', type: 'App', name: 'Waqt', client: 'GRIT (our own app)',
     title: 'Waqt: a web app turned into a native prayer app',

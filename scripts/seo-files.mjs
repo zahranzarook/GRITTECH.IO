@@ -33,7 +33,7 @@ const ORG = {
       name: 'GRIT Technologies',
       legalName: 'GRIT Technologies FZE LLC',
       founder: { '@id': `${SITE}/about/#founder` },
-      knowsAbout: ['AI development', 'Web development', 'Software development', 'Digital content', 'Multimedia production', 'Management consulting'],
+      knowsAbout: ['AI development', 'Web development', 'Software development', 'Game development', 'Digital content', 'Multimedia production', 'Management consulting'],
       url: `${SITE}/`,
       logo: `${SITE}/favicon.svg`,
       email: 'hello@grittech.io',
@@ -143,7 +143,7 @@ const rest = llms.filter(p => !used.has(p.path));
 if (rest.length) groups.push(['Other', rest]);
 writeFileSync(join(DIST, 'llms.txt'), `# GRIT Technologies
 
-> GRIT Technologies (GRIT Technologies FZE LLC, registered in the UAE) builds websites, iOS and Android apps, AI agents and automation, and AI-made ads for businesses worldwide, and makes its own digital products: website and app themes, Figma-ready UI elements and icons (SVG + PNG), AI workflows, 100+ AI skills, desktop apps such as GRIT AI Office, and free online tools.
+> GRIT Technologies (GRIT Technologies FZE LLC, registered in the UAE) builds websites, iOS and Android apps, games, AI agents and automation, and AI-made ads for businesses worldwide, and makes its own digital products: website and app themes, Figma-ready UI elements and icons (SVG + PNG), AI workflows, 100+ AI skills, desktop apps such as GRIT AI Office, and free online tools.
 
 - Website: ${SITE}/
 - Contact: hello@grittech.io
