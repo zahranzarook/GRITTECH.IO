@@ -41,6 +41,7 @@ import { saveShare, serveShare } from './share.js';
 import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LISTS, BOUGHT_LIST } from './brevo.js';
 import * as licence from './licence.js';
 import { filmApi, receiptsApi } from './film.js';
+import { coffeeApi } from './coffee.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
@@ -126,7 +127,7 @@ async function fulfil(env, order, intent) {
     writes.push(setW(env, `users/${order.uid}/invoices/${order.id}`, {
       title: order.items.map(i => i.title).join(', '), amount: order.amount / 100, status: order.amount ? 'Paid' : 'Free', paidAt: now, method: order.amount ? 'Ziina' : '—',
     }));
-  } else if (order.kind === 'film' || order.kind === 'receipts') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
+  } else if (order.kind === 'film' || order.kind === 'receipts' || order.kind === 'coffee') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
   else inc.push([['services'], order.amount]);
   if (order.leadId) writes.push(setW(env, `leads/${order.leadId}`, { status: 'paid', updatedAt: now }, { merge: true }));
   writes.push(incW(env, `events/${day}`, inc));
@@ -939,6 +940,7 @@ export default {
       if (path.startsWith('/s/') && req.method === 'GET') return await serveShare(req, env, path.slice(3));
       if (path.startsWith('/film/')) return await filmApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/receipts/')) return await receiptsApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
+      if (path === '/coffee' || path.startsWith('/coffee/')) return await coffeeApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/enquiry/')) return await enquiryApi(req, env, path);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
