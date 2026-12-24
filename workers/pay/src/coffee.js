@@ -61,7 +61,7 @@ async function done(env, q, { syncWithZiina }) {
   let order = /^G\d{6}-[A-Z0-9]{8}$/.test(id) ? await getDoc(env, `orders/${id}`) : null;
   if (order?.kind !== 'coffee') order = null;
   if (order) try { order = await syncWithZiina(env, order); } catch { /* the stored status */ }
-  if (order?.status === 'paid') return html(shell('Thank you', `<h1>Thank you</h1><p>Your $${money(order.amount)} coffee has arrived. It keeps us building.</p><p>You can close this page and go back to the game.</p>`));
+  if (order?.status === 'paid') return html(shell('Thank you', `<h1>Thank you</h1><p>Your $${money(order.amount)} coffee has arrived. You just helped us build the next amazing game for you, for free.</p><p>You can close this page and go back to the game.</p>`));
   if (order?.status === 'pending' && q.get('s') === 'success') return html(shell('One moment', '<h1>One moment</h1><p>Your bank is still confirming the payment. There is nothing more to do, and you can close this page.</p>'));
   return html(shell('Not paid', `<h1>No coffee this time</h1><p>The payment was not completed.</p><a class="go" href="/coffee">Try again</a>`));
 }
@@ -88,7 +88,7 @@ button,.go{display:block;width:100%;margin-top:14px;background:#8c1c16;border:1.
 
 function coffeePage(chosen) {
   const dollars = chosen ? chosen / 100 : 5, own = !AMOUNTS.includes(dollars);
-  return shell('Buy me a coffee', `<h1>Buy me a coffee</h1><p>Dead Ceylon is an indie game. If you like it, a coffee keeps us building.</p>
+  return shell('Buy me a coffee', `<h1>Buy me a coffee</h1><p>Love Dead Ceylon? Your coffee helps us build more amazing games like this for you, for free.</p>
 <form id="f"><fieldset class="pick" aria-label="Amount in US dollars">${AMOUNTS.map(a => `<label><input type="radio" name="a" value="${a}"${a === dollars ? ' checked' : ''}><span>$${a}</span></label>`).join('')}</fieldset>
 <label class="own${own ? ' on' : ''}"><b>$</b><input id="o" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Or enter your amount" aria-label="Your own amount in US dollars"${own ? ` value="${money(chosen)}"` : ''}></label>
 <button id="b">Pay</button><p id="e" role="alert"></p></form>
