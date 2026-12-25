@@ -1,4 +1,6 @@
 // Phone app only: AdMob ads, the Pro purchase that removes them, and Google's consent form.
+// Where ads may show: a small banner under the calm screens (menus, settings, pause, result, leaderboard), never during play;
+// one full-screen ad when the player leaves the result of a finished match; and a video the player asks for. Pro removes them all.
 // Both apps, Village Life and Village Cricket (window.WORLD), use this one file; sync.sh adds it to the app's copy of the page. The website never loads it.
 (() => {
   const C = window.Capacitor; if (!C?.isNativePlatform?.()) return;
@@ -12,19 +14,54 @@
     sessionStorage.setItem('app-url', c + '|' + Date.now()); location.replace((window.WORLD ? './' : 'cricket.html') + '?score=' + c);
   };
   C.Plugins.App.addListener('appUrlOpen', e => bring(e.url)); if (!sessionStorage.getItem('app-url')) C.Plugins.App.getLaunchUrl().then(r => bring(r?.url)).catch(() => { });
-  // the village page: only the phone's back button. Ads and Pro live in the cricket match
+  const ios = C.getPlatform() === 'ios', { AdMobPlus: Ads, NativePurchases: Shop } = C.Plugins, $ = i => document.getElementById(i);
+  // our own AdMob units: one set for each app and phone. window.ADTEST=1 (test builds only) switches to Google's public test units
+  const OURS = 'ca-app-pub-2187993901328616/', [full, reward, strip] = window.WORLD ? ios ? ['8926069993', '4986824982', '3388836119'] : ['8440365126', '4317800630', '1668560334'] : ios ? ['7881590796', '8656129768', '7559502068'] : ['5622630095', '8312885964', '6014999457'];
+  const TEST = 'ca-app-pub-3940256099942544/', UNIT = window.ADTEST ? { full: TEST + '1033173712', reward: TEST + '5224354917', strip: TEST + (ios ? '2435281174' : '9214589741') } : { full: OURS + full, reward: OURS + reward, strip: OURS + strip };
+  const get = k => localStorage.getItem('app-' + k), set = (k, v) => localStorage.setItem('app-' + k, v);
+  let pro = get('pro') === '1', started, canAds = false, privacy = false;
+
+  // consent first, then Apple's tracking question, then ads. It first runs after a finished match (or some minutes in the village), so nobody meets a form before playing
+  async function begin(then) {
+    if (started) return; started = true;
+    try {
+      await Ads.start(); await Ads.configRequest({ maxAdContentRating: 'PG' });
+      let c = await Ads.requestConsentInfo({}); if (c.isConsentFormAvailable && c.status === 'REQUIRED') c = await Ads.showConsentForm();
+      privacy = c.privacyOptionsRequirementStatus === 'REQUIRED'; canAds = c.canRequestAds; if ($('proV')) $('proV').hidden = !privacy;
+      if (canAds && ios) { const s = await Ads.trackingAuthorizationStatus(); if (s.status === 0) await Ads.requestTrackingAuthorization(); }
+    } catch { started = false; }
+    if (canAds) loadStrip(); then?.();
+  }
+
+  // ---------- the banner. Upright phones only: sideways it would cover the game's buttons
+  const CALM = ['menu', 'choose', 'list', 'about', 'end', 'paused', 'gs', 'pro', 'brd', 'kit'], BAN = { id: 3 }; let stripOk = false, stripUp = false, want = false, queue = Promise.resolve();
+  Ads.addListener('banner.load', () => { stripOk = true; sessionStorage.setItem('app-strip', '1'); strip2(); });
+  async function loadStrip() {          // the phone keeps the banner when the game changes page, so it is made only once
+    if (pro || stripOk) return; if (sessionStorage.getItem('app-strip')) { stripOk = true; return strip2(); }
+    try { await Ads.adCreate({ ...BAN, cls: 'BannerAd', adUnitId: UNIT.strip, position: 'bottom' }); await Ads.adLoad({ ...BAN, adUnitId: UNIT.strip }); } catch { setTimeout(loadStrip, 60e3); }
+  }
+  function strip2() {
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName), covered = $('load') && !$('load').classList.contains('gone');
+    want = stripOk && !pro && canAds && !covered && !typing && innerWidth < innerHeight && CALM.some(i => $(i)?.classList.contains('show'));
+    queue = queue.then(async () => { if (want === stripUp) return; const on = want; try { await Ads[on ? 'adShow' : 'adHide'](BAN); stripUp = on; if (ios) document.documentElement.classList.toggle('strip', on); } catch { if (on) { stripOk = false; sessionStorage.removeItem('app-strip'); setTimeout(loadStrip, 30e3); } } });
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>html.strip .panel{border-bottom:54px solid transparent;background-clip:border-box}</style>');
+  Ads.adHide(BAN).catch(() => { }).finally(() => {          // a banner left from the page before
+    const see = new MutationObserver(strip2); for (const i of [...CALM, 'load']) if ($(i)) see.observe($(i), { attributes: true, attributeFilter: ['class'] });
+    for (const e of ['resize', 'focusin', 'focusout']) addEventListener(e, () => setTimeout(strip2, 60)); strip2();
+  });
+  if (get('met') === '1' && !pro) setTimeout(() => begin(() => window.CRICKET && fill()), 1500);
+  let fill = () => { };
+
+  // the village page: the phone's back button and the banner. The other ads and Pro live in the cricket match
   if (!window.CRICKET) {
     const at = i => document.getElementById(i), on = i => at(i)?.classList.contains('show');
     C.Plugins.App.addListener('backButton', () => { if (on('about')) at('abX').click(); else if (on('list')) at('back').click(); else if (on('choose')) at('unpick').click(); else if (on('menu')) C.Plugins.App.exitApp(); else at('menuB').click(); });
+    if (get('met') !== '1') setTimeout(() => { set('met', '1'); const m = new MutationObserver(() => { if (on('list') || on('menu')) { m.disconnect(); begin(); } }); for (const i of ['list', 'menu']) m.observe(at(i), { attributes: true }); }, 240e3);
     return;
   }
-  const ios = C.getPlatform() === 'ios', { AdMobPlus: Ads, NativePurchases: Shop } = C.Plugins, $ = i => document.getElementById(i);
-  // our own AdMob units: one set for each app and phone. window.ADTEST=1 (test builds only) switches to Google's public test units
-  const OURS = 'ca-app-pub-2187993901328616/', [full, reward] = window.WORLD ? ios ? ['8926069993', '4986824982'] : ['8440365126', '4317800630'] : ios ? ['7881590796', '8656129768'] : ['5622630095', '8312885964'];
-  const UNIT = window.ADTEST ? { full: 'ca-app-pub-3940256099942544/1033173712', reward: 'ca-app-pub-3940256099942544/5224354917' } : { full: OURS + full, reward: OURS + reward };
-  const PRO = window.WORLD ? 'villagecricket_pro' : 'villagelife_pro', EVERY = 2, GAP = 90e3;           // a full-screen ad at most every 2nd match and 90 seconds apart
-  const get = k => localStorage.getItem('app-' + k), set = (k, v) => localStorage.setItem('app-' + k, v);
-  let pro = get('pro') === '1', started, canAds = false, privacy = false, ends = 0, last = Date.now(), price = '';
+  const PRO = window.WORLD ? 'villagecricket_pro' : 'villagelife_pro', GAP = 90e3;           // full-screen ads are at least 90 seconds apart
+  let due = false, last = 0, price = '';
 
   // ---------- ads
   const ad = { full: { id: 1, cls: 'InterstitialAd', ev: 'interstitial' }, reward: { id: 2, cls: 'RewardedAd', ev: 'rewarded' } };
@@ -37,20 +74,10 @@
       on('show', () => { open = true; }); on('reward', () => { won = true; }); on('dismiss', () => setTimeout(done, 150)); on('showfail', done); Ads.adShow({ id: a.id }).catch(done);
     });
   }
-  // consent first, then Apple's tracking question, then ads. Runs after the first match, so nobody meets a form before playing
-  async function begin() {
-    if (started) return; started = true;
-    try {
-      await Ads.start(); await Ads.configRequest({ maxAdContentRating: 'PG' });
-      let c = await Ads.requestConsentInfo({}); if (c.isConsentFormAvailable && c.status === 'REQUIRED') c = await Ads.showConsentForm();
-      privacy = c.privacyOptionsRequirementStatus === 'REQUIRED'; canAds = c.canRequestAds; $('proV').hidden = !privacy;
-      if (canAds && ios) { const s = await Ads.trackingAuthorizationStatus(); if (s.status === 0) await Ads.requestTrackingAuthorization(); }
-    } catch { started = false; }
-    load('full'); load('reward');
-  }
+  fill = () => { load('full'); load('reward'); };
 
   // ---------- Pro, bought once
-  function setPro(v) { pro = v; set('pro', v ? '1' : '0'); document.body.classList.toggle('pro', v); $('proB').hidden = v; offer(); }
+  function setPro(v) { pro = v; set('pro', v ? '1' : '0'); document.body.classList.toggle('pro', v); $('proB').hidden = v; offer(); strip2(); }
   const owns = l => (l || []).some(t => t.productIdentifier === PRO && (ios || t.purchaseState === '1'));
   async function check() { try { const { purchases } = await Shop.getPurchases({ productType: 'inapp' }); setPro(owns(purchases)); return pro; } catch { return pro; } }
   async function prices() { try { const { products } = await Shop.getProducts({ productIdentifiers: [PRO], productType: 'inapp' }); price = products[0]?.priceString || ''; } catch { } $('proG').textContent = price ? 'Get Pro ' + price : 'Get Pro'; }
@@ -67,8 +94,11 @@
   const tap = f => () => { window.cricket.tap(); f(); };
   $('proB').onclick = tap(() => { say('Pay once, for life. You never see an ad again, and "One more over" is free every match.'); $('pro').classList.add('show'); prices(); });
   $('proG').onclick = tap(buy); $('proR').onclick = tap(restore); $('proX').onclick = tap(close); $('proV').onclick = tap(() => Ads.showPrivacyOptionsForm().catch(() => { }));
-  $('moreB').onclick = tap(async () => { $('moreB').hidden = true; $('moreB').dataset.on = '0'; if (pro || await show('reward')) window.cricket.more(); });
-  addEventListener('matchend', e => { ends++; $('moreB').dataset.on = e.detail.more ? '1' : '0'; offer(); if (!pro) begin(); });
-  window.AppShell = { close: () => $('pro').classList.contains('show') && (close(), true), async beforeMatch() { if (!pro && ends >= EVERY && Date.now() - last > GAP && ad.full.ready) { ends = 0; await show('full'); } } };
+  $('moreB').onclick = tap(async () => { $('moreB').hidden = true; $('moreB').dataset.on = '0'; due = false; if (pro || await show('reward')) window.cricket.more(); });
+  addEventListener('matchend', e => { const first = get('met') !== '1'; set('met', '1'); due = !first; $('moreB').dataset.on = e.detail.more ? '1' : '0'; offer(); if (!pro) begin(fill); });
+  window.AppShell = { close: () => $('pro').classList.contains('show') && (close(), true), async beforeMatch() { if (ready()) { due = false; await show('full'); } } };
+  // the first match of all has no full-screen ad after it
+  function ready() { return due && !pro && Date.now() - last > GAP && ad.full.ready; }
+  let through = false; document.addEventListener('click', async e => { const b = e.target.closest?.('#home'); if (!b || through || !ready()) return; e.stopPropagation(); e.preventDefault(); due = false; await show('full'); through = true; b.click(); through = false; }, true);
   setPro(pro); check(); Shop.addListener?.('transactionUpdated', check);
 })();

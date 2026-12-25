@@ -33,7 +33,7 @@ jobs:
           java-version: 21
       - name: Copy the game in
         working-directory: apps/${{ matrix.app }}
-        run: npm ci --no-audit --no-fund && ./sync.sh
+        run: npm ci --no-audit --no-fund && VILLAGE_ADTEST=1 ./sync.sh        # Google's test ads: this build is for trying only
       - name: Build the release bundle and app
         working-directory: apps/${{ matrix.app }}/android
         run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease

@@ -8,4 +8,6 @@ for p in index cricket; do
   sed -i.bak -e 's#<script type="module" src="played.js"></script>##' -e 's#</body>#<script defer src="shell.js"></script></body>#' -e '/application\/ld+json/d' www/$p.html
   rm -f www/$p.html.bak; grep -q shell.js www/$p.html; ! grep -q played.js www/$p.html
 done
+# test builds only: VILLAGE_ADTEST=1 uses Google's own test ads and walks through every kind by itself (try-ads.js)
+if [ "$VILLAGE_ADTEST" = 1 ]; then { cat ../village-life/try-ads.js; cat ../village-life/shell.js; } > www/shell.js; fi
 npx cap sync
