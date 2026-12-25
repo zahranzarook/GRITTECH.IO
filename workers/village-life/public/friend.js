@@ -1,12 +1,12 @@
 // "Play a friend": make a match, send the link, or join with a link or a code.
-import { site, online, makeRoom, findRoom, join, known, book } from './net.js';
+import { site, online, makeRoom, findRoom, join, known, book, STORES } from './net.js';
 
 const $ = (i) => document.getElementById(i), LINK = site + (site === location.origin ? location.pathname : '/cricket'), WORLD = !!window.WORLD;
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
 const WHY = { full: 'This match already has two players.', moved: 'This match is open in another tab.', lost: 'The connection was lost. Check your internet and try again.', error: 'Something went wrong. Please try again.' };
 
-// The other grounds are only in the phone apps. STORES: [name, address] of each store page, shown once the apps can be downloaded
-const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground' }, STORES = [];
+// The other grounds are only in the phone apps.
+const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground' };
 
 // ground: where this page plays. visit(place, query): load the page again on another ground, for this match only. The website has no visit
 export function friends({ rules, play, unlock, begin, message, home, sys, ground = 'village', visit }) {

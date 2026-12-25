@@ -3,6 +3,9 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 // the phone apps carry the game inside them, so they call the website's rooms by name
 const app = !!window.Capacitor?.isNativePlatform?.();
 export const site = app ? 'https://villagelife.grittech.io' : location.origin;
+// the store pages, once the apps can be downloaded: [['App Store', 'https://...'], ['Google Play', 'https://...']]. While this
+// is empty the website shows nothing about moving a score to the app
+export const STORES = [];
 const http = site, sock = http.replace(/^http/, 'ws');
 // the preview inside claude.ai has no room server behind it
 export const online = app || /^https?:$/.test(location.protocol) && /(^|\.)(grittech\.io|workers\.dev|localhost)$|^127\.0\.0\.1$/.test(location.hostname);
