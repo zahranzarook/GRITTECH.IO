@@ -10,4 +10,6 @@ for p in index cricket; do
 done
 # test builds only: VILLAGE_ADTEST=1 uses Google's own test ads and walks through every kind by itself (try-ads.js)
 if [ "$VILLAGE_ADTEST" = 1 ]; then { cat ../village-life/try-ads.js; cat ../village-life/shell.js; } > www/shell.js; fi
+# the ads plugin closes the whole Android app when asked about an ad that was not made yet; let it answer "Ad not found" instead, as its own code means to
+K=node_modules/@capgo/capacitor-admob/android/src/main/kotlin/admob/plus/core/Helper.kt; sed -i.bak 's/fun getAd(id: Int?): Ad {/fun getAd(id: Int?): Ad? {/' "$K"; rm -f "$K.bak"; grep -q 'fun getAd(id: Int?): Ad? {' "$K"
 npx cap sync
