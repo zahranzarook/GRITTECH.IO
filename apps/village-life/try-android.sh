@@ -4,6 +4,7 @@
 export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p shots; n=0
 shot() { n=$((n+1)); adb exec-out screencap -p > "shots/$n-$1.png"; }
 alive() { adb shell pidof "$PKG" > /dev/null || { echo "The app is not running ($1)"; adb logcat -d -b crash | tail -60; adb logcat -d > shots/log.txt; exit 1; }; }
+adb shell wm size 540x1200; adb shell wm density 210; sleep 5        # the emulator draws without a graphics chip; a full-size picture is so slow that the phone gives up on touches
 size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}; echo "screen $W x $H"
 tap() { local x=$((W*$1/1000)) y=$((H*$2/1000)); adb shell input swipe $x $y $((x+4)) $((y+4)) ${3:-180}; }          # in thousandths of the screen; a finger's length, the emulator drops quicker ones. A busy emulator can swallow one, so every step is tried a few times
 adb shell settings put system show_touches 1; adb shell settings put secure immersive_mode_confirmations confirmed        # else the phone's own "Viewing full screen" note covers the game
