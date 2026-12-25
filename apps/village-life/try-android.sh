@@ -9,9 +9,13 @@ tap() { local x=$((W*$1/1000)) y=$((H*$2/1000)); adb shell input swipe $x $y $x 
 adb shell settings put secure immersive_mode_confirmations confirmed        # else the phone's own "Viewing full screen" note covers the game
 adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity"
 sleep 15; shot start; sleep 45; shot menu; alive menu
-if [ "$APP" = village-cricket ]; then for i in 1 2 3; do tap 330 690; sleep 12; done; shot match; sleep 60; shot later; alive match; else for i in 1 2 3; do tap 400 870; sleep 10; shot play$i; tap 500 750; sleep 15; done; sleep 30; shot world; tap 860 860; sleep 15; shot later; alive world; fi
+if [ "$APP" = village-cricket ]; then adb shell input keyevent BACK; sleep 5; shot asked; for i in 1 2 3; do tap 330 690; sleep 12; done; shot match; sleep 60; shot later; alive match; else for i in 1 2 3; do tap 400 870; sleep 10; shot play$i; tap 500 750; sleep 15; done; sleep 30; shot world; tap 860 860; sleep 15; shot later; alive world; fi
 adb shell input keyevent BACK; sleep 5; shot back
-adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 40; shot again; alive again; echo "crashes:"; adb logcat -d -b crash | head -20
+adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 40; shot again; alive again; 
+# the website's "Open the app with my score" button: once with the app open, once with it closed
+LINK="${APP/-/}://score?c=TESTER-ABC234"; adb shell am start -a android.intent.action.VIEW -d "'$LINK'"; sleep 30; shot linkopen; alive link
+adb shell am force-stop "$PKG"; sleep 2; adb shell am start -a android.intent.action.VIEW -d "'$LINK'"; sleep 60; shot linkclosed; alive coldlink
+echo "crashes:"; adb logcat -d -b crash | head -20
 adb logcat -d | grep -iE "$PKG|chromium|Capacitor|AndroidRuntime|billing" | grep -iE " E |error|exception|fatal" | head -40
 adb logcat -d > shots/log.txt; echo "still running"
 
