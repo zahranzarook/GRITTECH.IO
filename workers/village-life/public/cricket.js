@@ -43,7 +43,7 @@ const TEAL = { shirt: '#159a92', trim: '#fff1d6', shorts: '#22304e' }, RED = { s
 const mk = o => { const p = new Player(S, o); p.name = o.name; p.sp = 0; p.group.traverse(m => m.layers.enable(1)); p.play(M.idle, 0); return p; };
 const bat = [mk({ ...TEAL, name: 'Kavi', bat: 1, pads: 1, hat: 'cap', trim: '#ffcf4a', style: 'short', skin: '#a9673a', shoe: '#fff6e6' }), mk({ ...TEAL, name: 'Maya', bat: 1, pads: 1, style: 'pony', skin: '#c98552', hair: '#3a1f18', shoe: '#ffcf4a' })];
 const bowler = mk({ ...RED, name: 'Leo', style: 'curly', skin: '#6f4027' });
-const HOME = [[12.5, -12], [-12, -11], [8.5, -27], [-9.5, -25.5], [-15, 1.5], [15.5, 0]];
+const HOME = [[12.5, -12], [-12, -11], [8.5, -27], [-9.5, -25.5], [-15, 1.5], [15.5, 0]], home = i => { const k = R_LINE / 26, [x, z] = HOME[i]; return [C0.x + (x - C0.x) * k, C0.z + (z - C0.z) * k]; };
 const field = [mk({ ...RED, name: 'Nina', style: 'bun', skin: '#b9713f' }), mk({ ...RED, name: 'Sam', style: 'short', hair: '#c4572a', skin: '#efbd95' }), mk({ ...RED, name: 'Ravi', hat: 'cap', style: 'short', skin: '#8f5530' }), mk({ ...RED, name: 'Lily', style: 'pony', hair: '#d9a441', skin: '#f0c19c' }), mk({ ...RED, name: 'Tomo', style: 'short', skin: '#dfa877' }), mk({ ...RED, name: 'Zara', style: 'long', skin: '#a9673a' })];
 const all = [...bat, bowler, ...field], reds = [bowler, ...field];
 
@@ -234,7 +234,7 @@ function reach(p, w) { return (P, O) => { const c = Math.cos(p.yaw), s = Math.si
   P[O.hip + 1] -= low * .34 * k; P[O.spine] += low * .55 * k; P[O.chest] += low * .25 * k; P[O.hipR] += low * .3 * k; }; }
 function stepField(dt) {
   const c = ball0.chase; if (!c) return; const T = now - ball0.t0, f = c.f;
-  for (const p of reds) { p.look = B.p; if (p === f || p.busy) continue; if (T > .35) { const h = p === bowler ? [.9, -18.2] : HOME[field.indexOf(p)], near = .16; go(p, lerp(h[0], c.x, near), lerp(h[1], c.z, near), 3.6, dt, B.p); } stand(p); }
+  for (const p of reds) { p.look = B.p; if (p === f || p.busy) continue; if (T > .35) { const h = p === bowler ? [.9, -18.2] : home(field.indexOf(p)), near = .16; go(p, lerp(h[0], c.x, near), lerp(h[1], c.z, near), 3.6, dt, B.p); } stand(p); }
   if (ball0.state === 'chase') {
     if (T < c.react) { turn(f, f.face(c.x, c.z), dt, 8); return; }
     const left = c.t - T, sx = B.v.x, sz = B.v.z, sv = Math.hypot(sx, sz) || 1, tx = c.x + sx / sv * .30, tz = c.z + sz / sv * .30;
@@ -420,7 +420,7 @@ function setup() {
   for (const q of all) { q.mod = null; q.rate = 1; q.busy = false; q.sp = 0; q.y = 0; q.expr.value = 0; q.look = null; q.warm = false; }
   W.flags.visible = !intl; standShow(); p.pos.set(RX + standX(), 0, RZ + standZ()); p.yaw = Math.PI / 2; p.play(M.batStance, 0); p.look = bowler.pos.clone().setY(1.5);
   o.pos.set(1.95, 0, -16.2); o.yaw = -.35; o.play(M.lean, 0); o.look = p.pos.clone().setY(1.2);
-  bowler.pos.set(.62, 0, -23.6); bowler.yaw = 0; bowler.play(M.idle, 0); field.forEach((f, i) => { f.pos.set(HOME[i][0] + luck(-1, 1), 0, HOME[i][1] + luck(-1, 1)); f.yaw = f.face(0, 0); f.play(M.ready, 0, rnd(1.8)); f.look = V(0, 1, 0); });
+  bowler.pos.set(.62, 0, -23.6); bowler.yaw = 0; bowler.play(M.idle, 0); field.forEach((f, i) => { const h = home(i); f.pos.set(h[0] + luck(-1, 1), 0, h[1] + luck(-1, 1)); f.yaw = f.face(0, 0); f.play(M.ready, 0, rnd(1.8)); f.look = V(0, 1, 0); });
   B.held = bowler; B.live = false; B.hit = false; shot.on = false; hud(); buttons(); if (bowling) { camera(9); cutTo(C.tp.clone(), C.tl.clone(), C.tf); }
 }
 // Rarely, the uncle's dog gets loose: across the pitch, a stop to admire itself, and off again with a fielder behind
@@ -490,7 +490,7 @@ function* innings() {
 }
 // ---------- the match against a friend
 function beginVs(go, line) {
-  ev = null; m.own = null; board.close?.(); more.close();
+  ev = null; m.own = null; board.close?.(); more.close(); W.resize(false);
   const again = vs && vs.go.game === go.game; if (line.i === undefined) line.i = 0;
   vs = { line, i: line.i, go, b: 0, box: vs?.box ?? {}, u: 0, s: go.s ? structuredClone(go.s) : { inn: 0, on: 0, sc: [[0, 0, 0], [0, 0, 0]] }, sw: null, no: false, o: null, away: '', since: 0 };
   for (const k in vs.box) if (!k.startsWith(go.epoch + '.')) delete vs.box[k];
@@ -510,7 +510,7 @@ function fromFriend(q) {
     showCareer(); script = null; unban(); wipe(false); setup(); mode = 'end'; buttons(); closeup(striker(), 1, 3.2); $('endT').textContent = 'Match over'; $('endS').textContent = t; $('again').hidden = true; $('end').className = 'panel show lose';
   }
 }
-function leaveVs() { if (!vs) return; vs.line.leave(); vs = null; history.replaceState(null, '', location.pathname + (WORLD ? '?world' : '')); document.body.classList.remove('vs'); $('chat').replaceChildren(); $('sayB').classList.remove('new'); for (const i of ['says', 'vsw', 'talk']) $(i).classList.remove('show'); $('again').hidden = $('again').disabled = false; }
+function leaveVs() { if (!vs) return; vs.line.leave(); vs = null; W.resize(true); history.replaceState(null, '', location.pathname + (WORLD ? '?world' : '')); document.body.classList.remove('vs'); $('chat').replaceChildren(); $('sayB').classList.remove('new'); for (const i of ['says', 'vsw', 'talk']) $(i).classList.remove('show'); $('again').hidden = $('again').disabled = false; }
 function* versus() {
   const { go, s } = vs, me = friend();
   while (s.inn < 2) {
@@ -667,7 +667,7 @@ function step(real) {
   splitStep(paused ? 0 : dt0); camera(dt || (paused ? 0 : dt0));
   for (const p of all) { p.detail(p === hero || p === mate || cam.position.distanceTo(p.pos) < 9 || (split.k && bat.includes(p)) || mode === 'menu'); p.soft = p.clip && (p.clip.run || p.clip.loop) ? 24 : 0; p.update(dt); }
   if (B.held) { B.held.bone('handR', B.p, HANDR); } B.spin && W.ball.rotateX(dt * (B.live ? 14 : 0));
-  W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.tick(dt); W.faceCards(cam);
+  W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.busyPitch = ['runup', 'bset', 'brun', 'bowl', 'play', 'after', 'dog'].includes(mode); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.tick(dt); W.faceCards(cam);
   const pu = W.blades.material.uniforms.push.value; [striker(), bowler, ball0.chase?.f, B].forEach((q, i) => { const o = q?.pos || q?.p; if (o) pu[i].set(o.x, o.z, q === B ? (B.p.y < .3 ? .8 : 0) : 1); });
   // aiming arrow and bounce marker
   const au = W.aim.material.uniforms; au.a.value += ((aiming() ? 1 : 0) - au.a.value) * (1 - Math.exp(-dt0 * 12)); au.p.value += (aim.p - au.p.value) * .3; W.aim.position.set(0, .03, -1.5); let d = -aim.a - W.aim.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); W.aim.rotation.y += d * .35; padText(); W.aim.scale.set(.85, 1, 3.6);

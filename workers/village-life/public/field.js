@@ -4,7 +4,8 @@ import { world } from './rig.js';
 import { makeFolk } from './folk.js';
 import { buildPark } from './map.js';
 import { Kit, solid, many, lod, FOG } from './kit.js';
-export const C0 = { x: 0, z: -8 }, R_LINE = 26, R_FENCE = 30.5, FLAG_H = 5.6, R_WALL = 34;
+export const C0 = { x: 0, z: -8 }, FLAG_H = 5.6, R_WALL = 34;
+export let R_LINE = 26, R_FENCE = 30.5;       // a tight ground is smaller than this (see resize)
 export const Z_BAT = 0, Z_BOWL = -17, CREASE = 1.2;
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
@@ -25,9 +26,9 @@ export function buildScene(renderer, tex, place) {
   const S = new THREE.Scene();
   const grass = tex.grass, park = buildPark(S, grass, C0, place?.light || lightAt, place), GRADE = park.GRADE;
   // ground
-  const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass }, splat: { value: park.splat } },
+  const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass }, splat: { value: park.splat }, lineR: { value: R_LINE } },
     vertexShader: `varying vec2 w; varying vec3 W; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; W=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `precision highp float; varying vec2 w; varying vec3 W; uniform sampler2D grass,shade,splat; uniform vec4 shadeBox; uniform float time,sunlit; ${GRADE} ${FOG}
+    fragmentShader: `precision highp float; varying vec2 w; varying vec3 W; uniform sampler2D grass,shade,splat; uniform vec4 shadeBox; uniform float time,sunlit,lineR; ${GRADE} ${FOG}
     float seg(float x,float c,float h,float s){return 1.-smoothstep(h,h+s,abs(x-c));}
     ${place?.fn || ''}
     void main(){
@@ -49,7 +50,7 @@ export function buildScene(renderer, tex, place) {
       float k=(1.-smoothstep(.25,.60,.52-br+.2)) ; float ch=0.;
       ch=max(ch,seg(w.y,-1.2,.030,.02)*seg(w.x,0.,1.5,.05)); ch=max(ch,seg(w.y,-15.8,.030,.02)*seg(w.x,0.,1.5,.05));
       ch=max(ch,seg(w.y,0.,.025,.02)*seg(w.x,0.,1.15,.05)); ch=max(ch,seg(w.y,-17.,.025,.02)*seg(w.x,0.,1.15,.05));
-      ch=max(ch,seg(r,${R_LINE.toFixed(1)},.075,.04));
+      ch=max(ch,seg(r,lineR,.075,.04));
       c=mix(c,mix(vec3(.34,.50,.50),vec3(1.,.97,.86),s),ch*(.55+.45*k));`}
       gl_FragColor=vec4(haze(c,distance(cameraPosition,W)),1.);
       #include <colorspace_fragment>
@@ -61,7 +62,9 @@ export function buildScene(renderer, tex, place) {
     for (let q = 0; q < 9; q++) { const b = q * .6981, e = .058; const at = (w, l) => [X + Math.cos(w) * l, h + Math.sin(w) * l, Z + .012]; k.quad(at(b, .012), at(b - .24, e * .8), at(b, e * 1.12), at(b + .24, e * .8), c[0], 3, [0, .4, 1]); } k.blob(X, h, Z + .014, .021, .021, .012, c[1], { detail: 0 }); } const m = solid(S, k); m.traverse(o => { o.renderOrder = 7; }); m.visible = false; return m; });
   // fence: bamboo poles with a rope of flags. Over the flags is out.
   const P = 26, pole = new Kit(); pole.tube([0, 0, 0], [0, FLAG_H + .25, 0], .065, .045, '#a87a42', { seg: 7 }); for (let y = .7; y < FLAG_H; y += .8) pole.tube([0, y, 0], [0, y + .05, 0], .070, .070, '#8a6234', { seg: 7, line: false });
-  many(S, pole, Array.from({ length: P }, (_, i) => { const [x, z] = ring(i / P * 6.283, R_FENCE); return [x, 0, z, i, 1]; }), { cell: 200 });
+  const fence = new THREE.Group(); S.add(fence);
+  if (place?.tight) { const k = new Kit(); for (let i = 0; i < P; i++) { const [x, z] = ring(i / P * 6.283, R_FENCE); k.push(x, 0, z, i); k.tube([0, 0, 0], [0, FLAG_H + .25, 0], .075, .055, '#8d979c', { seg: 7 }); k.pop(); } fence.add(solid(S, k)); }
+  else many(S, pole, Array.from({ length: P }, (_, i) => { const [x, z] = ring(i / P * 6.283, R_FENCE); return [x, 0, z, i, 1]; }), { cell: 200 });
   const fp = [], fc = [], fs = [], cols = ['#e8432e', '#ffd23c', '#fff4dc', '#e8432e', '#29b5a8'].map(c => new THREE.Color(c)), FN = P * 7;
   const at = i => { const [x, z] = ring(i / FN * 6.283, R_FENCE), u = (i % 7) / 7; return [x, FLAG_H - .30 * 4 * u * (1 - u), z]; };
   for (let i = 0; i < FN; i++) { const a = at(i), b = at(i + 1), c = cols[i % 5], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .62, (a[2] + b[2]) / 2], l = (p, q, t) => p + (q - p) * t; fp.push(l(a[0], b[0], .14), l(a[1], b[1], .14), l(a[2], b[2], .14), ...m, l(a[0], b[0], .86), l(a[1], b[1], .86), l(a[2], b[2], .86)); for (const s of [0, 1, 0]) { fc.push(c.r, c.g, c.b); fs.push(s, i); }
@@ -70,7 +73,7 @@ export function buildScene(renderer, tex, place) {
   const flags = new THREE.Mesh(fg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { time: world.time, warn: { value: 0 } }, vertexShader: `attribute vec3 col; attribute vec2 s; varying vec3 c; uniform float time; void main(){ c=col*(1.-.22*s.x*(1.+sin(time*4.+s.y*1.3))); vec3 p=position; vec2 o=normalize(p.xz-vec2(${C0.x.toFixed(1)},${C0.z.toFixed(1)})); p.xz+=o*s.x*sin(time*4.+s.y*1.3)*.16; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
     fragmentShader: `varying vec3 c; uniform float warn,time; void main(){ gl_FragColor=vec4(mix(c,vec3(1.,.13,.06),warn*(.5+.5*sin(time*12.))),1.);
     #include <colorspace_fragment>
-    }` })); flags.frustumCulled = false; flags.renderOrder = 1; S.add(flags);
+    }` })); flags.frustumCulled = false; flags.renderOrder = 1; fence.add(flags);
   // grass blades: clumps that take the ground's own colour and bend in the wind
   const bl = [], bs = []; for (let i = 0; i < 6; i++) { const a = rr(-.5, .5), x = rr(-.13, .13), z = rr(-.08, .08), h = rr(.55, 1), w = rr(.012, .022); bl.push(x - w, 0, z, x + w, 0, z, x + a * .08 + w * .7, h * .55, z, x - w, 0, z, x + a * .08 + w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 + w * .7, h * .55, z, x + a * .24, h, z); bs.push(...Array(9).fill(rnd())); }
   const NG = 10500 * (place?.blades || 1) | 0, bg = new THREE.InstancedBufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('v', new THREE.Float32BufferAttribute(bs, 1));
@@ -127,5 +130,7 @@ export function buildScene(renderer, tex, place) {
     fragmentShader: `varying vec2 u; uniform float t,a; void main(){ float r=length(u); float k=smoothstep(.10,.03,abs(r-.40)); float q=mix(.95,.40,t); k=max(k,smoothstep(.07,.02,abs(r-q))*.9); k=max(k,smoothstep(.12,.08,r)); gl_FragColor=vec4(1.,.80,.08,k*a);
     #include <colorspace_fragment>
     }` })); spot.rotation.x = -Math.PI / 2; spot.position.y = .016; spot.renderOrder = 2; S.add(spot);
-  return { S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring, tick: park.extra?.tick || (() => { }), score: park.extra?.score, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
+  // a tight ground has its line, its fence and its neighbours nearer. A match with a friend always uses the full size, the same on both phones
+  const resize = tight => { const k = tight && place?.tight || 1; if (k === R_LINE / 26) return; R_LINE = 26 * k; R_FENCE = 30.5 * k; gm.uniforms.lineR.value = R_LINE; const v = place?.tight ? Math.min(k, .92) : k; fence.scale.set(v, 1, v); fence.position.set(C0.x * (1 - v), 0, C0.z * (1 - v)); folk.inset(30.5 * (1 - v)); }; resize(true);       // between close walls the flags never hang further out than the houses
+  return { resize, S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring: (a, r) => ring(a, r - 30.5 + R_FENCE), tick: park.extra?.tick || (() => { }), score: park.extra?.score, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
 }
