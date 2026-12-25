@@ -31,7 +31,11 @@ function geo(name) {
 const SKIN = `
 attribute float mat; attribute vec4 si; attribute vec4 sw;
 uniform mat4 bones[${NB}];
-mat4 skin(){return bones[int(si.x)]*sw.x+bones[int(si.y)]*sw.y+bones[int(si.z)]*sw.z+bones[int(si.w)]*sw.w;}`;
+mat4 skin(){ mat4 b=bones[int(si.x)]*sw.x+bones[int(si.y)]*sw.y+bones[int(si.z)]*sw.z+bones[int(si.w)]*sw.w;
+#ifdef USE_INSTANCING
+ b=instanceMatrix*b;
+#endif
+ return b; }`;
 export const world = {            // shared by everything in the scene
   sun: { value: new THREE.Vector3(-.66, .70, .20).normalize() },
   shade: { value: null },         // tree-shade map of the ground, red = sunlight
@@ -324,6 +328,21 @@ export class Player {
 }
 Player.px = { value: .0011 };
 // Things on the street, drawn with the same light, ink line and shadow as the players
+// One posed person drawn in many places: a crowd costs no more thinking than a few people. blocks: lists of matrices, one list for each stand
+const COARSE = {};
+function coarse(name, k = 1) {      // the far shape with close corners joined, for people who are never nearer than a stand
+  const id = name + k; if (COARSE[id]) return COARSE[id]; const g = geo(GEO_HAS(name + '_lo') ? name + '_lo' : name), p = g.attributes.position, m = g.attributes.mat, ix = g.index.array, seen = new Map(), to = new Uint16Array(p.count), out = [];
+  for (let i = 0; i < p.count; i++) { const f = (m.getX(i) === 8 ? .034 : .052) * k, at = [m.getX(i), ...[0, 1, 2].map(j => Math.round(p.getComponent(i, j) / f))].join(); if (!seen.has(at)) seen.set(at, i); to[i] = seen.get(at); }
+  for (let i = 0; i < ix.length; i += 3) { const a = to[ix[i]], b = to[ix[i + 1]], c = to[ix[i + 2]]; if (a !== b && b !== c && a !== c) out.push(a, b, c); }
+  const o = new THREE.BufferGeometry(); for (const n in g.attributes) o.setAttribute(n, g.attributes[n]); o.setIndex(out); return COARSE[id] = o;
+}
+export class Extra extends Player {
+  constructor(scene, o, blocks) {
+    super(scene, o); this.sets = blocks.map(L => { const G = new THREE.Group(); if (L.length) for (const n in this.parts) for (let i = 0; i < 2; i++) { const k = new THREE.InstancedMesh(coarse(n), this.parts[n][i].material, L.length); L.forEach((x, j) => k.setMatrixAt(j, x)); k.frustumCulled = false; k.renderOrder = 3; k.lv = [geo(GEO_HAS(n + '_lo') ? n + '_lo' : n), coarse(n), coarse(n, 1.75)]; G.add(k); } scene.add(G); return G; });
+    scene.remove(this.group);
+  }
+  stand(i, on, far) { const G = this.sets[i], v = far < 13 ? 0 : far < 24 ? 1 : 2; G.visible = on; if (on && G.lv !== v) { G.lv = v; for (const k of G.children) k.geometry = k.lv[v]; } }
+}
 export class Prop {
   constructor(scene, name, pal, shadow = true) {
     this.m = new THREE.Matrix4(); this.pos = v(); this.r = new THREE.Euler(0, 0, 0, 'YXZ'); this.s = v().set(1, 1, 1); const U = { bones: { value: Array(NB).fill(this.m) }, ...world };

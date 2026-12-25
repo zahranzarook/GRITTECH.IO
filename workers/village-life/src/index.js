@@ -68,8 +68,8 @@ export default {
       if (!ours) return new Response(null, { status: 403 });
       const headers = app ? { 'Access-Control-Allow-Origin': from } : {};
       if (!await counter().room()) return new Response(null, { status: 429, headers });
-      const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules');
-      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules)) return Response.json({ code }, { headers }); }
+      const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules'), ground = url.searchParams.get('ground');
+      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground)) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
     }
     const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report|remove)$/)?.[1];

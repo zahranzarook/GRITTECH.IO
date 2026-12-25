@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- the website's "Open the app with my score" button -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="villagecricket" android:host="score" />
+            </intent-filter>
+
         </activity>
 
         <!-- Our AdMob app id for this app on Android -->

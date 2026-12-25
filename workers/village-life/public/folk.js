@@ -1,6 +1,6 @@
 // The neighbours. They are posed and drawn exactly like the players, and each one has something to do.
 import * as THREE from './three.module.min.js';
-import { Player, Prop, Hound, clip, run } from './rig.js';
+import { Player, Extra, Prop, Hound, clip, run } from './rig.js';
 import * as M from './moves.js';
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), any = a => a[Math.random() * a.length | 0];
 const L = { loc: [1], grip: [0], hip: [0, -.015, 0], fL: [.10, 0, .02], fR: [-.10, 0, -.02], tL: [0, .25], tR: [0, -.25] };
@@ -18,6 +18,14 @@ const bell = clip([[0, { ...L, hL: [.26, -.22, .20], pL: [1, 0, -.3], hR: [-.22,
 // sitting on the low wall, feet swinging
 const SIT = { ...L, hip: [0, -.23, -.04], hipR: [-.08, 0, 0], spine: [.10, 0, 0], hL: [.24, -.30, .03], hR: [-.24, -.30, .03], pL: [.8, 0, -.7], pR: [-.8, 0, -.7], kL: [.10, .7, 1], kR: [-.10, .7, 1], fL: [.09, .12, .46], fR: [-.09, .12, .38] };
 const sit = clip([[0, SIT], [.55, { fL: [.09, .13, .30], fR: [-.09, .13, .50] }], [1.1, { fL: [.09, .12, .46], fR: [-.09, .12, .38] }], [1.7, { fL: [.09, .13, .34], fR: [-.09, .13, .48], chest: [0, .08, 0] }], [2.3, SIT]], true);
+// school children on the stands: straight backs, hands on their knees. Then clapping, both arms up, or hands on the head
+const DESK = { ...L, hip: [0, -.44, -.10], hipR: [-.04, 0, 0], spine: [.05, 0, 0], hL: [.15, -.37, .33], hR: [-.15, -.37, .33], pL: [.8, 0, -.4], pR: [-.8, 0, -.4], kL: [.05, .4, 1], kR: [-.05, .4, 1], fL: [.09, 0, .36], fR: [-.09, 0, .36], tL: [0, .06], tR: [0, -.06] };
+const desk = clip([[0, DESK], [1.2, { chest: [.02, .10, 0], head: [.03, .12, 0] }], [2.7, { chest: [0, -.06, .02], head: [0, -.10, 0] }], [4.1, DESK]], true);
+const CLAP = { ...DESK, spine: [0, 0, 0], hL: [.035, .10, .34], hR: [-.035, .10, .34], pL: [.45, -1, -.1], pR: [-.45, -1, -.1] };
+const clapping = clip([[0, CLAP], [.14, { hL: [.15, .12, .31], hR: [-.15, .12, .31] }], [.28, CLAP]], true);
+const UP = { ...L, hip: [0, -.10, .06], spine: [-.04, 0, 0], hL: [.24, .54, .06], hR: [-.24, .54, .06], pL: [1, .1, 0], pR: [-1, .1, 0], fL: [.10, 0, .16], fR: [-.10, 0, .16] };
+const upUp = clip([[0, UP], [.20, { hip: [0, .06, .06], fL: [.10, .10, .16], fR: [-.10, .10, .12], hL: [.30, .60, .02], hR: [-.18, .60, .08] }], [.40, UP], [.60, { hip: [0, -.02, .06], hL: [.18, .60, .08], hR: [-.30, .60, .02] }], [.80, UP]], true);
+const ohNo = clip([[0, DESK], [.25, { hL: [.13, .42, .06], hR: [-.13, .42, .06], pL: [1, .3, .1], pR: [-1, .3, .1], spine: [.16, 0, 0], head: [.12, 0, 0] }], [1.0, { chest: [.04, .14, 0] }], [1.8, { chest: [.04, -.14, 0] }], [2.8, { chest: [.04, 0, 0] }]]);
 const short = window.WORLD ? () => { } : (P, O) => { for (const f of [O.fL, O.fR]) { P[f + 2] *= .62; P[f + 1] *= .6; } };      // a sarong only allows small steps
 const stroll = (P, O) => { P.set(BEHIND.hL, O.hL); P.set(BEHIND.hR, O.hR); P.set(BEHIND.pL, O.pL); P.set(BEHIND.pR, O.pR); P[O.chest + 1] *= .4; short(P, O); };
 const WHITE = '#fff4e2', INK = '#2b2530';
@@ -50,15 +58,38 @@ function stickers(S) {      // drawn once, shared by both tuk-tuks
   return p => { const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix = p.m; DECALS.forEach((d, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), mats[i]); m.position.set(...d.at); m.renderOrder = 4; g.add(m); }); S.add(g); p.sticker = g; };
 }
 
-export function makeFolk(S, ring0) {
-  let turnBy = 0; const ringAt = (a, r) => ring0(a + turnBy, r);
+// the school ground has no sellers: only pupils sitting in their rows, and two teachers
+function pupils(S, F, K, put, man, face, people, props, W_) {
+  const kid = (girl, i) => ({ open: true, ...(W_ ? { style: girl ? 'pony' : 'short' } : { geo: [girl ? 'f_girl' : 'f_boy'] }), skin: ['#a56d44', '#b9805a', '#8f5a36', '#a86f48', '#c08a62', '#96603c'][i], shirt: '#fffaf0', trim: girl ? '#2c4f9a' : '#e4ecf0', shorts: girl ? '#f4efe4' : '#2c4f9a', hair: INK, sock: '#fffaf0', shoe: '#2c2830', scale: 1 });
+  const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), N = 6, blocks = Array.from({ length: N }, () => K.map(() => [])), mid = []; let n = 0;
+  K.forEach((s, j) => { mid.push(new THREE.Vector3(s.x, 1, s.z)); for (const p of s.seats) { const girl = s.girls ? 1 : 0, w = girl * 3 + (n * 7 + (n / 5 | 0)) % 3; n++; const k = p.k; M4.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromAxisAngle(UPV, s.ry + p.turn), new THREE.Vector3(k, k, k)); blocks[w][j].push(M4.clone()); } });
+  const L = blocks.map((b, i) => { const p = new Extra(S, kid(i > 2, i), b); p.play(desk, 0, i * .7); p.busy = 0; return p; });
+  const A = man('aunty', K[0].a - .125, 31.2, { skin: '#9c643c', shirt: '#2f8f7c', trim: '#ffcf3a', shorts: '#e8c23a', hair: '#3a3238', scale: .95 }), U = man('uncle', K[1].a + .125, 31.2, { skin: '#8f5a36', shirt: '#fffaf0', trim: '#dfe8ee', shorts: W_ ? '#3a3f4c' : '#fffaf0', hair: '#5a565c', scale: 1.02 }); A.play(akimbo, 0); U.play(behind, 0); A.busy = U.busy = 0;
+  const H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; props.push(H); F.loose = b => { H.off = !b; }; F.lorry = () => false; let clock = 0;
+  const cheer = (p, c, e, t, at) => { p.later = at; p.next = [c, e, t]; };
+  F.react = happy => { for (const p of L) happy ? cheer(p, Math.random() < .62 ? upUp : clapping, 1, rnd(2.2, 3), rnd(.35)) : cheer(p, ohNo, 3, 2.7, rnd(.4)); cheer(A, happy ? M.cheer : aiyo, happy ? 1 : 3, 2.4, .2); cheer(U, happy ? M.cheer : akimbo, happy ? 1 : 3, 2.4, .35); };
+  F.clap = () => { for (const p of L) if (Math.random() < .7) cheer(p, clapping, 1, rnd(1.2, 2), rnd(.5)); };
+  F.scene = (group, happy) => { F.react(happy); for (const p of L) p.later = rnd(.12); };
+  F.view = group => K[group ? 0 : 1]; F.step = (dt, ball, live) => {
+    clock += dt; for (const p of [...L, A, U]) {
+      if (p.next && (p.later -= dt) <= 0) { const [c, e, t] = p.next; p.next = null; p.play(c, .2, rnd(.3)); p.expr.value = e; p.busy = t; } else if (p.busy > 0 && (p.busy -= dt) <= 0) { p.expr.value = 0; p.play(p === A ? akimbo : p === U ? behind : desk, .4, rnd(2)); }
+      if (p === A || p === U) p.look = live ? ball : null; p.update(dt); }
+  };
+  const f = new THREE.Vector3(), d = new THREE.Vector3();
+  F.cullStands = cam => { cam.getWorldDirection(f); const hor = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.aspect)); K.forEach((s, j) => { d.copy(mid[j]).sub(cam.position); const l = d.length(), on = l < 7 || Math.acos(Math.min(1, d.dot(f) / l)) < hor + 4 / l + .05; for (const p of L) p.stand(j, on, l); }); };
+}
+
+export function makeFolk(S, ring0, place) {
+  let turnBy = 0, near = 0; const ringAt = (a, r) => ring0(a + turnBy, r - near);
   const F = {}, props = [], people = [], face = a => -(a + turnBy);
   const put = (o, a, r, y = 0) => { const [x, z] = ringAt(a, r); o.pos.set(x, y, z); o.a = a; o.rr = r; return o; };
   const prop = (n, pal, a, r, turn = 0, sc = 1, shadow = true) => { const p = put(new Prop(S, n, pal, shadow), a, r); p.turn = turn; p.r.y = face(a) + turn; p.s.setScalar(sc); p.set(); props.push(p); return p; };
   const W_ = window.WORLD;      // the international game: no tuk-tuks, and the neighbours wear shirts and shorts
   const man = (n, a, r, o) => { const p = put(new Player(S, { open: true, ...(W_ ? { style: { aunty: 'long', girl: 'pony' }[n] || 'short', ...(n === 'seller' && { hat: 'cap' }) } : { geo: ['f_' + n] }), ...o, ...(W_ && o.scale < .8 && { sock: '#fffaf0' }), shoe: o.shoe || '#6a4a35', sock: o.sock || o.skin }), a, r); p.yaw = face(a); p.y = 0; p.expr.value = 0; p.busy = 0; people.push(p); return F[n] = p; };
+  let H, D, cross = [], pass = () => { }; const K = place?.stands;
+  if (K) pupils(S, F, K, put, man, face, people, props, W_); else {
   if (!W_) { F.tuk = prop('p_tuk', PAL.tuk, -.215, 29.7, .22, 1.12); const tuk2 = prop('p_tuk', GREEN, -1.12, 30.4, -.3, 1.12), stick = stickers(S); stick(F.tuk); stick(tuk2); } prop('p_stall', PAL.stall, -.338, 29.9, .06, 1.02); F.cart = prop('p_cart', PAL.cart, .160, 28.9, .16, 1);
-  for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
+  if (!place?.score) for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
   for (const a of [.47, .92]) prop('p_bench', PAL.stall, a, 29, 0, 1.05); prop('p_wall', PAL.stall, .278, 28.95, 0, 1);
   // people
   const U = man('uncle', -.115, 28.0, { skin: '#8f5a36', shirt: WHITE, trim: '#efe2c8', shorts: '#4a6fb0', hair: '#c9c6c4', scale: 1.0 });
@@ -68,8 +99,8 @@ export function makeFolk(S, ring0) {
   const G = man('girl', .291, 29.0, { skin: '#a56d44', shirt: '#fffaf0', trim: '#2c4f9a', shorts: '#f2ece0', hair: INK, sock: '#fffaf0', shoe: '#2c2830', scale: .70 });
   U.play(behind, 0); I.play(mind, 0); A.play(akimbo, 0, .7); B.play(sit, 0); G.play(sit, 0, .8);
   // the dog is three pieces: body, a head that follows the ball, and a tail
-  const D = put({ pos: new THREE.Vector3(), hop: 0, ly: 0, lp: 0 }, -.066, 28.5); F.dog = D; D.b = prop('p_dog', PAL.dog, -.066, 28.5, 0, 1.15); D.h = prop('p_doghead', PAL.dog, -.066, 28.5, 0, 1.15, false); D.t = prop('p_dogtail', PAL.dog, -.066, 28.5, 0, 1.15, false);
-  const H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; props.push(H);        // the same dog when it gets loose
+  D = put({ pos: new THREE.Vector3(), hop: 0, ly: 0, lp: 0 }, -.066, 28.5); F.dog = D; D.b = prop('p_dog', PAL.dog, -.066, 28.5, 0, 1.15); D.h = prop('p_doghead', PAL.dog, -.066, 28.5, 0, 1.15, false); D.t = prop('p_dogtail', PAL.dog, -.066, 28.5, 0, 1.15, false);
+  H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; props.push(H);        // the same dog when it gets loose
   F.loose = b => { H.off = !b; for (const p of [D.b, D.h, D.t]) p.off = b; };
   // the ring road behind the flower bed. The scrap lorry crawls along it now and then.
   const ROAD = .02, RR = 35.8, TR = F.truck = { a: 0, dir: 1, on: false, t: 0, puff: 0, parts: ['p_lorry', 'p_lload', 'p_lwheel', 'p_lwheel'].map(n => { const q = prop(n, LORRY, 0, RR, 0, .92, false); q.off = true; return q; }) };
@@ -82,6 +113,21 @@ export function makeFolk(S, ring0) {
     const at = (q, lx, ly, rz) => { q.pos.set(x + lx * k * c, ROAD + ly * k, z - lx * k * s); q.a = TR.a; q.rr = RR; q.r.y = y; q.r.z = rz; q.set(); };
     at(TR.parts[0], 0, bump, roll); at(TR.parts[1], 0, bump * 1.6 + Math.max(0, Math.sin(t * 13)) * .012, roll * 1.9 + Math.sin(t * 11) * .005); at(TR.parts[2], 2.42, .47, -t * 7); at(TR.parts[3], -1.55, .47, -t * 7);
     const [ux, uz] = ringAt(TR.a, RR); under.position.set(ux, ROAD + .03, uz); under.rotation.y = y; TR.puff -= dt; if (TR.puff < 0) { TR.puff = rnd(.35, .7); F.onPuff?.(new THREE.Vector3(x - 3.0 * k * c, ROAD + .5, z + 3.0 * k * s)); }
+  };
+
+  // on the other grounds people also walk round the outside, and stray dogs trot about
+  const WK = place?.walkers, passers = [], strays = [];
+  if (WK) {
+    const LOOK = WK.pupils ? [['boy', .76], ['girl', .72], ['boy', .80], ['girl', .76], ['aunty', .94]] : [['uncle', 1], ['aunty', .93], ['girl', .72], ['seller', .98], ['boy', .76], ['aunty', .95]], TOP = ['#5fae8a', '#e98a3a', '#fffaf0', '#7fa8d8', '#fffaf0', '#c95a8a'], LOW = ['#7a3b2c', '#4a3f7a', '#2c4f9a', '#3a3f4c', '#2c4f9a', '#2f8f7c'];
+    for (let i = 0; i < WK.n; i++) { const [n, scale] = LOOK[i % 6], kid = scale < .85, a = -.52 + i * 2 * Math.PI / WK.n, held = F[n]; const p = man(n, a, WK.r + (i % 3 - 1) * .35, { skin: ['#8f5a36', '#a56d44', '#7d4b2c'][i % 3], shirt: kid ? '#fffaf0' : TOP[i], trim: kid ? '#dfe8ee' : '#ffe9c0', shorts: kid ? (n === 'girl' ? '#f2ece0' : '#2c4f9a') : LOW[i], hair: n === 'uncle' ? '#8d8988' : INK, ...(kid && { sock: '#fffaf0', shoe: '#2c2830' }), scale }); F[n] = held; p.dir = i & 1 ? -1 : 1; p.v = kid ? 1.25 : 1; p.a0 = a; p.play(run(1), 0); p.mod = n === 'uncle' ? stroll : n === 'aunty' || n === 'seller' ? short : null; p.ph = i * .37; passers.push(p); }
+    for (let i = 0; i < (place.hounds || 0); i++) { const d = new Hound(S, i ? PAL.dog.map(c => ({ '#c98a4c': '#4a3f42', '#dd9a4e': '#6a5a55' })[c] || c) : PAL.dog); d.s.setScalar(.98); d.go = 0; d.t = i * 3; put(d, i ? -.62 : .42, 32.9); d.dir = i ? 1 : -1; props.push(d); strays.push(d); }
+  }
+  // in the flats the ground is also the way home: people cut across it, but nobody steps in front of a ball
+   for (let i = 0; i < (place?.cross || 0); i++) { const [n, z, scale, shirt, low] = [['aunty', -11.2, .94, '#7fa8d8', '#8a3f5e'], ['uncle', -20.6, 1, '#cfe0c0', '#7a3b2c'], ['boy', -6.6, .78, '#fffaf0', '#2c4f9a']][i], held = F[n], p = man(n, 0, 0, { skin: ['#a56d44', '#7d4b2c', '#8f5a36'][i], shirt, trim: '#ffe9c0', shorts: low, hair: n === 'uncle' ? '#c9c6c4' : INK, ...(n === 'boy' && { sock: '#fffaf0', shoe: '#2c2830' }), scale }); F[n] = held; people.splice(people.indexOf(p), 1); p.x = -18 + i * 15; p.z0 = z; p.dir = i & 1 ? -1 : 1; p.wait = 0; p.mod = n === 'boy' ? null : short; p.play(run(1), 0); cross.push(p); }
+  pass = dt => {
+    for (const p of cross) { const ax = Math.abs(p.x), inward = p.x * p.dir < 0, stop = F.busyPitch && inward && ax > 3.4 && ax < 4.4, v = stop ? 0 : F.busyPitch && ax <= 3.4 ? 3.6 : 1.15; if ((p.wait -= dt) > 0) continue; p.x += p.dir * v * dt; if (p.x * p.dir > 29) { p.dir *= -1; p.wait = rnd(1, 7); } p.pos.set(p.x, 0, p.z0); p.play(v ? run(v) : akimbo, .25); if (v) p.mod = p.scale < .9 || v > 2 ? null : short; else p.mod = null; p.yaw += Math.atan2(Math.sin((v ? p.dir * Math.PI / 2 : Math.atan2(-p.x, 6)) - p.yaw), Math.cos((v ? p.dir * Math.PI / 2 : Math.atan2(-p.x, 6)) - p.yaw)) * (1 - Math.exp(-dt * 7)); p.update(dt); }
+    for (const p of passers) { p.a += p.dir * dt * p.v / p.rr; const [x, z] = ringAt(p.a, p.rr); p.pos.set(x, 0, z); p.yaw = p.dir * Math.PI / 2 + face(p.a); p.update(dt); }
+    for (const d of strays) { d.t -= dt; if (d.t < 0) { d.go = d.go ? 0 : 1; d.t = d.go ? rnd(4, 9) : rnd(3, 7); if (d.go && Math.random() < .4) d.dir *= -1; } d.k += (d.go * .34 - d.k) * (1 - Math.exp(-dt * 6)); d.a += d.dir * dt * d.k * 5 / d.rr; const [x, z] = ringAt(d.a, d.rr); d.pos.set(x, 0, z); d.r.y = d.dir * Math.PI / 2 + face(d.a); d.ph += dt * d.k * 4.2; d.wag = 1 - d.go; d.ly = d.go ? 0 : Math.sin(clock * .6 + d.rr) * .9; d.pose(clock); }
   };
 
   const turn = (p, y, dt, k = 5) => { let d = y - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.exp(-dt * k)); };
@@ -102,7 +148,7 @@ export function makeFolk(S, ring0) {
     if (I.busy <= 0) { ringT -= dt; if (ringT <= 0 && !live) { ringT = rnd(13, 24); I.play(bell, .2); I.ringing = 1.6; F.onBell?.(); } if (I.ringing > 0 && (I.ringing -= dt) <= 0) I.play(mind, .3); }
     for (const k of [B, G]) { const want = k.busy > 0 ? .36 : 0; k.off = (k.off || 0) + (want - (k.off || 0)) * (1 - Math.exp(-dt * 12)); put(k, k.a, 29.0 - k.off); }
     for (const p of [U, I, A, B, G]) { p.look = p.busy > 0 ? null : look; p.update(dt); }
-    driveLorry(dt);
+    driveLorry(dt); pass(dt);
     // dog
     D.hop = Math.max(0, D.hop - dt); const h = D.hop > 0 ? Math.abs(Math.sin(D.hop * 8)) : 0, e = 1 - Math.exp(-dt * 7), T = look || U.pos; let ly = Math.atan2(T.x - D.pos.x, T.z - D.pos.z) - face(D.a); ly = Math.atan2(Math.sin(ly), Math.cos(ly)); D.ly += (Math.max(-1.2, Math.min(1.2, ly)) - D.ly) * e;
     const y0 = face(D.a), sc = 1.15, at = (p, x, y, z) => { p.pos.set(D.pos.x + (x * Math.cos(y0) + z * Math.sin(y0)) * sc, h * .22 + y * sc, D.pos.z + (-x * Math.sin(y0) + z * Math.cos(y0)) * sc); p.r.y = y0; };
@@ -110,8 +156,10 @@ export function makeFolk(S, ring0) {
   };
   // draw only what this camera can see, with fewer triangles when it is far away
   // when the player bowls, the street is behind the batter instead
-  F.side = back => { const t = back ? Math.PI : 0; if (t === turnBy) return; turnBy = t; for (const p of props) if (p !== H) { put(p, p.a, p.rr); p.r.y = face(p.a) + (p.turn || 0); p.set(); } put(D, D.a, D.rr); for (const p of people) { put(p, p.a, p.rr); p.yaw = face(p.a); p.warm = false; } };
+  }
+  F.side = back => { const t = back ? Math.PI : 0; if (t === turnBy) return; turnBy = t; lay(); }; F.inset = r => { near = r; lay(); };
+  const lay = () => { for (const p of props) if (p !== H) { put(p, p.a, p.rr); p.r.y = face(p.a) + (p.turn || 0); p.set(); } if (D) put(D, D.a, D.rr); for (const p of people) { put(p, p.a, p.rr); p.yaw = face(p.a); p.warm = false; } };
   const f = new THREE.Vector3(), d = new THREE.Vector3();
-  F.cull = cam => { cam.getWorldDirection(f); const hor = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.aspect)) + .12, c = Math.cos(Math.min(3, hor)); for (const o of [...props, ...people]) { d.copy(o.pos).sub(cam.position); const l = d.length(); o.group.visible = (l < 5 || d.dot(f) / l > c) && !o.off; o.detail(l < 14); if (o.sticker) { o.sticker.visible = o.group.visible; o.sticker.matrixWorldNeedsUpdate = true; } } };
+  F.cull = cam => { F.cullStands?.(cam); cam.getWorldDirection(f); const hor = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.aspect)) + .12, c = Math.cos(Math.min(3, hor)); for (const o of [...props, ...people, ...cross]) { d.copy(o.pos).sub(cam.position); const l = d.length(); o.group.visible = (l < 5 || d.dot(f) / l > c) && !o.off; o.detail(l < 14); if (o.sticker) { o.sticker.visible = o.group.visible; o.sticker.matrixWorldNeedsUpdate = true; } } };
   F.people = people; F.props = props; return F;
 }

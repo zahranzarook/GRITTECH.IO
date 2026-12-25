@@ -6,6 +6,12 @@
   const ld = document.getElementById('load'), hide = () => C.Plugins.SplashScreen?.hide({ fadeOutDuration: 250 }); let shown = false;
   const up = () => { if (shown || ld && !ld.classList.contains('gone')) return; shown = true; requestAnimationFrame(() => requestAnimationFrame(hide)); };
   if (ld) new MutationObserver(up).observe(ld, { attributes: true, attributeFilter: ['class'] }); up(); setTimeout(hide, 15000);
+  // the website's "Open the app with my score" button: villagelife://score?c=NAME-CODE. The match page shows the code and asks before it changes anything
+  const bring = u => {
+    const c = /^village(?:life|cricket):\/\/score\/?\?c=([^&#]+)/.exec(u || '')?.[1]; if (!c) return; const [was, at] = (sessionStorage.getItem('app-url') || '|0').split('|'); if (was === c && Date.now() - at < 15e3) return;
+    sessionStorage.setItem('app-url', c + '|' + Date.now()); location.replace((window.WORLD ? './' : 'cricket.html') + '?score=' + c);
+  };
+  C.Plugins.App.addListener('appUrlOpen', e => bring(e.url)); if (!sessionStorage.getItem('app-url')) C.Plugins.App.getLaunchUrl().then(r => bring(r?.url)).catch(() => { });
   // the village page: only the phone's back button. Ads and Pro live in the cricket match
   if (!window.CRICKET) {
     const at = i => document.getElementById(i), on = i => at(i)?.classList.contains('show');

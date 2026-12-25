@@ -7,6 +7,7 @@ const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE = /^[A-HJKMNP-Z2-9]{5}$/;
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => LETTERS[n % LETTERS.length]).join('');
+const GROUNDS = ['city', 'flats', 'school'];      // these are only in the phone apps, so both players need one; everything else is the village
 const clean = (s) => String(s ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12) || 'Friend';
 
 export class Room extends DurableObject {
@@ -17,13 +18,13 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.r = (await ctx.storage.get('room')) ?? null; });
   }
   async save() { await this.ctx.storage.put('room', this.r); }
-  async create(overs, rules) {
+  async create(overs, rules, ground) {
     if (this.r) return false;
-    this.r = { overs: [1, 2, 3, 4, 5].includes(overs) ? overs : 2, rules: rules === 'international' ? rules : 'village', who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
+    this.r = { overs: [1, 2, 3, 4, 5].includes(overs) ? overs : 2, rules: rules === 'international' ? rules : 'village', ground: GROUNDS.includes(ground) ? ground : 'village', who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return true;
   }
-  look() { return this.r && { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village' }; }
+  look() { return this.r && { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }; }
   async alarm() {
     if (this.ctx.getWebSockets().length) return void await this.ctx.storage.setAlarm(Date.now() + KEEP);
     this.r = null; await this.ctx.storage.deleteAll();
@@ -61,6 +62,7 @@ export class Room extends DurableObject {
 
   async join(ws, m) {
     const r = this.r, id = String(m.id ?? '').slice(0, 40); if (!id) return ws.close(4003, 'no id');
+    if ((r.ground ?? 'village') !== 'village' && !m.grounds) return ws.close(4003, 'needs the app');
     let i = r.who.findIndex((w) => w?.id === id);
     if (i < 0) i = r.who.findIndex((w) => !w);
     if (i < 0) i = [0, 1].findIndex((k) => !this.seat(k));      // someone left for good: their place is free
