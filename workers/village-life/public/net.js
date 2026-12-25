@@ -17,8 +17,8 @@ const me = (code) => {
 
 export const known = (code) => { try { return !!sessionStorage.getItem('lostball.room.' + code); } catch { return false; } };
 
-export async function makeRoom(overs, rules) {
-  const r = await fetch(`${http}/room?overs=${overs}&rules=${rules}`, { method: 'POST' });
+export async function makeRoom(overs, rules, ground) {
+  const r = await fetch(`${http}/room?overs=${overs}&rules=${rules}${ground === 'village' ? '' : '&ground=' + ground}`, { method: 'POST' });
   if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
 }
 export async function findRoom(code) {
@@ -27,7 +27,9 @@ export async function findRoom(code) {
 }
 
 // on(message) gets everything the room or the other phone says, plus { t: 'down' } and { t: 'over', why }
-export function join(code, name, on) {
+// remember this phone's place in a match without joining yet: the page loads again on the match's own ground
+export const book = (code) => { me(code); };
+export function join(code, name, on, grounds) {
   const id = me(code); let ws = null, shut = false, tries = 0, heard = 0, beat = 0, lag = .08, first = true;
   const pings = new Map(); let n = 0;
   const drop = () => { if (!ws) return; const w = ws; ws = null; clearInterval(beat); w.onopen = w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch { /* gone */ } };
@@ -42,7 +44,7 @@ export function join(code, name, on) {
   function dial() {
     const w = ws = new WebSocket(`${sock}/room/${code}`); heard = performance.now();
     const slow = setTimeout(() => { if (ws === w && w.readyState !== 1) lost(); }, 8000);
-    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2 })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
+    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2, ...(grounds && { grounds: 1 }) })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
     w.onclose = (e) => { clearTimeout(slow); if (ws === w) lost(e.code); }; w.onerror = () => { };
     w.onmessage = (e) => {
       heard = performance.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data);

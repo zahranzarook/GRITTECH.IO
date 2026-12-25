@@ -22,7 +22,7 @@ const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: tr
 const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
 // the phone apps have more grounds and a switch for the sounds of the street (window.EXTRAS: the same on a test page)
-const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), GROUND = EXTRAS ? store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village') : 'village', PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
+const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = EXTRAS ? VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village') : 'village', PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); if (EXTRAS) calmStreet(store.get('quiet', false));
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
 let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
@@ -769,7 +769,7 @@ function levels() { const o = own(), g = going(); $('ownT').textContent = o.on ?
   $('goOn').onclick = tap(() => { const g = going(); if (g) { start(g.b, null, g); toast('Back to your match', 'good'); } else levels(); }); }
 let gsOff = null; if (EXTRAS) gsOff = (await import('./settings.js')).settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: calmStreet });
 showRules();
-friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs });
+friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ...(EXTRAS && { ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } }) });
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits });
 setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%';

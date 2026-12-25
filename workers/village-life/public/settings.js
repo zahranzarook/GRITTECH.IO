@@ -20,6 +20,6 @@ export function settings({ store, ground, tap, quiet }) {
   const close = () => { if (!$('gs').classList.contains('show')) return false; $('gs').classList.remove('show'); go.focus({ preventScroll: true }); return true; };
   go.onclick = () => { tap(); $('gs').classList.add('show'); }; $('gsX').onclick = () => { tap(); close(); }; $('gs').addEventListener('click', (e) => { if (e.target === $('gs')) close(); });
   $('gs').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
-  for (const b of document.querySelectorAll('.gl button')) b.onclick = () => { tap(); if (b.value === ground) return close(); store.set('ground', b.value); if (store.get('ground') !== b.value) window.name = 'ground:' + b.value; $('load').classList.remove('gone'); setTimeout(() => location.reload(), 120); };
+  for (const b of document.querySelectorAll('.gl button')) b.onclick = () => { tap(); if (b.value === ground && store.get('ground', ground) === ground) return close(); store.set('ground', b.value); if (store.get('ground') !== b.value) window.name = 'ground:' + b.value; $('load').classList.remove('gone'); setTimeout(() => location.reload(), 120); };
   draw(); return close;
 }
