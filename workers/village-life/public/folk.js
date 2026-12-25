@@ -50,7 +50,7 @@ function stickers(S) {      // drawn once, shared by both tuk-tuks
   return p => { const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix = p.m; DECALS.forEach((d, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), mats[i]); m.position.set(...d.at); m.renderOrder = 4; g.add(m); }); S.add(g); p.sticker = g; };
 }
 
-export function makeFolk(S, ring0) {
+export function makeFolk(S, ring0, place) {
   let turnBy = 0; const ringAt = (a, r) => ring0(a + turnBy, r);
   const F = {}, props = [], people = [], face = a => -(a + turnBy);
   const put = (o, a, r, y = 0) => { const [x, z] = ringAt(a, r); o.pos.set(x, y, z); o.a = a; o.rr = r; return o; };
@@ -58,7 +58,7 @@ export function makeFolk(S, ring0) {
   const W_ = window.WORLD;      // the international game: no tuk-tuks, and the neighbours wear shirts and shorts
   const man = (n, a, r, o) => { const p = put(new Player(S, { open: true, ...(W_ ? { style: { aunty: 'long', girl: 'pony' }[n] || 'short', ...(n === 'seller' && { hat: 'cap' }) } : { geo: ['f_' + n] }), ...o, ...(W_ && o.scale < .8 && { sock: '#fffaf0' }), shoe: o.shoe || '#6a4a35', sock: o.sock || o.skin }), a, r); p.yaw = face(a); p.y = 0; p.expr.value = 0; p.busy = 0; people.push(p); return F[n] = p; };
   if (!W_) { F.tuk = prop('p_tuk', PAL.tuk, -.215, 29.7, .22, 1.12); const tuk2 = prop('p_tuk', GREEN, -1.12, 30.4, -.3, 1.12), stick = stickers(S); stick(F.tuk); stick(tuk2); } prop('p_stall', PAL.stall, -.338, 29.9, .06, 1.02); F.cart = prop('p_cart', PAL.cart, .160, 28.9, .16, 1);
-  for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
+  if (!place?.score) for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
   for (const a of [.47, .92]) prop('p_bench', PAL.stall, a, 29, 0, 1.05); prop('p_wall', PAL.stall, .278, 28.95, 0, 1);
   // people
   const U = man('uncle', -.115, 28.0, { skin: '#8f5a36', shirt: WHITE, trim: '#efe2c8', shorts: '#4a6fb0', hair: '#c9c6c4', scale: 1.0 });
@@ -84,6 +84,18 @@ export function makeFolk(S, ring0) {
     const [ux, uz] = ringAt(TR.a, RR); under.position.set(ux, ROAD + .03, uz); under.rotation.y = y; TR.puff -= dt; if (TR.puff < 0) { TR.puff = rnd(.35, .7); F.onPuff?.(new THREE.Vector3(x - 3.0 * k * c, ROAD + .5, z + 3.0 * k * s)); }
   };
 
+  // on the other grounds people also walk round the outside, and stray dogs trot about
+  const WK = place?.walkers, passers = [], strays = [];
+  if (WK) {
+    const LOOK = WK.pupils ? [['boy', .76], ['girl', .72], ['boy', .80], ['girl', .76], ['aunty', .94]] : [['uncle', 1], ['aunty', .93], ['girl', .72], ['seller', .98], ['boy', .76], ['aunty', .95]], TOP = ['#5fae8a', '#e98a3a', '#fffaf0', '#7fa8d8', '#fffaf0', '#c95a8a'], LOW = ['#7a3b2c', '#4a3f7a', '#2c4f9a', '#3a3f4c', '#2c4f9a', '#2f8f7c'];
+    for (let i = 0; i < WK.n; i++) { const [n, scale] = LOOK[i % 6], kid = scale < .85, a = -.52 + i * 2 * Math.PI / WK.n, held = F[n]; const p = man(n, a, WK.r + (i % 3 - 1) * .35, { skin: ['#8f5a36', '#a56d44', '#7d4b2c'][i % 3], shirt: kid ? '#fffaf0' : TOP[i], trim: kid ? '#dfe8ee' : '#ffe9c0', shorts: kid ? (n === 'girl' ? '#f2ece0' : '#2c4f9a') : LOW[i], hair: n === 'uncle' ? '#8d8988' : INK, ...(kid && { sock: '#fffaf0', shoe: '#2c2830' }), scale }); F[n] = held; p.dir = i & 1 ? -1 : 1; p.v = kid ? 1.25 : 1; p.a0 = a; p.play(run(1), 0); p.mod = n === 'uncle' ? stroll : n === 'aunty' || n === 'seller' ? short : null; p.ph = i * .37; passers.push(p); }
+    for (let i = 0; i < (place.hounds || 0); i++) { const d = new Hound(S, i ? PAL.dog.map(c => ({ '#c98a4c': '#4a3f42', '#dd9a4e': '#6a5a55' })[c] || c) : PAL.dog); d.s.setScalar(.98); d.go = 0; d.t = i * 3; put(d, i ? -.62 : .42, 32.9); d.dir = i ? 1 : -1; props.push(d); strays.push(d); }
+  }
+  const pass = dt => {
+    for (const p of passers) { p.a += p.dir * dt * p.v / p.rr; const [x, z] = ringAt(p.a, p.rr); p.pos.set(x, 0, z); p.yaw = p.dir * Math.PI / 2 + face(p.a); p.update(dt); }
+    for (const d of strays) { d.t -= dt; if (d.t < 0) { d.go = d.go ? 0 : 1; d.t = d.go ? rnd(4, 9) : rnd(3, 7); if (d.go && Math.random() < .4) d.dir *= -1; } d.k += (d.go * .34 - d.k) * (1 - Math.exp(-dt * 6)); d.a += d.dir * dt * d.k * 5 / d.rr; const [x, z] = ringAt(d.a, d.rr); d.pos.set(x, 0, z); d.r.y = d.dir * Math.PI / 2 + face(d.a); d.ph += dt * d.k * 4.2; d.wag = 1 - d.go; d.ly = d.go ? 0 : Math.sin(clock * .6 + d.rr) * .9; d.pose(clock); }
+  };
+
   const turn = (p, y, dt, k = 5) => { let d = y - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.exp(-dt * k)); };
   const mood = (p, c, e, t, at = 0) => { p.mod = null; p.rate = 1; p.play(c, .18, at); p.expr.value = e; p.busy = t; };
   let plan = { do: 'watch', t: 3 }, ringT = 9, clock = 0;
@@ -102,7 +114,7 @@ export function makeFolk(S, ring0) {
     if (I.busy <= 0) { ringT -= dt; if (ringT <= 0 && !live) { ringT = rnd(13, 24); I.play(bell, .2); I.ringing = 1.6; F.onBell?.(); } if (I.ringing > 0 && (I.ringing -= dt) <= 0) I.play(mind, .3); }
     for (const k of [B, G]) { const want = k.busy > 0 ? .36 : 0; k.off = (k.off || 0) + (want - (k.off || 0)) * (1 - Math.exp(-dt * 12)); put(k, k.a, 29.0 - k.off); }
     for (const p of [U, I, A, B, G]) { p.look = p.busy > 0 ? null : look; p.update(dt); }
-    driveLorry(dt);
+    driveLorry(dt); pass(dt);
     // dog
     D.hop = Math.max(0, D.hop - dt); const h = D.hop > 0 ? Math.abs(Math.sin(D.hop * 8)) : 0, e = 1 - Math.exp(-dt * 7), T = look || U.pos; let ly = Math.atan2(T.x - D.pos.x, T.z - D.pos.z) - face(D.a); ly = Math.atan2(Math.sin(ly), Math.cos(ly)); D.ly += (Math.max(-1.2, Math.min(1.2, ly)) - D.ly) * e;
     const y0 = face(D.a), sc = 1.15, at = (p, x, y, z) => { p.pos.set(D.pos.x + (x * Math.cos(y0) + z * Math.sin(y0)) * sc, h * .22 + y * sc, D.pos.z + (-x * Math.sin(y0) + z * Math.cos(y0)) * sc); p.r.y = y0; };

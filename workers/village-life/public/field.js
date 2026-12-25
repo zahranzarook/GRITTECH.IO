@@ -21,21 +21,22 @@ export function lightAt(x, z) {         // 1 = sunshine, 0 = under the trees
   k += (N(x * 2.3, z * 2.3) - .5) * .12 + (N(x * 6, z * 6) - .5) * .06;
   return sm(k, .49, .545);
 }
-export function buildScene(renderer, tex) {
+export function buildScene(renderer, tex, place) {
   const S = new THREE.Scene();
-  const grass = tex.grass, park = buildPark(S, grass, C0, lightAt), GRADE = park.GRADE;
+  const grass = tex.grass, park = buildPark(S, grass, C0, place?.light || lightAt, place), GRADE = park.GRADE;
   // ground
   const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass }, splat: { value: park.splat } },
     vertexShader: `varying vec2 w; varying vec3 W; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; W=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
     fragmentShader: `precision highp float; varying vec2 w; varying vec3 W; uniform sampler2D grass,shade,splat; uniform vec4 shadeBox; uniform float time,sunlit; ${GRADE} ${FOG}
     float seg(float x,float c,float h,float s){return 1.-smoothstep(h,h+s,abs(x-c));}
+    ${place?.fn || ''}
     void main(){
       vec3 a=texture2D(grass,w*.155).rgb; a=mix(a,texture2D(grass,w*.155,4.).rgb,.25); vec3 b=texture2D(grass,w.yx*.061+.3,3.).rgb, big=texture2D(grass,w*.017).rgb; vec3 t=a*.68+b*.32; float br=dot(a,vec3(.333));
       vec2 sw=vec2(sin(time*.7+w.y*.35),cos(time*.55+w.x*.3))*.10+(a.rg-.42)*.5+(b.rg-.42)*.6;        // leaves move, so the shade does too, and its edge is brushed
       vec2 su=(w+sw-shadeBox.xy)/shadeBox.zw; float out_=step(.5,max(abs(su.x-.5),abs(su.y-.5))); float s=mix(smoothstep(.30,.70,texture2D(shade,su).r),1.,out_)*sunlit*(1.-.62*cloud(w,time));
       vec3 c=grade(t,s,smoothstep(.36,.52,big.g));
       float r=length(w-vec2(${C0.x.toFixed(1)},${C0.z.toFixed(1)}));
-      // the ring road, and bare earth by the gates and doors
+      ${place ? place.surface : `// the ring road, and bare earth by the gates and doors
       vec3 earth=mix(vec3(.48,.27,.12),vec3(.76,.50,.26),smoothstep(.28,.55,br+b.g*.25)); float wob=(br-.38)*2.2+(b.g-.42)*2.6;
       float road=smoothstep(2.5,1.7,abs(r-35.8)+wob*.5), rut=smoothstep(.55,.15,abs(abs(r-35.8)-.85)+wob*.2)*.16, yard=mix(smoothstep(.30,.55,texture2D(splat,su).g+(br-.38)*.25),0.,out_), bare=max(road*(.94-rut*.4),yard*.9);
       c=mix(c,mix(earth*vec3(.30,.36,.48),earth*(1.06-rut),s),bare);
@@ -49,13 +50,13 @@ export function buildScene(renderer, tex) {
       ch=max(ch,seg(w.y,-1.2,.030,.02)*seg(w.x,0.,1.5,.05)); ch=max(ch,seg(w.y,-15.8,.030,.02)*seg(w.x,0.,1.5,.05));
       ch=max(ch,seg(w.y,0.,.025,.02)*seg(w.x,0.,1.15,.05)); ch=max(ch,seg(w.y,-17.,.025,.02)*seg(w.x,0.,1.15,.05));
       ch=max(ch,seg(r,${R_LINE.toFixed(1)},.075,.04));
-      c=mix(c,mix(vec3(.34,.50,.50),vec3(1.,.97,.86),s),ch*(.55+.45*k));
+      c=mix(c,mix(vec3(.34,.50,.50),vec3(1.,.97,.86),s),ch*(.55+.45*k));`}
       gl_FragColor=vec4(haze(c,distance(cameraPosition,W)),1.);
       #include <colorspace_fragment>
     }` });
   const g = new THREE.Mesh(new THREE.CircleGeometry(420, 48), gm); g.rotation.x = -Math.PI / 2; g.position.set(C0.x, 0, C0.z); g.renderOrder = 0; S.add(g);
   const ring = (a, r) => [C0.x + Math.sin(a) * r, C0.z - Math.cos(a) * r];     // 0 = straight ahead, + = right
-  const folk = makeFolk(S, ring);           // the neighbours, in the same drawing style as the players
+  const folk = makeFolk(S, ring, place);           // the neighbours, in the same drawing style as the players
   const flowers = Array.from({ length: 7 }, (_, i) => { const k = new Kit(), c = [['#fffaf0', '#ffc61e'], ['#f28ab0', '#ffe27a'], ['#fffaf0', '#f5a623']][i % 3]; for (const [X, Z, h] of [[0, 0, .33], [.09, .04, .24], [-.08, .05, .20]]) { k.tube([X, 0, Z], [X + .01, h, Z], .006, .005, '#4f9a35', { seg: 6 }); k.quad([X, h * .3, Z], [X + .05, h * .5, Z + .02], [X + .09, h * .52, Z], [X + .05, h * .4, Z - .02], '#58a83c', 3, [0, 1, 0]);
     for (let q = 0; q < 9; q++) { const b = q * .6981, e = .058; const at = (w, l) => [X + Math.cos(w) * l, h + Math.sin(w) * l, Z + .012]; k.quad(at(b, .012), at(b - .24, e * .8), at(b, e * 1.12), at(b + .24, e * .8), c[0], 3, [0, .4, 1]); } k.blob(X, h, Z + .014, .021, .021, .012, c[1], { detail: 0 }); } const m = solid(S, k); m.traverse(o => { o.renderOrder = 7; }); m.visible = false; return m; });
   // fence: bamboo poles with a rope of flags. Over the flags is out.
@@ -72,8 +73,8 @@ export function buildScene(renderer, tex) {
     }` })); flags.frustumCulled = false; flags.renderOrder = 1; S.add(flags);
   // grass blades: clumps that take the ground's own colour and bend in the wind
   const bl = [], bs = []; for (let i = 0; i < 6; i++) { const a = rr(-.5, .5), x = rr(-.13, .13), z = rr(-.08, .08), h = rr(.55, 1), w = rr(.012, .022); bl.push(x - w, 0, z, x + w, 0, z, x + a * .08 + w * .7, h * .55, z, x - w, 0, z, x + a * .08 + w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 + w * .7, h * .55, z, x + a * .24, h, z); bs.push(...Array(9).fill(rnd())); }
-  const NG = 10500, bg = new THREE.InstancedBufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('v', new THREE.Float32BufferAttribute(bs, 1));
-  const io = new Float32Array(NG * 4); let q = 0; while (q < NG) { const near = q < NG * .36, r = near ? 0 : q > NG * .72 ? rr(R_LINE + .15, R_LINE + 3.4) : Math.sqrt(rnd()) * (R_WALL - 1), a = rnd() * 6.283; const x = near ? rr(-9, 9) : C0.x + Math.sin(a) * r, z = near ? rr(-14, 5) : C0.z + Math.cos(a) * r; if (Math.abs(x) < 1.35 && z > -19 && z < 1.8) continue; const edge = Math.hypot(x - C0.x, z - C0.z); if (N(x * .5 + 7, z * .5) < .36 && edge < 24) continue; const far = sm(edge, 24, 29); io.set([x, z, rr(.055, .13) + far * rr(.08, .30), rnd()], q++ * 4); }
+  const NG = 10500 * (place?.blades || 1) | 0, bg = new THREE.InstancedBufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('v', new THREE.Float32BufferAttribute(bs, 1));
+  const io = new Float32Array(NG * 4); let q = 0; while (q < NG) { const near = q < NG * (place?.near ?? .36), r = near ? 0 : q > NG * .72 ? rr(R_LINE + .15, R_LINE + 3.4) : Math.sqrt(rnd()) * (R_WALL - 1), a = rnd() * 6.283; const x = near ? rr(-9, 9) : C0.x + Math.sin(a) * r, z = near ? rr(-14, 5) : C0.z + Math.cos(a) * r; if (Math.abs(x) < 1.35 && z > -19 && z < 1.8) continue; const edge = Math.hypot(x - C0.x, z - C0.z); if (place ? !place.blade(x, z, edge, rnd()) : N(x * .5 + 7, z * .5) < .36 && edge < 24) continue; const far = sm(edge, 24, 29); io.set([x, z, rr(.055, .13) + far * rr(.08, .30), rnd()], q++ * 4); }
   bg.setAttribute('io', new THREE.InstancedBufferAttribute(io, 4)); bg.instanceCount = matchMedia('(pointer:coarse)').matches ? NG * .8 | 0 : NG;
   const blades = new THREE.Mesh(bg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...world, grass: { value: grass }, push: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, 0)) } },
     vertexShader: `attribute float v; attribute vec4 io; uniform float time,sunlit; uniform sampler2D shade; uniform vec4 shadeBox; uniform vec3 push[4]; varying float s; varying float y; varying float r; varying vec2 w; ${GRADE}
@@ -85,7 +86,7 @@ export function buildScene(renderer, tex) {
     #include <colorspace_fragment>
     }` })); blades.frustumCulled = false; blades.renderOrder = 1; S.add(blades);
   // leaves and pollen drifting through
-  const LN = 46, lg = new THREE.InstancedBufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 0, .42, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, -.42, 0], 3)); const li = new Float32Array(LN * 4); for (let i = 0; i < LN; i++) li.set([rnd(), rnd(), rnd(), rnd()], i * 4); lg.setAttribute('i', new THREE.InstancedBufferAttribute(li, 4)); lg.instanceCount = LN;
+  const LN = 46, lg = new THREE.InstancedBufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 0, .42, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, -.42, 0], 3)); const li = new Float32Array(LN * 4); for (let i = 0; i < LN; i++) li.set([rnd(), rnd(), rnd(), rnd()], i * 4); lg.setAttribute('i', new THREE.InstancedBufferAttribute(li, 4)); lg.instanceCount = place?.leaves ?? LN;
   const leaves = new THREE.Mesh(lg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: { time: world.time, c: { value: new THREE.Vector3() } }, vertexShader: `attribute vec4 i; uniform float time; uniform vec3 c; varying float k; void main(){ k=i.w; vec3 b=vec3(16.,6.,16.); vec3 p=i.xyz*b+vec3(time*(.5+i.w*.7),-time*(.16+.2*i.y),time*.25+sin(time+i.x*9.)*.4); p=mod(p-c,b)+c-b*vec3(.5,.0,.5); float a=time*(1.+2.*i.z)+i.x*6.; vec3 q=position*(i.w<.35?.016:.050); q=vec3(q.x*cos(a)-q.y*sin(a),(q.x*sin(a)+q.y*cos(a))*cos(a*.7),q.x*.3); gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.);}`,
     fragmentShader: `varying float k; void main(){ gl_FragColor=vec4(k<.35?vec3(1.,.93,.66):k<.7?vec3(.62,.74,.10):vec3(.90,.55,.08),.9);
     #include <colorspace_fragment>
@@ -126,5 +127,5 @@ export function buildScene(renderer, tex) {
     fragmentShader: `varying vec2 u; uniform float t,a; void main(){ float r=length(u); float k=smoothstep(.10,.03,abs(r-.40)); float q=mix(.95,.40,t); k=max(k,smoothstep(.07,.02,abs(r-q))*.9); k=max(k,smoothstep(.12,.08,r)); gl_FragColor=vec4(1.,.80,.08,k*a);
     #include <colorspace_fragment>
     }` })); spot.rotation.x = -Math.PI / 2; spot.position.y = .016; spot.renderOrder = 2; S.add(spot);
-  return { S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
+  return { S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring, tick: park.extra?.tick || (() => { }), score: park.extra?.score, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
 }
