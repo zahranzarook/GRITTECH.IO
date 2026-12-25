@@ -28,10 +28,10 @@ function loop(n, v) {       // fold the last second over the first, so the loop 
 // the city far away: a low rumble that comes and goes
 function hum(v) { const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), d = A.createGain(); s.buffer = noise; s.loop = true; b.type = 'lowpass'; b.frequency.value = 420; g.gain.value = v; o.frequency.value = .09; d.gain.value = v * .45; o.connect(d).connect(g.gain); s.connect(b).connect(g).connect(street); s.start(); o.start(); }
 // the commentator on the loudspeaker: one recording holds all lines, snd.voice says where each begins and ends. He never talks over himself
-let talkEnd = 0, lastLine;
-export function comment(what, delay = 0) {
-  const L = snd.voice?.[what], b = clips.commentary; if (!L || !b || !snd.on || calm || A.state !== 'running') return; const t = A.currentTime + delay; if (t < talkEnd) return;
-  const q = L.length > 1 ? L.filter(l => l !== lastLine) : L, l = lastLine = q[Math.random() * q.length | 0], s = A.createBufferSource(), g = A.createGain(), d = l[1] - l[0]; s.buffer = b; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42, t + .04); g.gain.setValueAtTime(.42, t + d - .25); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(g).connect(street); s.start(t, l[0], d); talkEnd = t + d;
+let talkEnd = 0; const said = {};
+export function comment(what, delay = 0, after = false) {       // after: say it when he has finished the line before
+  const L = snd.voice?.[what], b = clips.commentary; if (!L || !b || !snd.on || calm || A.state !== 'running') return; let t = A.currentTime + delay; if (t < talkEnd) { if (!after) return; t = talkEnd + .25; }
+  const q = L.length > 1 ? L.filter(l => l !== said[what]) : L, l = said[what] = q[Math.random() * q.length | 0], s = A.createBufferSource(), g = A.createGain(), d = l[1] - l[0]; s.buffer = b; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42, t + .04); g.gain.setValueAtTime(.42, t + d - .25); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(g).connect(street); s.start(t, l[0], d); talkEnd = t + d;
 }
 async function ambience() {
   street = A.createGain(); street.gain.value = calm ? 0 : 1; street.connect(out); await Promise.all([...new Set([...NAMES, ...(snd.life || []), ...(snd.voice ? ['commentary'] : [])])].map(load)); const wind = loop('breeze', .06); loop('birds', snd.birds); if (snd.hum) hum(snd.hum);
