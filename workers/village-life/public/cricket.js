@@ -451,7 +451,7 @@ function* ammaScene() {
 function* overs() {
   let dogs = 0;
   while (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
-    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (m.balls && !dogs && (vs ? luck() < .035 : dogNow || !store.get('dog') || rnd() < .035)) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
+    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
     if (ammaAt > 0 && m.balls >= ammaAt) yield* ammaScene();
     const need = m.target - m.runs, left = m.total - m.balls; if (m.balls === 0) comment('start', .3); else if (need > 0 && need <= 8 && left <= 6 && rnd() < .5) comment('close', .2); if (vs) yield wait(.25); else if (m.balls === 0) { yield wait(.4); if (ev) { toast(ev.intro, 'good'); yield wait(1.5); } toast(bowling ? `Stop them reaching ${m.target}` : m.own ? `Score ${m.target} in ${overS(m.own.o)}` : `Score ${m.target} from ${m.total} balls`); yield wait(1.1); }
     else yield wait(.35);
@@ -597,9 +597,14 @@ $('socX').onclick = () => { play('tap'); $('soc').classList.remove('show'); }; $
 $('shareM').onclick = () => { unlock(); shareSheet(INVITE); }; $('shareE').onclick = () => shareSheet(brag);
 function banner(k, sub) { const i = $('word'); i.src = `art/${k}.webp`; $('sub').textContent = sub || ''; $('banner').className = 'show ' + k; lineCol = { six: '#ffb01f', four: '#23d3c8', out: '#ee2b22' }[k]; lines = 1; play('boom'); }
 const unban = () => { $('banner').className = ''; lines = 0; };
+// at the school: along the rows of pupils
+function* standScene(st, words, happy) {
+  const at = (a, r) => W.ring(a, r), [x, z] = at(st.a, 33.4), side = st.a > 0 ? 1 : -1, D = wide() ? 6.2 : 8.4, [cx, cz] = at(st.a - side * .05, 33 - D); cutTo(V(cx, 1.5, cz), V(x, 1.15, z), wide() ? 40 : 44); shotCam = () => { const [px, pz] = at(st.a - side * .02, 33 - D + .8); C.tp.set(px, 1.55, pz); C.tl.set(x, 1.2, z); C.tf = wide() ? 37 : 40; C.k = 1.4; };
+  if (happy) play('cheer', .7); const q = st.seats[11]; bubble(V(q.x, 2.1, q.z), words, happy ? 'y' : 'r', 1.5); yield wait(1.7, true);
+}
 // cut to the neighbours: group 0 is the uncle and the tuk-tuk, group 1 the ice cream seller and the children
 function* watchScene(group, words, happy = true) {
-  hero = mate = null; W.folk.side(false); const w = W.folk, A = group ? w.seller : w.uncle; w.scene(group, happy); const a = wide() ? (group ? .205 : -.155) : (group ? .172 : -.118), D = wide() ? 5.6 : 8.6; const at = r => W.ring(a, r); const [x, z] = at(28.6), [cx, cz] = at(28.6 - D);
+  hero = mate = null; W.folk.side(false); const w = W.folk, A = group ? w.seller : w.uncle; w.scene(group, happy); const st = w.view?.(group); if (st) { yield* standScene(st, words, happy); return; } const a = wide() ? (group ? .205 : -.155) : (group ? .172 : -.118), D = wide() ? 5.6 : 8.6; const at = r => W.ring(a, r); const [x, z] = at(28.6), [cx, cz] = at(28.6 - D);
   cutTo(V(cx, 1.35, cz), V(x, 1.45, z), wide() ? 38 : 42); shotCam = () => { const [px, pz] = at(28.9 - D + .7); C.tp.set(px, 1.4, pz); C.tl.set(x, 1.4, z); C.tf = wide() ? 35 : 38; C.k = 1.4; };
   if (happy) play('cheer', .5); if (group) play('bell'); else if (happy) { play('horn', 1, .15); play('dog', 1, .8); } bubble(A, words, happy ? 'y' : 'r', 1.5); if (group && happy) bubble(w.girl, 'YAY!', '', 1.3);
   yield wait(1.7, true);
