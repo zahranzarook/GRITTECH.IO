@@ -36,19 +36,27 @@
   // ---------- the banner. Upright phones only: sideways it would cover the game's buttons
   const CALM = ['menu', 'choose', 'list', 'about', 'end', 'paused', 'gs', 'pro', 'brd', 'kit'], BAN = { id: 3 }; let stripOk = false, stripUp = false, want = false, queue = Promise.resolve();
   Ads.addListener('banner.load', () => { stripOk = true; sessionStorage.setItem('app-strip', '1'); strip2(); });
+  // the match menu is longer in the apps (Ground, Remove ads) and the banner takes its strip, so on a short phone its lower part shrinks to fit;
+  // where that would make it too small, the three rule lines give way first
+  function fit() {
+    const m = $('menu'), b = m?.querySelector('.bot'), r = m?.querySelector('.rules'); if (!window.CRICKET || !b || !m.classList.contains('show')) return;
+    b.style.zoom = ''; if (r) r.style.display = ''; if (innerWidth > innerHeight) return; const box = () => b.getBoundingClientRect(), end = m.getBoundingClientRect().bottom - parseFloat(getComputedStyle(m).borderBottomWidth) - 12;
+    const k = () => (end - box().top) / box().height; if (k() >= 1) return; if (k() < .87 && r) r.style.display = 'none'; if (k() < 1) b.style.zoom = Math.max(.7, k() - .005);
+  }
   async function loadStrip() {          // the phone keeps the banner when the game changes page, so it is made only once
     if (pro || stripOk) return; if (sessionStorage.getItem('app-strip')) { stripOk = true; return strip2(); }
     try { await Ads.adCreate({ ...BAN, cls: 'BannerAd', adUnitId: UNIT.strip, position: 'bottom' }); await Ads.adLoad({ ...BAN, adUnitId: UNIT.strip }); } catch { setTimeout(loadStrip, 60e3); }
   }
   function strip2() {
+    fit();
     const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName), covered = $('load') && !$('load').classList.contains('gone');
     want = stripOk && !pro && canAds && !covered && !typing && innerWidth < innerHeight && CALM.some(i => $(i)?.classList.contains('show'));
-    queue = queue.then(async () => { if (want === stripUp) return; const on = want; try { await Ads[on ? 'adShow' : 'adHide'](BAN); stripUp = on; if (ios) document.documentElement.classList.toggle('strip', on); } catch { if (on) { stripOk = false; sessionStorage.removeItem('app-strip'); setTimeout(loadStrip, 30e3); } } });
+    queue = queue.then(async () => { if (want === stripUp) return; const on = want; try { await Ads[on ? 'adShow' : 'adHide'](BAN); stripUp = on; if (ios) document.documentElement.classList.toggle('strip', on); fit(); } catch { if (on) { stripOk = false; sessionStorage.removeItem('app-strip'); setTimeout(loadStrip, 30e3); } } });
   }
   document.head.insertAdjacentHTML('beforeend', '<style>html.strip .panel{border-bottom:54px solid transparent;background-clip:border-box}</style>');
   Ads.adHide(BAN).catch(() => { }).finally(() => {          // a banner left from the page before
     const see = new MutationObserver(strip2); for (const i of [...CALM, 'load']) if ($(i)) see.observe($(i), { attributes: true, attributeFilter: ['class'] });
-    for (const e of ['resize', 'focusin', 'focusout']) addEventListener(e, () => setTimeout(strip2, 60)); strip2();
+    for (const e of ['resize', 'focusin', 'focusout']) addEventListener(e, () => setTimeout(strip2, 60)); $('menu')?.addEventListener('click', () => setTimeout(fit, 0)); strip2();
   });
   if (get('met') === '1' && !pro) setTimeout(() => begin(() => window.CRICKET && fill()), 1500);
   let fill = () => { };

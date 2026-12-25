@@ -10,7 +10,13 @@ tap() { local x=$((W*$1/1000)) y=$((H*$2/1000)); adb shell input swipe $x $y $((
 adb shell settings put system show_touches 1; adb shell settings put secure immersive_mode_confirmations confirmed        # else the phone's own "Viewing full screen" note covers the game
 adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.MainActivity"
 sleep 15; shot start; sleep 45; shot menu; alive menu
+if [ -n "$ADS" ]; then          # the build with Google's test ads (try-ads.js): banner in the menu, banner under a result, full-screen ad after it, menu again
+  [ "$APP" = village-life ] && { adb shell am start -a android.intent.action.VIEW -d "'villagelife://score?c=TESTER-ABC234'"; sleep 50; shot cricketmenu; }
+  for n in 1 2 3 4 5 6 7 8 9; do sleep 12; shot ad$n; done; alive ads; adb shell input keyevent BACK; sleep 8; shot closed; alive closed
+  tap 500 560 300; sleep 25; shot tapped; adb shell input keyevent BACK; sleep 5
+else
 if [ "$APP" = village-cricket ]; then adb shell input keyevent BACK; sleep 5; shot asked; for d in 200 400; do tap 750 595 $d; sleep 6; shot pick$d; tap 720 560 $d; sleep 35; shot ground$d; done; for d in 120 250 400 700 1000; do tap 330 690 $d; sleep 9; done; shot match; sleep 60; shot later; alive match; else for d in 120 300 500 900; do tap 400 870 $d; sleep 8; shot play$d; tap 500 750 $d; sleep 12; done; sleep 30; shot world; tap 860 860; sleep 15; shot later; alive world; fi
+fi
 adb shell input keyevent BACK; sleep 5; shot back
 adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 40; shot again; alive again; 
 # the website's "Open the app with my score" button: once with the app open, once with it closed

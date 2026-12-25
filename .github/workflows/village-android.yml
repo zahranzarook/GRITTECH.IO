@@ -65,7 +65,7 @@ jobs:
           for i in $(seq 1 100); do [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 15; "$ADB" shell settings put global window_animation_scale 0
       - name: Try the app
-        run: APP=${{ matrix.app }} bash apps/village-life/try-android.sh
+        run: ADS=1 APP=${{ matrix.app }} bash apps/village-life/try-android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
