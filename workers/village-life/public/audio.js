@@ -1,6 +1,6 @@
 // Short hits are made in code. The street (breeze, birds, tuk-tuks, voices) is recordings in snd/, loaded after the first tap.
 import { makeBaila } from './baila.js';
-let A, out, noise; export const snd = { on: true, life: null };       // life: what is heard now and then, when a ground has its own mix
+let A, out, noise; export const snd = { on: true, life: null, birds: .26, hum: 0, voice: null };       // a ground can have its own mix: what is heard now and then, how loud the birds and the traffic are, and a commentator
 export function unlock() {
   if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createDynamicsCompressor(); const g = snd.g = A.createGain(); g.gain.value = snd.on ? .9 : 0; out.connect(g).connect(A.destination);
     noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambience(); }
@@ -25,12 +25,20 @@ function loop(n, v) {       // fold the last second over the first, so the loop 
   const b = clips[n]; if (!b) return; const r = b.sampleRate, d = b.getChannelData(0), s0 = r * .1 | 0, x = r | 0, len = d.length - 2 * s0 - x, o = A.createBuffer(1, len, r), q = o.getChannelData(0); for (let i = 0; i < len; i++) q[i] = d[s0 + i]; for (let i = 0; i < x; i++) { const k = i / x; q[i] = d[s0 + i] * Math.sqrt(k) + d[s0 + len + i] * Math.sqrt(1 - k); }
   const s = A.createBufferSource(); s.buffer = o; s.loop = true; const g = A.createGain(); g.gain.setValueAtTime(0, A.currentTime); g.gain.linearRampToValueAtTime(v, A.currentTime + 2); s.connect(g).connect(street); s.start(0, Math.random() * o.duration); return g;
 }
+// the city far away: a low rumble that comes and goes
+function hum(v) { const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), d = A.createGain(); s.buffer = noise; s.loop = true; b.type = 'lowpass'; b.frequency.value = 420; g.gain.value = v; o.frequency.value = .09; d.gain.value = v * .45; o.connect(d).connect(g.gain); s.connect(b).connect(g).connect(street); s.start(); o.start(); }
+// the commentator on the loudspeaker: one recording holds all lines, snd.voice says where each begins and ends. He never talks over himself
+let talkEnd = 0, lastLine;
+export function comment(what, delay = 0) {
+  const L = snd.voice?.[what], b = clips.commentary; if (!L || !b || !snd.on || calm || A.state !== 'running') return; const t = A.currentTime + delay; if (t < talkEnd) return;
+  const q = L.length > 1 ? L.filter(l => l !== lastLine) : L, l = lastLine = q[Math.random() * q.length | 0], s = A.createBufferSource(), g = A.createGain(), d = l[1] - l[0]; s.buffer = b; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42, t + .04); g.gain.setValueAtTime(.42, t + d - .25); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(g).connect(street); s.start(t, l[0], d); talkEnd = t + d;
+}
 async function ambience() {
-  street = A.createGain(); street.gain.value = calm ? 0 : 1; street.connect(out); await Promise.all(NAMES.map(load)); const wind = loop('breeze', .06); loop('birds', .26);
+  street = A.createGain(); street.gain.value = calm ? 0 : 1; street.connect(out); await Promise.all([...new Set([...NAMES, ...(snd.life || []), ...(snd.voice ? ['commentary'] : [])])].map(load)); const wind = loop('breeze', .06); loop('birds', snd.birds); if (snd.hum) hum(snd.hum);
   const gust = () => { if (wind) wind.gain.setTargetAtTime(.03 + Math.random() * .06, A.currentTime, 1.8); setTimeout(gust, 3500 + Math.random() * 4000); }; setTimeout(gust, 3000);
   let last = ''; const life = () => { if (A.state === 'running' && snd.on && !calm && !document.hidden) { const side = Math.random() < .5 ? -1 : 1, all = (snd.life || ['koel', 'koel', 'tuktuk', 'tuktuk', 'crow', 'dog', 'horn']).filter(n => n !== last && clips[n]), n = last = all[Math.random() * all.length | 0], t = A.currentTime + .05;
-      clip(n, t, { v: { koel: .26, tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10 }[n], pan: n === 'tuktuk' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
-    setTimeout(life, 6500 + Math.random() * 8000); }; setTimeout(life, 2500);
+      clip(n, t, { v: { koel: .26, tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10, bus: .34, toot: .13 }[n], pan: n === 'tuktuk' || n === 'bus' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' || n === 'bus' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
+    setTimeout(life, (6500 + Math.random() * 8000) * (snd.often || 1)); }; setTimeout(life, 2500);
 }
 // the music on the bus. It waits for the first tap, like every other sound
 let tape; export function baila(b) { if (!A || !tape && !b) return; (tape ||= makeBaila(A, noise, out)).play(b); }

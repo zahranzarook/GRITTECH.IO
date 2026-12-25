@@ -133,7 +133,7 @@ export const city = {
     { const h = put(.20, 38.6), k = new Kit(); k.box(0, 2.7, -.2, 5.4, .16, 1.9, '#2456a0'); for (const x of [-2.5, 2.5]) k.box(x, 1.35, -.9, .12, 2.7, .12, '#8d979c', { line: false }); k.box(0, 1.5, -.95, 5, 1.7, .05, '#a9d3dc', { line: false }); k.box(0, .5, -.6, 4, .1, .45, '#b5813f'); solid(S, k, h); hang(S, h, 0, 2.72, .78, 3.4, .34, lettering('#2456a0', '#fffaf0', [[W_ ? 'BUS STOP' : 'BUS STOP  138 100 177', .8, .55]]), 400); }
     return { tick: run.step, traffic: run.list };
   },
-  walkers: { r: 38.4, n: 4 }, sounds: ['horn', 'horn', 'tuktuk', 'tuktuk', 'crow', 'horn', 'dog'],
+  walkers: { r: 38.4, n: 4 }, mix: { birds: .05, hum: .10, often: .62 }, sounds: ['bus', 'bus', 'bus', 'horn', 'toot', 'toot', 'tuktuk', 'horn'],
 };
 
 // ---------- the old government flats
@@ -191,7 +191,7 @@ export const flats = {
     [['#8f979c', -26.2, -17, 0], ['#3f7fb0', 26.3, -5, PI], ['#c9b98a', 10.6, 18.6, 1.5]].forEach(([c, x, z, ry], i) => { const k = car(c, i % 2); solid(S, k, G(x, z, ry)); shadowBoxes.push([x, z, 1.8, 4.2, ry, 1.5]); });
     return { tick: crows(P, sit, 7) };
   },
-  cross: 3, walkers: { r: 25.9, n: 7 }, hounds: 2, sounds: ['crow', 'crow', 'dog', 'crow', 'dog', 'crow'],
+  cross: 3, walkers: { r: 25.9, n: 7 }, hounds: 2, mix: { birds: .05, hum: .035, often: .55 }, sounds: ['crow', 'crow', 'dog', 'crow', 'dog', 'crow'],
 };
 
 // ---------- the school ground
@@ -231,5 +231,7 @@ export const school = {
     for (let i = 0; i < 70; i++) { const a = i / 70 * 2 * PI - PI; if (Math.abs(a) > .13 && Math.abs(Math.abs(a) - PI) > .13 && Math.abs(a - .545) > .1) shrub(a, 38.5, rr(.45, .7)); }
     return { score };
   },
-  walkers: { r: 34.6, n: 5, pupils: true }, sounds: ['koel', 'koel', 'crow', 'bell', 'dog', 'koel'],
+  walkers: { r: 34.6, n: 5, pupils: true }, sounds: ['koel', 'koel', 'bell'],
+  // peaceful: birds and breeze, and a commentator on the loudspeaker (where each line sits in snd/commentary.mp3)
+  mix: { birds: .24, often: 1.7, voice: { start: [[0, 4.9]], six: [[5.55, 9.2], [9.5, 13.3]], four: [[13.55, 17.3], [17.5, 20.9]], out: [[21.05, 23.7], [23.95, 26.5]], dot: [[26.75, 29.2]], run: [[29.5, 32.1]], close: [[32.4, 35.1]], won: [[35.3, 38.7]], over: [[38.8, 42.4]] } },
 };
