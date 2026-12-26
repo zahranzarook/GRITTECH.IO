@@ -444,21 +444,16 @@ function* dogScene() {
   }
   wipe(true); yield wait(.30); W.folk.loose(false); shotCam = null; for (const p of all) p.look = null;
 }
-// In the flats the bread seller drives straight over the pitch, once every two overs. Everybody waits for the buns
+// In the flats the bread seller drives straight over the pitch, once every two overs. The players step aside and watch him go
 let paanNow = false; const paanDue = () => paan && (paanNow || m.balls % 12 === 6);
 function* paanScene() {
-  const T = paan, st = striker(), o = other(), f = field[1]; paanNow = false; mode = 'dog'; buttons(); W.folk.side(false); W.folk.clear?.(true); T.start(); let t = 0, stop = 0;
-  st.pos.set(2.7, 0, -8.5); st.play(M.lean, 0); o.pos.set(-3.3, 0, -10.4); o.play(M.idle, 0); bowler.pos.set(-1.3, 0, -14.2); f.pos.set(-8.5, 0, -9.4); f.mod = null;
+  const T = paan, st = striker(), o = other(), f = field[1]; paanNow = false; mode = 'dog'; buttons(); W.folk.side(false); W.folk.clear?.(true); T.start(); T.s = 12; let t = 0;
+  st.pos.set(6.4, 0, -10.5); st.play(M.lean, 0); o.pos.set(-3.3, 0, -10.4); o.play(M.idle, 0); bowler.pos.set(-1.3, 0, -14.2); f.pos.set(-8.5, 0, -9.4); f.mod = null;
   for (const p of all) { p.look = T.pos; if (p === f || p === st || p === o || p === bowler) continue; if (Math.abs(p.pos.x) < 7 && p.pos.z > -42) p.pos.x = p.pos.x < -1 ? -8 : 8; }
   shotCam = () => { const k = clamp((T.s - 14) / 20, 0, 1), out = clamp((T.s - T.half - 1) / 8, 0, 1); C.tp.set(lerp(lerp(.6, wide() ? 3.6 : 3.9, k), 2.2, out), lerp(1.5, 1.75, k), lerp(-1.6, wide() ? -3.2 : -1.6, k)); C.tl.set(T.pos.x, 1.25, T.pos.z); C.tf = lerp(wide() ? 34 : 44, wide() ? 46 : 56, k); C.k = 4; }; T.step(0, 0); shotCam(); cutTo(C.tp.clone(), C.tl.clone(), C.tf); wipe(false); near('elise', .30, -.15); if (!WORLD) near('tuktuk', .20, -.5, .5); skip = false;
-  while (T.s < T.len - 14 && !(skip && t > 1)) {
-    const dt = dtG, left = T.half - T.s; t += dt;
-    if (!stop && left < 7) { T.v = left > .06 ? Math.max(.7, 6.4 * left / 7) : 0; if (T.v === 0) { stop = .001; toast(WORLD ? 'Fresh bread!' : 'Choon paan!', 'good'); bubble(st, WORLD ? 'BUNS FIRST!' : 'MALU PAAN!', 'y', 1.7); for (const p of [st, o]) { p.play(M.cheer, .2); p.expr.value = 1; } } }
-    else if (stop && stop < 2.6) { T.v = 0; stop += dt; if (stop >= 2.6) { play('horn', .6); for (const p of [st, o, f]) p.play(M.idle, .3); } }
-    else if (stop) T.v = Math.min(7, T.v + 5 * dt);
-    T.step(dt, t); for (const p of [st, o, bowler, f]) p.yaw = p.face(T.pos.x, T.pos.z); const gap = Math.hypot(f.pos.x - T.pos.x, f.pos.z - T.pos.z), fv = left < 9 && !(stop >= 2.6) && gap > 2 && T.s > 20 ? 4.6 : 0; if (fv) { f.pos.x += Math.sin(f.yaw) * fv * dt; f.pos.z += Math.cos(f.yaw) * fv * dt; } if (!(stop > 2.6)) f.play(fv ? run(fv) : stop ? M.cheer : M.ready, .18); yield 0;
-  }
-  wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) { p.look = null; p.expr.value = 0; }
+  const end = Math.min(T.half + 22, T.len - 4); T.v = (end - T.s) / 7.6;
+  while (T.s < end && !(skip && t > 1)) { const dt = dtG; t += dt; T.step(dt, t); for (const p of [st, o, bowler, f]) p.yaw = p.face(T.pos.x, T.pos.z); yield 0; }
+  wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) p.look = null;
 }
 // 6 PM: Amma wants everyone home. The first match always gets her message, later about every second one
 let ammaAt = -1; const ammaOff = () => { $('amma').classList.remove('show'); };

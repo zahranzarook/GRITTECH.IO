@@ -41,7 +41,7 @@ export function makePaan(S) {
     for (const [x, z] of [[0, 1.30], [-.56, -.86], [.56, -.86]]) { const w = solid(S, wheel(.29, .15)); w.position.set(x, .29, z); root.add(w); wheels.push(w); }
   }
   const under = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#4a3c4c', transparent: true, opacity: .42, depthWrite: false })); under.rotation.x = -Math.PI / 2; under.scale.set(1.0, 1.75, 1); under.position.y = .035; root.add(under);
-  const man = W_ ? null : new Player(S, { open: true, geo: ['f_uncle'], skin: '#8f5a36', shirt: '#7fa8d8', trim: '#ffe9c0', shorts: '#4a3f7a', hair: '#8d8988', shoe: '#6a4a35', sock: '#8f5a36', scale: 1 }); man?.play(DRIVE, 0);
+  const man = W_ ? null : new Player(S, { hat: 'cap', style: 'short', skin: '#a9673a', shirt: '#2f7fc4', trim: '#ffcf3a', shorts: '#c2a26a', hair: '#241a22', shoe: '#2c2830', sock: '#a9673a', scale: 1.04 }); man?.play(DRIVE, 0);
   // in from the far road, round the bowler's stumps, over the pitch, and out past the batter's end
   const way = new THREE.CatmullRomCurve3([[.4, -46], [1.6, -36], [4.0, -26], [3.6, -17.5], [.2, -9.2], [-3.4, -3.6], [-5.4, 4], [-4.4, 14], [-1, 26]].map(([x, z]) => new THREE.Vector3(x, 0, z))), LEN = way.getLength(), half = (() => { let b = 0, d = 99; for (let i = 0; i <= 200; i++) { const p = way.getPointAt(i / 200), q = Math.abs(p.x) + Math.abs(p.z + 8.6); if (q < d) { d = q; b = i / 200; } } return b * LEN; })();
   const V = { pos: root.position, s: 0, v: 0, half, len: LEN, man, on: false, show(b) { V.on = root.visible = b; if (man) man.group.visible = b; },
