@@ -25,7 +25,7 @@ await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().loa
 const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village'), PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); if (EXTRAS) calmStreet(store.get('quiet', false));
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
-const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null;
+const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null, road = GROUND === 'street' ? (await import('./passing.js')).makePassing(S) : null;
 let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
 const fx = $('fx').getContext('2d');
 const rtA = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: true, stencilBuffer: true }), rtB = new THREE.WebGLRenderTarget(8, 8);
@@ -416,7 +416,7 @@ function closeup(p, side = 1, dist = 2.7) { hero = p; const f = () => { const y 
 let skip = false;
 const wait = (t, can) => { const e = clock + t; skip = false; return () => clock >= e || (can && skip); };
 function setup() {
-  paan?.show(false); W.folk.clear?.(false);
+  paan?.show(false); road?.show(false); W.folk.clear?.(false);
   mode = 'ready'; ball0.dead = true; ball0.wait = false; ball0.chase = null; ball0.state = ''; ball0.res = null; hero = null; shotCam = null; del = null; timing = null; Object.assign(run2, { n: 0, p: 0, going: false, back: false, side: 0, dive: 0, lock: 0, arr: -9, v: 0 }); Object.assign(split, { k: 0, on: false, hold: 0, cut: null }); panes(); $('race').classList.remove('show'); mate = null;
   W.stumps.forEach(s => s.reset()); W.flowers.forEach(f => f.visible = false); W.trail.visible = true; W.folk.side(bowling); const p = striker(), o = other();
   for (const q of all) { q.mod = null; q.rate = 1; q.busy = false; q.sp = 0; q.y = 0; q.expr.value = 0; q.look = null; q.warm = false; }
@@ -444,7 +444,7 @@ function* dogScene() {
   wipe(true); yield wait(.30); W.folk.loose(false); shotCam = null; for (const p of all) p.look = null;
 }
 // In the flats the bread seller drives straight over the pitch, once every two overs. The players step aside and watch him go
-let paanNow = false; const paanDue = () => paan && (paanNow || m.balls % 12 === 6);
+let paanNow = false; const paanDue = () => (paan || road) && (paanNow || m.balls % 12 === 6);
 function* paanScene() {
   const T = paan, st = striker(), o = other(), f = field[1]; paanNow = false; mode = 'dog'; buttons(); W.folk.side(false); W.folk.clear?.(true); T.start(); T.s = 12; let t = 0;
   st.pos.set(6.4, 0, -10.5); st.play(M.lean, 0); o.pos.set(-3.3, 0, -10.4); o.play(M.idle, 0); bowler.pos.set(-1.3, 0, -14.2); f.pos.set(-8.5, 0, -9.4); f.mod = null;
@@ -454,10 +454,19 @@ function* paanScene() {
   while (T.s < end && !(skip && t > 1)) { const dt = dtG; t += dt; T.step(dt, t); for (const p of [st, o, bowler, f]) p.yaw = p.face(T.pos.x, T.pos.z); yield 0; }
   wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) p.look = null;
 }
+// On the main road the traffic comes through instead: "Bus!", everyone waits on the pavement, and the match goes on
+function* roadScene() {
+  const T = road, st = striker(), o = other(), f = field[1]; paanNow = false; mode = 'dog'; buttons(); W.folk.side(false); W.folk.clear?.(true); T.start(Math.max(0, m.balls / 12 - .5) | 0); let t = 0, heard = false;
+  st.pos.set(-8.3, 0, -6.6); st.play(M.lean, 0); o.pos.set(-8.7, 0, -8.6); o.play(M.idle, 0); bowler.pos.set(-8.4, 0, -14.6); f.pos.set(8.6, 0, -13.5); f.mod = null;
+  for (const p of all) { p.look = T.pos; if (p === f || p === st || p === o || p === bowler) continue; if (Math.abs(p.pos.x) < 8.2 && p.pos.z > -46) p.pos.x = p.pos.x < 0 ? -8.8 : 8.8; }
+  shotCam = () => { const k = clamp(t / 7, 0, 1); if (wide()) { C.tp.set(lerp(7.7, 7.2, k), lerp(1.7, 1.95, k), lerp(4.6, 5.4, k)); C.tl.set(lerp(.8, -1.8, k), 1.15, -12); C.tf = 46; } else { C.tp.set(lerp(6.3, 6.0, k), lerp(1.9, 2.2, k), lerp(6.4, 7.2, k)); C.tl.set(lerp(1.6, -.6, k), 1.2, -12); C.tf = 58; } C.k = 3; }; shotCam(); cutTo(C.tp.clone(), C.tl.clone(), C.tf); wipe(false); toast(T.say); skip = false;
+  while (T.step(dtG) && !(skip && t > 1)) { t += dtG; if (!heard && t >= T.cue) { heard = true; near(T.hear, .5, -.3, .8); } for (const p of [st, o, bowler, f]) p.yaw = p.face(T.pos.x, clamp(T.pos.z, -40, 12)); yield 0; }
+  wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) p.look = null;
+}
 function* overs() {
-  let dogs = 0, bread = -1;
+  let dogs = 0, bread = -1; boardAt = -12;
   while (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
-    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (paanDue() && bread !== m.balls) { bread = m.balls; yield* paanScene(); setup(); } else if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
+    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (paanDue() && bread !== m.balls) { bread = m.balls; yield* (road ? roadScene() : paanScene()); setup(); } else if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
     const need = m.target - m.runs, left = m.total - m.balls; if (m.balls === 0) comment('start', .3); else if (left === 1) comment('last', .2); else if (need > 0 && need <= 8 && rnd() < .5) comment('close', .2); else if (need / left > 1.7 && m.balls * 2 > m.total && rnd() < .35) comment('faster', .2); else if (rnd() < .15) comment('bowler', .2); if (vs) yield wait(.25); else if (m.balls === 0) { yield wait(.4); if (ev) { toast(ev.intro, 'good'); yield wait(1.5); } toast(bowling ? `Stop them reaching ${m.target}` : m.own ? `Score ${m.target} in ${overS(m.own.o)}` : `Score ${m.target} from ${m.total} balls`); yield wait(1.1); }
     else yield wait(.35);
     if (!bowling && m.balls === 0 && (m.level === 1 || vs) && !store.get('seen')) { $('hint').innerHTML = HINT; $('hint').classList.add('show'); yield wait(3.2, true); $('hint').classList.remove('show'); store.set('seen', 1); }
@@ -499,7 +508,7 @@ function beginVs(go, line) {
   const again = vs && vs.go.game === go.game; if (line.i === undefined) line.i = 0;
   vs = { line, i: line.i, go, b: 0, box: vs?.box ?? {}, u: 0, s: go.s ? structuredClone(go.s) : { inn: 0, on: 0, sc: [[0, 0, 0], [0, 0, 0]] }, sw: null, no: false, o: null, away: '', since: 0 };
   for (const k in vs.box) if (!k.startsWith(go.epoch + '.')) delete vs.box[k];
-  unban(); W.folk.loose(false); paan?.show(false); W.folk.clear?.(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
+  unban(); W.folk.loose(false); paan?.show(false); road?.show(false); W.folk.clear?.(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
   slow = 1; slowT = 0; document.body.classList.add('playing', 'vs'); if (again) toast('Same ball again!', 'good'); script = versus(); waiting = null; mode = 'ready'; for (let i = 0; i < 5; i++) setTimeout(() => line.ping(), i * 350);       // how far apart are we?
 }
 // news from the friend's phone or the room
@@ -609,7 +618,7 @@ function* standScene(st, words, happy) {
 }
 // cut to the neighbours: group 0 is the uncle and the tuk-tuk, group 1 the ice cream seller and the children
 function* watchScene(group, words, happy = true) {
-  hero = mate = null; W.folk.side(false); const w = W.folk, A = group ? w.seller : w.uncle; w.scene(group, happy); const st = w.view?.(group); if (st) { yield* standScene(st, words, happy); return; } const a = wide() ? (group ? .205 : -.155) : (group ? .172 : -.118), D = wide() ? 5.6 : 8.6; const at = r => W.ring(a, r); const [x, z] = at(28.6), [cx, cz] = at(28.6 - D);
+  hero = mate = null; W.folk.side(false); const w = W.folk, A = group ? w.seller : w.uncle; w.scene(group, happy); const st = w.view?.(group); if (st) { yield* standScene(st, words, happy); return; } const a = w.warp(wide() ? (group ? .205 : -.155) : (group ? .172 : -.118)), D = wide() ? 5.6 : 8.6; const at = r => W.ring(a, r); const [x, z] = at(28.6), [cx, cz] = at(28.6 - D);
   cutTo(V(cx, 1.35, cz), V(x, 1.45, z), wide() ? 38 : 42); shotCam = () => { const [px, pz] = at(28.9 - D + .7); C.tp.set(px, 1.4, pz); C.tl.set(x, 1.4, z); C.tf = wide() ? 35 : 38; C.k = 1.4; };
   if (happy) play('cheer', .5); if (group) play('bell'); else if (happy) { play('horn', 1, .15); play('dog', 1, .8); } bubble(A, words, happy ? 'y' : 'r', 1.5); if (group && happy) bubble(w.girl, 'YAY!', '', 1.3);
   yield wait(1.7, true);
@@ -629,7 +638,16 @@ function describe(r) {
   else if (r.runs) { if (rnd() < .7) comment(rnd() < .3 ? 'run' : r.runs === 1 ? 'one' : 'more', .2); } else if (rnd() < .8) comment(B.hit ? 'field' : !shot.on ? 'dot' : Math.abs(B.p.x) < .45 && rnd() < .5 ? 'near' : 'beaten', .2);
   const n = lately.slice(-2); if (big && n.length > 1 && n.every(x => x >= 4)) comment(rnd() < .5 ? 'attack' : 'twice', 0, true); else if (lately.length > 2 && lately.every(x => x === 0)) { comment('tight', 0, true); lately = []; }
 }
-function* sixScene() { if (!bowling) play('cheer', 1); yield wait(.55); banner('six', intl ? 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (bowling) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }
+// now and then, at most once in two overs, a six is seen flying over the nearest board outside the ground
+let boardAt = -12;
+function* overBoard() {
+  if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return;
+  const nx = Math.sin(b.ry), nz = Math.cos(b.ry), D = wide() ? b.w * 2.3 : b.w * 3, y = b.mid * .9 + .2, T = .62, side = b.x > 0 ? -1 : 1, at = (d, s, h) => V(b.x + nx * d + nz * s, h, b.z + nz * d - nx * s);
+  B.live = true; B.p.copy(at(D - 1.4, side * .9, y + .5)); B.v.copy(at(0, side * .2, b.top + .75).sub(B.p).divideScalar(T)); B.v.y += 9.8 * T / 2; B.bounces = 0;
+  const go = clock; shotCam = () => { const t = clock - go; C.tp.copy(at(D - t * .35, side * .5, y)); C.tl.copy(at(0, 0, b.mid + .35)); C.tf = wide() ? 40 : 50; C.k = 5; }; shotCam(); cutTo(C.tp.clone(), C.tl.clone(), C.tf); play('whoosh', .5); yield wait(1.25, true);
+}
+function* sixScene() { if (!bowling) play('cheer', 1); yield wait(.45); yield* overBoard(); banner('six', intl ? 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (bowling) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }
 function* fourScene(at) {
   const d = V(B.v.x, 0, B.v.z).normalize(), e = V(at.x, 0, at.z); if (!bowling) play('cheer', .7); W.folk.react(!bowling);            // low in the grass, ball rolling over the line
   const s = V(-d.z, 0, d.x), c = e.clone().addScaledVector(d, 2.3).addScaledVector(s, .55); c.y = .26; cutTo(c, V(e.x, .20, e.z), 46); shotCam = () => { C.tl.set(B.p.x, .24, B.p.z); C.tf = 40; C.k = 4; };
@@ -685,7 +703,7 @@ function step(real) {
   splitStep(paused ? 0 : dt0); camera(dt || (paused ? 0 : dt0));
   for (const p of all) { p.detail(p === hero || p === mate || cam.position.distanceTo(p.pos) < 9 || (split.k && bat.includes(p)) || mode === 'menu'); p.soft = p.clip && (p.clip.run || p.clip.loop) ? 24 : 0; p.update(dt); }
   if (B.held) { B.held.bone('handR', B.p, HANDR); } B.spin && W.ball.rotateX(dt * (B.live ? 14 : 0));
-  W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.busyPitch = ['runup', 'bset', 'brun', 'bowl', 'play', 'after', 'dog'].includes(mode); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.tick(dt); W.faceCards(cam);
+  W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.busyPitch = ['runup', 'bset', 'brun', 'bowl', 'play', 'after', 'dog'].includes(mode); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.tick(dt); road?.tick(dt); W.faceCards(cam);
   const pu = W.blades.material.uniforms.push.value; [striker(), bowler, ball0.chase?.f, B].forEach((q, i) => { const o = q?.pos || q?.p; if (o) pu[i].set(o.x, o.z, q === B ? (B.p.y < .3 ? .8 : 0) : 1); });
   // aiming arrow and bounce marker
   const au = W.aim.material.uniforms; au.a.value += ((aiming() ? 1 : 0) - au.a.value) * (1 - Math.exp(-dt0 * 12)); au.p.value += (aim.p - au.p.value) * .3; W.aim.position.set(0, .03, -1.5); let d = -aim.a - W.aim.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); W.aim.rotation.y += d * .35; padText(); W.aim.scale.set(.85, 1, 3.6);
@@ -787,5 +805,5 @@ setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
 
-if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }
