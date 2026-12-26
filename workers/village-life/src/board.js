@@ -5,7 +5,7 @@ import { clean, keyOf, wrong } from './names.js';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';         // no 0, O, 1, I or L
 const TOP = 50, DEEP = 3000;                               // rows shown, and how far down a player is told their rank
-const HOUR = 36e5, DAY = 864e5, LONGEST = 120, MOST = 260;  // the longest innings is twenty overs, and a chase ends at 250
+const HOUR = 36e5, DAY = 864e5, LONGEST = 300, MOST = 1010;  // the longest innings is fifty overs, and a chase ends at 1,000
 // What the board may use in a day, so that the free plan always has room for the rest of the account.
 export const LIMITS = { send: 12000, join: 3000, login: 1500, top: 8000, face: 1500, report: 500 };
 const REPORTS = 2, NAMED = 5;                              // this many different people hide a photo, or a name, for everybody
