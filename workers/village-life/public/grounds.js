@@ -1,4 +1,4 @@
-// Other places to play, for the phone apps: a city car park, the old government flats and a school ground.
+// Other places to play: a city car park, the old government flats and a school ground.
 // Each one gives field.js its surface (GLSL) and grass, and builds what stands round it with the village's own parts (see buildPark in map.js).
 import * as THREE from './three.module.min.js';
 import { Kit, solid, many, sign, rnd, rr, pick, reseed, statics } from './kit.js';
@@ -22,7 +22,7 @@ const CLOTH = ['#e4503a', '#fff4e2', '#3f7fc0', '#f2b632', '#5fae6a', '#f28ab0',
 // clothes over a line from x0 to x1
 const washing = (k, x0, x1, y, z, n = 6) => { k.box((x0 + x1) / 2, y, z, x1 - x0, .02, .02, '#4a4550', { line: false }); let x = x0 + .1; for (let i = 0; i < n && x < x1 - .3; i++) { const w = rr(.38, .85), h = rr(.55, 1.25), c = pick(CLOTH), X = Math.min(x + w, x1 - .05), t = rr(-.05, .05); k.quad([x, y, z], [X, y, z], [X - .02 + t, y - h, z + .05], [x + .03 + t, y - h * rr(.9, 1.05), z + .05], c, 3, [0, 0, 1]); if (rnd() < .4) k.quad([x + .01, y - h * .72, z + .045], [X - .01, y - h * .72, z + .045], [X - .02 + t, y - h * .86, z + .056], [x + .03 + t, y - h * .86, z + .056], pick(CLOTH), 3, [0, 0, 1]); x = X + rr(.05, .2); } };
 
-function car(col, van) {        // nose towards +z
+export function car(col, van) {        // nose towards +z
   const k = new Kit(), L = van ? 4.1 : 3.9, G = '#2b3f4c'; k.box(0, .62, 0, 1.62, .52, L, col, { tx: .97, tz: .98 }); k.box(0, .30, 0, 1.55, .22, L - .2, '#2b2830', { line: false });
   if (van) { k.box(0, 1.28, -.22, 1.58, .88, L - .6, col, { tx: .92, tz: .93 }); k.box(0, 1.36, L / 2 - .60, 1.34, .52, .16, G, { rx: -.24, line: false }); for (const s of [-1, 1]) for (const z of [-1.1, .0, .95]) k.box(s * .765, 1.36, z, .06, .44, .86, G, { line: false, rz: s * .07 }); k.box(0, 1.36, -L / 2 + .15, 1.2, .46, .08, G, { line: false }); }
   else { k.box(0, 1.12, -.22, 1.46, .58, 2.15, col, { tx: .86, tz: .66 }); k.box(0, 1.12, .60, 1.22, .44, .10, G, { rx: -.62, line: false }); k.box(0, 1.12, -1.04, 1.22, .44, .10, G, { rx: .62, line: false }); for (const s of [-1, 1]) for (const z of [-.62, .16]) k.box(s * .685, 1.12, z, .06, .38, .68, G, { line: false, rz: s * .18 }); }
@@ -133,7 +133,7 @@ export const city = {
     { const h = put(.20, 38.6), k = new Kit(); k.box(0, 2.7, -.2, 5.4, .16, 1.9, '#2456a0'); for (const x of [-2.5, 2.5]) k.box(x, 1.35, -.9, .12, 2.7, .12, '#8d979c', { line: false }); k.box(0, 1.5, -.95, 5, 1.7, .05, '#a9d3dc', { line: false }); k.box(0, .5, -.6, 4, .1, .45, '#b5813f'); solid(S, k, h); hang(S, h, 0, 2.72, .78, 3.4, .34, lettering('#2456a0', '#fffaf0', [[W_ ? 'BUS STOP' : 'BUS STOP  138 100 177', .8, .55]]), 400); }
     return { tick: run.step, traffic: run.list };
   },
-  walkers: { r: 38.4, n: 4 }, mix: { birds: .05, hum: .10, often: .62 }, sounds: ['bus', 'bus', 'bus', 'horn', 'toot', 'toot', 'tuktuk', 'horn'],
+  walkers: { r: 38.4, n: 4 }, mix: { birds: .015, hum: .10, often: .62 }, sounds: ['bus', 'bus', 'bus', 'horn', 'toot', 'toot', 'tuktuk', 'horn'],
 };
 
 // ---------- the old government flats
@@ -191,7 +191,7 @@ export const flats = {
     [['#8f979c', -26.2, -17, 0], ['#3f7fb0', 26.3, -5, PI], ['#c9b98a', 10.6, 18.6, 1.5]].forEach(([c, x, z, ry], i) => { const k = car(c, i % 2); solid(S, k, G(x, z, ry)); shadowBoxes.push([x, z, 1.8, 4.2, ry, 1.5]); });
     return { tick: crows(P, sit, 7) };
   },
-  cross: 3, walkers: { r: 25.9, n: 7 }, hounds: 2, mix: { birds: .05, hum: .035, often: .55 }, sounds: ['crow', 'crow', 'dog', 'crow', 'dog', 'crow'],
+  cross: 3, walkers: { r: 25.9, n: 7 }, hounds: 2, mix: { birds: .05, hum: .035, often: .55, also: ['elise'] }, sounds: ['crow', 'crow', 'dog', 'crow', 'dog', 'crow'],
 };
 
 // ---------- the school ground
@@ -241,5 +241,5 @@ export const school = {
   },
   sounds: ['koel', 'koel', 'bell'], tidy: true,
   // peaceful: birds and breeze, and a commentator on the loudspeaker (where each line sits in snd/commentary.mp3)
-  mix: { birds: .24, often: 1.7, voice: { start: [[0, 4.9]], six: [[5.55, 9.2], [9.5, 13.3], [42.95, 46.4], [46.85, 49.6]], four: [[13.55, 17.3], [17.5, 20.9], [50.1, 54.07]], out: [[21.05, 23.7], [23.95, 26.5]], dot: [[26.75, 29.2]], run: [[29.5, 32.1]], close: [[32.4, 35.1], [103.76, 106.05]], won: [[35.3, 38.7]], over: [[38.8, 42.9]], one: [[54.4, 56.19]], more: [[56.58, 59.59]], field: [[59.94, 62.72]], beaten: [[63.07, 65.95]], near: [[66.14, 69.07]], attack: [[69.29, 72.33]], twice: [[72.72, 76.16]], tight: [[76.37, 79.16]], bowled: [[79.52, 82.65]], caught: [[82.81, 86.69]], runout: [[86.81, 89.59]], lbw: [[89.76, 92.57]], bounce: [[92.71, 96.45]], fence: [[96.62, 100.69]], wide: [[100.82, 103.64]], last: [[106.15, 109.35]], bowler: [[109.53, 111.27]], faster: [[111.53, 113.95]] } },
+  mix: { birds: .07, koel: .4, often: 1.7, voice: { start: [[0, 4.9]], six: [[5.55, 9.2], [9.5, 13.3], [42.95, 46.4], [46.85, 49.6]], four: [[13.55, 17.3], [17.5, 20.9], [50.1, 54.07]], out: [[21.05, 23.7], [23.95, 26.5]], dot: [[26.75, 29.2]], run: [[29.5, 32.1]], close: [[32.4, 35.1], [103.76, 106.05]], won: [[35.3, 38.7]], over: [[38.8, 42.9]], one: [[54.4, 56.19]], more: [[56.58, 59.59]], field: [[59.94, 62.72]], beaten: [[63.07, 65.95]], near: [[66.14, 69.07]], attack: [[69.29, 72.33]], twice: [[72.72, 76.16]], tight: [[76.37, 79.16]], bowled: [[79.52, 82.65]], caught: [[82.81, 86.69]], runout: [[86.81, 89.59]], lbw: [[89.76, 92.57]], bounce: [[92.71, 96.45]], fence: [[96.62, 100.69]], wide: [[100.82, 103.64]], last: [[106.15, 109.35]], bowler: [[109.53, 111.27]], faster: [[111.53, 113.95]] } },
 };
