@@ -9,9 +9,11 @@ import { friends } from './friend.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
 import { extras } from './extras.js';
+import { G, STEP, BALL_R, stepBall, delivery, batSpin, carry, pace } from './physics.js';
+import { FIELDS, fielding, fieldOf, presetOf } from './fielding.js';
 
 const $ = i => document.getElementById(i), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, G = 9.8, STEP = 1 / 120, BALL_R = .06;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // WORLD: the international game (the Village Cricket app, or ?world): English only, a neutral village, nothing from one country
 const WORLD = window.WORLD = !!window.WORLD || new URLSearchParams(location.search).has('world'); document.body.classList.toggle('world', WORLD);
@@ -44,9 +46,14 @@ const TEAL = { shirt: '#159a92', trim: '#fff1d6', shorts: '#22304e' }, RED = { s
 const mk = o => { const p = new Player(S, o); p.name = o.name; p.sp = 0; p.group.traverse(m => m.layers.enable(1)); p.play(M.idle, 0); return p; };
 const bat = [mk({ ...TEAL, name: 'Kavi', bat: 1, pads: 1, hat: 'cap', trim: '#ffcf4a', style: 'short', skin: '#a9673a', shoe: '#fff6e6' }), mk({ ...TEAL, name: 'Maya', bat: 1, pads: 1, style: 'pony', skin: '#c98552', hair: '#3a1f18', shoe: '#ffcf4a' })];
 const bowler = mk({ ...RED, name: 'Leo', style: 'curly', skin: '#6f4027' });
-const HOME = [[12.5, -12], [-12, -11], [8.5, -27], [-9.5, -25.5], [-15, 1.5], [15.5, 0]], home = i => { const k = R_LINE / 26, [x, z] = HOME[i]; return [C0.x + (x - C0.x) * k, C0.z + (z - C0.z) * k]; };
-const field = [mk({ ...RED, name: 'Nina', style: 'bun', skin: '#b9713f' }), mk({ ...RED, name: 'Sam', style: 'short', hair: '#c4572a', skin: '#efbd95' }), mk({ ...RED, name: 'Ravi', hat: 'cap', style: 'short', skin: '#8f5530' }), mk({ ...RED, name: 'Lily', style: 'pony', hair: '#d9a441', skin: '#f0c19c' }), mk({ ...RED, name: 'Tomo', style: 'short', skin: '#dfa877' }), mk({ ...RED, name: 'Zara', style: 'long', skin: '#a9673a' })];
-const all = [...bat, bowler, ...field], reds = [bowler, ...field];
+// a bowler and four fielders, who stand where the bowling side puts them (fielding.js). A friend with an older version still has six, in fixed places
+let spots = FIELDS[0].p, older = false, walk = false;
+const HOME = [[12.5, -12], [-12, -11], [8.5, -27], [-9.5, -25.5], [-15, 1.5], [15.5, 0]], home = i => { const k = R_LINE / 26, [x, z] = older ? HOME[i] : spots[i]; return [C0.x + (x - C0.x) * k, C0.z + (z - C0.z) * k]; };
+const crew = [mk({ ...RED, name: 'Nina', style: 'bun', skin: '#b9713f' }), mk({ ...RED, name: 'Sam', style: 'short', hair: '#c4572a', skin: '#efbd95' }), mk({ ...RED, name: 'Ravi', hat: 'cap', style: 'short', skin: '#8f5530' }), mk({ ...RED, name: 'Lily', style: 'pony', hair: '#d9a441', skin: '#f0c19c' }), mk({ ...RED, name: 'Tomo', style: 'short', skin: '#dfa877' }), mk({ ...RED, name: 'Zara', style: 'long', skin: '#a9673a' })];
+const all = [...bat, bowler, ...crew]; let field, reds;
+function version(old) { older = B.plain = old; field = crew.slice(0, old ? 6 : 4); reds = [bowler, ...field]; crew.forEach(p => p.group.visible = field.includes(p)); }
+function setField(f) { f = fieldOf(f); if (!f || older) return; spots = f; walk = true; }
+const myField = () => fieldOf(store.get('field', null)) ?? FIELDS[0].p;
 
 // ---------- small effects drawn like ink on top
 const fxs = [], _p = V(); const project = v => { const two = split.k > .5 && Math.abs(v.x) < 3.2 && v.z < 1.6 && v.z > -18.8, q = two ? P2 : P1; _p.copy(v).project(two ? cam2 : cam); return [q[0] + (_p.x + 1) / 2 * q[2], q[1] + (1 - _p.y) / 2 * q[3], _p.z < 1]; };
@@ -99,7 +106,8 @@ let board = { on: false, rank: 0, name: '', sync() { }, ask() { return false; } 
 let bowling = false;                               // true while the player is the bowling side
 const tgt = { x: 0, y: 0 };                        // where the bowler wants the ball to land: x right, y up the pitch, -1..1
 const aim = { a: 0, p: .5 };                       // a: 0 straight, + off side (right); p: how hard
-const B = { p: V(0, .06, -16), v: V(), live: false, bounces: 0, hit: false, spin: V(1, 0, 0), held: null };
+const B = { p: V(0, .06, -16), v: V(), live: false, bounces: 0, hit: false, spin: V(1, 0, 0), u: V(), held: null };
+version(false);
 const other = () => bat[1 - m.on], striker = () => bat[m.on];
 let intl = false;                                  // international rules: over the flags is six, and a catch must be clean
 const RULES = () => store.get('rules', 'village') === 'international';
@@ -138,14 +146,6 @@ function feel() {
   if (spot0.y > 0) k *= (full ? 1.16 : .86) * (fast ? .94 : 1); else if (spot0.y < 0) k *= (full ? .84 : 1.14) * (fast ? 1.06 : 1); return k;
 }
 
-function stepBall(b) {
-  b.v.y -= G * STEP; b.p.addScaledVector(b.v, STEP);
-  if (b.p.y < BALL_R && b.v.y < 0) {
-    b.p.y = BALL_R;
-    if (b.v.y < -1.0) { b.v.y *= -(b.rest ?? .56); b.v.x *= .80; b.v.z *= .80; b.bounces++; b.onBounce?.(); }
-    else { b.v.y = 0; const s = Math.hypot(b.v.x, b.v.z), k = s > 0 ? Math.max(0, s - 2.7 * STEP) / s : 0; b.v.x *= k; b.v.z *= k; }
-  }
-}
 const rad = p => Math.hypot(p.x - C0.x, p.z - C0.z);
 function lineDist(a) { const dx = Math.sin(a), dz = -Math.cos(a), ox = 0 - C0.x, oz = -1.2 - C0.z, b = ox * dx + oz * dz; return -b + Math.sqrt(b * b - (ox * ox + oz * oz) + R_LINE * R_LINE); }
 
@@ -218,10 +218,10 @@ function splitStep(dt) {
 
 // ---------- fielding
 const ball0 = { dead: true, path: null, chase: null, state: '' };
-function predict() { const b = { p: B.p.clone(), v: B.v.clone(), bounces: B.bounces, rest: B.rest }, o = []; for (let i = 0; i < 960; i++) { stepBall(b); if (!(i % 4)) o.push([i * STEP, b.p.x, b.p.y, b.p.z, b.bounces]); if (rad(b.p) > R_FENCE + 1) break; } return o; }
+function predict() { const b = { p: B.p.clone(), v: B.v.clone(), u: B.u.clone(), plain: B.plain, bounces: B.bounces, rest: B.rest }, o = []; for (let i = 0; i < 960; i++) { stepBall(b); if (!(i % 4)) o.push([i * STEP, b.p.x, b.p.y, b.p.z, b.bounces]); if (rad(b.p) > R_FENCE + 1) break; } return o; }
 function plan(delay = 0) {
   const path = predict(); ball0.t0 = now; let best = null; const hard = bowling || vs ? .5 : Math.min(1, m.level / 8);
-  for (const f of reds) { const react = (f === bowler ? .55 : .30) + delay, sp = 4.4 + hard * 1.1; for (const [t, x, y, z, b] of path) { if (y > 2.25 || Math.hypot(x - C0.x, z - C0.z) > R_LINE - .2) continue; const d = Math.max(0, Math.hypot(x - f.pos.x, z - f.pos.z) - .55), need = react + d / sp; if (need <= t) { if (!best || t < best.t) best = { f, t, x, y, z, b, slack: t - need, sp, react }; break; } } }
+  for (const f of reds) { const react = (f === bowler ? .55 : .30) + delay, sp = older ? 4.4 + hard * 1.1 : 5.3 + hard * .9; for (const [t, x, y, z, b] of path) { if (y > 2.25 || Math.hypot(x - C0.x, z - C0.z) > R_LINE - .2) continue; const d = Math.max(0, Math.hypot(x - f.pos.x, z - f.pos.z) - .55), need = react + d / sp; if (need <= t) { if (!best || t < best.t) best = { f, t, x, y, z, b, slack: t - need, sp, react }; break; } } }
   if (!best) { const e = path[path.length - 1]; let f = reds[0], d = 1e9; for (const q of reds) { const k = Math.hypot(e[1] - q.pos.x, e[3] - q.pos.z); if (k < d) { d = k; f = q; } } best = { f, t: 99, x: e[1], z: e[3], y: 0, b: 9, sp: 5.6, react: .3, never: true }; }
   ball0.pn++; if (vs && !bowling) { const { f, ...b } = best; tell('pl', { n: ball0.pn, c: { ...b, i: reds.indexOf(f) } }); } else if (vs) samePlan(best);
   ball0.chase = best; ball0.state = 'chase'; ball0.off = Math.abs(best.x - best.f.pos.x);
@@ -253,7 +253,7 @@ function stepField(dt) {
     if (now - ball0.tp > PICK) { ball0.state = 'aim'; ball0.tp = now; f.play(M.toss, .08); }
   } else if (ball0.state === 'aim') {
     turn(f, f.face(0, ball0.end ? Z_BOWL : 0), dt, 14);
-    if (f.t >= M.THROW) { const t = V(0, .45, ball0.end ? Z_BOWL : 0); f.bone('handR', B.p, HANDR); const d = Math.hypot(t.x - B.p.x, t.z - B.p.z), T2 = d / (run2.going ? 16 : 13) + .05; B.held = null; B.live = true; B.v.set((t.x - B.p.x) / T2, (t.y - B.p.y) / T2 + .5 * G * T2, (t.z - B.p.z) / T2); B.bounces = 0; ball0.state = 'throw'; ball0.tp = now; ball0.T = T2; play('throw'); }
+    if (f.t >= M.THROW) { const t = V(0, .45, ball0.end ? Z_BOWL : 0); f.bone('handR', B.p, HANDR); const d = Math.hypot(t.x - B.p.x, t.z - B.p.z), T2 = d / (run2.going ? 16 : 13) + .05; B.held = null; B.live = true; B.v.set((t.x - B.p.x) / T2, (t.y - B.p.y) / T2 + .5 * G * T2, (t.z - B.p.z) / T2); B.bounces = 0; B.plain = true; ball0.state = 'throw'; ball0.tp = now; ball0.T = T2; play('throw'); }
   } else if (ball0.state === 'throw') {
     if (now - ball0.tp >= ball0.T) {
       const said = vs && bowling ? take('th') : null; if (vs && bowling && !said) { B.live = false; return; }       // the batter's phone knows who won the race
@@ -286,19 +286,19 @@ function swing(kind, r) {
 function launch() {
   const k = shot.kind, q = shot.q; if (!q) return V();
   const lim = k === 'trick' ? 3.2 : k === 'smash' ? 2.0 : 2.5, tk = k === 'trick' && shot.trick[0], a0 = tk === 'sweep' ? clamp(aim.a, -2.2, -.95) : tk === 'reverse' ? clamp(aim.a, .95, 2.2) : aim.a;
-  let a = clamp(a0 + shot.err * (q === 3 ? 1.2 : 3.4) + rnd(-.05, .05) * (4 - q), -lim, lim), sp, el; const D = lineDist(a);
+  let a = clamp(a0 + shot.err * (q === 3 ? 1.2 : 3.4) + rnd(-.05, .05) * (4 - q), -lim, lim), sp, el; const D = lineDist(a), add = older || tk === 'reverse' || tk === 'sweep' ? 0 : pace(del.pace) * (tk === 'scoop' ? 1.5 : 1) * [0, .3, .8, 1][q], loft = (far, up) => older ? Math.sqrt(far * G / Math.sin(2 * up)) * .985 : carry(far, up, a) + add;      // the batter picks how hard to swing, the ball's own pace comes on top
   if (q === 1 && rnd() < .45) { a = rnd() < .5 ? rnd(1.3, 2.4) : rnd(-2.4, -1.2); el = rnd(-.1, .5); sp = rnd(8, 13); shot.edge = true; }
-  else if (tk === 'heli') { const want = D * (.90 + .34 * aim.p) * (q === 3 ? rnd(.98, 1.03) : q === 2 ? rnd(.72, .92) : rnd(.35, .6)); el = q === 1 ? rnd(.9, 1.2) : .43 + rnd(-.03, .04); sp = Math.sqrt(want * G / Math.sin(2 * el)) * .985; }     // flat and hard: stays under the flags, but only if timed
-  else if (tk === 'scoop') { const want = D * (.74 + .42 * aim.p) * (q === 3 ? rnd(.97, 1.04) : q === 2 ? rnd(.70, .9) : rnd(.3, .45)); el = q === 1 ? 1.3 : .92 + rnd(-.05, .06); sp = Math.sqrt(want * G / Math.sin(2 * el)) * .985; }
+  else if (tk === 'heli') { const want = D * (.90 + .34 * aim.p) * (q === 3 ? rnd(.98, 1.03) : q === 2 ? rnd(.72, .92) : rnd(.35, .6)); el = q === 1 ? rnd(.9, 1.2) : .43 + rnd(-.03, .04); sp = loft(want, el); }     // flat and hard: stays under the flags, but only if timed
+  else if (tk === 'scoop') { const want = D * (.74 + .42 * aim.p) * (q === 3 ? rnd(.97, 1.04) : q === 2 ? rnd(.70, .9) : rnd(.3, .45)); el = q === 1 ? 1.3 : .92 + rnd(-.05, .06); sp = loft(want, el); }
   else if (tk) { el = q === 3 ? rnd(-.04, .03) : q === 2 ? rnd(-.02, .20) : rnd(.35, .7); sp = (17 + 10 * aim.p) * [0, .5, .84, 1][q]; }
-  else if (k === 'smash') { const want = D * (.70 + .95 * aim.p) * (q === 3 ? rnd(.97, 1.03) : q === 2 ? rnd(.80, .96) : rnd(.42, .70)); el = q === 1 ? rnd(.85, 1.1) : .66 + rnd(-.04, .05); sp = Math.sqrt(want * G / Math.sin(2 * el)) * .985; }
-  else if (k === 'drive') { el = q === 3 ? -.05 : q === 2 ? rnd(-.04, .17) : rnd(.05, .30); sp = (17.5 + 11 * aim.p) * [0, .55, .86, 1][q]; }
+  else if (k === 'smash') { const want = D * (.70 + .95 * aim.p) * (q === 3 ? rnd(.97, 1.03) : q === 2 ? rnd(.80, .96) : rnd(.42, .70)); el = q === 1 ? rnd(.85, 1.1) : (older ? .66 : .625) + rnd(-.04, .05); sp = loft(want, el); }
+  else if (k === 'drive') { el = q === 3 ? -.05 : q === 2 ? rnd(-.04, .17) : rnd(.05, .30); sp = (17.5 + 11 * aim.p) * [0, .55, .86, 1][q] + add; }
   else { el = -.18; sp = [0, 4, 5, 5.5][q] + aim.p * 2.5; }
   return V(Math.sin(a) * Math.cos(el) * sp, Math.sin(el) * sp, -Math.cos(a) * Math.cos(el) * sp);
 }
 function contact() {
   const k = shot.kind, q = shot.q, tk = k === 'trick' && shot.trick[0]; B.hit = true; B.bounces = 0; B.p.set(del.xc, del.yc, del.zc); B.rest = .52; striker().rate = 1;
-  B.v.copy(shot.v || launch()); B.live = true;
+  B.v.copy(shot.v || launch()); B.u.copy(batSpin(B.v)); B.live = true; if (!bowling && !vs) { sent.push(Math.atan2(B.v.x, -B.v.z)); if (sent.length > 6) sent.shift(); }
   play(shot.edge ? 'edge' : 'bat', k === 'tap' ? .4 : .5 + q * .17); buzz(q === 3 ? 35 : 15);
   const at = B.p.clone(); if (q === 3 && k !== 'tap') { burst(at, Math.min(vw, vh) * .34); slow = .12; slowT = .13; kick = 1; shake = calm ? 0 : .5; } else burst(at, 60);
   bubble(V(.75 + Math.max(0, standX()), 1.75, del.zc), shot.edge ? 'EDGE!' : bowling ? (q === 3 ? 'CRACK!' : q === 2 ? 'NICE!' : 'MISTIMED!') : q === 3 ? 'PERFECT!' : shot.err < 0 ? (q === 2 ? 'BIT EARLY' : 'EARLY') : (q === 2 ? 'BIT LATE' : 'LATE'), q === 3 ? 'y' : '', .9);
@@ -318,23 +318,30 @@ function bowlBall(o) {
     if (spot0.y > 0) bz = rnd(-6.9, -5.6); else if (spot0.y < 0) bz = rnd(-3.6, -2.4); bx = clamp(xc + turnX, -.75, .75);
   }
   if (o) { sp = o.sp; bz = o.bz; bx = o.bx; const ta = (bz - B.p.z) / sp, tb = (ZC - bz) / (sp * .88); xc = bx + (bx - B.p.x) / ta * .30 * tb + o.turn; }
-  const T1 = (bz - B.p.z) / sp, v0 = V((bx - B.p.x) / T1, (BALL_R - B.p.y) / T1 + .5 * G * T1, sp), vy = Math.abs(v0.y - G * T1), T2 = (ZC - bz) / (sp * .88), yw = o ? clamp(.30 + (-2 - bz) * .125, .22, 1.25) : clamp(rnd(.42, .85), .3, .95), up = clamp((yw - BALL_R) / T2 + .5 * G * T2, 1.2, vy * .9);
-  del = { sp, kind: o?.kind, t1: now + T1, bx, bz, tc: now + T1 + T2, xc, vx2: (xc - bx) / T2, vz2: sp * .88, vy2: up, yc: Math.max(.10, BALL_R + up * T2 - .5 * G * T2 * T2), p0: B.p.clone(), v0, t0: now, done: false }; del.xw = del.xc; meet();
-  W.spot.position.x = bx; W.spot.position.z = bz; W.spot.scale.setScalar(.85); B.live = true; B.hit = false; B.held = null; B.bounces = 0; shot.on = false; shot.edge = false; shot.q = 0; play('throw');
+  const T1 = (bz - B.p.z) / sp;
+  if (!older) {
+    const p0 = B.p.clone(), near = -1.45 * (bx - p0.x) / T1, make = turn => delivery({ p0, sp, bx, bz, turn, top: o ? KINDS[o.kind].top : sp > 16 ? -4 : 2, side: o ? o.side ?? 0 : side, rest: o ? .58 : bounce }), side = sp > 16 ? rnd(-.9, .9) : 0, bounce = rnd(.54, .61);
+    let turn = o ? o.turn * SPIN + near : near, f = make(turn);          // near: the seam holds it in line, or every ball would slide down the leg side
+    if (!o) for (let i = 0; i < 3; i++) { const c = f.cross(ZC); turn = clamp(turn + 3.5 * (xc - c.x) / Math.max(.15, c.t - f.land), -8, 8); f = make(turn); }
+    del = { sp, kind: o?.kind, bx, bz, fly: f, t0: now, t1: now + f.land, done: false, xw: f.cross(ZC).x };
+  } else { const v0 = V((bx - B.p.x) / T1, (BALL_R - B.p.y) / T1 + .5 * G * T1, sp), vy = Math.abs(v0.y - G * T1), T2 = (ZC - bz) / (sp * .88), yw = o ? clamp(.30 + (-2 - bz) * .125, .22, 1.25) : clamp(rnd(.42, .85), .3, .95), up = clamp((yw - BALL_R) / T2 + .5 * G * T2, 1.2, vy * .9);
+  const at = t => t < T1 ? [p.x + v0.x * t, p.y + v0.y * t - .5 * G * t * t, p.z + v0.z * t, v0.x, v0.y - G * t, sp] : (t -= T1, [bx + (xc - bx) / T2 * t, Math.max(BALL_R, BALL_R + up * t - .5 * G * t * t), bz + sp * .88 * t, (xc - bx) / T2, up - G * t, sp * .88]), p = B.p.clone();
+  del = { sp, kind: o?.kind, bx, bz, t0: now, t1: now + T1, done: false, xw: xc, fly: { at, cross(z) { const t = z > bz ? T1 + (z - bz) / (sp * .88) : (z - p.z) / sp, q = at(t); return { t, x: q[0], y: q[1] }; } } }; }
+  meet();
+  W.spot.position.x = bx; W.spot.position.z = bz; W.spot.scale.setScalar(.85); B.live = true; B.hit = false; B.held = null; B.bounces = 0; B.plain = older; B.u.set(0, 0, 0); shot.on = false; shot.edge = false; shot.q = 0; play('throw');
   if (vs ? !bowling : L < 5 && !o) ringAt();
   mode = 'bowl'; buttons(); if (o && !vs) readBall(o);
 }
 
 // where and when the ball reaches the bat, which depends on where the batter stands
 function meet() {
-  const d = del, z = d.zc = ZC + standZ();
-  if (z > d.bz) { const u = (z - d.bz) / d.vz2; d.tc = d.t1 + u; d.xc = d.bx + d.vx2 * u; d.yc = Math.max(.10, BALL_R + d.vy2 * u - .5 * G * u * u); }
-  else { const t = (z - d.p0.z) / d.v0.z; d.tc = d.t0 + t; d.xc = d.p0.x + d.v0.x * t; d.yc = Math.max(.10, d.p0.y + d.v0.y * t - .5 * G * t * t); }       // so far forward that it has not bounced yet
+  const d = del, z = d.zc = ZC + standZ(), c = d.fly.cross(z), v = d.fly.at(c.t);
+  d.tc = d.t0 + c.t; d.xc = c.x; d.yc = Math.max(.10, c.y); d.pace = Math.hypot(v[3], v[5]);
 }
 const ringAt = () => { timing = { at: V(del.xc, del.yc, del.zc), t: del.tc - M.CONTACT * .8 }; };
 // the ball has hit the batter: would it have hit the stumps?
 function pads() {
-  const d = del, full = now < d.t1, u = full ? (0 - B.p.z) / d.sp : (0 - d.bz) / d.vz2, x = full ? B.p.x + d.v0.x * u : d.bx + d.vx2 * u, y = full ? .3 : BALL_R + d.vy2 * u - .5 * G * u * u, at = B.p.x;
+  const d = del, full = now < d.t1, { x, y } = d.fly.cross(0), at = B.p.x;
   const why = !full && d.bx < -.18 ? 'outside leg' : Math.abs(at) > .22 && (at < 0 || shot.on) ? 'outside the line' : Math.abs(x) > .20 ? 'missing' : y > .80 ? 'going over' : '';
   d.past = true; mode = 'past'; timing = null; play('edge', 1); burst(B.p.clone(), 60); B.v.set(rnd(-.8, .8), 1.1, -1.8); B.bounces = 0; B.rest = .4; B.live = true;
   if (!why) { shake = calm ? 0 : .3; slow = .3; slowT = .3; ball0.res = { out: 'LBW', runs: 0, who: bowler }; return; }
@@ -342,8 +349,8 @@ function pads() {
 }
 
 // ---------- when the player bowls
-const KINDS = { fast: { name: 'FAST', sp: 19.5, turn: 0 }, off: { name: 'OFF SPIN', sp: 13.6, turn: -.52 }, leg: { name: 'LEG SPIN', sp: 13.2, turn: .56 }, slow: { name: 'SLOWER BALL', sp: 12.6, turn: .04 } };
-const spotX = () => -tgt.x * .72 - (mode === 'brun' ? KINDS[del2.kind].turn * .55 : 0),        // a spinner pitches it to one side and turns it back in
+const KINDS = { fast: { name: 'FAST', sp: 19.5, turn: 0, top: -4 }, off: { name: 'OFF SPIN', sp: 13.6, turn: -.52, top: 1 }, leg: { name: 'LEG SPIN', sp: 13.2, turn: .56, top: 2.5 }, slow: { name: 'SLOWER BALL', sp: 12.6, turn: .04, top: 1.5 } }, SPIN = 3.5 / .36;       // turn: metres to the side for a ball on a good length. The shorter it lands, the further it turns
+const spotX = () => -tgt.x * .72 - (mode === 'brun' ? KINDS[del2.kind].turn * .55 * (older ? 1 : clamp((ZC - spotZ()) / (KINDS[del2.kind].sp * .26), .3, 1.7)) : 0),        // a spinner pitches it to one side and turns it back in
    spotZ = () => tgt.y > 0 ? lerp(-4.7, -1.6, tgt.y) : lerp(-4.7, -9.6, -tgt.y);      // seen from behind the bowler, right is -x
 const del2 = { kind: '', tap: 0, at: 0 }, ai = { t: 0, on: false }, seen = [];
 function pickBall(k) { if (mode !== 'bset') return; del2.kind = k; del2.tap = 0; mode = 'brun'; play('tap'); toast(KINDS[k].name, 'good'); buttons(); }
@@ -351,8 +358,9 @@ function letGo() { if (mode !== 'brun' || del2.tap || del2.at === Infinity) retu
 function* bowlRun() {
   let far = 0;
   mode = 'bset'; buttons(); const first = !store.get('seenB'); if (first) { $('hint').innerHTML = '<p>Push the stick to choose where the ball lands.</p><p>Pick a ball. Then tap again when the yellow ring closes.</p>'; $('hint').classList.add('show'); }
+  if (!older && !first && !store.get('seenF')) { store.set('seenF', 1); toast('Tap Field to place your fielders', 'good'); }
   yield () => mode === 'brun'; $('hint').classList.remove('show'); store.set('seenB', 1);
-  if (vs) { del2.at = Infinity; yield () => heard('set'); far = clamp(vs.line.lag - .15, 0, .3); tell('pk'); const t = performance.now() + 1000 * (vs.line.lag + .15 + far); yield () => performance.now() >= t; }      // the batter's phone runs a little ahead, so the shot is known here in time.
+  if (vs) { del2.at = Infinity; yield () => heard('set'); far = clamp(vs.line.lag - .15, 0, .3); tell('pk', { f: spots }); const t = performance.now() + 1000 * (vs.line.lag + .15 + far); yield () => performance.now() >= t; }      // the batter's phone runs a little ahead, so the shot is known here in time.
   // friends far from the server get a longer lead, and an earlier ring for the bowler to match
   const T0 = -17.3; bowler.sp = 1; { let z = bowler.pos.z, v = 1, t = 0; while (z < T0) { v = Math.min(5, v + 7 / 120); z += v / 120; t += 1 / 120; } del2.at = now + t + M.RELEASE - (vs ? .48 + 2 * far : .10); }
   timing = { btn: true, t: del2.at };
@@ -365,9 +373,16 @@ function* bowlRun() {
 // what the bowler's aim and timing make of the ball
 function aimed() {
   const px = spotX(), pz = spotZ(), e = del2.tap ? del2.tap - del2.at : .4, a = Math.abs(e), q = a < .055 ? 3 : a < .12 ? 2 : a < .22 ? 1 : 0, k = KINDS[del2.kind], sc = [.50, .24, .10, .03][q], g = () => rnd(-1, 1) + rnd(-1, 1) * .5;
-  return { e, q, o: { kind: del2.kind, q, sp: k.sp * [.86, .93, .98, 1.03][q], turn: k.turn * [.25, .6, .85, 1][q] * rnd(.9, 1.1), bx: px + g() * sc, bz: clamp(pz + g() * sc * 3.2 + (q === 0 ? 1.2 : 0), -10.5, -1.45) } };
+  return { e, q, o: { kind: del2.kind, q, sp: k.sp * [.86, .93, .98, 1.03][q], turn: k.turn * [.25, .6, .85, 1][q] * rnd(.9, 1.1), side: del2.kind === 'fast' ? rnd(-.9, .9) * [0, .4, .8, 1][q] : 0, bx: px + g() * sc, bz: clamp(pz + g() * sc * 3.2 + (q === 0 ? 1.2 : 0), -10.5, -1.45) } };
 }
 function letFly() { vs.o = aimed(); tell('del', { o: vs.o.o }); }
+// the computer's captain sets a field every over: closes the side the player keeps hitting to, attacks when there are runs to spare
+const sent = [];
+function aiField() {
+  if (m.balls % 6) return false; const n = sent.length, side = s => sent.filter(a => Math.sign(a) === s && Math.abs(a) > .35).length / Math.max(1, n), need = (m.target - m.runs) / Math.max(1, m.total - m.balls), was = spots;
+  const id = !m.balls ? 'even' : n > 2 && side(-1) > .6 ? 'leg' : n > 2 && side(1) > .6 ? 'off' : need < 1 ? 'attack' : need > 2.2 || m.total - m.balls <= 6 ? 'deep' : pick('captain', ['even', 'spin', 'attack']);
+  spots = FIELDS.find(f => f.id === id).p; return m.balls > 0 && spots !== was;
+}
 // how hard this ball is to play decides how well the batter times it
 function readBall(o) {
   const L = clamp((m.level - 1) / 9, 0, 1), z = o.bz, off = Math.abs(del.xc), last = seen[seen.length - 1], same = last && last.kind === o.kind && Math.hypot((last.bx - o.bx) * 2, (last.bz - z) * .5) < .7;
@@ -385,13 +400,13 @@ function aiRun() {            // the batters judge a run the way a player would,
 }
 function flyIn() {          // ball coming down the pitch follows an exact curve until bat or stumps
   const t = now - del.t0, d = del;
-  if (now < d.t1) { B.p.set(d.p0.x + d.v0.x * t, d.p0.y + d.v0.y * t - .5 * G * t * t, d.p0.z + d.v0.z * t); W.spot.material.uniforms.t.value = clamp(t / (d.t1 - d.t0), 0, 1); }
-  else { if (!d.bn) { d.bn = true; play('bounce'); dust(V(d.bx, .02, d.bz), .8); } const u = now - d.t1; B.p.set(d.bx + d.vx2 * u, BALL_R + d.vy2 * u - .5 * G * u * u, d.bz + d.vz2 * u); if (B.p.y < BALL_R) B.p.y = BALL_R; }
+  const q = d.fly.at(t); B.p.set(q[0], q[1], q[2]);
+  if (now < d.t1) W.spot.material.uniforms.t.value = clamp(t / (d.t1 - d.t0), 0, 1); else if (!d.bn) { d.bn = true; play('bounce'); dust(V(d.bx, .02, d.bz), .8); }
   if (vs && bowling) { const r = vs.sw; if (r && !shot.on && now >= d.tc - Math.max(0, r.left)) { aim.a = r.a; aim.p = r.p; swing(r.kind, r); } }
   else if (bowling && ai.on && !shot.on && now >= ai.t) swing(ai.kind);
   if (!d.done && now >= d.tc) { d.done = true; timing = null; if (vs) { const f = d.sp > 17; toast(`${KINDS[d.kind]?.name || 'BALL'}, ${Math.round(d.sp * 3.6)} km/h`); if (f) { play('whoosh', .8); if (!calm) shake = Math.max(shake, .22); } } if (vs && !bowling && !shot.on) tell('no'); if (shot.on && shot.q) return contact(); }
   if (d.done && !d.past && B.p.z >= RZ + standZ() && B.p.z < -.02 && Math.abs(B.p.x - RX - standX()) < .20 && B.p.y < 1.35) return pads();
-  if (d.done && !d.past && B.p.z >= -.02) { d.past = true; if (Math.abs(B.p.x) < .175 && B.p.y < .80) { W.stumps[0].hit(d.vx2 * 3, 9); play('stumps'); burst(V(0, .5, 0), 150, ['#fff', '#ff8f3a', '#d93a26']); shake = calm ? 0 : .5; slow = .25; slowT = .3; B.v.set(rnd(-1, 1), 1.5, 3); mode = 'past'; ball0.res = { out: 'BOWLED', runs: 0, who: bowler }; B.live = true; } else { const wd = vs ? Math.abs(d.xw) > .70 : bowling && ai.wide; bubble(V(.7, 1.7, -1), wd ? 'WIDE!' : shot.on ? 'MISSED!' : 'LEFT IT', wd ? 'r' : '', .9); mode = 'past'; B.v.set(d.vx2, d.vy2 - G * (now - d.t1), d.vz2); ball0.res = wd ? { wide: true, runs: 1 } : { runs: 0 }; } }
+  if (d.done && !d.past && B.p.z >= -.02) { d.past = true; if (Math.abs(B.p.x) < .175 && B.p.y < .80) { W.stumps[0].hit(q[3] * 3, 9); play('stumps'); burst(V(0, .5, 0), 150, ['#fff', '#ff8f3a', '#d93a26']); shake = calm ? 0 : .5; slow = .25; slowT = .3; B.v.set(rnd(-1, 1), 1.5, 3); mode = 'past'; ball0.res = { out: 'BOWLED', runs: 0, who: bowler }; B.live = true; } else { const wd = vs ? Math.abs(d.xw) > .70 : bowling && ai.wide; bubble(V(.7, 1.7, -1), wd ? 'WIDE!' : shot.on ? 'MISSED!' : 'LEFT IT', wd ? 'r' : '', .9); mode = 'past'; B.v.set(q[3], q[4], q[5]); ball0.res = wd ? { wide: true, runs: 1 } : { runs: 0 }; } }
 }
 
 // ---------- camera
@@ -416,6 +431,7 @@ function closeup(p, side = 1, dist = 2.7) { hero = p; const f = () => { const y 
 let skip = false;
 const wait = (t, can) => { const e = clock + t; skip = false; return () => clock >= e || (can && skip); };
 function setup() {
+  if (!bowling) { aim.a = 0; aim.p = .5; sid = null; setKnob(); } walk = false; B.plain = older;       // every ball starts with the arrow in the middle
   paan?.show(false); road?.show(false); W.folk.clear?.(false);
   mode = 'ready'; ball0.dead = true; ball0.wait = false; ball0.chase = null; ball0.state = ''; ball0.res = null; hero = null; shotCam = null; del = null; timing = null; Object.assign(run2, { n: 0, p: 0, going: false, back: false, side: 0, dive: 0, lock: 0, arr: -9, v: 0 }); Object.assign(split, { k: 0, on: false, hold: 0, cut: null }); panes(); $('race').classList.remove('show'); mate = null;
   W.stumps.forEach(s => s.reset()); W.flowers.forEach(f => f.visible = false); W.trail.visible = true; W.folk.side(bowling); const p = striker(), o = other();
@@ -464,16 +480,16 @@ function* roadScene() {
   wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) p.look = null;
 }
 function* overs() {
-  let dogs = 0, bread = -1; boardAt = -12;
+  let dogs = 0, bread = -1, news = false; boardAt = -12;
   while (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
-    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (paanDue() && bread !== m.balls) { bread = m.balls; yield* (road ? roadScene() : paanScene()); setup(); } else if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
+    if (vs) yield* nextBall(); else if (bowling) aiStand(); else if (aiField()) news = true; setup(); if (paanDue() && bread !== m.balls) { bread = m.balls; yield* (road ? roadScene() : paanScene()); setup(); } else if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
     const need = m.target - m.runs, left = m.total - m.balls; if (m.balls === 0) comment('start', .3); else if (left === 1) comment('last', .2); else if (need > 0 && need <= 8 && rnd() < .5) comment('close', .2); else if (need / left > 1.7 && m.balls * 2 > m.total && rnd() < .35) comment('faster', .2); else if (rnd() < .15) comment('bowler', .2); if (vs) yield wait(.25); else if (m.balls === 0) { yield wait(.4); if (ev) { toast(ev.intro, 'good'); yield wait(1.5); } toast(bowling ? `Stop them reaching ${m.target}` : m.own ? `Score ${m.target} in ${overS(m.own.o)}` : `Score ${m.target} from ${m.total} balls`); yield wait(1.1); }
-    else yield wait(.35);
+    else { yield wait(.35); if (news) { toast(`New field: ${presetOf(spots).name.toLowerCase()}`); yield wait(.6); } } news = false;
     if (!bowling && m.balls === 0 && (m.level === 1 || vs) && !store.get('seen')) { $('hint').innerHTML = HINT; $('hint').classList.add('show'); yield wait(3.2, true); $('hint').classList.remove('show'); store.set('seen', 1); }
     else if (!bowling && !store.get('seenS')) { $('hint').innerHTML = '<p>New! The arrows move your batter: cover the wicket, step back or come forward.</p><p>Cover the wicket and miss, and you can be out LBW.</p>'; $('hint').classList.add('show'); yield wait(3.6, true); $('hint').classList.remove('show'); store.set('seenS', 1); }
     // run up and bowl
     lorry(); if (bowling) yield* bowlRun(); else {
-    if (vs) { tell('set'); yield () => heard('pk'); }
+    if (vs) { tell('set'); yield () => heard('pk'); setField(heard('pk').f); }
     bowler.sp = 1; mode = 'runup'; buttons(); const T0 = -17.3;
     while (bowler.pos.z < T0) { bowler.sp = Math.min(5.0, bowler.sp + 7 * dtG); bowler.pos.z += bowler.sp * dtG; bowler.play(run(bowler.sp), .15); if (bowler.pos.z > -19.2 && striker().clip === M.batStance) striker().play(M.batLift, .1); yield 0; }
     bowler.pos.z = T0; bowler.play(M.bowl, .09); yield () => bowler.t >= M.RELEASE; if (vs) { bowler.rate = 0; yield () => heard('del'); bowler.rate = 1; } bowlBall(vs && take('del').o); }
@@ -528,7 +544,7 @@ function leaveVs() { if (!vs) return; vs.line.leave(); vs = null; W.resize(true)
 function* versus() {
   const { go, s } = vs, me = friend();
   while (s.inn < 2) {
-    bowling = (s.inn ? 1 - go.first : go.first) !== vs.i; kits(); aim.a = 0; aim.p = .5; tgt.x = tgt.y = 0; setKnob();
+    bowling = (s.inn ? 1 - go.first : go.first) !== vs.i; spots = bowling ? myField() : FIELDS[0].p; kits(); aim.a = 0; aim.p = .5; tgt.x = tgt.y = 0; setKnob();
     setStand(0, 0); intl = go.rules === 'international'; m.wkts = go.wkts ?? 3; m.level = 5; m.total = go.overs * 6; m.target = s.inn ? s.sc[0][0] + 1 : Infinity; [m.runs, m.wk, m.balls] = s.sc[s.inn]; m.on = s.on;
     setup(); if (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
       cutTo(V(VIEW()[0][0] + 1.2, 3.4, 7), V(...VIEW()[1]), 50); wipe(false); play('ping');
@@ -545,7 +561,7 @@ function* versus() {
 // both phones start a ball together, with the same luck
 function* nextBall() {
   vs.b++; for (const k in vs.box) if (k !== KEY() && +k.split('.')[2] < vs.b && k.startsWith(`${vs.go.epoch}.${vs.s.inn}.`)) delete vs.box[k];
-  vs.sw = vs.o = null; vs.no = false; vs.u = (vs.go.seed ^ Math.imul(vs.s.inn * 1000 + m.balls * 37 + vs.b + vs.go.epoch * 7919, 0x9E3779B1)) | 0; vs.line.ping(); tell('rd', { p: [spot0.x, spot0.y] }); yield () => heard('rd'); if (bowling) { const p = heard('rd').p; if (p) setStand(...p); }
+  vs.sw = vs.o = null; vs.no = false; vs.u = (vs.go.seed ^ Math.imul(vs.s.inn * 1000 + m.balls * 37 + vs.b + vs.go.epoch * 7919, 0x9E3779B1)) | 0; vs.line.ping(); tell('rd', { p: [spot0.x, spot0.y], v: 2, f: bowling ? spots : 0 }); yield () => heard('rd'); version(heard('rd').v !== 2); if (!bowling) setField(heard('rd').f); if (bowling) { const p = heard('rd').p; if (p) setStand(...p); }
 }
 // the batter's phone says what the ball was worth, and the room keeps the score
 function* agree(r) {
@@ -560,7 +576,7 @@ function vsFrame(dt) {
   const pill = $('vsw'), stuck = mode !== 'end' && (typeof waiting === 'function' && waitingFor() || vs.held); vs.since = stuck ? vs.since + dt : 0;
   const t = vs.away || (stuck && vs.since > (mode === 'bset' ? 9 : 1.1) ? stuck : ''); if (pill.textContent !== t && t) pill.textContent = t; pill.classList.toggle('show', !!t); pill.classList.toggle('big', !!vs.away);
   vs.held = '';
-  if (!bowling) return dt;
+  if (!bowling) { for (let q; (q = take('fd'));) setField(q.f); return dt; }
   for (let q; (q = take('pos'));) if (Array.isArray(q.p)) setStand(...q.p);
   if (mode === 'brun' && !vs.o && del2.at < Infinity && (del2.tap || now > del2.at + .23)) letFly();
   if (mode === 'bowl' && del) {
@@ -683,7 +699,7 @@ const rgb = h => { const c = new THREE.Color(h); return V(c.r, c.g, c.b); };
 function kits() {
   const mine = more?.shirt ?? TEAL, his = ev?.team ?? RED, wood = bowling ? null : more?.bat;
   for (const p of all) {
-    const k = reds.includes(p) !== bowling ? his : mine, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
+    const k = !bat.includes(p) !== bowling ? his : mine, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
     if (p.o.bat) ['wood', 'gripc', 'sticker'].forEach((n, i) => { u[13 + i] = rgb(wood?.[n] ?? ['#e9bf7c', '#d8412f', '#d8412f'][i]); });
   }
 }
@@ -692,7 +708,7 @@ const MOST = 1000, LONG = 50, overS = n => `${n} over${n === 1 ? '' : 's'}`, own
 const going = () => { const g = store.get('going', null); return g && g.own && g.balls < g.total && g.wk < g.wkts && g.runs < g.target ? g : null; };
 const KEEP = ['runs', 'wk', 'balls', 'on', 'target', 'total', 'wkts', 'level', 'own'], // saved as soon as a ball counts (r = its result, not yet added to m), so leaving during the scene can't undo it
   keep = r => { if (!m.own || vs) return; const g = { ...Object.fromEntries(KEEP.map(k => [k, m[k]])), b: bowling, intl }; if (r) { g.runs += r.wide ? 1 : r.runs; if (r.out) { if (++g.wk < g.wkts) g.on ^= 1; } else if (!r.wide && r.runs < 4 && r.runs & 1) g.on ^= 1; } store.set('going', g); };
-function start(b = bowling, e = null, g = null) { ev = e; board.close?.(); more.close(); Object.assign(tally, { six: 0, four: 0, dot: 0 }); bowling = b === true; intl = RULES(); m.wkts = 3; spot0.x = spot0.y = 0; kits(); seen.length = 0; tgt.x = tgt.y = 0; setKnob(); m.level = store.get(bowling ? 'blevel' : 'level', 1); m.runs = m.wk = m.balls = 0; m.on = 0; m.total = 12; m.own = null; if (ev) m.level = ev.level; m.target = ev?.target ?? goal(bowling, m.level); if (g) { for (const k of KEEP) m[k] = g[k]; intl = g.intl; } else if (!ev && own().on) { const o = own(); m.own = { t: o.t, o: o.o }; m.target = o.t; m.total = o.o * 6; m.wkts = clamp(o.o + 1, 3, 10); } if (!ev) store.set('going', null); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); script = innings(); waiting = null; mode = 'ready'; }
+function start(b = bowling, e = null, g = null) { ev = e; board.close?.(); more.close(); Object.assign(tally, { six: 0, four: 0, dot: 0 }); bowling = b === true; intl = RULES(); m.wkts = 3; spot0.x = spot0.y = 0; spots = bowling ? myField() : FIELDS[0].p; version(false); sent.length = 0; kits(); seen.length = 0; tgt.x = tgt.y = 0; setKnob(); m.level = store.get(bowling ? 'blevel' : 'level', 1); m.runs = m.wk = m.balls = 0; m.on = 0; m.total = 12; m.own = null; if (ev) m.level = ev.level; m.target = ev?.target ?? goal(bowling, m.level); if (g) { for (const k of KEEP) m[k] = g[k]; intl = g.intl; } else if (!ev && own().on) { const o = own(); m.own = { t: o.t, o: o.o }; m.target = o.t; m.total = o.o * 6; m.wkts = clamp(o.o + 1, 3, 10); } if (!ev) store.set('going', null); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); document.body.classList.add('playing'); script = innings(); waiting = null; mode = 'ready'; }
 
 // ---------- frame
 function step(real) {
@@ -705,6 +721,7 @@ function step(real) {
   if (!B.hit) { B.over = false; B.wall = false; }
   if (['ready', 'runup', 'bset', 'brun', 'bowl'].includes(mode)) { const p = striker(), x = RX + standX() - p.pos.x, z = RZ + standZ() - p.pos.z, d = Math.hypot(x, z), k = Math.min(1, dt * 11); if (d > .004) { p.pos.x += x * k; p.pos.z += z * k; p.y = Math.min(.05, d * .22); } else p.y = 0; }
   if (bowling && !vs) aiRun();
+  if (walk && ['ready', 'runup', 'bset', 'brun', 'bowl'].includes(mode)) field.forEach((f, i) => { const h = home(i); if (go(f, h[0], h[1], 6.5, dt, striker().pos)) stand(f); });
   if (mode === 'play') { stepField(dt); } if (mode === 'play' || (mode === 'after' && run2.going)) stepRun(dt);
   if (mode === 'after') for (const f of reds) if (f.clip?.run) { f.sp = 0; f.play(M.ready, .25); }
   const danger = !intl && mode === 'play' && B.hit && B.bounces === 0 && B.p.y > FLAG_H - .5 && rad(B.p) > 18; W.flags.material.uniforms.warn.value = danger || (!intl && aiming() && aim.p > .8) ? 1 : 0;
@@ -749,6 +766,7 @@ const SETS = { shot: [['smash', 'Smash', 'big y'], ['drive', 'Drive', 'mid t'], 
 function buttons() { const k = bowling ? (mode === 'bset' ? 'ball' : mode === 'brun' ? 'rel' : 'none') : mode === 'play' ? 'run' : aiming() ? 'shot' : 'none'; $('stick').classList.toggle('hid', k !== 'shot' && k !== 'ball'); standShow(); if (k === cur) return; cur = k; $('pad').innerHTML = SETS[k].map(([id, t, c]) => `<button class="${c}" data-a="${id}"><b>${t}</b></button>`).join(''); }
 // the four arrows above the stick; the bowler reads where the batter stands instead
 function standShow() {
+  $('fldB').classList.toggle('on', bowling && mode === 'bset' && !older);
   const e = $('stand'), hit = !bowling && aiming(), see = bowling && (mode === 'bset' || mode === 'brun') && (spot0.x || spot0.y);
   e.className = 'game' + (hit ? ' on' : see ? ' on tell' : '') + (mode === 'bowl' ? ' dim' : ''); $('standT').textContent = see ? `Batter: ${standName().toLowerCase()}` : '';
   for (const b of e.querySelectorAll('button')) { const [x, y] = b.value.split(',').map(Number); b.classList.toggle('end', x ? spot0.x === x : spot0.y === y); }
@@ -767,7 +785,7 @@ zone.addEventListener('pointerdown', e => { unlock(); if (sid !== null) return; 
 function aimAt(e) { const dx = e.clientX - so[0], dy = e.clientY - so[1], d = Math.hypot(dx, dy), r = stick.clientWidth * .42; if (d < 7) return; if (bowling) { const k = Math.min(1, d / r) / d; tgt.x = dx * k; tgt.y = -dy * k; setKnob(); return; } aim.a = Math.atan2(dx, -dy); aim.p = clamp(d / r, .1, 1); setKnob(); }
 zone.addEventListener('pointermove', e => { if (e.pointerId === sid) aimAt(e); });
 for (const t of ['pointerup', 'pointercancel']) zone.addEventListener(t, e => { if (e.pointerId === sid) sid = null; });
-const keys = {}; addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'INPUT') return; keys[e.key] = 1; const w = { j: [-1, 0], l: [1, 0], i: [0, 1], k: [0, -1] }[e.key.toLowerCase()]; if (w && document.body.classList.contains('playing')) moveStand(...w); const k = { ' ': 'smash', d: 'drive', D: 'drive', s: 'tap', S: 'tap', f: 'trick', F: 'trick', r: 'run', R: 'run', b: 'back', B: 'back' }[e.key]; if (k && document.body.classList.contains('playing')) { e.preventDefault(); unlock(); skip = true; act(bowling ? { smash: 'fast', drive: 'off', tap: 'leg', trick: 'slow' }[k] : k === 'smash' && mode === 'play' ? 'run' : k); } if (e.key.startsWith('Arrow') && e.target.tagName !== 'INPUT') e.preventDefault(); }); addEventListener('keyup', e => delete keys[e.key]);
+const keys = {}; addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'INPUT') return; keys[e.key] = 1; const _ = e.key.toLowerCase() === 'g' && openField(), w = { j: [-1, 0], l: [1, 0], i: [0, 1], k: [0, -1] }[e.key.toLowerCase()]; if (w && document.body.classList.contains('playing')) moveStand(...w); const k = { ' ': 'smash', d: 'drive', D: 'drive', s: 'tap', S: 'tap', f: 'trick', F: 'trick', r: 'run', R: 'run', b: 'back', B: 'back' }[e.key]; if (k && document.body.classList.contains('playing')) { e.preventDefault(); unlock(); skip = true; act(bowling ? { smash: 'fast', drive: 'off', tap: 'leg', trick: 'slow' }[k] : k === 'smash' && mode === 'play' ? 'run' : k); } if (e.key.startsWith('Arrow') && e.target.tagName !== 'INPUT') e.preventDefault(); }); addEventListener('keyup', e => delete keys[e.key]);
 function keyAim(dt) { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0); if ((x || y) && bowling) { if (mode === 'bset') { tgt.x = clamp(tgt.x + x * dt * 1.3, -1, 1); tgt.y = clamp(tgt.y + y * dt * 1.3, -1, 1); setKnob(); } } else if (x || y) { aim.a = clamp(aim.a + x * dt * 2.2, -3.1, 3.1); aim.p = clamp(aim.p + y * dt * .9, .1, 1); setKnob(); } }
 $('fx').addEventListener('pointerdown', () => { skip = true; unlock(); });
 const HINT = $('hint').innerHTML; $('play').onclick = () => { unlock(); play('tap'); start(false); }; $('playB').onclick = () => { unlock(); play('tap'); start(true); }; $('shareGo').onclick = () => shareSheet(brag); $('shareX').onclick = () => { play('tap'); $('share').classList.remove('show'); }; $('home').onclick = () => { play('tap'); menu(); }; $('again').onclick = async () => { unlock(); play('tap'); if (vs) { $('again').disabled = true; $('again').textContent = 'Asked!'; $('endS').textContent = `Waiting for ${friend()}...`; vs.line.send({ t: 'again' }); return; } await window.AppShell?.beforeMatch(); if (ev?.kind === 'cup') { const e = more.cup(); start(e.bowl, e); } else if (ev) start(ev.bowl, ev); else start(); };
@@ -780,7 +798,7 @@ $('toMain').onclick = () => { play('tap'); if (parent !== window) parent.postMes
 $('quit').onclick = () => { paused = false; $('paused').classList.remove('show'); menu(); };
 document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !vs && document.body.classList.contains('playing') && script) { paused = true; $('paused').classList.add('show'); } });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
-APP?.App?.addListener('backButton', () => { if ($('own').classList.contains('show')) return $('oX').click(); if (gsOff?.() || aboutOff() || window.AppShell?.close() || more.close() || board.close?.()) return; if ($('soc').classList.contains('show')) $('socX').click(); else if ($('end').classList.contains('show') || paused) { paused = false; $('paused').classList.remove('show'); menu(); } else if (document.body.classList.contains('playing')) $('pause').click(); else APP.App.exitApp(); });
+APP?.App?.addListener('backButton', () => { if ($('own').classList.contains('show')) return $('oX').click(); if (fieldUI.close()) return; if (gsOff?.() || aboutOff() || window.AppShell?.close() || more.close() || board.close?.()) return; if ($('soc').classList.contains('show')) $('socX').click(); else if ($('end').classList.contains('show') || paused) { paused = false; $('paused').classList.remove('show'); menu(); } else if (document.body.classList.contains('playing')) $('pause').click(); else APP.App.exitApp(); });
 function menu() { leaveVs(); ev = null; toastOff(); intl = RULES(); spot0.x = spot0.y = 0; bowling = false; kits(); script = null; unban(); wipe(false); setup(); mode = 'menu'; buttons(); document.body.classList.remove('playing'); $('end').className = 'panel'; $('share').classList.remove('show'); $('menu').classList.add('show'); levels(); newBest = false; showCareer(); more.draw(); board.sync(); const p = striker(); p.pos.set(.18, 0, -5.4); p.yaw = -.12; p.look = null; p.play(M.lean, 0); p.expr.value = 1; const o = other(); o.pos.set(1.15, 0, -6.4); o.yaw = -.2; o.play(M.idle, 0); o.expr.value = 1; o.look = null; camera(9); }
 // village or international rules: one choice, shown on the menu and when making a match with a friend
 function showRules() { const i = RULES(); document.body.classList.toggle('intl', i); for (const b of document.querySelectorAll('.pick button')) b.setAttribute('aria-pressed', (b.value === 'international') === i); }
@@ -798,6 +816,9 @@ function levels() { const o = own(), g = going(); $('ownT').textContent = o.on ?
   $('tLess').onclick = tap(() => { t = Math.max(1, Math.ceil(t / 5) * 5 - 5); draw(); }); $('tMore').onclick = tap(() => { t = Math.min(most(), Math.floor(t / 5) * 5 + 5); draw(); });
   $('oGo').onclick = tap(() => { store.set('own', { on: true, t, o: n }); shut(); }); $('oOff').onclick = tap(() => { store.set('own', { on: false, t: own().t, o: own().o }); shut(); }); $('oX').onclick = tap(shut); $('own').addEventListener('click', e => { if (e.target === $('own')) shut(); });
   $('goOn').onclick = tap(() => { const g = going(); if (g) { start(g.b, null, g); toast('Back to your match', 'good'); } else levels(); }); }
+const fieldUI = fielding({ get: () => spots, tap() { unlock(); play('tap'); }, hard: !!GROUND && GROUND !== 'village' && GROUND !== 'school',
+  set(f) { setField(f); store.set('field', spots); clearTimeout(this.t); if (vs) this.t = setTimeout(() => vs && bowling && tell('fd', { f: spots }), 250); }, done() { $('fldB').focus({ preventScroll: true }); } });
+const openField = () => { if (bowling && mode === 'bset' && !older) { unlock(); play('tap'); fieldUI.open(); } }; $('fldB').onclick = openField; $('map').addEventListener('click', openField);
 const gsOff = settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: EXTRAS && calmStreet });
 showRules();
 friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } });
@@ -813,5 +834,5 @@ setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
 
-if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { fieldUI, setField, launch, aimed, aiField, get spots() { return spots; }, get older() { return older; }, version, get field() { return field; }, get reds() { return reds; }, split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }

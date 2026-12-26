@@ -1,0 +1,59 @@
+// How the ball moves. Real values: a cricket ball weighs as much as the air holds it back at 123 km/h (Rod Cross, University
+// of Sydney), spin bends its path (Magnus), and where it lands the ground grips it, takes pace off and turns the spin into sideways speed.
+export const G = 9.8, STEP = 1 / 120, BALL_R = .06;
+const AIR = G / 34.2 ** 2, GRIP = .5, ROLL = 2.7;
+
+// b: p, v, bounces, rest (how lively the bounce is), u (speed of the ball's surface from its spin, a vector along the axis), side (swing before it lands).
+// plain: the simpler ball of older versions, kept for a friend whose phone still has one, and for throws
+export function stepBall(b, dt = STEP) {
+  const v = b.v, u = b.u;
+  if (!b.plain) {
+    const s = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z), k = AIR * s; let ax = -k * v.x, ay = -k * v.y, az = -k * v.z;
+    if (u) { ax += AIR * (u.y * v.z - u.z * v.y); ay += AIR * (u.z * v.x - u.x * v.z); az += AIR * (u.x * v.y - u.y * v.x); }
+    if (b.side && !b.bounces) ax += b.side;
+    v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
+  }
+  v.y -= G * dt; b.p.x += v.x * dt; b.p.y += v.y * dt; b.p.z += v.z * dt;
+  if (b.p.y >= BALL_R || v.y >= 0) return;
+  b.p.y = BALL_R;
+  if (v.y < -1) {
+    const e = b.rest ?? .56, push = GRIP * (1 + e) * -v.y; v.y *= -e; b.bounces++;
+    if (b.plain) { v.x *= .80; v.z *= .80; return; }
+    // the ground pulls at the skin of the ball until it stops slipping, or until the bounce is over
+    const sx = v.x + (u?.z ?? 0), sz = v.z - (u?.x ?? 0), s = Math.sqrt(sx * sx + sz * sz), j = s > 0 ? Math.min(push, s * 2 / 7) / s : 0, dx = -sx * j, dz = -sz * j;
+    v.x += dx; v.z += dz; if (u) { u.x -= 2.5 * dz; u.z += 2.5 * dx; u.y *= .7; }
+  } else { v.y = 0; const s = Math.sqrt(v.x * v.x + v.z * v.z), k = s > 0 ? Math.max(0, s - ROLL * dt) / s : 0; v.x *= k; v.z *= k; }
+}
+
+const vec = (x, y, z) => ({ x, y, z });
+// a ball bowled from p0 at speed sp that lands on (bx, bz). turn: how fast the skin spins sideways (+ turns to the right after it lands),
+// top: spin forwards (- backwards), side: swing. Gives at(t) and cross(z), both counted from the hand
+export function delivery({ p0, sp, bx, bz, turn = 0, top = 0, side = 0, rest = .58 }) {
+  const ball = (vx, vy) => ({ p: vec(p0.x, p0.y, p0.z), v: vec(vx, vy, sp), u: vec(top, -.5 * turn, -turn), side, rest, bounces: 0 });
+  let T = (bz - p0.z) / sp, vx = (bx - p0.x) / T, vy = (BALL_R - p0.y) / T + .5 * G * T;
+  for (let n = 0; n < 9; n++) {
+    const b = ball(vx, vy); let i = 0, q; do { q = [b.p.x, b.p.y, b.p.z]; stepBall(b); i++; } while (!b.bounces && i < 400);
+    const f = b.v.y > 0 ? (q[1] - BALL_R) / Math.max(1e-6, STEP * b.v.y / rest) : 1, x = q[0] + (b.p.x - q[0]) * Math.min(1, f), z = q[2] + (b.p.z - q[2]) * Math.min(1, f); T = (i - 1 + Math.min(1, f)) * STEP;
+    vx += (bx - x) / T; vy += (bz - z) / sp * (b.v.y / rest) / T;
+  }
+  const b = ball(vx, vy), path = [[b.p.x, b.p.y, b.p.z, vx, vy, sp]]; let land = 0;
+  while (path.length < 480 && b.p.z < 3) { stepBall(b); path.push([b.p.x, b.p.y, b.p.z, b.v.x, b.v.y, b.v.z]); if (b.bounces && !land) land = (path.length - 1) * STEP; }
+  const at = t => { const k = Math.min(path.length - 1.001, Math.max(0, t / STEP)), i = k | 0, f = k - i; return path[i].map((q, n) => q + (path[i + 1][n] - q) * f); };
+  return { land, at, cross(z) { let i = 1; while (i < path.length - 1 && path[i][2] < z) i++; const t = (i - 1 + Math.min(1, Math.max(0, (z - path[i - 1][2]) / (path[i][2] - path[i - 1][2] || 1)))) * STEP, q = at(t); return { t, x: q[0], y: q[1] }; } };
+}
+
+// spin off the bat: a lofted ball spins backwards and hangs, a driven one rolls over, and hits square of the wicket curl
+export function batSpin(v) {
+  const h = Math.hypot(v.x, v.z) || 1, dx = v.x / h, dz = v.z / h, s = v.y / h > .12 ? -3.5 : 2; return vec(dz * s, -1.5 * dx, -dx * s);
+}
+// the speed a ball needs off the bat to come down so many metres away
+export function carry(far, up, a = 0) {
+  let sp = Math.sqrt(far * G / Math.sin(2 * up)) * 1.08;
+  for (let n = 0; n < 6; n++) {
+    const h = Math.cos(up) * sp, b = { p: vec(0, .5, 0), v: vec(Math.sin(a) * h, Math.sin(up) * sp, -Math.cos(a) * h), bounces: 0 }; b.u = batSpin(b.v);
+    for (let i = 0; i < 900 && !b.bounces; i++) stepBall(b); sp *= Math.sqrt(far / Math.max(1, Math.hypot(b.p.x, b.p.z)));
+  }
+  return sp;
+}
+// what the ball's own pace adds: bat and ball meet, and a fifth of the pace comes back (collision efficiency .2)
+export const pace = (sp, usual = 11.5) => .2 * (sp - usual);
