@@ -5,7 +5,7 @@ const $ = (i) => document.getElementById(i), LINK = site + (site === location.or
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
 const WHY = { full: 'This match already has two players.', moved: 'This match is open in another tab.', lost: 'The connection was lost. Check your internet and try again.', error: 'Something went wrong. Please try again.' };
 
-const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground' };
+const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground', street: 'the main road' };
 
 // ground: where this page plays. visit(place, query): load the page again on another ground, for this match only
 export function friends({ rules, play, unlock, begin, message, home, sys, ground = 'village', visit }) {

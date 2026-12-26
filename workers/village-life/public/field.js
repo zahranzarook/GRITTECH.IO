@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js';
 import { world } from './rig.js';
 import { makeFolk } from './folk.js';
-import { buildPark } from './map.js';
+import { buildPark, boards } from './map.js';
 import { Kit, solid, many, lod, FOG } from './kit.js';
 export const C0 = { x: 0, z: -8 }, FLAG_H = 5.6, R_WALL = 34;
 export let R_LINE = 26, R_FENCE = 30.5;       // a tight ground is smaller than this (see resize)
@@ -132,5 +132,5 @@ export function buildScene(renderer, tex, place) {
     }` })); spot.rotation.x = -Math.PI / 2; spot.position.y = .016; spot.renderOrder = 2; S.add(spot);
   // a tight ground has its line, its fence and its neighbours nearer. A match with a friend always uses the full size, the same on both phones
   const resize = tight => { const k = tight && place?.tight || 1; if (k === R_LINE / 26) return; R_LINE = 26 * k; R_FENCE = 30.5 * k; gm.uniforms.lineR.value = R_LINE; const v = place?.tight ? Math.min(k, .92) : k; fence.scale.set(v, 1, v); fence.position.set(C0.x * (1 - v), 0, C0.z * (1 - v)); folk.inset(30.5 * (1 - v)); }; resize(true);       // between close walls the flags never hang further out than the houses
-  return { resize, S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring: (a, r) => ring(a, r - 30.5 + R_FENCE), tick: park.extra?.tick || (() => { }), score: park.extra?.score, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
+  return { boards, resize, S, stumps, ball, blob, trail, setBall, aim, spot, blades, leaves, flags, flowers, folk, ring: (a, r) => ring(a, r - 30.5 + R_FENCE), tick: park.extra?.tick || (() => { }), score: park.extra?.score, faceCards(cam) { folk.cull(cam); lod(cam); for (const m of flowers) if (m.visible) m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); } };
 }

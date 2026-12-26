@@ -7,7 +7,7 @@ const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE = /^[A-HJKMNP-Z2-9]{5}$/;
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => LETTERS[n % LETTERS.length]).join('');
-const GROUNDS = ['city', 'flats', 'school'];      // these are only in the phone apps, so both players need one; everything else is the village
+const GROUNDS = ['city', 'flats', 'school', 'street'];      // these are only in the phone apps, so both players need one; everything else is the village
 const clean = (s) => String(s ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12) || 'Friend';
 
 export class Room extends DurableObject {

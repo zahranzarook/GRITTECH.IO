@@ -307,6 +307,12 @@ function sky(S) {
 // ---------- the cricket ground's own corner of the village: a ring road, houses, trees, a shop, a school and a temple all round the field
 // C = the middle of the field. base(x, z) = dappled light on the field, 1 = sun. Returns the painted maps the ground needs.
 // place = another ground from grounds.js, built with these same parts in place of the village
+// a quiet board that is for rent: brands write to us. H: height of its lower edge, posts: false when it hangs on a wall
+export const boards = [];      // where they stand, so the camera can find one when a six goes over it
+export function adBoard(S, h, H, { w = 6, frame = '#8a5630', posts = '#7f878d' } = {}) {
+  const k = new Kit(), t = w * .43; if (posts) { for (const s of [-1, 1]) k.box(s * w * .3, H / 2, 0, .2, H, .2, posts); for (let i = 1; i < H - .6; i += 1.1) k.box(0, i, 0, w * .6, .07, .07, posts, { line: false }); } k.box(0, H + t / 2, 0, w, t, .22, frame); solid(S, k, h);
+  const m = sign(w * .95, t * .90, 760, (x, W, Q) => { x.fillStyle = '#f6ead0'; x.fillRect(0, 0, W, Q); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#3d5a4c'; x.font = `800 ${Q * .235 | 0}px Baloo, sans-serif`; x.fillText('Your brand', W / 2, Q * .25, W * .86); x.fillText('could be here', W / 2, Q * .50, W * .86); x.fillStyle = '#6b3f28'; x.font = `800 ${Q * .185 | 0}px Baloo, sans-serif`; x.fillText('hello@grittech.io', W / 2, Q * .79, W * .84); });
+  m.position.set(h.x + Math.sin(h.ry) * .13, H + t / 2, h.z + Math.cos(h.ry) * .13); m.rotation.y = h.ry; S.add(m); shadowBoxes.push([h.x, h.z, w, .3, h.ry, H + t]); boards.push({ x: h.x, z: h.z, ry: h.ry, mid: H + t / 2, top: H + t, w }); }
 export function buildPark(S, grass, C, base, place) {
   materials(grass); grass.wrapS = grass.wrapT = THREE.MirroredRepeatWrapping; grass.anisotropy = 8; reseed(31); statics.on = true;
   const at = (a, r) => [C.x + Math.sin(a) * r, C.z - Math.cos(a) * r], hs = [], put = (a, r, o = {}) => { const [x, z] = at(a, r); hs.push([a, r]); return { x, z, ry: -a, ...o }; };       // a: 0 straight ahead, + right. Everything faces the field
@@ -319,6 +325,7 @@ export function buildPark(S, grass, C, base, place) {
   const shrub = (a, r, s) => { const [x, z] = at(a, r); bushes[rnd() * 4 | 0].push([x, 0, z, rnd() * 6, s]); }, banana = (a, r, s) => { const [x, z] = at(a, r); bananas.push([x, 0, z, rnd() * 6, s]); shadowDiscs.push([x, z, 1.3, 2.2, 1]); };
   const extra = place?.build({ S, at, put, tree, palm, shrub, banana, house, roof, gable, windowAt, door, plant, shadowBoxes, shadowDiscs, dirtSpots, FINE });
   if (!place) {
+  for (const a of [.30, PI - .19]) adBoard(S, put(a, 41.2), 2.3, { w: 4.6, posts: '#8a5630' });
   // big shade trees at the edge frame the view, palms lean over the road
   for (const [a, s, v] of [[-.76, 1.5, 0], [.72, 1.45, 1], [-1.45, 1.3, 2], [1.42, 1.35, 0], [2.30, 1.5, 1], [-2.25, 1.5, 0], [3.05, 1.35, 2]]) tree(a, 33.4, s, v); for (const [a, s] of [[-.42, 1.0], [.60, 1.1], [1.10, 1.0], [-1.10, 1.05], [1.95, 1.0], [-1.90, 1.1], [2.72, 1.0], [-2.75, 1.0]]) palm(a, 32.9, s, -a + PI / 2);
   for (let i = 0, n = 0; i < 700 && n < 30; i++) { const a = rnd() * 6.283 - PI, r = rr(40.5, 56); if (!free(a, r, 7.4) || flat([...trees, ...palms]).some(t => Math.hypot(t[0] - at(a, r)[0], t[2] - at(a, r)[1]) < 5)) continue; n++; n % 5 < 3 ? palm(a, r, rr(.9, 1.2)) : tree(a, r, rr(.9, 1.3)); }

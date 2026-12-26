@@ -80,8 +80,10 @@ function pupils(S, F, K, put, man, face, people, props, W_) {
 }
 
 export function makeFolk(S, ring0, place) {
-  let turnBy = 0, near = 0; const ringAt = (a, r) => ring0(a + turnBy, r - near);
-  const F = {}, props = [], people = [], face = a => -(a + turnBy);
+  // gap: where a road runs through the ground, the neighbours stand on both pavements instead of in the middle
+  const gap = place?.gap || 0, warp = a => gap && Math.abs(a) < 1.3 ? a + Math.sign(a) * gap * Math.min(1, (1.3 - Math.abs(a)) / .9) : a;
+  let turnBy = 0, near = 0; const ringFlat = (a, r) => ring0(a + turnBy, r - near), ringAt = (a, r) => ringFlat(warp(a), r);
+  const F = { warp }, props = [], people = [], faceFlat = a => -(a + turnBy), face = a => faceFlat(warp(a));
   const put = (o, a, r, y = 0) => { const [x, z] = ringAt(a, r); o.pos.set(x, y, z); o.a = a; o.rr = r; return o; };
   const prop = (n, pal, a, r, turn = 0, sc = 1, shadow = true) => { const p = put(new Prop(S, n, pal, shadow), a, r); p.turn = turn; p.r.y = face(a) + turn; p.s.setScalar(sc); p.set(); props.push(p); return p; };
   const W_ = window.WORLD;      // the international game: no tuk-tuks, and the neighbours wear shirts and shorts
@@ -123,12 +125,12 @@ export function makeFolk(S, ring0, place) {
     for (let i = 0; i < (place.hounds || 0); i++) { const d = new Hound(S, i ? PAL.dog.map(c => ({ '#c98a4c': '#4a3f42', '#dd9a4e': '#6a5a55' })[c] || c) : PAL.dog); d.s.setScalar(.98); d.go = 0; d.t = i * 3; put(d, i ? -.62 : .42, 32.9); d.dir = i ? 1 : -1; props.push(d); strays.push(d); }
   }
   // in the flats the ground is also the way home: people cut across it, but nobody steps in front of a ball
-   for (let i = 0; i < (place?.cross || 0); i++) { const [n, z, scale, shirt, low] = [['aunty', -11.2, .94, '#7fa8d8', '#8a3f5e'], ['uncle', -20.6, 1, '#cfe0c0', '#7a3b2c'], ['boy', -6.6, .78, '#fffaf0', '#2c4f9a']][i], held = F[n], p = man(n, 0, 0, { skin: ['#a56d44', '#7d4b2c', '#8f5a36'][i], shirt, trim: '#ffe9c0', shorts: low, hair: n === 'uncle' ? '#c9c6c4' : INK, ...(n === 'boy' && { sock: '#fffaf0', shoe: '#2c2830' }), scale }); F[n] = held; people.splice(people.indexOf(p), 1); p.x = -18 + i * 15; p.z0 = z; p.dir = i & 1 ? -1 : 1; p.wait = 0; p.mod = n === 'boy' ? null : short; p.play(run(1), 0); cross.push(p); }
+   for (let i = 0; i < (place?.cross || 0); i++) { const [n, z, scale, shirt, low] = [['aunty', -11.2, .94, '#7fa8d8', '#8a3f5e'], ['uncle', -20.6, 1, '#cfe0c0', '#7a3b2c'], ['boy', -6.6, .78, '#fffaf0', '#2c4f9a']][i], held = F[n], p = man(n, 0, 0, { skin: ['#a56d44', '#7d4b2c', '#8f5a36'][i], shirt, trim: '#ffe9c0', shorts: low, hair: n === 'uncle' ? '#c9c6c4' : INK, ...(n === 'boy' && { sock: '#fffaf0', shoe: '#2c2830' }), scale }); F[n] = held; people.splice(people.indexOf(p), 1); p.x = -18 + i * 15; p.z0 = place.crossAt?.[i] ?? z; p.dir = i & 1 ? -1 : 1; p.wait = 0; p.mod = n === 'boy' ? null : short; p.play(run(1), 0); cross.push(p); }
   if (cross.length) F.clear = b => { F.held = b; if (b) for (const p of cross) if (Math.abs(p.x) < 9) p.x = p.x < 0 ? -9 : 9; };        // out of the way of the bread seller
   pass = dt => {
     for (const p of cross) { const ax = Math.abs(p.x), inward = p.x * p.dir < 0, stop = F.held || F.busyPitch && inward && ax > 3.4 && ax < 4.4, v = stop ? 0 : F.busyPitch && ax <= 3.4 ? 3.6 : 1.15; if ((p.wait -= dt) > 0) continue; p.x += p.dir * v * dt; if (p.x * p.dir > 29) { p.dir *= -1; p.wait = rnd(1, 7); } p.pos.set(p.x, 0, p.z0); p.play(v ? run(v) : akimbo, .25); if (v) p.mod = p.scale < .9 || v > 2 ? null : short; else p.mod = null; p.yaw += Math.atan2(Math.sin((v ? p.dir * Math.PI / 2 : Math.atan2(-p.x, 6)) - p.yaw), Math.cos((v ? p.dir * Math.PI / 2 : Math.atan2(-p.x, 6)) - p.yaw)) * (1 - Math.exp(-dt * 7)); p.update(dt); }
-    for (const p of passers) { p.a += p.dir * dt * p.v / p.rr; const [x, z] = ringAt(p.a, p.rr); p.pos.set(x, 0, z); p.yaw = p.dir * Math.PI / 2 + face(p.a); p.update(dt); }
-    for (const d of strays) { d.t -= dt; if (d.t < 0) { d.go = d.go ? 0 : 1; d.t = d.go ? rnd(4, 9) : rnd(3, 7); if (d.go && Math.random() < .4) d.dir *= -1; } d.k += (d.go * .34 - d.k) * (1 - Math.exp(-dt * 6)); d.a += d.dir * dt * d.k * 5 / d.rr; const [x, z] = ringAt(d.a, d.rr); d.pos.set(x, 0, z); d.r.y = d.dir * Math.PI / 2 + face(d.a); d.ph += dt * d.k * 4.2; d.wag = 1 - d.go; d.ly = d.go ? 0 : Math.sin(clock * .6 + d.rr) * .9; d.pose(clock); }
+    for (const p of passers) { p.a += p.dir * dt * p.v / p.rr; const [x, z] = ringFlat(p.a, p.rr); p.pos.set(x, 0, z); p.yaw = p.dir * Math.PI / 2 + faceFlat(p.a); p.update(dt); }
+    for (const d of strays) { d.t -= dt; if (d.t < 0) { d.go = d.go ? 0 : 1; d.t = d.go ? rnd(4, 9) : rnd(3, 7); if (d.go && Math.random() < .4) d.dir *= -1; } d.k += (d.go * .34 - d.k) * (1 - Math.exp(-dt * 6)); d.a += d.dir * dt * d.k * 5 / d.rr; const [x, z] = ringFlat(d.a, d.rr); d.pos.set(x, 0, z); d.r.y = d.dir * Math.PI / 2 + faceFlat(d.a); d.ph += dt * d.k * 4.2; d.wag = 1 - d.go; d.ly = d.go ? 0 : Math.sin(clock * .6 + d.rr) * .9; d.pose(clock); }
   };
 
   const turn = (p, y, dt, k = 5) => { let d = y - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.exp(-dt * k)); };
