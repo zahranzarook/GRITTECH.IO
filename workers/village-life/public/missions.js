@@ -5,6 +5,7 @@ import { solid, Kit } from './kit.js';
 import { play } from './audio.js';
 import { Hound, run } from './rig.js';
 import * as M from './moves.js';
+import { makeJobs } from './jobs.js';
 const PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function makeMissions(c) {
   const { S, P, me, have, say, toast, folk, npc, who, trees, tuk, kite, cow, hens, traffic, seatBack, done, mine, onLoop, loopNear, loopStep } = c, at = (h, u, v) => G.spot(h, u, v), H = i => at(G.HOUSES[i], 0, 7.6), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -82,27 +83,29 @@ export function makeMissions(c) {
     { id: 'thief', by: mudalali, need: 'bread', title: 'Mudalali: catch the thief', say: ['හොරෙක්! මගේ සල්ලි පෙට්ටිය!', 'Thief! He took my cash box and ran down the village road!'], pay: 220, end: ['ඔයා තමයි වීරයා!', 'You are the hero of the village! Free toffees for a week!'], start(m) { m.s = loopNear(P.x, P.z) * loopStep + 45; m.dir = 1; thief.gone = false; flee(m, .016); }, stop() { thief.gone = true; }, tick: (m, dt) => { if (m.i === 0) flee(m, dt); else thief.gone = m.t > 4; },
       steps: [{ t: 'Catch the thief on your bicycle', list: () => [thief.pos], r: 2.3, time: 90, got() { thief.play(M.gutted, .2); play('cheer', .7); say(thief, 'අනේ සමාවෙන්න!', 'Sorry, sorry! Here, take it!'); } }, { t: 'Take the cash box back to the shop', at: () => mudalali.pos, r: 3.4, act: 'Give' }] },
   ];
-  let cur = null; c.cur = () => cur; const X = {
-    list: L, folk: [teacher, sirisena, nimmi, upasika, stall, postman, manager, girl, captain, bride, thief],
+  let cur = null; c.cur = () => cur; const jobs = makeJobs(c, { some, kit, teacher, sirisena }); L.push(...jobs.list);
+  const X = {
+    jobs, list: L, folk: [...jobs.folk, teacher, sirisena, nimmi, upasika, stall, postman, manager, girl, captain, bride, thief],
     get on() { return cur; }, stuck: () => cur?.stuck,
     free: (m, done) => !done.has(m.id) && (!m.need || done.has(m.need)),
     start(m) { if (cur) X.cancel(true); cur = { m, i: 0, t: 0, got: new Set() }; m.start?.(cur); play('ping'); c.hud(); c.intro(m); },
     // the first place a mission sends you, for the map and the opening scene
-    preview(m) { const s = m.steps[0], l = s.list; return m.to ? m.to() : l ? typeof l === 'function' ? m.by.pos : l[0] : s.at({ m }); }, timed: () => !!cur?.m.steps[cur.i].time,
-    cancel(quiet) { if (!cur) return; cur.m.stop?.(cur); cur = null; c.score(); if (!quiet) toast('Mission stopped'); c.hud(); },
+    preview(m) { const s = m.steps[0], l = s.list; return m.to ? m.to() : l ? typeof l === 'function' ? m.by.pos : l[0] : s.at({ m }); }, quiet: () => !!cur?.m.steps[cur.i].quiet, timed: () => !!cur?.m.steps[cur.i].time,
+    cancel(quiet) { if (!cur) return; cur.m.stop?.(cur); cur = null; c.free(); c.score(); if (!quiet) toast('Mission stopped'); c.hud(); },
     points() { const s = cur.m.steps[cur.i], l = s.list && (typeof s.list === 'function' ? s.list(cur) : s.list); return l; },
     // where to go now
-    aim() { const s = cur.m.steps[cur.i], l = X.points(); if (!l) return s.at(cur); let b = null, d = 1e9; l.forEach((p, i) => { if (!cur.got.has(i)) { const q = dist(p, P); if (q < d) { d = q; b = p; } } }); return b || P; },
-    text() { const s = cur.m.steps[cur.i], l = X.points(); return s.t + (l ? ` (${cur.got.size} of ${l.length})` : ''); },
+    aim() { const s = cur.m.steps[cur.i], l = X.points(); if (s.hint && dist(P, s.hint()) > 12 && !G.low()) return s.hint(); if (!l) return s.at(cur); let b = null, d = 1e9; l.forEach((p, i) => { if (!cur.got.has(i)) { const q = dist(p, P); if (q < d) { d = q; b = p; } } }); return b || P; },
+    text() { const s = cur.m.steps[cur.i], l = X.points(); return s.t + (l ? ` (${cur.got.size} of ${l.length})` : s.count ? ` (${s.count(cur)})` : ''); },
     next() { const s = cur.m.steps[cur.i]; if (s.go && s.go(cur) === false) return; if (s.act) c.act(s.act); cur.i++; cur.t = 0; cur.got.clear(); c.score(); if (cur.i < cur.m.steps.length) { play('ping'); c.hud(); return; } const m = cur.m; m.stop?.(cur); cur = null; c.finish(m.id, m.title.split(': ')[1], m.pay, m); },
-    button(add) { if (!cur) return; const s = cur.m.steps[cur.i]; if (s.act && dist(s.at(cur), P) < s.r * (P.mode === 'bike' ? 1.7 : 1) && (P.mode === 'walk' || P.mode === 'bike' || s.perch && P.mode === 'perch')) add(s.act, () => { if (P.mode === 'bike') c.off(); X.next(); }, true); },
+    fail(a, b) { X.cancel(true); toast(a, b); play('lose'); }, tap: add => jobs.buttons(add),
+    button(add) { jobs.extra(add); if (!cur) return; const s = cur.m.steps[cur.i]; if (s.act && dist(s.at(cur), P) < s.r * (P.mode === 'bike' ? 1.7 : 1) && (P.mode === 'walk' || P.mode === 'bike' || s.perch && P.mode === 'perch')) add(s.act, () => { if (P.mode === 'bike') c.off(); X.next(); }, true); },
     step(dt, t) {
-      stepPup(dt, t); weep(dt); if (cur && !c.still()) cur.m.tick?.(cur, dt);
+      stepPup(dt, t); weep(dt); jobs.step(dt, t); if (cur && !c.still()) cur.m.tick?.(cur, dt);
       if (toss) { toss.t += dt * 1.7; const k = Math.min(1, toss.t), a = toss.a, b = toss.b; toss.g.position.set(a.x + (b.x - a.x) * k, a.y * (1 - k) + Math.sin(k * 3.14) * 1.6, a.z + (b.z - a.z) * k); toss.g.rotation.y = k * 9; if (k === 1) { play('step', 4); toss = null; } }
       if (!cur || c.still()) return; const s = cur.m.steps[cur.i], l = X.points(); cur.t += dt;
       if (s.time) { const r = Math.ceil(s.time - cur.t); c.score(`${r | 0} s`, l ? `${cur.got.size} of ${l.length}` : 'Hurry!'); if (r <= 5 && r !== cur.beep) { cur.beep = r; play('count'); } if (r <= 0) { const m = cur.m; X.cancel(true); toast('Too late!', 'Ask ' + m.title.split(':')[0] + ' to try again'); play('lose'); return; } }
-      if (l) { l.forEach((p, i) => { if (!cur || cur.got.has(i) || dist(p, P) > s.r) return; cur.got.add(i); s.got?.(i, p, cur); play('coin'); c.hud(); }); if (cur.got.size === l.length) X.next(); return; }
+      if (l) { l.forEach((p, i) => { if (!cur || cur.got.has(i) || dist(p, P) > s.r || s.when && !s.when(i, p)) return; cur.got.add(i); s.got?.(i, p, cur); play('coin'); c.hud(); }); if (cur.got.size === l.length) X.next(); return; }
       if (s.test) { if (s.test(cur)) X.next(); } else if (!s.act && dist(s.at(cur), P) < s.r) X.next();
     },
-  }; return X;
+  }; c.nextStep = () => X.next(); c.fail = X.fail; return X;
 }
