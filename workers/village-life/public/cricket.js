@@ -4,6 +4,7 @@ import * as M from './moves.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
 import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
+import { settings } from './settings.js';
 import { friends } from './friend.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
@@ -21,10 +22,11 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('lostba
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.TEST });
 const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
-// the phone apps have more grounds and a switch for the sounds of the street (window.EXTRAS: the same on a test page)
-const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = EXTRAS ? VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village') : 'village', PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
+// everyone picks a ground. The switch for the sounds of the street is only in the phone apps (window.EXTRAS: the same on a test page)
+const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village'), PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); if (EXTRAS) calmStreet(store.get('quiet', false));
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
+const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null;
 let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
 const fx = $('fx').getContext('2d');
 const rtA = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: true, stencilBuffer: true }), rtB = new THREE.WebGLRenderTarget(8, 8);
@@ -415,6 +417,7 @@ function closeup(p, side = 1, dist = 2.7) { hero = p; const f = () => { const y 
 let skip = false;
 const wait = (t, can) => { const e = clock + t; skip = false; return () => clock >= e || (can && skip); };
 function setup() {
+  paan?.show(false); W.folk.clear?.(false);
   mode = 'ready'; ball0.dead = true; ball0.wait = false; ball0.chase = null; ball0.state = ''; ball0.res = null; hero = null; shotCam = null; del = null; timing = null; Object.assign(run2, { n: 0, p: 0, going: false, back: false, side: 0, dive: 0, lock: 0, arr: -9, v: 0 }); Object.assign(split, { k: 0, on: false, hold: 0, cut: null }); panes(); $('race').classList.remove('show'); mate = null;
   W.stumps.forEach(s => s.reset()); W.flowers.forEach(f => f.visible = false); W.trail.visible = true; W.folk.side(bowling); const p = striker(), o = other();
   for (const q of all) { q.mod = null; q.rate = 1; q.busy = false; q.sp = 0; q.y = 0; q.expr.value = 0; q.look = null; q.warm = false; }
@@ -441,6 +444,17 @@ function* dogScene() {
   }
   wipe(true); yield wait(.30); W.folk.loose(false); shotCam = null; for (const p of all) p.look = null;
 }
+// In the flats the bread seller drives straight over the pitch, once every two overs. The players step aside and watch him go
+let paanNow = false; const paanDue = () => paan && (paanNow || m.balls % 12 === 6);
+function* paanScene() {
+  const T = paan, st = striker(), o = other(), f = field[1]; paanNow = false; mode = 'dog'; buttons(); W.folk.side(false); W.folk.clear?.(true); T.start(); T.s = 12; let t = 0;
+  st.pos.set(6.4, 0, -10.5); st.play(M.lean, 0); o.pos.set(-3.3, 0, -10.4); o.play(M.idle, 0); bowler.pos.set(-1.3, 0, -14.2); f.pos.set(-8.5, 0, -9.4); f.mod = null;
+  for (const p of all) { p.look = T.pos; if (p === f || p === st || p === o || p === bowler) continue; if (Math.abs(p.pos.x) < 7 && p.pos.z > -42) p.pos.x = p.pos.x < -1 ? -8 : 8; }
+  shotCam = () => { const k = clamp((T.s - 14) / 20, 0, 1), out = clamp((T.s - T.half - 1) / 8, 0, 1); C.tp.set(lerp(lerp(.6, wide() ? 3.6 : 3.9, k), 2.2, out), lerp(1.5, 1.75, k), lerp(-1.6, wide() ? -3.2 : -1.6, k)); C.tl.set(T.pos.x, 1.25, T.pos.z); C.tf = lerp(wide() ? 34 : 44, wide() ? 46 : 56, k); C.k = 4; }; T.step(0, 0); shotCam(); cutTo(C.tp.clone(), C.tl.clone(), C.tf); wipe(false); near('elise', .30, -.15); if (!WORLD) near('tuktuk', .20, -.5, .5); skip = false;
+  const end = Math.min(T.half + 22, T.len - 4); T.v = (end - T.s) / 7.6;
+  while (T.s < end && !(skip && t > 1)) { const dt = dtG; t += dt; T.step(dt, t); for (const p of [st, o, bowler, f]) p.yaw = p.face(T.pos.x, T.pos.z); yield 0; }
+  wipe(true); yield wait(.30); T.show(false); W.folk.clear?.(false); shotCam = null; for (const p of all) p.look = null;
+}
 // 6 PM: Amma wants everyone home. The first match always gets her message, later about every second one
 let ammaAt = -1; const ammaOff = () => { $('amma').classList.remove('show'); };
 function* ammaScene() {
@@ -449,9 +463,9 @@ function* ammaScene() {
   yield () => ans; play('tap'); ammaOff(); yield wait(.35); bubble(bowling ? bowler : striker(), 'ONE MORE OVER, MUM!', 'y', 1.5); yield wait(1.6, true);
 }
 function* overs() {
-  let dogs = 0;
+  let dogs = 0, bread = -1;
   while (m.balls < m.total && m.wk < m.wkts && m.runs < m.target) {
-    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
+    if (vs) yield* nextBall(); else if (bowling) aiStand(); setup(); if (paanDue() && bread !== m.balls) { bread = m.balls; yield* paanScene(); setup(); } else if (m.balls && !dogs && (vs ? luck() < .035 : !PLACE?.tidy && (dogNow || !store.get('dog') || rnd() < .035))) { dogs = 1; dogNow = false; store.set('dog', 1); yield* dogScene(); setup(); } if (!bowling) cutTo(V(VIEW()[0][0] + .18, VIEW()[0][1] + .25, VIEW()[0][2] + .85), V(...VIEW()[1]), wide() ? 42 : 58); wipe(false);
     if (ammaAt > 0 && m.balls >= ammaAt) yield* ammaScene();
     const need = m.target - m.runs, left = m.total - m.balls; if (m.balls === 0) comment('start', .3); else if (left === 1) comment('last', .2); else if (need > 0 && need <= 8 && rnd() < .5) comment('close', .2); else if (need / left > 1.7 && m.balls * 2 > m.total && rnd() < .35) comment('faster', .2); else if (rnd() < .15) comment('bowler', .2); if (vs) yield wait(.25); else if (m.balls === 0) { yield wait(.4); if (ev) { toast(ev.intro, 'good'); yield wait(1.5); } toast(bowling ? `Stop them reaching ${m.target}` : m.own ? `Score ${m.target} in ${overS(m.own.o)}` : `Score ${m.target} from ${m.total} balls`); yield wait(1.1); }
     else yield wait(.35);
@@ -494,7 +508,7 @@ function beginVs(go, line) {
   const again = vs && vs.go.game === go.game; if (line.i === undefined) line.i = 0;
   vs = { line, i: line.i, go, b: 0, box: vs?.box ?? {}, u: 0, s: go.s ? structuredClone(go.s) : { inn: 0, on: 0, sc: [[0, 0, 0], [0, 0, 0]] }, sw: null, no: false, o: null, away: '', since: 0 };
   for (const k in vs.box) if (!k.startsWith(go.epoch + '.')) delete vs.box[k];
-  ammaOff(); $('dusk').classList.remove('on'); ammaAt = -1; unban(); W.folk.loose(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
+  ammaOff(); $('dusk').classList.remove('on'); ammaAt = -1; unban(); W.folk.loose(false); paan?.show(false); W.folk.clear?.(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
   slow = 1; slowT = 0; document.body.classList.add('playing', 'vs'); if (again) toast('Same ball again!', 'good'); script = versus(); waiting = null; mode = 'ready'; for (let i = 0; i < 5; i++) setTimeout(() => line.ping(), i * 350);       // how far apart are we?
 }
 // news from the friend's phone or the room
@@ -767,14 +781,20 @@ function levels() { const o = own(), g = going(); $('ownT').textContent = o.on ?
   $('tLess').onclick = tap(() => { t = Math.max(1, Math.ceil(t / 5) * 5 - 5); draw(); }); $('tMore').onclick = tap(() => { t = Math.min(most(), Math.floor(t / 5) * 5 + 5); draw(); });
   $('oGo').onclick = tap(() => { store.set('own', { on: true, t, o: n }); shut(); }); $('oOff').onclick = tap(() => { store.set('own', { on: false, t: own().t, o: own().o }); shut(); }); $('oX').onclick = tap(shut); $('own').addEventListener('click', e => { if (e.target === $('own')) shut(); });
   $('goOn').onclick = tap(() => { const g = going(); if (g) { start(g.b, null, g); toast('Back to your match', 'good'); } else levels(); }); }
-let gsOff = null; if (EXTRAS) gsOff = (await import('./settings.js')).settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: calmStreet });
+const gsOff = settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: EXTRAS && calmStreet });
 showRules();
-friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ...(EXTRAS && { ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } }) });
+friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } });
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits });
+// the menu fits a short screen: first it shrinks, then the three rule lines give way. The apps do this themselves, around their banner
+if (!window.Capacitor?.isNativePlatform?.()) { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
+  const over = () => bot.getBoundingClientRect().bottom > innerHeight - 10 || title.getBoundingClientRect().top < 2, zoom = k => { bot.style.zoom = k; title.style.zoom = innerWidth > innerHeight ? k : ''; };
+  const fit = () => { if (!menu.classList.contains('show')) return; const now = `${innerWidth} ${innerHeight} ${bot.innerText.length}`; if (now === was) return; was = now; rules.style.display = ''; zoom('');
+    for (const [show, least] of [['', .8], ['none', .7]]) { rules.style.display = show; for (let k = 1; k >= least; k -= .02) { zoom(k === 1 ? '' : k); if (!over()) return; } } };
+  addEventListener('resize', () => setTimeout(fit, 60)); menu.addEventListener('click', () => setTimeout(fit, 0)); new MutationObserver(fit).observe(menu, { attributes: true, attributeFilter: ['class'] }); document.fonts?.ready.then(() => { was = ''; fit(); }); }
 setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%';
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
 
-if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, set ammaAt(v) { ammaAt = v; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, bowler, field, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, set ammaAt(v) { ammaAt = v; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, get del() { return del; }, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }

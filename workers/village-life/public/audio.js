@@ -1,6 +1,6 @@
 // Short hits are made in code. The street (breeze, birds, tuk-tuks, voices) is recordings in snd/, loaded after the first tap.
 import { makeBaila } from './baila.js';
-let A, out, noise; export const snd = { on: true, life: null, birds: .26, hum: 0, voice: null };       // a ground can have its own mix: what is heard now and then, how loud the birds and the traffic are, and a commentator
+let A, out, noise; export const snd = { on: true, life: null, birds: .26, hum: 0, voice: null };       // a ground can have its own mix: what is heard now and then, how loud the birds and the traffic are, sounds to load for later (also), and a commentator
 export function unlock() {
   if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createDynamicsCompressor(); const g = snd.g = A.createGain(); g.gain.value = snd.on ? .9 : 0; out.connect(g).connect(A.destination);
     noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambience(); }
@@ -34,10 +34,10 @@ export function comment(what, delay = 0, after = false) {       // after: say it
   const q = L.length > 1 ? L.filter(l => l !== said[what]) : L, l = said[what] = q[Math.random() * q.length | 0], s = A.createBufferSource(), g = A.createGain(), d = l[1] - l[0]; s.buffer = b; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42, t + .04); g.gain.setValueAtTime(.42, t + d - .25); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(g).connect(street); s.start(t, l[0], d); talkEnd = t + d;
 }
 async function ambience() {
-  street = A.createGain(); street.gain.value = calm ? 0 : 1; street.connect(out); await Promise.all([...new Set([...NAMES, ...(snd.life || []), ...(snd.voice ? ['commentary'] : [])])].map(load)); const wind = loop('breeze', .06); loop('birds', snd.birds); if (snd.hum) hum(snd.hum);
+  street = A.createGain(); street.gain.value = calm ? 0 : 1; street.connect(out); await Promise.all([...new Set([...NAMES, ...(snd.life || []), ...(snd.also || []), ...(snd.voice ? ['commentary'] : [])])].map(load)); const wind = loop('breeze', .06); loop('birds', snd.birds); if (snd.hum) hum(snd.hum);
   const gust = () => { if (wind) wind.gain.setTargetAtTime(.03 + Math.random() * .06, A.currentTime, 1.8); setTimeout(gust, 3500 + Math.random() * 4000); }; setTimeout(gust, 3000);
   let last = ''; const life = () => { if (A.state === 'running' && snd.on && !calm && !document.hidden) { const side = Math.random() < .5 ? -1 : 1, all = (snd.life || ['koel', 'koel', 'tuktuk', 'tuktuk', 'crow', 'dog', 'horn']).filter(n => n !== last && clips[n]), n = last = all[Math.random() * all.length | 0], t = A.currentTime + .05;
-      clip(n, t, { v: { koel: .26, tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10, bus: .34, toot: .13 }[n], pan: n === 'tuktuk' || n === 'bus' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' || n === 'bus' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
+      clip(n, t, { v: { koel: .26 * (snd.koel ?? 1), tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10, bus: .34, toot: .13 }[n], pan: n === 'tuktuk' || n === 'bus' ? -side * .9 : side * (.3 + Math.random() * .5), to: n === 'tuktuk' || n === 'bus' ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
     setTimeout(life, (6500 + Math.random() * 8000) * (snd.often || 1)); }; setTimeout(life, 2500);
 }
 // the music on the bus. It waits for the first tap, like every other sound
