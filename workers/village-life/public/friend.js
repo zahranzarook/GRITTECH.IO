@@ -18,7 +18,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const drop = () => { line?.leave(); line = null; started = false; };
   const each = (n) => `${n} over${n === 1 ? '' : 's'} each`, setOvers = (n) => { overs = Math.min(5, Math.max(1, n)); $('dN').textContent = each(overs); $('dLess').disabled = overs === 1; $('dMore').disabled = overs === 5; };
   const first = () => { invited = ''; show('new', 'Play a friend', PLACE[ground] ? `You play on ${PLACE[ground]}. One bats, one bowls, then you swap. Each on your own phone.` : 'One bats, one bowls, then you swap. Each on your own phone.'); };
-  const sameGround = (r, c) => { if (!r.ground || r.ground === ground) return true; book(c); visit(r.ground, `?room=${c}${WORLD ? '&world' : ''}`); return false; };
+  const sameGround = (r, c, named = true) => { if (!r.ground || r.ground === ground) return true; if (named) book(c); visit(r.ground, `?room=${c}${WORLD ? '&world' : ''}`); return false; };
 
   // the room stays in the address, so a phone that reloads the page finds its way back into the match
   function enter() {
@@ -60,7 +60,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const query = new URLSearchParams(location.search), asked = query.get('room')?.toUpperCase(); if (query.has('duo')) { tidy(); first(); }
   if (asked && /^[A-Z0-9]{5}$/.test(asked)) (async () => {
     show('join', 'Play a friend', 'Looking for the match...'); if (known(asked)) { code = asked; return enter(); } invited = asked;
-    try { const r = await findRoom(asked); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
+    try { const r = await findRoom(asked); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
     catch { say('No connection. Check your internet and try again.', true); }
   })();
 }
