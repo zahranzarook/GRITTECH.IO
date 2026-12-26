@@ -400,7 +400,7 @@ const VIEW = () => { const s = Math.max(0, standX()) * 1.2; return wide() ? [[.4
 const wide = () => vw / vh > .9;
 function camera(dt) {
   C.k = 5; const st = striker();
-  if (shotCam) shotCam(dt);
+  upright(null); if (shotCam) shotCam(dt);
   else if (bowling && ['ready', 'bset', 'brun', 'bowl', 'past'].includes(mode)) { const z = Math.min(bowler.pos.z, -17.3), w = wide(); C.tp.set(w ? -.55 : -.16, w ? 2.7 : 3.1, z - (w ? 3.8 : 5.2)); C.tl.set(w ? -.1 : .02, w ? .6 : -.5, -5.2); C.tf = w ? 36 : 50; C.k = 6; }
   else if (mode === 'menu') { const a = clock * .10; C.tp.set(.5 + Math.sin(a) * .6, 1.45, -1.0); C.tl.set(wide() ? 1.5 : .42, wide() ? 1.15 : vh / vw > 2 ? (document.body.classList.contains('played') ? 1.0 : .74) : .60, -5.6); C.tf = wide() ? 34 : 46; }
   else if (mode === 'play' || mode === 'after') { const q = B.p; const b = clamp(rad(q) / R_LINE, 0, 1); C.tp.set(.35 + q.x * .30, 2.7 + b * 1.6 + clamp(q.y - 3, 0, 8) * .10, 3.7 + (q.z > -2 ? 3.4 + Math.max(0, q.z) * .5 : 0) - b * 5.5 * clamp(-q.z / 20, 0, 1)); C.tl.set(q.x, clamp(q.y * .8 + .3, .4, 9), q.z); const d = C.tp.distanceTo(q); const wd = cam.aspect > .9; C.tf = clamp((wd ? 46 : 62) - d * .7, wd ? 26 : 32, 62); C.k = 5.5; }
@@ -639,13 +639,21 @@ function describe(r) {
   const n = lately.slice(-2); if (big && n.length > 1 && n.every(x => x >= 4)) comment(rnd() < .5 ? 'attack' : 'twice', 0, true); else if (lately.length > 2 && lately.every(x => x === 0)) { comment('tight', 0, true); lately = []; }
 }
 // now and then, at most once in two overs, a six is seen flying over the nearest board outside the ground
-let boardAt = -12;
+let boardAt = -12, stood = null;
+function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
   let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return;
-  const nx = Math.sin(b.ry), nz = Math.cos(b.ry), D = wide() ? b.w * 2.3 : b.w * 3, y = b.mid * .9 + .2, T = .62, side = b.x > 0 ? -1 : 1, at = (d, s, h) => V(b.x + nx * d + nz * s, h, b.z + nz * d - nx * s);
-  B.live = true; B.p.copy(at(D - 1.4, side * .9, y + .5)); B.v.copy(at(0, side * .2, b.top + .75).sub(B.p).divideScalar(T)); B.v.y += 9.8 * T / 2; B.bounces = 0;
-  const go = clock; shotCam = () => { const t = clock - go; C.tp.copy(at(D - t * .35, side * .5, y)); C.tl.copy(at(0, 0, b.mid + .35)); C.tf = wide() ? 40 : 50; C.k = 5; }; shotCam(); cutTo(C.tp.clone(), C.tl.clone(), C.tf); play('whoosh', .5); yield wait(1.25, true);
+  // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
+  const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
+  shotCam = () => {
+    const t = clock - go, as = vw / vh, port = as < 1, F = port ? 46 : 40, f = Math.tan(F * Math.PI / 360), w = port ? 2.6 : b.w, h = port ? w * 1.35 : b.h, y = b.low + h / 2, D = Math.max(h / (1.2 * f), w / (1.88 * f * as)) * (1.03 - .015 * t), c = h / (2 * D * f) - .96;
+    if (port) { upright(b); tall.scale.set(w, w, 1); tall.position.set(b.x, y, b.z); tall.rotation.y = b.ry; }
+    C.tp.set(b.x + nx * D, y, b.z + nz * D); C.tl.set(b.x, y - c * D * f, b.z); C.tf = F; C.p.copy(C.tp); C.l.copy(C.tl); C.f = F;
+    const k = t / 2.3, bx = side * (.80 - 1.25 * k) * f * as, by = (.40 + .30 * Math.sin(Math.PI * Math.min(1.3, k))) * f; fw.copy(C.tl).sub(C.tp).normalize(); up.set(0, 1, 0).addScaledVector(fw, -fw.y).normalize();
+    B.p.copy(C.tp).addScaledVector(fw.addScaledVector(up, by).add(_h.set(nz * bx, 0, -nx * bx)), D * (.36 + .75 * k)); B.v.set(0, 0, 0);
+  };
+  B.live = true; B.bounces = 0; shotCam(); play('whoosh', .5); yield wait(2, true);
 }
 function* sixScene() { if (!bowling) play('cheer', 1); yield wait(.45); yield* overBoard(); banner('six', intl ? 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (bowling) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }
 function* fourScene(at) {
