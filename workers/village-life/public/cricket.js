@@ -4,6 +4,7 @@ import * as M from './moves.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
 import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
+import { settings } from './settings.js';
 import { friends } from './friend.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
@@ -21,8 +22,8 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('lostba
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.TEST });
 const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
-// the phone apps have more grounds and a switch for the sounds of the street (window.EXTRAS: the same on a test page)
-const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = EXTRAS ? VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village') : 'village', PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
+// everyone picks a ground. The switch for the sounds of the street is only in the phone apps (window.EXTRAS: the same on a test page)
+const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village'), PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); if (EXTRAS) calmStreet(store.get('quiet', false));
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
 let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
@@ -767,11 +768,17 @@ function levels() { const o = own(), g = going(); $('ownT').textContent = o.on ?
   $('tLess').onclick = tap(() => { t = Math.max(1, Math.ceil(t / 5) * 5 - 5); draw(); }); $('tMore').onclick = tap(() => { t = Math.min(most(), Math.floor(t / 5) * 5 + 5); draw(); });
   $('oGo').onclick = tap(() => { store.set('own', { on: true, t, o: n }); shut(); }); $('oOff').onclick = tap(() => { store.set('own', { on: false, t: own().t, o: own().o }); shut(); }); $('oX').onclick = tap(shut); $('own').addEventListener('click', e => { if (e.target === $('own')) shut(); });
   $('goOn').onclick = tap(() => { const g = going(); if (g) { start(g.b, null, g); toast('Back to your match', 'good'); } else levels(); }); }
-let gsOff = null; if (EXTRAS) gsOff = (await import('./settings.js')).settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: calmStreet });
+const gsOff = settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: EXTRAS && calmStreet });
 showRules();
-friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ...(EXTRAS && { ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } }) });
+friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } });
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits });
+// the menu fits a short screen: first it shrinks, then the three rule lines give way. The apps do this themselves, around their banner
+if (!window.Capacitor?.isNativePlatform?.()) { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
+  const over = () => bot.getBoundingClientRect().bottom > innerHeight - 10 || title.getBoundingClientRect().top < 2, zoom = k => { bot.style.zoom = k; title.style.zoom = innerWidth > innerHeight ? k : ''; };
+  const fit = () => { if (!menu.classList.contains('show')) return; const now = `${innerWidth} ${innerHeight} ${bot.innerText.length}`; if (now === was) return; was = now; rules.style.display = ''; zoom('');
+    for (const [show, least] of [['', .8], ['none', .7]]) { rules.style.display = show; for (let k = 1; k >= least; k -= .02) { zoom(k === 1 ? '' : k); if (!over()) return; } } };
+  addEventListener('resize', () => setTimeout(fit, 60)); menu.addEventListener('click', () => setTimeout(fit, 0)); new MutationObserver(fit).observe(menu, { attributes: true, attributeFilter: ['class'] }); document.fonts?.ready.then(() => { was = ''; fit(); }); }
 setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%';
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
