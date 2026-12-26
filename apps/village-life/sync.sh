@@ -8,4 +8,8 @@ for p in index cricket; do
   sed -i.bak -e 's#<script type="module" src="played.js"></script>##' -e 's#</body>#<script defer src="shell.js"></script></body>#' -e '/application\/ld+json/d' www/$p.html
   rm -f www/$p.html.bak; grep -q shell.js www/$p.html; ! grep -q played.js www/$p.html
 done
+# test builds only: VILLAGE_ADTEST=1 uses Google's own test ads and walks through every kind by itself (try-ads.js)
+if [ "$VILLAGE_ADTEST" = 1 ]; then { cat ../village-life/try-ads.js; cat ../village-life/shell.js; } > www/shell.js; fi
+# the ads plugin closes the whole Android app when asked about an ad that was not made yet; let it answer "Ad not found" instead, as its own code means to
+K=node_modules/@capgo/capacitor-admob/android/src/main/kotlin/admob/plus/core/Helper.kt; sed -i.bak 's/fun getAd(id: Int?): Ad {/fun getAd(id: Int?): Ad? {/' "$K"; rm -f "$K.bak"; grep -q 'fun getAd(id: Int?): Ad? {' "$K"
 npx cap sync

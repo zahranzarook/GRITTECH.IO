@@ -33,7 +33,7 @@ jobs:
           java-version: 21
       - name: Copy the game in
         working-directory: apps/${{ matrix.app }}
-        run: npm ci --no-audit --no-fund && ./sync.sh
+        run: npm ci --no-audit --no-fund && VILLAGE_ADTEST=1 ./sync.sh        # Google's test ads: this build is for trying only
       - name: Build the release bundle and app
         working-directory: apps/${{ matrix.app }}/android
         run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease
@@ -65,7 +65,7 @@ jobs:
           for i in $(seq 1 100); do [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 15; "$ADB" shell settings put global window_animation_scale 0
       - name: Try the app
-        run: APP=${{ matrix.app }} bash apps/village-life/try-android.sh
+        run: ADS=1 APP=${{ matrix.app }} bash apps/village-life/try-android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
