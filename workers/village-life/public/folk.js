@@ -61,7 +61,7 @@ function stickers(S) {      // drawn once, shared by both tuk-tuks
 // a stadium has only its painted crowd (world.js). The dog can still get in
 function stadium(S, F, place) {
   const H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; let t = 0; const cheer = n => { t = n; place.cheer(true); };
-  F.loose = b => { H.off = !b; }; F.lorry = () => false; F.react = happy => { if (happy) cheer(2.8); }; F.scene = (group, happy) => { if (happy) cheer(2.8); }; F.clap = () => cheer(1.2); F.view = () => ({ a: 0 }); F.step = dt => { if (t > 0 && (t -= dt) <= 0) place.cheer(false); };
+  F.loose = b => { H.off = !b; }; F.lorry = () => false; F.react = happy => { if (happy) cheer(2.8); }; F.scene = (group, happy) => { if (happy) cheer(2.8); }; F.clap = () => cheer(1.2); F.view = group => ({ a: group ? .62 : -.62, up: 1.6 }); F.step = dt => { if (t > 0 && (t -= dt) <= 0) place.cheer(false); };
 }
 
 // the school ground has no sellers: only pupils sitting in their rows, and two teachers
