@@ -1,5 +1,5 @@
 /* Big screens lying on their side: Mac, Windows, tablets, the website on a computer. Smaller buttons, the menu in side panels,
-   the picture free in the middle. Phones never load these rules. "body" in front beats the phone rules, also those the scripts add. */
+   the picture free in the middle. Phones only use the last few lines. "body" in front beats the phone rules, also those the scripts add. */
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){
 body{--side:304px;--gap:clamp(14px,2vw,26px);--k:1;--g:1.1}
 body .go{font-size:24px;padding:10px 26px 7px;border-width:3px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}
@@ -74,3 +74,8 @@ body #top>div,body #tl,body #tr,body .game>#stick,body #zone>#stick,body #pad,bo
 @media (min-width:1120px) and (min-height:660px) and (min-aspect-ratio:1/1){body{--k:1.14;--g:1.25}}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){body.big{--g:1.3}}
 @media (min-width:1000px) and (min-height:740px) and (min-aspect-ratio:1/1){body.big{--k:1.28;--g:1.45}body.big #menu .shr{height:44px;font-size:17px}body.big #menu #abGo.shr{right:calc(var(--gap) + 114px + var(--sr))}body.big:not(.world) #menu #toMain~h1{padding-top:52px}}
+/* phones: everything around the pitch is a tenth smaller, so there is more of the game to see */
+@media not all and (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){
+body:has(#stand) #top>div,body:has(#stand) #pad,body:has(#stand) #zone>#stick,body #stand,body #form,body #chgB{zoom:.9}
+}
+@media (max-height:480px){body:has(#stand) #pad,body:has(#stand) #zone>#stick{zoom:.78}}
