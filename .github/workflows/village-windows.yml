@@ -3,7 +3,7 @@
 name: Village Life for Windows
 on:
   push:
-    branches: [claude/village-windows]
+    branches: [claude/village-windows, claude/village-apps-1.1b]
     paths: ['apps/village-life-windows/**', '.github/workflows/village-windows.yml']
   workflow_dispatch:
 permissions:

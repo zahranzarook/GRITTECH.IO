@@ -4,7 +4,7 @@
 name: Village Android apps
 on:
   push:
-    branches: [claude/village-android-release, claude/village-app-grounds, claude/village-team]
+    branches: [claude/village-android-release, claude/village-app-grounds, claude/village-team, claude/village-apps-1.1b]
     paths: ['apps/**', 'workers/village-life/public/**', '.github/workflows/village-android.yml']
   workflow_dispatch:
 permissions:
