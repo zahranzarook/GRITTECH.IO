@@ -1,3 +1,4 @@
+import './letters.js';
 import * as THREE from './three.module.min.js';
 import { Player, world, run } from './rig.js';
 import * as M from './moves.js';

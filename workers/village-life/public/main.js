@@ -1,4 +1,5 @@
 // Village Life: walk, ride, climb, swim and play cricket in one village. One stick, one button that changes with what is near.
+import './letters.js';
 import * as THREE from './three.module.min.js';
 import { Player, Prop, Hound, run, world, col } from './rig.js';
 import * as M from './moves.js';
