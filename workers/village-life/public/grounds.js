@@ -302,4 +302,4 @@ const mainRoad = {
   cross: 2, crossAt: [-27.1, -28.3], walkers: { r: 26.6, n: 6 }, hounds: 1, mix: { birds: .03, bed: ['road', .30], often: .75, also: ['bus2', 'car', 'moto', 'truck'] }, sounds: ['horn', 'toot', 'dog', 'tuktuk', 'crow', 'moto', 'tuktuk', 'car'],
 };
 export { mainRoad as street };
-export { london, melbourne, capetown, dharamshala } from './world.js';
+export { london, melbourne, capetown, dharamshala, galle } from './world.js';
