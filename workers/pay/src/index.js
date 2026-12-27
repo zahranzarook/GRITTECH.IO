@@ -382,7 +382,9 @@ async function syncWithZiina(env, order) {
 
 // Launch interest from the product pages. The person asked to be emailed, so they go straight to Brevo:
 // the tag's own list (created on first use) and the Launches list. The site also saves it to leads/ for Admin.
-const WAITLIST_TAGS = ['GRIT Office', 'NYRA', 'GRIT Studio'];
+// Dead Ceylon beta testers (/dead-ceylon/) get one list per platform, and not the Launches list: they asked about the game only.
+const BETA_TAGS = ['Android', 'iOS', 'macOS', 'PC'].map(p => `Dead Ceylon beta: ${p}`);
+const WAITLIST_TAGS = ['GRIT Office', 'NYRA', 'GRIT Studio', ...BETA_TAGS];
 async function waitlist(req, env) {
   const b = await req.json().catch(() => ({}));
   if (b.website) return json(req, { ok: true }); // bots fill the hidden field
@@ -393,7 +395,7 @@ async function waitlist(req, env) {
   const name = String(b.name || '').trim().slice(0, 80);
   try {
     const list = await listByName(env, tag);
-    await upsertContact(env, email, { name, listIds: [list, LISTS.launches].filter(Boolean) });
+    await upsertContact(env, email, { name, listIds: [list, !BETA_TAGS.includes(tag) && LISTS.launches].filter(Boolean) });
   } catch (e) { console.warn('brevo waitlist failed', e.message); return fail(req, 'Could not save right now. Please try again.', 502); }
   return json(req, { ok: true, tag });
 }
