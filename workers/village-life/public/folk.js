@@ -58,6 +58,12 @@ function stickers(S) {      // drawn once, shared by both tuk-tuks
   return p => { const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix = p.m; DECALS.forEach((d, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), mats[i]); m.position.set(...d.at); m.renderOrder = 4; g.add(m); }); S.add(g); p.sticker = g; };
 }
 
+// a stadium has only its painted crowd (world.js). The dog can still get in
+function stadium(S, F, place) {
+  const H = F.hound = new Hound(S, PAL.dog); H.s.setScalar(1.06); H.off = true; let t = 0; const cheer = n => { t = n; place.cheer(true); };
+  F.loose = b => { H.off = !b; }; F.lorry = () => false; F.react = happy => { if (happy) cheer(2.8); }; F.scene = (group, happy) => { if (happy) cheer(2.8); }; F.clap = () => cheer(1.2); F.view = group => ({ a: group ? .62 : -.62, up: 1.6 }); F.step = dt => { if (t > 0 && (t -= dt) <= 0) place.cheer(false); };
+}
+
 // the school ground has no sellers: only pupils sitting in their rows, and two teachers
 function pupils(S, F, K, put, man, face, people, props, W_) {
   const kid = (girl, i) => ({ open: true, ...(W_ ? { style: girl ? 'pony' : 'short' } : { geo: [girl ? 'f_girl' : 'f_boy'] }), skin: ['#a56d44', '#b9805a', '#8f5a36', '#a86f48', '#c08a62', '#96603c'][i], shirt: '#fffaf0', trim: girl ? '#2c4f9a' : '#e4ecf0', shorts: girl ? '#f4efe4' : '#2c4f9a', hair: INK, sock: '#fffaf0', shoe: '#2c2830', scale: 1 });
@@ -89,7 +95,7 @@ export function makeFolk(S, ring0, place) {
   const W_ = window.WORLD;      // the international game: no tuk-tuks, and the neighbours wear shirts and shorts
   const man = (n, a, r, o) => { const p = put(new Player(S, { open: true, ...(W_ ? { style: { aunty: 'long', girl: 'pony' }[n] || 'short', ...(n === 'seller' && { hat: 'cap' }) } : { geo: ['f_' + n] }), ...o, ...(W_ && o.scale < .8 && { sock: '#fffaf0' }), shoe: o.shoe || '#6a4a35', sock: o.sock || o.skin }), a, r); p.yaw = face(a); p.y = 0; p.expr.value = 0; p.busy = 0; people.push(p); return F[n] = p; };
   let H, D, cross = [], pass = () => { }; const K = place?.stands;
-  if (K) pupils(S, F, K, put, man, face, people, props, W_); else {
+  if (place?.world) { stadium(S, F, place); props.push(H = F.hound); } else if (K) pupils(S, F, K, put, man, face, people, props, W_); else {
   if (!W_) { F.tuk = prop('p_tuk', PAL.tuk, -.215, 29.7, .22, 1.12); const tuk2 = prop('p_tuk', GREEN, -1.12, 30.4, -.3, 1.12), stick = stickers(S); stick(F.tuk); stick(tuk2); } prop('p_stall', PAL.stall, -.338, 29.9, .06, 1.02); F.cart = prop('p_cart', PAL.cart, .160, 28.9, .16, 1);
   if (!place?.score) for (const [a, r] of [[.045, 31.6], [-.66, 31.6], [1.22, 31.6]]) prop('p_lamp', PAL.tuk, a, r, 0, 1.05);
   for (const a of [.47, .92]) prop('p_bench', PAL.stall, a, 29, 0, 1.05); prop('p_wall', PAL.stall, .278, 28.95, 0, 1);
