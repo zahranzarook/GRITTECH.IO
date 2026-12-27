@@ -46,17 +46,19 @@ async function code(req, env, b, { json, fail }) {
   if (t.error) return fail(req, t.error);
   const now = Date.now(), path = `betaCodes/${await hash(env, t.email)}`;
   const ipPath = `betaCodes/ip-${(await hash(env, (req.headers.get('cf-connecting-ip') || 'none') + new Date(now).toISOString().slice(0, 13))).slice(0, 32)}`;
-  const [doc, ip] = await Promise.all([getDoc(env, path), getDoc(env, ipPath)]);
+  const [doc, ip, left] = await Promise.all([getDoc(env, path), getDoc(env, ipPath), emailsLeft(env).catch(() => 0)]);
   const sent = (doc?.sent || []).filter(x => now - x < 60 * MIN);
   if (sent.length && now - sent.at(-1) < WAIT) return json(req, { ok: true, sent: true }); // a code is already on its way
   if (sent.length >= PER_HOUR || (ip?.count || 0) >= PER_IP_HOUR) return fail(req, 'That is a lot of codes. Please try again in an hour.', 429);
 
   // No email to spare today: keep the sign-up as "not confirmed" instead of losing it.
   const later = async () => { await save(env, t, false); return json(req, { ok: true, later: true }); };
-  if (await emailsLeft(env).catch(() => 0) < KEEP.code) return later();
+  if (left < KEEP.code) return later();
   const c = newCode();
-  await setDoc(env, path, { code: await hash(env, `${t.email}|${c}`, env.BREVO_API_KEY), expiresAt: now + VALID, tries: 0, sent: [...sent, now] });
-  await setDoc(env, ipPath, { count: (ip?.count || 0) + 1, at: new Date() });
+  await Promise.all([
+    setDoc(env, path, { code: await hash(env, `${t.email}|${c}`, env.BREVO_API_KEY), expiresAt: now + VALID, tries: 0, sent: [...sent, now] }),
+    setDoc(env, ipPath, { count: (ip?.count || 0) + 1, at: new Date() }),
+  ]);
   try {
     await sendEmail(env, { to: t.email, subject: `${c} is your Dead Ceylon beta code`, html: emailHtml({
       title: 'Confirm your email', lines: ['Enter this code on the Dead Ceylon page to join the beta:',
@@ -96,7 +98,6 @@ async function join(req, env, b, { json, fail }) {
 
 export async function betaApi(req, env, path, helpers) {
   const b = await req.json().catch(() => null) || {};
-  if (b.website) return helpers.json(req, { ok: true, sent: true }); // bots fill the hidden field
   if (path === '/beta/code') return code(req, env, b, helpers);
   if (path === '/beta/join') return join(req, env, b, helpers);
   return helpers.fail(req, 'Not found.', 404);

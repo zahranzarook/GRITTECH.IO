@@ -73,7 +73,7 @@ form.addEventListener('submit', async e => {
   const fail = form.querySelector('.err--form');
   busy(form, true); fail.hidden = true;
   const v = n => form.elements[n].value.trim();
-  entry = { platform, name: v('name'), email: v('email').toLowerCase(), channel: v('channel'), adult: true, website: v('website'),
+  entry = { platform, name: v('name'), email: v('email').toLowerCase(), channel: v('channel'), adult: true,
     device: $$(`.specs[data-for="${platform}"] [data-spec]`).filter(i => i.value.trim()).map(i => `${i.dataset.spec}: ${i.value.trim()}`).join(' · ') };
   try {
     if (confirmed?.email === entry.email && await post('/beta/join', { ...entry, code: confirmed.code }).catch(() => false)) finish(false);
