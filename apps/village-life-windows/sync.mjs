@@ -2,7 +2,7 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 process.chdir(import.meta.dirname);
 rmSync('www', { recursive: true, force: true }); cpSync('../../workers/village-life/public', 'www', { recursive: true });
-for (const f of ['played.js', 'art/share.jpg', 'art/share-cricket.jpg', '_headers', 'robots.txt', 'sitemap.xml']) rmSync('www/' + f, { force: true });
+for (const f of ['played.js', 'art/share.jpg', 'art/share-cricket.jpg', '_headers', 'robots.txt', 'sitemap.xml', 'team.html']) rmSync('www/' + f, { force: true });
 cpSync('desktop.js', 'www/desktop.js'); cpSync('../village-life/lorry.mp3', 'www/snd/lorry.mp3');        // our own lorry sound, as in the phone apps
 for (const p of ['index', 'cricket']) {
   const was = readFileSync(`www/${p}.html`, 'utf8'), now = was.replace('<script type="module" src="played.js"></script>', '').replace(/^.*application\/ld\+json.*\n?/gm, '').replace(/<head>/, '<head><script src="desktop.js"></script>');

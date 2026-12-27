@@ -33,6 +33,8 @@ export async function makeTeam({ ground, format, overs, rules, world }) {
   const r = await fetch(`${http}/room?team=1&ground=${ground}&format=${format}&overs=${overs}&rules=${rules}${world ? '&world=1' : ''}`, { method: 'POST' });
   if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
 }
+// team matches that anyone may join
+export async function openRooms(world) { const r = await fetch(`${http}/open${world ? '?world' : ''}`); return r.ok ? r.json() : []; }
 export async function findRoom(code) {
   const r = await fetch(`${http}/room/${code}`); if (r.status === 404) return null;
   if (!r.ok) throw new Error('room'); return r.json();

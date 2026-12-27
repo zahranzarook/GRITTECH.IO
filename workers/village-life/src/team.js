@@ -3,14 +3,14 @@
 import { chat, wrong } from './names.js';
 
 export const TEAM = 1;                 // goes up when an older app could no longer play along
-const SEATS = 6, GONE = 15e3, IDLE = 25e3, EMPTY = 18e4;
+const SEATS = 6, GONE = 15e3, IDLE = 25e3, EMPTY = 18e4, OPEN = 15 * 6e4;
 const FORMATS = { all: [1, 2, 3], inn: [3, 5, 10] };
 const OUTS = /^[A-Z ,]{2,24}$/;
 const dice = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
-export const fresh = ({ ground, rules, format, overs, world }) => {
+export const fresh = ({ code, ground, rules, format, overs, world }) => {
   const f = FORMATS[format] ? format : 'all';
-  return { team: TEAM, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
+  return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
 };
 
 export class Team {
@@ -24,7 +24,13 @@ export class Team {
   side(k) { return this.r.who.filter((w) => w.side === k); }
   // the whole picture, sent whenever anything changes. It is small, so nobody ever has to ask what they missed
   view() { const { who, last, hole, ...r } = this.r; return { t: 'team', ...r, hole: !!hole, who: who.map(({ id, ...w }) => w) }; }
-  async news() { await this.room.save(); this.all(this.view()); }
+  async news() { await this.list(); await this.room.save(); this.all(this.view()); }
+  // the list of matches anyone may join: kept up to date while people are coming in, and taken off when the match starts or fills up
+  async list() {
+    const r = this.r; if (!r.open) return; const counter = this.room.env.COUNTER.get(this.room.env.COUNTER.idFromName('all')), here = r.who.filter((w) => w.on).length;
+    if (r.phase !== 'lobby' || Date.now() > r.open || !here || r.who.length >= SEATS) { r.open = 0; return counter.open(r.code, null); }
+    await counter.open(r.code, { name: this.who(r.host)?.name ?? '', ground: r.ground, format: r.format, overs: r.overs, players: r.who.length, until: r.open });
+  }
 
   async hi(ws, m) {
     const r = this.r, id = String(m.id ?? '').slice(0, 40); if (!id) return ws.close(4003, 'no id');
@@ -53,7 +59,7 @@ export class Team {
     this.seen.set(p, Date.now()); if (me.idle) { delete me.idle; if (!r.bat || !r.bowl) this.turn(); await this.news(); }
     const boss = p === r.host || !this.who(r.host)?.on;
     if (m.t === 'say' && Number.isInteger(m.n)) return this.all({ t: 'say', n: m.n, w: p }, ws);
-    if (m.t === 'txt') { const x = chat(m.x); return x && this.all({ t: 'txt', x, w: p }, ws); }
+    if (m.t === 'txt') { if (r.pub) return; const x = chat(m.x); return x && this.all({ t: 'txt', x, w: p }, ws); }
     if (m.t === 'name') { me.name = this.name(m.name, me); return this.news(); }
     if (m.t === 'here') return;
     if (m.t === 'p' || m.t === 'q') { const to = p === r.bat ? r.bowl : p === r.bowl ? r.bat : 0; return to && this.send(this.sock(to), { t: m.t, i: m.i }); }
@@ -62,6 +68,8 @@ export class Team {
       if (m.t === 'side') { const w = this.who(m.p ?? p); if (!w || (w !== me && !boss) || (m.side !== 0 && m.side !== 1)) return; w.side = m.side; return this.news(); }
       if (m.t === 'mix' && boss) { const a = [...r.who]; for (let i = a.length - 1; i > 0; i--) { const j = dice(i + 1); [a[i], a[j]] = [a[j], a[i]]; } const k = dice(2); a.forEach((w, i) => { w.side = (i + k) & 1; }); return this.news(); }
       if (m.t === 'set' && boss) { if (FORMATS[m.format]) { r.format = m.format; r.overs = FORMATS[r.format].includes(m.overs) ? m.overs : FORMATS[r.format][0]; } if (m.rules === 'village' || m.rules === 'international') r.rules = m.rules; return this.news(); }
+      // strangers may come in: from then on this match has the ready-made shouts only
+      if (m.t === 'open' && p === r.host) { if (m.on) { r.pub = true; r.open = Date.now() + OPEN; } else if (r.open) r.open = 1; return this.news(); }
       if (m.t === 'start' && boss) return this.start(ws);
       if (m.t === 'lobby' && boss && r.phase === 'end') { r.phase = 'lobby'; r.who = r.who.filter((w) => !w.left); return this.news(); }
     }

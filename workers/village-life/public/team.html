@@ -16,10 +16,10 @@ a.go{display:block;background:#ffc61e;border:4px solid var(--ink);border-radius:
 </main><script type="module">
 import { STORES } from './net.js';
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), code = (q.get('room') || '').toUpperCase(), world = q.has('world'), ok = /^[A-Z0-9]{5}$/.test(code), name = world ? 'Village Cricket' : 'Village Life';
-const PLACE = { village: 'the village ground', city: 'the city car park', flats: 'the flats', school: 'the school ground', street: 'the main road', london: 'London', melbourne: 'Melbourne', capetown: 'Cape Town', dharamshala: 'Dharamshala', galle: 'Galle' };
+const PLACE = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road', london: 'in London', melbourne: 'in Melbourne', capetown: 'in Cape Town', dharamshala: 'in Dharamshala', galle: 'in Galle' };
 const gone = (t) => { $('t').textContent = 'Match not found'; $('s').textContent = t; $('code').hidden = $('open').hidden = true; };
 $('code').textContent = code; $('open').textContent = `Open in ${name}`; $('open').href = `${world ? 'villagecricket' : 'villagelife'}://team?room=${code}`;
 for (const [n, to] of STORES) { const a = document.createElement('a'); a.className = 'go b'; a.href = to; a.textContent = n; $('get').append(a); } $('get').hidden = !STORES.length;
 if (!ok) gone('This link is not complete. Ask your friend to send it again.');
-else fetch('/room/' + code).then(async (r) => { if (r.status === 404) return gone('It has ended. Ask your friend for a new link.'); const m = await r.json(); if (!m?.team) { location.replace(`/cricket?room=${code}${world ? '&world' : ''}`); return; } $('t').textContent = `${m.name || 'A friend'} invites you!`; $('s').textContent = m.full ? 'This match already has six players.' : `3 a side on ${PLACE[m.ground] ?? 'the village ground'}. ${m.players} ${m.players === 1 ? 'player is' : 'players are'} in.`; }).catch(() => { });
+else fetch('/room/' + code).then(async (r) => { if (r.status === 404) return gone('It has ended. Ask your friend for a new link.'); const m = await r.json(); if (!m?.team) { location.replace(`/cricket?room=${code}${world ? '&world' : ''}`); return; } $('t').textContent = `${m.name || 'A friend'} invites you!`; $('s').textContent = m.full ? 'This match already has six players.' : `3 a side ${PLACE[m.ground] ?? 'on the village ground'}. ${m.players} ${m.players === 1 ? 'player is' : 'players are'} in.`; }).catch(() => { });
 </script></body></html>

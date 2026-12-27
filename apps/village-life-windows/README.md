@@ -1,7 +1,7 @@
 # Village Life for Windows
 
-The same game files as the website and the phone apps, in an Electron window. No ads and nothing to buy yet: AdMob has no Windows version,
-and the Microsoft Store only lets games sell through its own purchase system.
+The same game files as the website and the phone apps, in an Electron window. No ads. "Buy me a coffee" opens our Ziina page in the browser;
+it gives nothing in return, because the Microsoft Store only lets games sell through its own purchase system.
 
 - `npm ci && npm run pack` makes `out/Village Life-win32-x64/` (works on Mac and Linux too). Zip that folder to hand out a test.
 - `npm start` opens the game from this folder.
