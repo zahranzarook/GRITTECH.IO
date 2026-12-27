@@ -87,3 +87,5 @@ body #kit .sheet{zoom:var(--kz)}
 body:has(#stand) #top>div,body:has(#stand) #pad,body:has(#stand) #zone>#stick,body #stand,body #form,body #chgB{zoom:.9}
 }
 @media (max-height:480px){body:has(#stand) #pad,body:has(#stand) #zone>#stick{zoom:.78}}
+/* Safari on the Mac and iPad keeps letters at their first size inside a zoomed box unless this is off */
+html{-webkit-text-size-adjust:none!important}

@@ -1,6 +1,6 @@
 // Village Life for Windows: one window around the same game files as the website and the phone apps.
-const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('electron');
-const { join, normalize, sep } = require('node:path'), { pathToFileURL } = require('node:url'), { writeFileSync } = require('node:fs');
+const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require('electron');
+const { join, normalize, sep } = require('node:path'), { pathToFileURL } = require('node:url'), { writeFileSync } = require('node:fs'), { execFile } = require('node:child_process');
 
 const WWW = join(__dirname, 'www'), HOME = 'https://localhost/', CHECK = process.argv.find((a) => a.startsWith('--village-check='))?.slice(16);       // check.mjs starts the game with this and finds the report there
 if (CHECK) { app.setPath('userData', CHECK + '-data'); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
@@ -16,11 +16,17 @@ function serve(req) {
   const f = normalize(join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
   return f.startsWith(WWW + sep) ? net.fetch(pathToFileURL(f).href) : new Response('Not found', { status: 404 });
 }
+// the Microsoft Store: a small program of ours beside the game asks it for the price and opens its purchase window (store/Program.cs)
+const NONE = { price: '', owned: false, status: 'none' };
+const store = (what, id) => new Promise((ok) => { if (process.platform !== 'win32' || !['look', 'buy'].includes(what) || !/^villagelife_\w{1,30}$/.test(id)) return ok(NONE);
+  execFile(join(process.resourcesPath, 'VillageStore.exe'), [what, id], { timeout: what === 'buy' ? 0 : 30e3 }, (e, out) => { try { ok(JSON.parse(out)); } catch { ok({ ...NONE, status: String(e?.code ?? 'no answer') }); } }); });
+ipcMain.handle('store', (e, what, id) => (e.senderFrame?.url.startsWith(HOME) ? store(what, id) : NONE));
+
 const outside = (url) => { if (/^(https|mailto):/.test(url)) shell.openExternal(url); };
 
 let win;
 function open() {
-  win = new BrowserWindow({ width: 1280, height: 760, minWidth: 720, minHeight: 440, show: false, backgroundColor: '#1c4a3c', title: 'Village Life', icon: join(__dirname, 'icon.png'), webPreferences: { spellcheck: false, backgroundThrottling: !CHECK } });
+  win = new BrowserWindow({ width: 1280, height: 760, minWidth: 720, minHeight: 440, show: false, backgroundColor: '#1c4a3c', title: 'Village Life', icon: join(__dirname, 'icon.png'), webPreferences: { preload: join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: !CHECK } });
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => { if (!e.url.startsWith(HOME)) { e.preventDefault(); outside(e.url); } });
@@ -49,6 +55,7 @@ async function check() {
       out[name] = { ready: await js(ready), seconds: n, colours: seen.size };
     }
     out.match = await js('(' + match + ')()');
+    out.store = await js("window.villageStore('look', 'villagelife_all_kit')");
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);

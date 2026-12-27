@@ -9,3 +9,4 @@ it gives nothing in return, because the Microsoft Store only lets games sell thr
 - `node check.mjs` (Windows) starts the packed game by itself; `.github/workflows/village-windows.yml` does this on every push.
 - F11 or Alt+Enter: full screen.
 - `npm run msix` makes `out/VillageLife.msix` for the Microsoft Store (unsigned, Microsoft signs it). `store.json` holds the identity from Partner Center, Product identity. Raise `version` in package.json for every upload.
+- The $2.99 unlock (all jerseys and bats, add-on `villagelife_all_kit`, durable) goes through the Microsoft Store: `preload.js` → `main.js` → `store/VillageStore.exe`. After a change in `store/Program.cs`: `dotnet build -c Release -o /tmp/store-out store` (any system), then copy the new `VillageStore.exe` into `store/`.
