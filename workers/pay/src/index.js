@@ -43,12 +43,13 @@ import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LI
 import * as licence from './licence.js';
 import { filmApi, receiptsApi } from './film.js';
 import { coffeeApi } from './coffee.js';
+import { kitApi } from './kit.js';
 import { betaApi } from './beta.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
-const ORIGINS = /^https:\/\/((www\.)?grittech\.io|grittech-io(--[a-z0-9-]+)?\.web\.app|grittech-io\.firebaseapp\.com)$|^http:\/\/localhost:\d+$/;
+const ORIGINS = /^https:\/\/((www\.|villagelife\.)?grittech\.io|grittech-io(--[a-z0-9-]+)?\.web\.app|grittech-io\.firebaseapp\.com)$|^http:\/\/localhost:\d+$/;
 
 // ---------------------------------------------------------------- helpers
 const dayKey = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
@@ -129,7 +130,7 @@ async function fulfil(env, order, intent) {
     writes.push(setW(env, `users/${order.uid}/invoices/${order.id}`, {
       title: order.items.map(i => i.title).join(', '), amount: order.amount / 100, status: order.amount ? 'Paid' : 'Free', paidAt: now, method: order.amount ? 'Ziina' : '—',
     }));
-  } else if (order.kind === 'film' || order.kind === 'receipts' || order.kind === 'coffee') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
+  } else if (order.kind === 'film' || order.kind === 'receipts' || order.kind === 'coffee' || order.kind === 'kit') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
   else inc.push([['services'], order.amount]);
   if (order.leadId) writes.push(setW(env, `leads/${order.leadId}`, { status: 'paid', updatedAt: now }, { merge: true }));
   writes.push(incW(env, `events/${day}`, inc));
@@ -944,6 +945,7 @@ export default {
       if (path.startsWith('/film/')) return await filmApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/receipts/')) return await receiptsApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path === '/coffee' || path.startsWith('/coffee/')) return await coffeeApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
+      if (path.startsWith('/kit/')) return await kitApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/enquiry/')) return await enquiryApi(req, env, path);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
