@@ -1,14 +1,14 @@
 /* Big screens lying on their side: Mac, Windows, tablets, the website on a computer. Smaller buttons, the menu in side panels,
    the picture free in the middle. Phones only use the last few lines. "body" in front beats the phone rules, also those the scripts add. */
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){
-body{--side:304px;--gap:clamp(14px,2vw,26px);--k:1;--g:1.1}
+body{--side:304px;--gap:clamp(14px,2vw,26px);--k:1;--g:1.1;--s:1.06;--kz:1}
 body .go{font-size:24px;padding:10px 26px 7px;border-width:3px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}
 body .go:hover,body .shr:hover,body .ex button:hover,body .pick button:hover,body .mine button:hover,body .sg button:not(:disabled):hover,body .gl button:hover{filter:brightness(1.06)}
 body .txt{font-size:15px;padding:8px 14px;min-height:0}
 
 /* the first page of each game: title and play at the left, how to play at the right */
 body #menu{align-items:flex-start;justify-content:flex-start;gap:14px;padding:calc(var(--gap) + var(--st)) var(--gap) calc(var(--gap) + var(--sb)) calc(var(--gap) + var(--sl))}
-body #menu .ttl,body #menu h1{align-self:flex-start;font-size:clamp(58px,9.6vh,92px);-webkit-text-stroke-width:9px;margin:0 0 auto 12px;padding-top:12px;zoom:var(--k)!important}
+body #menu .ttl,body #menu h1{align-self:flex-start;font-size:clamp(58px,9.6vh,92px);-webkit-text-stroke-width:9px;margin:0 0 auto 12px;padding-top:12px;zoom:min(var(--k),1.3)!important}
 body #menu .bot,body #menu .how{width:var(--side);background:#101b2ad9;border:3px solid var(--ink);border-radius:20px;padding:13px;gap:10px;pointer-events:auto}
 body #menu .bot{display:flex;flex-direction:column;align-items:stretch;zoom:var(--k)!important}
 body #menu .how{position:absolute;right:calc((var(--gap) + var(--sr))/var(--k));bottom:calc((var(--gap) + var(--sb))/var(--k));display:flex;flex-direction:column}
@@ -40,17 +40,17 @@ body #crew input,body #crew select,body #duo input,body #brd input,body #oT{heig
 body .sheet .go,body #crew .go,body #duo .go,body #brd .go,body #own .go{font-size:22px;padding:9px 20px 6px;margin-top:10px}body #crew #cRow .go{font-size:21px;padding:9px 6px 6px}
 body #duo .code .go{height:38px;font-size:19px;padding:3px 18px 0;margin:0}body #duo p{min-height:0}
 body .sg button,body .pick button{height:36px;font-size:14px;border-width:2.5px;border-radius:11px}body .step button,body #dOvers button{height:36px;font-size:22px;border-width:2.5px;border-radius:11px}body .step span,body #dN{font-size:22px}
-body #brd .sheet{width:440px}body #bTabs button,body #bFree button{height:36px;font-size:14px;border-width:2.5px}body #brd li{font-size:15px;min-height:34px}body #bList{height:min(380px,46vh)}
-body #crew .sheet{width:600px}body #crew[data-s=join] .sheet{width:380px}body #crew[data-s=pic] .sheet{width:min(520px,calc(76vh))}body #crew #cPs .go{margin-top:12px}
+body #brd .sheet{width:440px}body #bTabs button,body #bFree button{height:36px;font-size:14px;border-width:2.5px}body #brd li{font-size:15px;min-height:34px}body #bList{height:min(380px,calc(46vh/var(--s)))}
+body #crew .sheet{width:600px}body #crew[data-s=join] .sheet{width:380px}body #crew[data-s=pic] .sheet{width:min(520px,calc(76vh/var(--s)))}body #crew #cImg{width:min(100%,calc(58vh/var(--s)))}body #crew #cPs .go{margin-top:12px}
 body #cNew{grid-template-columns:1fr 1fr;gap:0 16px}body #crew[data-s=new] #cNew{display:grid}
 body #crew small{font-size:13.5px}body #cCode b{font-size:26px}body #cCode a,body #cCode button{height:36px;font-size:14px;line-height:32px;border-width:2.5px}body .tm{min-height:150px}body .tm h4{font-size:20px}body .pl{min-height:36px;font-size:15px}body .pl button{width:28px;height:28px}body .tm .get{height:34px;font-size:14px}body #cPub{font-size:14px;padding:4px 8px 3px 12px;border-width:2.5px}
-body #gs .sheet{width:min(900px,calc(100vw - 60px))}body .gl{grid-template-columns:repeat(5,1fr);gap:10px}body .gl button{font-size:14px;border-width:3px;border-radius:13px}body .gl button:last-child:nth-child(odd){grid-column:auto}body .gl button:last-child:nth-child(odd) img{aspect-ratio:3/2}body #gs h4{font-size:21px;margin-top:8px}
+body #gs .sheet{width:min(900px,calc((100vw - 60px)/var(--s)))}body .gl{grid-template-columns:repeat(5,1fr);gap:10px}body .gl button{font-size:14px;border-width:3px;border-radius:13px}body .gl button:last-child:nth-child(odd){grid-column:auto}body .gl button:last-child:nth-child(odd) img{aspect-ratio:3/2}body #gs h4{font-size:21px;margin-top:8px}
 body .sw,body #paused .sw{font-size:15px;padding:7px 11px;border-width:3px}body #gs .sw{width:360px;margin:0 auto}body .sw small{font-size:13px}
 body #kit .sheet{width:min(980px,calc(100vw - 48px));padding:14px 18px 4px;text-align:left}body #kit h3{text-align:center}body #kit #kX{display:block;margin:0 auto}body #kTabs{display:none}body #kit h4{display:block;font:400 21px/1 Bangers;margin:8px 2px 6px;letter-spacing:.5px}
 body #kit .kl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:6px;text-align:center}body #kit #kBadges{grid-template-columns:repeat(11,1fr);gap:6px}body .kl button,body .kl div{border-width:2.5px;border-radius:12px}body .kl img{height:clamp(46px,8.2vh,84px)}body #kBats img{height:clamp(52px,9.2vh,94px)}body #kBadges img{height:clamp(36px,5.8vh,56px)}body .kl b{font-size:15px}body #kBadges b{font-size:15px}body .kl small{font-size:12px}
 body .soc i{width:48px;height:48px}body #dBig{font-size:44px}
-body #fld .sheet{width:min(760px,96vw);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}body #fld .sheet>#fMap{grid-row:1/6;width:min(400px,calc(100vh - 90px))}
-body #abt{width:min(900px,calc(100vw - 60px));border-width:3px;font-size:15px;padding:18px 20px 6px}body #abt h2{font-size:30px}body #abt h3{font-size:22px}body #abt .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}body #abt section{border-width:3px;padding:13px 14px}body #abt section a{font-size:18px;padding:9px 18px 6px;margin-top:10px}
+body #fld .sheet{width:min(760px,calc(96vw/var(--s)));display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}body #fld .sheet>#fMap{grid-row:1/6;width:min(400px,calc((100vh - 110px)/var(--s)))}
+body #abt{width:min(900px,calc((100vw - 60px)/var(--s)));border-width:3px;font-size:15px;padding:18px 20px 6px}body #abt h2{font-size:30px}body #abt h3{font-size:22px}body #abt .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}body #abt section{border-width:3px;padding:13px 14px}body #abt section a{font-size:18px;padding:9px 18px 6px;margin-top:10px}
 body #abt .cof div{width:min(560px,100%);grid-template-columns:repeat(4,1fr) 2.6fr;margin-inline:auto}body #abt .cof .own{grid-column:auto}body #abt .cof a,body #abt .cof button{font-size:17px;padding:10px 4px 7px;margin:0}body #abt .at{grid-template-columns:auto auto;justify-content:center;gap:30px;margin-top:8px}body #abt .at a{font-size:16px;padding:4px}
 
 /* pause and result */
@@ -59,21 +59,29 @@ body #end h2,body #paused h2{font-size:64px;-webkit-text-stroke-width:9px}body #
 /* while playing */
 body .ico button{width:38px;height:38px;border-radius:11px}body .ico svg{width:20px;height:20px}
 body .card{width:52px;font-size:28px}body .pill{font-size:14px}
-body:has(#stand) #pad{width:204px;height:204px;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb))}body:has(#stand) #stick{width:104px;left:calc(var(--gap) + var(--sl));bottom:calc(var(--gap) + var(--sb))}
-body #stand{left:calc(var(--gap) - 6px + var(--sl));bottom:calc(var(--gap) + 112px + var(--sb))}body #stand button{width:38px;height:40px}body #stand svg{width:33px;height:33px}
+body:has(#stand) #pad{width:204px;height:204px;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb))}body:has(#stand) #stick{width:104px;height:104px;left:calc(var(--gap) + 18px + var(--sl));bottom:calc(var(--gap) + var(--sb))}
+body #stand{left:calc(var(--gap) - 6px + var(--sl));bottom:calc(var(--gap) + 118px + var(--sb))}body #top #form{position:static;width:196px;margin-top:10px}body #chgB{left:calc(var(--gap) + var(--sl));bottom:calc(var(--gap) + 122px + var(--sb));zoom:var(--g)}body #stand button{width:38px;height:40px}body #stand svg{width:33px;height:33px}
 body #pad .big b{font-size:31px}body #pad .mid b{font-size:23px}body #pad b{font-size:20px}body #pad .sm2 b{font-size:17px}
 body #hint{inset:auto 0 calc(236px*var(--g) + var(--gap) + var(--sb));padding:0 var(--gap)}body #hint p{font-size:15px;border-width:2.5px}
 body #vsw{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #vsw.big{bottom:42%;font-size:17px}
-body:not(:has(#stand)) #pad .a{width:94px;font-size:24px}body:not(:has(#stand)) #pad .b{width:70px;font-size:18px}body #pad.duo .b{width:94px;font-size:24px}body:not(:has(#stand)) #stick{width:104px}
+body:not(:has(#stand)) #pad .a{width:94px;font-size:24px}body:not(:has(#stand)) #pad .b{width:70px;font-size:18px}body #pad.duo .b{width:94px;font-size:24px}body:not(:has(#stand)) #stick{width:104px;height:104px}
 body #next{font-size:14px;min-height:38px;padding:4px 13px}body #nx{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #skip{min-height:36px;font-size:14px}
 body #list h2{font-size:30px}body #todo button{font-size:15px;min-height:40px;padding:5px 12px;border-width:2.5px}body #foot .go{font-size:22px;padding:9px 26px 6px}
 
-/* sizes of the side panels (--k) and of everything around the pitch and the village (--g). The Mac draws the iPad app at 77%, so the app asks for more (class big) */
+/* sizes: --k the side panels of the first page, --s every sheet and the pause and end screens, --g everything around the pitch and the village.
+   They grow with the window. The Mac draws the iPad app at 77%, so the app asks for more (class big) */
 body #top>div,body #tl,body #tr,body .game>#stick,body #zone>#stick,body #pad,body #stand{zoom:var(--g)}
+body .sheet,body #abt,body #end>*,body #paused>*,body #choose>*,body #side,body #foot,body #list h2,body #shopC{zoom:var(--s)}
+body #kit .sheet{zoom:var(--kz)}
 }
-@media (min-width:1120px) and (min-height:660px) and (min-aspect-ratio:1/1){body{--k:1.14;--g:1.25}}
+@media (min-width:1120px) and (min-height:660px) and (min-aspect-ratio:1/1){body{--k:1.2;--g:1.25;--s:1.18}}
+@media (min-width:1120px) and (min-height:740px) and (min-aspect-ratio:1/1){body{--k:1.34;--s:1.28}}
+@media (min-width:1240px) and (min-height:840px) and (min-aspect-ratio:1/1){body{--k:1.46;--s:1.36;--kz:1.12}}
+@media (min-width:1500px) and (min-height:1000px) and (min-aspect-ratio:1/1){body{--k:1.6;--g:1.4;--s:1.5;--kz:1.3}}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){body.big{--g:1.3}}
-@media (min-width:1000px) and (min-height:740px) and (min-aspect-ratio:1/1){body.big{--k:1.28;--g:1.45}body.big #menu .shr{height:44px;font-size:17px}body.big #menu #abGo.shr{right:calc(var(--gap) + 114px + var(--sr))}body.big:not(.world) #menu #toMain~h1{padding-top:52px}}
+@media (min-width:1000px) and (min-height:740px) and (min-aspect-ratio:1/1){body.big{--k:1.38;--g:1.45;--s:1.36}body.big #menu .shr{height:44px;font-size:17px}body.big #menu #abGo.shr{right:calc(var(--gap) + 114px + var(--sr))}body.big:not(.world) #menu #toMain~h1{padding-top:52px}}
+@media (min-width:1240px) and (min-height:900px) and (min-aspect-ratio:1/1){body.big{--k:1.6;--g:1.55;--s:1.55;--kz:1.15}}
+@media (min-width:1500px) and (min-height:1000px) and (min-aspect-ratio:1/1){body.big{--k:1.8;--g:1.7;--s:1.75;--kz:1.4}}
 /* phones: everything around the pitch is a tenth smaller, so there is more of the game to see */
 @media not all and (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){
 body:has(#stand) #top>div,body:has(#stand) #pad,body:has(#stand) #zone>#stick,body #stand,body #form,body #chgB{zoom:.9}

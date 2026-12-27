@@ -115,6 +115,8 @@ export function serious({ store, tap, ground }) {
   document.querySelector('#top>div').insertAdjacentHTML('beforeend', '<div id="age"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.500" fill="#c8372a" stroke="#1b1a2b" stroke-width="2.500"/><path d="M9 4.500q6 10 0 21M12.500 3.500q6 11 0 23" stroke="#f3dcc0" stroke-width="1.600" fill="none" stroke-dasharray="2.500 1.800"/><path class="worn" d="M19 9l3 2M20 18l3-1M18 22l2 1" stroke="#6d2417" stroke-width="1.800"/></svg><span></span></div>');
   $('hint').insertAdjacentHTML('afterend', '<div id="form" class="game"></div><button id="chgB" class="game">Change bowler</button><div id="ask" role="dialog" aria-label="Umpire decision"></div><div id="tape" role="status"></div>');
   $('own').insertAdjacentHTML('afterend', '<div id="toss" class="panel" role="dialog" aria-label="The toss"><div class="sheet"></div></div><div id="chg" class="panel" role="dialog" aria-label="Choose a bowler"><div class="sheet"></div></div><div id="sum" class="panel" role="dialog" aria-label="After the match"><div class="sheet"></div></div><div id="lbw"></div>');
+  // on a computer the batter's (or bowler's) bar stands under the score, so the bottom corner is only for the hands
+  { const f = $('form'), at = f.previousElementSibling, wide = matchMedia('(min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1)'), place = () => wide.matches ? document.querySelector('#top>div').append(f) : at.after(f); place(); wide.addEventListener('change', place); }
   document.body.classList.add('pro'); const cards = document.querySelectorAll('.cards .card'), put = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 
   // everything on the screen during a ball: called when something changes

@@ -1,5 +1,6 @@
 // What brings people back: the Village Cup (three matches in a row), one challenge a day, and shirts and bats that
 // come with the all-time score. Everything is kept on this phone.
+import { unlockAll } from './unlock.js';
 const $ = (i) => document.getElementById(i), num = (n) => n.toLocaleString('en-US');
 
 // ---------- the Cup: r = the round to play next, 0 to 2. won = trophies
@@ -68,15 +69,18 @@ const LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4"
 // play, unlock: sound. career(): the all-time score. start(event): begin a match. dress(): colours changed
 export function extras({ play, unlock, store, career, start, dress }) {
   const cup = () => ({ r: 0, won: 0, ...store.get('cup', {}) }), day = () => ({ last: 0, row: 0, ...store.get('daily', {}) });
-  const open = (k) => career().runs >= k.runs, pick = (l, id) => l.find((k) => k.id === id && open(k)) ?? l[0];
+  // earned: by runs. open: earned, or everything was bought. Badges have only 'earned'
+  const earned = (k) => career().runs >= k.runs, open = (k) => earned(k) || all.on, pick = (l, id) => l.find((k) => k.id === id && open(k)) ?? l[0];
   const plan = () => DAYS[today() % DAYS.length], done = () => day().last === today(), streak = () => { const d = day(); return d.last >= today() - 1 ? d.row : 0; };
   const count = () => [...SHIRTS, ...BATS].filter(open).length;
   let fresh = false;
+  // bought: wear the one they tapped, and show the bag with everything open
+  const all = unlockAll({ store, tap: () => play('tap'), bought(item) { if (item && all.on) store.set(item.what === 'bat' ? 'bat' : 'shirt', item.k.id); dress(); if (all.on) bag('All jerseys and bats are open. Thank you!'); else api.draw(); } }); all.note = (t) => bag(t);
 
   const api = {
     get shirt() { return pick(SHIRTS, store.get('shirt')); }, get bat() { return pick(BATS, store.get('bat')); },
     // sent to the friends in a match: the names of the shirt and bat, and how many badges
-    get wear() { return { shirt: api.shirt.id, bat: api.bat.id, badge: BADGES.filter(open).length }; },
+    get wear() { return { shirt: api.shirt.id, bat: api.bat.id, badge: BADGES.filter(earned).length }; },
     cup() { const { r, won } = cup(); return { kind: 'cup', r, bowl: r === 1, level: 1 + r + Math.min(5, won), team: TEAMS[r], intro: `${ROUND[r]} against ${TEAMS[r].name}` }; },
     day() { const d = plan(); return { kind: 'day', bowl: !!d.bowl, level: 4, target: d.target, plan: d, at: today(), intro: d.t }; },
     // the end of a cup or challenge match: what the end screen says. s = { win, runs, wk, six, four, dot, left }
@@ -98,22 +102,22 @@ export function extras({ play, unlock, store, career, start, dress }) {
     },
     // after a match: is there something new in the bag?
     news() { api.draw(); $('newK').hidden = !fresh; },
-    close() { if (!$('kit').classList.contains('show')) return false; $('kit').classList.remove('show'); return true; },
+    close() { if (all.close()) return true; if (!$('kit').classList.contains('show')) return false; $('kit').classList.remove('show'); return true; },
   };
   const tab = (t) => { $('kit').dataset.tab = t; for (const b of $('kTabs').children) b.setAttribute('aria-pressed', b.value === t); };
   function bag(say) {
-    store.set('opened', count()); $('newK').hidden = true; api.draw(); const runs = career().runs, all = [...SHIRTS, ...BATS], next = all.filter((k) => !open(k)).sort((a, b) => a.runs - b.runs)[0], from = Math.max(...all.filter(open).map((k) => k.runs));
-    $('kRuns').textContent = num(runs); $('kNext').textContent = say || (next ? `${next.name} opens at ${num(next.runs)}` : 'You have opened everything'); $('kBar').style.width = `${next ? 100 * (runs - from) / (next.runs - from) : 100}%`;
+    store.set('opened', count()); $('newK').hidden = true; api.draw(); const runs = career().runs, list = [...SHIRTS, ...BATS, ...BADGES], next = (all.on ? BADGES : list).filter((k) => !earned(k)).sort((a, b) => a.runs - b.runs)[0], from = Math.max(0, ...list.filter(earned).map((k) => k.runs));
+    $('kRuns').textContent = num(runs); $('kNext').textContent = say || (next ? `${next.name ?? 'Next badge'} opens at ${num(next.runs)}` : 'You have opened everything'); $('kBar').style.width = `${next ? 100 * (runs - from) / (next.runs - from) : 100}%`;
     for (const [id, list, key] of [['kShirts', SHIRTS, 'shirt'], ['kBats', BATS, 'bat']]) $(id).replaceChildren(...list.map((k) => {
       const b = document.createElement('button'), ok = open(k), on = api[key].id === k.id; b.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy">${ok ? '' : LOCK}<b></b><small></small>`; b.querySelector('b').textContent = k.name; b.querySelector('small').textContent = ok ? (on ? 'Wearing' : 'Tap to pick') : `${num(k.runs)} runs`; if (on && key === 'bat') b.querySelector('small').textContent = 'In your hands';
       b.setAttribute('aria-pressed', on); if (!ok) b.setAttribute('aria-disabled', 'true');
-      b.onclick = () => { play('tap'); if (!ok) return bag(`${k.name}: ${num(k.runs - runs)} more runs to open it`); store.set(key, k.id); dress(); bag(); }; return b;
+      b.onclick = () => { play('tap'); if (!ok) return all.show(k, key === 'bat' ? 'bat' : 'jersey', picture(k), runs); store.set(key, k.id); dress(); bag(); }; return b;
     }));
-    $('kBadges').replaceChildren(...BADGES.map((k) => { const d = document.createElement('div'); d.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy"><b></b>`; d.querySelector('b').textContent = num(k.runs); d.className = open(k) ? 'got' : ''; return d; }));
-    tab($('kit').dataset.tab); $('kit').classList.add('show');
+    $('kBadges').replaceChildren(...BADGES.map((k) => { const d = document.createElement('div'); d.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy"><b></b>`; d.querySelector('b').textContent = num(k.runs); d.className = earned(k) ? 'got' : ''; return d; }));
+    all.mine(); tab($('kit').dataset.tab); $('kit').classList.add('show');
   }
   for (const b of $('kTabs').children) b.onclick = () => { play('tap'); tab(b.value); $('kit').querySelector('.sheet').scrollTop = 0; };
   const go = (f) => () => { unlock(); play('tap'); start(f()); };
   $('xCup').onclick = go(api.cup); $('xDay').onclick = go(api.day); for (const i of ['xKit', 'newK']) $(i).onclick = () => { unlock(); play('tap'); bag(); }; $('kX').onclick = () => { play('tap'); api.close(); };
-  return api;
+  all.begin(); return api;
 }
