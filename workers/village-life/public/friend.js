@@ -17,7 +17,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const name = () => { const n = $('dName').value.replace(/[<>]/g, '').trim().slice(0, 12); if (!n) { say('Type your name first.', true); $('dName').focus(); return ''; } keep('name', n); return n; };
   const drop = () => { line?.leave(); line = null; started = false; };
   const each = (n) => `${n} over${n === 1 ? '' : 's'} each`, setOvers = (n) => { overs = Math.min(5, Math.max(1, n)); $('dN').textContent = each(overs); $('dLess').disabled = overs === 1; $('dMore').disabled = overs === 5; };
-  const first = () => { invited = ''; show('new', 'Play a friend', PLACE[ground] ? `You play on ${PLACE[ground]}. One bats, one bowls, then you swap. Each on your own phone.` : 'One bats, one bowls, then you swap. Each on your own phone.'); };
+  const first = () => { invited = ''; show('new', 'Play a friend', PLACE[ground] ? `You play on ${PLACE[ground]}. One bats, one bowls, then you swap. Each on your own screen.` : 'One bats, one bowls, then you swap. Each on your own screen.'); };
   const sameGround = (r, c, named = true) => { if (!r.ground || r.ground === ground) return true; if (named) book(c); visit(r.ground, `?room=${c}${WORLD ? '&world' : ''}`); return false; };
 
   // the room stays in the address, so a phone that reloads the page finds its way back into the match
@@ -47,7 +47,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   }
 
   const teams = (c, r) => { if (!APP) return say('This is a team match. Everyone needs the app for it.', true); sheet.classList.remove('show'); crew.ask(c, r); };
-  if (APP) { $('duoGo').textContent = 'Play with friends'; $('dSay').insertAdjacentHTML('afterend', '<button id="duoT" class="go n" style="background:var(--t)">3 a side, 2 to 6 players</button>'); $('duoT').onclick = () => { unlock(); play('tap'); sheet.classList.remove('show'); crew.first(); }; }
+  if (APP) { $('duoGo').textContent = 'Play with friends'; $('dSay').insertAdjacentHTML('afterend', '<button id="duoT" class="go n" style="background:var(--t)">3 a side, with a team</button>'); $('duoT').onclick = () => { unlock(); play('tap'); sheet.classList.remove('show'); crew.first(); }; }
   $('dName').value = keep('name') || '';
   $('duoGo').onclick = () => { unlock(); play('tap'); if (APP && document.body.classList.contains('pro')) crew.first(); else first(); };
   $('dLess').onclick = () => { play('tap'); setOvers(overs - 1); }; $('dMore').onclick = () => { play('tap'); setOvers(overs + 1); }; setOvers(2);

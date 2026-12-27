@@ -1,4 +1,4 @@
-// A team match: one lobby, two teams, 2 to 6 phones. One batter and one bowler play each ball and every other phone watches it.
+// A team match: one lobby, two teams, 2 to 6 phones. The host says how many play, and it starts when all of them are in. One batter and one bowler play each ball and every other phone watches it.
 // The room keeps the score, says who is next, and gives a missing player's turn to a team mate.
 import { chat, wrong } from './names.js';
 
@@ -8,9 +8,11 @@ const FORMATS = { all: [1, 2, 3], inn: [3, 5, 10] };
 const OUTS = /^[A-Z ,]{2,24}$/;
 const dice = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
-export const fresh = ({ code, ground, rules, format, overs, world }) => {
+const count = (n) => Number.isInteger(n) && n >= 2 && n <= SEATS;
+
+export const fresh = ({ code, ground, rules, format, overs, world, size }) => {
   const f = FORMATS[format] ? format : 'all';
-  return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
+  return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, size: count(size) ? size : SEATS, phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
 };
 
 export class Team {
@@ -20,6 +22,7 @@ export class Team {
   sock(p, not) { return this.socks().find((w) => w !== not && w.deserializeAttachment().p === p); }
   send(ws, m) { try { ws?.send(JSON.stringify(m)); } catch { /* it has just gone */ } }
   all(m, not) { const s = JSON.stringify(m); for (const w of this.socks()) if (w !== not) try { w.send(s); } catch { /* gone */ } }
+  get seats() { return this.r.size ?? SEATS; }
   who(p) { return this.r.who.find((w) => w.p === p); }
   side(k) { return this.r.who.filter((w) => w.side === k); }
   // the whole picture, sent whenever anything changes. It is small, so nobody ever has to ask what they missed
@@ -28,8 +31,8 @@ export class Team {
   // the list of matches anyone may join: kept up to date while people are coming in, and taken off when the match starts or fills up
   async list() {
     const r = this.r; if (!r.open) return; const counter = this.room.env.COUNTER.get(this.room.env.COUNTER.idFromName('all')), here = r.who.filter((w) => w.on).length;
-    if (r.phase !== 'lobby' || Date.now() > r.open || !here || r.who.length >= SEATS) { r.open = 0; return counter.open(r.code, null); }
-    await counter.open(r.code, { name: this.who(r.host)?.name ?? '', ground: r.ground, format: r.format, overs: r.overs, players: r.who.length, until: r.open });
+    if (r.phase !== 'lobby' || Date.now() > r.open || !here || r.who.length >= this.seats) { r.open = 0; return counter.open(r.code, null); }
+    await counter.open(r.code, { name: this.who(r.host)?.name ?? '', ground: r.ground, format: r.format, overs: r.overs, players: r.who.length, size: this.seats, until: r.open });
   }
 
   async hi(ws, m) {
@@ -37,8 +40,9 @@ export class Team {
     if (m.team !== r.team) return ws.close(4005, 'needs the newest app');
     let w = r.who.find((q) => q.id === id);
     if (!w) {
-      if (r.phase === 'lobby' && r.who.length >= SEATS) { const k = r.who.findIndex((q) => !q.on && q.p !== r.host && this.quiet(q.p, 6e4)); if (k >= 0) r.who.splice(k, 1); }      // someone who never came back
-      if (r.who.length >= SEATS) return ws.close(4001, 'full');
+      if (r.phase === 'lobby' && r.who.length >= this.seats) { const k = r.who.findIndex((q) => !q.on && q.p !== r.host && this.quiet(q.p, 6e4)); if (k >= 0) r.who.splice(k, 1); }      // someone who never came back
+      if (r.phase === 'off') return ws.close(4007, 'cancelled');
+      if (r.who.length >= this.seats) return ws.close(4001, 'full');
       w = { p: ++r.last, id, name: '', side: this.side(0).length <= this.side(1).length ? 0 : 1, on: false }; r.who.push(w);
     }
     const old = this.sock(w.p); if (old) { old.serializeAttachment(null); old.close(4002, 'opened somewhere else'); }
@@ -67,7 +71,8 @@ export class Team {
     if (r.phase !== 'play') {
       if (m.t === 'side') { const w = this.who(m.p ?? p); if (!w || (w !== me && !boss) || (m.side !== 0 && m.side !== 1)) return; w.side = m.side; return this.news(); }
       if (m.t === 'mix' && boss) { const a = [...r.who]; for (let i = a.length - 1; i > 0; i--) { const j = dice(i + 1); [a[i], a[j]] = [a[j], a[i]]; } const k = dice(2); a.forEach((w, i) => { w.side = (i + k) & 1; }); return this.news(); }
-      if (m.t === 'set' && boss) { if (FORMATS[m.format]) { r.format = m.format; r.overs = FORMATS[r.format].includes(m.overs) ? m.overs : FORMATS[r.format][0]; } if (m.rules === 'village' || m.rules === 'international') r.rules = m.rules; return this.news(); }
+      if (m.t === 'set' && boss) { if (FORMATS[m.format]) { r.format = m.format; r.overs = FORMATS[r.format].includes(m.overs) ? m.overs : FORMATS[r.format][0]; } if (m.rules === 'village' || m.rules === 'international') r.rules = m.rules; if (count(m.size) && m.size >= r.who.length) r.size = m.size; return this.news(); }
+      if (m.t === 'cancel' && boss && r.phase === 'lobby') return this.cancel();
       // strangers may come in: from then on this match has the ready-made shouts only
       if (m.t === 'open' && p === r.host) { if (m.on) { r.pub = true; r.open = Date.now() + OPEN; } else if (r.open) r.open = 1; return this.news(); }
       if (m.t === 'start' && boss) return this.start(ws);
@@ -82,8 +87,14 @@ export class Team {
     this.all({ ...m, w: p }, ws);
   }
 
+  // the host calls the match off: everyone is told, and the link stops working
+  async cancel() {
+    const r = this.r, all = this.socks(); r.phase = 'off'; await this.list(); r.who = []; r.host = 0; await this.room.save();
+    for (const w of all) { w.serializeAttachment(null); w.close(4007, 'cancelled'); }
+  }
   async start(ws) {
-    const r = this.r; if (![0, 1].every((k) => this.side(k).some((w) => w.on))) return this.send(ws, { t: 'no', why: 'sides' });
+    const r = this.r; if (r.who.length < this.seats || r.who.some((w) => !w.on)) return this.send(ws, { t: 'no', why: 'wait' });
+    if (![0, 1].every((k) => this.side(k).some((w) => w.on))) return this.send(ws, { t: 'no', why: 'sides' });
     r.phase = 'play'; r.first = r.game ? 1 - r.first : dice(2); r.game++; r.seed = dice(2 ** 32); r.n = 0; r.inn = [this.innings(r.first)]; r.card = {}; r.why = '';
     r.turns = Math.max(this.side(0).length, this.side(1).length); this.turn();
     await this.room.ctx.storage.setAlarm(Date.now() + this.room.keep); await this.news();
@@ -130,5 +141,5 @@ export class Team {
     }
     await this.news();
   }
-  look() { const r = this.r, h = this.who(r.host); return { team: r.team, name: h?.name ?? '', ground: r.ground, rules: r.rules, format: r.format, overs: r.overs, world: r.world, players: r.who.length, full: r.who.length >= SEATS, phase: r.phase }; }
+  look() { const r = this.r, h = this.who(r.host); return { team: r.team, name: h?.name ?? '', ground: r.ground, rules: r.rules, format: r.format, overs: r.overs, world: r.world, players: r.who.length, size: this.seats, full: r.who.length >= this.seats, phase: r.phase }; }
 }

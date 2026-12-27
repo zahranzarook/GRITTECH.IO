@@ -30,7 +30,7 @@ export class Room extends DurableObject {
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return true;
   }
-  look() { return this.r && (this.team?.look() ?? { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }); }
+  look() { return this.r && this.r.phase !== 'off' && (this.team?.look() ?? { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }); }
   async alarm() {
     if (this.ctx.getWebSockets().length) return void await this.ctx.storage.setAlarm(Date.now() + KEEP);
     this.r = null; await this.ctx.storage.deleteAll();

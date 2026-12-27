@@ -32,7 +32,7 @@ export class Counter extends DurableObject {
     const kv = this.ctx.storage.kv, t = Date.now(), was = kv.get('open') ?? {}, all = Object.fromEntries(Object.entries(was).filter(([k, v]) => k !== code && v.until > t).slice(-49));
     if (m) all[code] = m; kv.put('open', all);
   }
-  waiting(world) { const t = Date.now(); return Object.entries(this.ctx.storage.kv.get('open') ?? {}).filter(([, m]) => m.until > t && m.players < 6 && !(world && m.ground === 'galle')).map(([code, m]) => ({ code, ...m, until: undefined, left: Math.ceil((m.until - t) / 6e4) })).sort((a, b) => b.left - a.left).slice(0, 12); }
+  waiting(world) { const t = Date.now(); return Object.entries(this.ctx.storage.kv.get('open') ?? {}).filter(([, m]) => m.until > t && m.players < (m.size ?? 6) && !(world && m.ground === 'galle')).map(([code, m]) => ({ code, ...m, until: undefined, left: Math.ceil((m.until - t) / 6e4) })).sort((a, b) => b.left - a.left).slice(0, 12); }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
@@ -78,7 +78,7 @@ export default {
       if (team && !app && !local(url)) return new Response(null, { status: 403 });            // team matches are only in the phone apps
       if (!await counter().room(team)) return new Response(null, { status: 429, headers });
       const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules'), ground = url.searchParams.get('ground');
-      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground, team && { code, format: q.format, world: q.world === '1' })) return Response.json({ code }, { headers }); }
+      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground, team && { code, format: q.format, world: q.world === '1', size: +q.size })) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
     }
     if (url.pathname === '/open' && req.method === 'GET') {
