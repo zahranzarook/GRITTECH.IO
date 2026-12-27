@@ -35,7 +35,7 @@ function add(name, data, mapped = true) {
   const blocks = [], sizes = []; let list = '';
   for (let i = 0; i < data.length; i += BLOCK) { const b = data.subarray(i, i + BLOCK), z = deflateRawSync(b, { level: 9, finishFlush: Z.Z_FULL_FLUSH }); blocks.push(z); sizes.push(z.length); list += `<Block Hash="${createHash('sha256').update(b).digest('base64')}" Size="${z.length}"/>`; }
   blocks.push(Buffer.from([3, 0]));                                             // the empty last block that ends the stream
-  const body = Buffer.concat(blocks), n = Buffer.from(encodeURI(name)), h = Buffer.alloc(26), start = at;
+  const body = Buffer.concat(blocks), n = Buffer.from(mapped ? encodeURI(name) : name), h = Buffer.alloc(26), start = at;
   h.writeUInt16LE(20, 0); h.writeUInt16LE(8, 4); h.writeUInt16LE(0, 6); h.writeUInt16LE(0x5b9b, 8); h.writeUInt32LE(crc32(data), 10); h.writeUInt32LE(body.length, 14); h.writeUInt32LE(data.length, 18); h.writeUInt16LE(n.length, 22);
   put(Buffer.concat([Buffer.from('PK\x03\x04'), h, n])); put(body);
   const end = Buffer.alloc(14); end.writeUInt32LE(start, 10); central.push(Buffer.concat([Buffer.from('PK\x01\x02\x14\x00', 'latin1'), h, end, n]));
