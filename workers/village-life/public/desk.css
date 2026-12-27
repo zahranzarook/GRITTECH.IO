@@ -62,7 +62,7 @@ body .card{width:52px;font-size:28px}body .pill{font-size:14px}
 body:has(#stand) #pad{width:204px;height:204px;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb))}body:has(#stand) #stick{width:104px;left:calc(var(--gap) + var(--sl));bottom:calc(var(--gap) + var(--sb))}
 body #stand{left:calc(var(--gap) - 6px + var(--sl));bottom:calc(var(--gap) + 112px + var(--sb))}body #stand button{width:38px;height:40px}body #stand svg{width:33px;height:33px}
 body #pad .big b{font-size:31px}body #pad .mid b{font-size:23px}body #pad b{font-size:20px}body #pad .sm2 b{font-size:17px}
-body #hint{inset:auto 0 calc(250px + var(--sb));padding:0 var(--gap)}body #hint p{font-size:15px;border-width:2.5px}
+body #hint{inset:auto 0 calc(236px*var(--g) + var(--gap) + var(--sb));padding:0 var(--gap)}body #hint p{font-size:15px;border-width:2.5px}
 body #vsw{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #vsw.big{bottom:42%;font-size:17px}
 body:not(:has(#stand)) #pad .a{width:94px;font-size:24px}body:not(:has(#stand)) #pad .b{width:70px;font-size:18px}body #pad.duo .b{width:94px;font-size:24px}body:not(:has(#stand)) #stick{width:104px}
 body #next{font-size:14px;min-height:38px;padding:4px 13px}body #nx{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #skip{min-height:36px;font-size:14px}
