@@ -114,7 +114,7 @@ export function extras({ play, unlock, store, career, start, dress }) {
       b.onclick = () => { play('tap'); if (!ok) return all.show(k, key === 'bat' ? 'bat' : 'jersey', picture(k), runs); store.set(key, k.id); dress(); bag(); }; return b;
     }));
     $('kBadges').replaceChildren(...BADGES.map((k) => { const d = document.createElement('div'); d.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy"><b></b>`; d.querySelector('b').textContent = num(k.runs); d.className = earned(k) ? 'got' : ''; return d; }));
-    all.mine(); tab($('kit').dataset.tab); $('kit').classList.add('show');
+    all.mine(); tab($('kit').dataset.tab); $('kit').classList.add('show'); $('kit').querySelector('.sheet').scrollTop = 0;
   }
   for (const b of $('kTabs').children) b.onclick = () => { play('tap'); tab(b.value); $('kit').querySelector('.sheet').scrollTop = 0; };
   const go = (f) => () => { unlock(); play('tap'); start(f()); };
