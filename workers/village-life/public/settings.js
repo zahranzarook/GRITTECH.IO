@@ -5,7 +5,7 @@ const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22q-7-8-7-
 const PLACES = [['village', 'Village'], ['city', 'City car park'], ['flats', 'The flats'], ['school', 'School ground'], ['street', 'Main road']];
 const STADIUMS = [['london', 'London'], ['melbourne', 'Melbourne'], ['capetown', 'Cape Town'], ['dharamshala', 'Dharamshala']];
 
-// ground: where this page is playing now. quiet(on): silences the street, only in the apps. Returns close(), true when the sheet was open
+// ground: where this page is playing now. quiet(on): silences the street. Returns close(), true when the sheet was open
 export function settings({ store, ground, tap, quiet, stadiums }) {
   document.head.insertAdjacentHTML('beforeend', `<style>#gs h4{margin:14px 0 0;font:400 25px/1 Bangers;letter-spacing:.5px}#gs .sheet{touch-action:pan-y}#gs .gl button{touch-action:manipulation}#gs{background:#101b2ac9;justify-content:center;z-index:6}#gs .sheet{padding:16px 14px 4px;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
 .gl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.gl button{display:block;background:#fff;border:3.5px solid var(--ink);border-radius:16px;padding:0;overflow:hidden;font:800 16.5px/1 Baloo;color:var(--ink)}.gl img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-bottom:3px solid var(--ink)}.gl b{display:block;padding:9px 2px 7px}.gl button:last-child:nth-child(odd){grid-column:1/-1}.gl button:last-child:nth-child(odd) img{aspect-ratio:3.1}.gl [aria-pressed=true]{background:var(--y);box-shadow:0 0 0 3.5px var(--t)}.gl button:focus-visible,.sw:focus-visible{outline:4px solid var(--t);outline-offset:2px}

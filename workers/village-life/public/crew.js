@@ -1,5 +1,5 @@
 // "3 a side": one person makes a team match and sends one link. Everyone types a name, picks a team and waits in the lobby.
-// 2 to 6 phones, any ground, and two ways to play. Only in the phone apps. The match itself is in cricket.js.
+// 2 to 6 players, any ground, and two ways to play. The match itself is in cricket.js.
 import { site, online, makeTeam, findRoom, openRooms, join, mine } from './net.js';
 import { windTo } from './serious.js';
 

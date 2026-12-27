@@ -58,7 +58,6 @@ const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;
 
-const local = (url) => /^(localhost|127\.0\.0\.1)$/.test(url.hostname);      // trying it on a computer
 const room = (env, code) => env.ROOM.get(env.ROOM.idFromName(code));
 
 export default {
@@ -75,14 +74,12 @@ export default {
     if (url.pathname === '/room' && req.method === 'POST') {
       if (!ours) return new Response(null, { status: 403 });
       const headers = app ? { 'Access-Control-Allow-Origin': from } : {}, q = Object.fromEntries(url.searchParams), team = q.team === '1';
-      if (team && !app && !local(url)) return new Response(null, { status: 403 });            // team matches are only in the phone apps
       if (!await counter().room(team)) return new Response(null, { status: 429, headers });
       const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules'), ground = url.searchParams.get('ground');
       for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground, team && { code, format: q.format, world: q.world === '1', size: +q.size })) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
     }
     if (url.pathname === '/open' && req.method === 'GET') {
-      if (!app && !local(url)) return new Response(null, { status: 403 });
       return Response.json(await counter().waiting(url.searchParams.has('world')), { headers: { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) } });
     }
     const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report|remove)$/)?.[1];
