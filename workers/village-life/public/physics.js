@@ -3,12 +3,14 @@
 export const G = 9.8, STEP = 1 / 120, BALL_R = .06;
 const AIR = G / 34.2 ** 2, GRIP = .5, ROLL = 2.7;
 
-// b: p, v, bounces, rest (how lively the bounce is), u (speed of the ball's surface from its spin, a vector along the axis), side (swing before it lands).
+// b: p, v, bounces, rest (how lively the bounce is), u (speed of the ball's surface from its spin, a vector along the axis), side (swing before it lands), wind (only on the famous grounds).
 // plain: the simpler ball of older versions, kept for a friend whose phone still has one, and for throws
 export function stepBall(b, dt = STEP) {
   const v = b.v, u = b.u;
   if (!b.plain) {
-    const s = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z), k = AIR * s; let ax = -k * v.x, ay = -k * v.y, az = -k * v.z;
+    // wind (metres a second) moves the air itself; near the ground there is less of it
+    const w = b.wind, h = w ? Math.min(1, .3 + b.p.y / 7) : 0, rx = w ? v.x - w.x * h : v.x, rz = w ? v.z - w.z * h : v.z;
+    const s = Math.sqrt(rx * rx + v.y * v.y + rz * rz), k = AIR * s; let ax = -k * rx, ay = -k * v.y, az = -k * rz;
     if (u) { ax += AIR * (u.y * v.z - u.z * v.y); ay += AIR * (u.z * v.x - u.x * v.z); az += AIR * (u.x * v.y - u.y * v.x); }
     if (b.side && !b.bounces) ax += b.side;
     v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
@@ -28,8 +30,8 @@ export function stepBall(b, dt = STEP) {
 const vec = (x, y, z) => ({ x, y, z });
 // a ball bowled from p0 at speed sp that lands on (bx, bz). turn: how fast the skin spins sideways (+ turns to the right after it lands),
 // top: spin forwards (- backwards), side: swing. Gives at(t) and cross(z), both counted from the hand
-export function delivery({ p0, sp, bx, bz, turn = 0, top = 0, side = 0, rest = .58 }) {
-  const ball = (vx, vy) => ({ p: vec(p0.x, p0.y, p0.z), v: vec(vx, vy, sp), u: vec(top, -.5 * turn, -turn), side, rest, bounces: 0 });
+export function delivery({ p0, sp, bx, bz, turn = 0, top = 0, side = 0, rest = .58, wind }) {
+  const ball = (vx, vy) => ({ p: vec(p0.x, p0.y, p0.z), v: vec(vx, vy, sp), u: vec(top, -.5 * turn, -turn), side, rest, wind, bounces: 0 });
   let T = (bz - p0.z) / sp, vx = (bx - p0.x) / T, vy = (BALL_R - p0.y) / T + .5 * G * T;
   for (let n = 0; n < 9; n++) {
     const b = ball(vx, vy); let i = 0, q; do { q = [b.p.x, b.p.y, b.p.z]; stepBall(b); i++; } while (!b.bounces && i < 400);
