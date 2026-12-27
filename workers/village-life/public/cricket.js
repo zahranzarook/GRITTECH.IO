@@ -824,8 +824,8 @@ showRules();
 friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), message: fromFriend, begin: beginVs, ground: GROUND, visit(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); } });
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits });
-// the menu fits a short screen: first it shrinks, then the three rule lines give way. The apps do this themselves, around their banner
-if (!window.Capacitor?.isNativePlatform?.()) { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
+// the menu fits a short screen: first it shrinks, then the three rule lines give way. The phone apps do this themselves, around their banner
+if (!window.Capacitor?.isNativePlatform?.() || window.Capacitor.getPlatform() === 'windows') { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
   const over = () => bot.getBoundingClientRect().bottom > innerHeight - 10 || title.getBoundingClientRect().top < 2, zoom = k => { bot.style.zoom = k; title.style.zoom = innerWidth > innerHeight ? k : ''; };
   const fit = () => { if (!menu.classList.contains('show')) return; const now = `${innerWidth} ${innerHeight} ${bot.innerText.length}`; if (now === was) return; was = now; rules.style.display = ''; zoom('');
     for (const [show, least] of [['', .8], ['none', .7]]) { rules.style.display = show; for (let k = 1; k >= least; k -= .02) { zoom(k === 1 ? '' : k); if (!over()) return; } } };

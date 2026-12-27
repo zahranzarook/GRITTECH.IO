@@ -1,0 +1,25 @@
+# Packs Village Life for Windows and starts it once on a real Windows machine: both pages must load, draw and reach our server.
+# It publishes nothing.
+name: Village Life for Windows
+on:
+  push:
+    branches: [claude/village-windows]
+    paths: ['apps/village-life-windows/**', '.github/workflows/village-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/village-life-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run pack
+      - run: node check.mjs

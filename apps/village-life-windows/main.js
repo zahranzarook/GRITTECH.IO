@@ -1,0 +1,51 @@
+// Village Life for Windows: one window around the same game files as the website and the phone apps.
+const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('electron');
+const { join, normalize, sep } = require('node:path'), { pathToFileURL } = require('node:url'), { writeFileSync } = require('node:fs');
+
+const WWW = join(__dirname, 'www'), HOME = 'https://localhost/', CHECK = process.env.VILLAGE_CHECK;       // CHECK: check.mjs starts the game by itself and writes its report here
+if (CHECK) { app.setPath('userData', CHECK + '-data'); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+// the pages live inside the app under https://localhost, the address the Android app uses too, so our server knows it and saved games keep one fixed home
+function serve(req) {
+  const u = new URL(req.url); if (u.host !== 'localhost') return net.fetch(req, { bypassCustomProtocolHandlers: true });
+  const f = normalize(join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
+  return f.startsWith(WWW + sep) ? net.fetch(pathToFileURL(f).href) : new Response('Not found', { status: 404 });
+}
+const outside = (url) => { if (/^(https|mailto):/.test(url)) shell.openExternal(url); };
+
+let win;
+function open() {
+  win = new BrowserWindow({ width: 1280, height: 760, minWidth: 720, minHeight: 440, show: false, backgroundColor: '#1c4a3c', title: 'Village Life', icon: join(__dirname, 'icon.png'), webPreferences: { spellcheck: false, backgroundThrottling: !CHECK } });
+  win.once('ready-to-show', () => win.show());
+  win.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e) => { if (!e.url.startsWith(HOME)) { e.preventDefault(); outside(e.url); } });
+  win.webContents.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.key === 'F11' || k.key === 'Enter' && k.alt)) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.loadURL(HOME); if (CHECK) check();
+}
+
+async function check() {
+  const errors = [], out = {}, wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000)), js = (c) => win.webContents.executeJavaScript(c), ready = "!!document.getElementById('load')?.classList.contains('gone')";
+  win.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); win.webContents.on('render-process-gone', (_, d) => errors.push('gone: ' + d.reason));
+  try {
+    for (const [name, page] of [['village', ''], ['cricket', 'cricket.html']]) {
+      if (page) await win.loadURL(HOME + page); let n = 0; while (!await js(ready) && n++ < 90) await wait(1);
+      await wait(3); await js("document.querySelectorAll('.panel.show:not(#menu) .txt').forEach((b) => /Not now/.test(b.textContent) && b.click())"); await wait(1); const shot = (await win.webContents.capturePage()); writeFileSync(`${CHECK}-${name}.png`, shot.toPNG());
+      const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
+      out[name] = { ready: await js(ready), seconds: n, colours: seen.size };
+    }
+    out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
+  } catch (e) { errors.push(String(e)); }
+  writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
+}
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'https', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
+if (!app.requestSingleInstanceLock()) app.quit(); else {
+  app.on('second-instance', () => { if (win?.isMinimized()) win.restore(); win?.focus(); });
+  app.on('window-all-closed', () => app.quit());
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null); protocol.handle('https', serve);
+    session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'clipboard-sanitized-write'));
+    open();
+  });
+}
