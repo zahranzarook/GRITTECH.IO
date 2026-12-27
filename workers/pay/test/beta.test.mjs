@@ -52,7 +52,8 @@ test('no emails to spare, or Brevo down: the sign-up is kept as not confirmed', 
   credits = 10; assert.equal((await post('/beta/code', me)).later, true); assert.equal(leads()[0].verified, false); assert.equal(mails.length, 0);
   fs.reset(); credits = 300; broken = true; assert.equal((await post('/beta/code', me)).later, true); assert.equal(leads()[0].verified, false);
 });
-test('bad input and bots', async () => {
+test('bad input; a website filled in by the browser never stops the code', async () => {
   for (const b of [{ email: 'x' }, { platform: 'toString' }, { name: '' }, { adult: false }]) assert.equal((await post('/beta/code', { ...me, ...b })).status, 400);
-  assert.equal((await post('/beta/code', { ...me, website: 'spam' })).ok, true); assert.equal(mails.length, 0); assert.equal(leads().length, 0);
+  assert.equal(mails.length, 0);
+  assert.equal((await post('/beta/code', { ...me, website: 'https://example.com' })).sent, true); assert.equal(mails.length, 1);
 });

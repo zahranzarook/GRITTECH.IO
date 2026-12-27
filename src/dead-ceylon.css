@@ -60,7 +60,7 @@ svg path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoi
 .hint { color: var(--dim); font-size: .9rem; } .err { color: #ff8377; font-size: .92rem; }
 fieldset { border: 0; padding: 0; min-width: 0; } legend { padding: 0 0 8px; } .specs { display: grid; gap: 14px; } .specs label { color: var(--dim); font-size: .9rem; }
 .check { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; cursor: pointer; padding: 6px 0; } .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--red); }
-.trap { position: absolute; left: -9999px; }
+
 .go, .plain { display: inline-flex; align-items: center; justify-content: center; gap: .3em; min-height: 56px; padding: 12px 30px; font: inherit; font-weight: 600; font-stretch: 108%; letter-spacing: .02em; text-decoration: none; border-radius: 3px; cursor: pointer; transition: background .2s, box-shadow .2s, border-color .2s; }
 .go { background: #c81a14; color: #fff; border: 1px solid #ff4a3d; } .go:hover { background: #dd231c; box-shadow: 0 0 26px #e3221b80; } .go[aria-busy=true] { opacity: .65; cursor: progress; }
 .plain { background: none; color: var(--bone); border: 1px solid #ebe6da59; } .plain:hover { border-color: var(--bone); }

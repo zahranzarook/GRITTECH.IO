@@ -114,7 +114,6 @@ const page = () => `<!DOCTYPE html>
             ${PLATFORMS.map((p, i) => `<div class="specs" data-for="${p.k}"${i ? ' hidden' : ''}>${p.specs.map(([n, l, e]) => `<div class="field"><label for="f-${p.k}-${n}">${l}</label><input id="f-${p.k}-${n}" data-spec="${l}" type="text" maxlength="50" autocomplete="off" placeholder="${e}" /></div>`).join('')}</div>`).join('\n            ')}
           </fieldset>
           <div class="field"><label for="f-channel">Your channel, if you make videos or stream <em>optional</em></label><input id="f-channel" name="channel" type="text" maxlength="180" autocomplete="off" placeholder="YouTube, TikTok or Twitch link" /></div>
-          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="field"><label class="check"><input type="checkbox" name="adult" required aria-describedby="e-adult" /><span>I am 18 or older. The game has blood, violence and flashing lights.</span></label><p class="err" id="e-adult" hidden>Dead Ceylon is for adults only. Tick this if you are 18 or older.</p></div>
           <button class="go" type="submit">Join the <span data-name>Android</span> beta</button>
           <p class="err err--form" role="alert" hidden><span data-why></span> Still stuck? Write to <a href="mailto:hello@grittech.io">hello@grittech.io</a>.</p>
