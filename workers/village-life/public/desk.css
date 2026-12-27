@@ -1,0 +1,70 @@
+/* Big screens lying on their side: Mac, Windows, tablets, the website on a computer. Smaller buttons, the menu in side panels,
+   the picture free in the middle. Phones never load these rules. "body" in front beats the phone rules, also those the scripts add. */
+@media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:1/1){
+body{--side:304px;--gap:clamp(14px,2vw,26px)}
+body .go{font-size:24px;padding:10px 26px 7px;border-width:3px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+body .go:hover,body .shr:hover,body .ex button:hover,body .pick button:hover,body .mine button:hover,body .sg button:not(:disabled):hover,body .gl button:hover{filter:brightness(1.06)}
+body .txt{font-size:15px;padding:8px 14px;min-height:0}
+
+/* the first page of each game: title and play at the left, how to play at the right */
+body #menu{align-items:flex-start;justify-content:flex-start;gap:14px;padding:calc(var(--gap) + var(--st)) var(--gap) calc(var(--gap) + var(--sb)) calc(var(--gap) + var(--sl))}
+body #menu .ttl,body #menu h1{align-self:flex-start;font-size:clamp(58px,9.6vh,92px);-webkit-text-stroke-width:9px;margin:0 0 auto 12px;padding-top:12px;zoom:1!important}
+body #menu .bot,body #menu .how{width:var(--side);background:#101b2ad9;border:3px solid var(--ink);border-radius:20px;padding:13px;gap:10px;pointer-events:auto}
+body #menu .bot{display:flex;flex-direction:column;align-items:stretch;zoom:1!important}
+body #menu .how{position:absolute;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb));display:flex;flex-direction:column}
+body #menu .how::before,body #menu .bot::before{color:var(--y);font:400 21px/1 Bangers;letter-spacing:.6px;text-align:left}
+body #menu .how::before{content:"Match setup"}body #menu .bot:has(.how)::before{content:"Play"}
+body #menu .how>*,body #menu .bot>*:not(.how){width:100%;margin:0}
+body #menu .two{gap:9px}body #menu .two .go{flex:1;min-width:0;padding:10px 6px 7px}body #menu .two small{font-size:13px}
+body #menu #duoGo{font-size:22px;padding:10px 8px 7px}
+body #menu .pick{gap:7px;grid-template-columns:1fr 1.25fr}body #menu .pick button,body #menu .mine button{height:36px;font-size:14px;border-width:2.5px;border-radius:11px}
+body #menu .mine{display:grid;grid-template-columns:1.65fr 1fr;gap:7px;order:1}body #menu .mine button{justify-content:center;padding:0 6px;gap:5px;white-space:nowrap}body #menu .mine button svg{width:19px;height:19px}body #menu #goOn{grid-column:1/-1}body #menu .mine button:only-child,body #menu #ownGo[hidden]+#gsGo{grid-column:1/-1}
+body #menu .rules{order:2;background:none;border:0;padding:2px 0 0;color:var(--cream);font-size:14px;gap:6px}body #menu .rules svg{width:30px;height:30px;background:var(--cream);border-radius:9px;padding:2px}
+body #menu .how .keys{order:3;background:none;border-radius:0;border-top:2px solid #fff4dc33;color:#d9d3c2;padding:9px 0 0;font-size:13px;text-align:left}
+body #menu .ex{gap:7px}body #menu .ex button{border-width:2.5px;border-radius:12px;box-shadow:0 3px 0 var(--ink);font-size:13px;padding:5px 2px 4px}body #menu .ex svg{width:26px;height:26px}body #menu .ex small{font-size:12px}
+body #menu .cup{font-size:14px;height:36px;border-width:2.5px;box-shadow:0 3px 0 var(--ink)}
+body #menu .shr{top:calc(var(--gap) + var(--st));height:36px;font-size:14px;border-width:2.5px;border-radius:11px;box-shadow:0 3px 0 var(--ink);padding:0 12px 0 9px}body #menu .shr svg{width:18px;height:18px}
+body #menu #shareM{right:calc(var(--gap) + var(--sr));left:auto}body #menu #abGo.shr{right:calc(var(--gap) + 98px + var(--sr));left:auto}body #menu #toMain{left:calc(var(--gap) + var(--sl))}
+body:not(.world) #menu #toMain~h1{padding-top:56px}
+/* the open world's first page has a line of help and two links in the same panel */
+body #menu .bot .keys:first-child{background:none;border:0;color:var(--cream);font-size:14px;line-height:1.35;padding:0;text-align:left;max-width:none;order:4;border-top:2px solid #fff4dc33;border-radius:0;padding-top:10px}
+body #menu .bot>.txt{width:auto;align-self:center;padding:2px 10px}
+
+/* the choice between the two games */
+body #choose h2{font-size:42px;-webkit-text-stroke-width:8px}body .opts{gap:22px}body .opts button{width:min(310px,32vw);border-width:3px;border-radius:18px;box-shadow:0 5px 0 var(--ink)}body .opts b{font-size:27px;margin-top:10px}body .opts small{font-size:14px}
+
+/* sheets */
+body .sheet{width:380px;border-width:3px;border-radius:18px;padding:16px 16px 8px}body .sheet h3{font-size:27px}body .sheet p{font-size:15px;margin:4px 6px 10px}body .sheet p.ag{font-size:13px}
+body .sheet label,body #crew label{font-size:14px;margin:7px 2px 3px}
+body #crew input,body #crew select,body #duo input,body #brd input,body #oT{height:38px;font-size:16px;border-width:2.5px;border-radius:11px}body #oT{font-size:23px}
+body .sheet .go,body #crew .go,body #duo .go,body #brd .go,body #own .go{font-size:22px;padding:9px 20px 6px;margin-top:10px}body #crew #cRow .go{font-size:21px;padding:9px 6px 6px}
+body #duo .code .go{height:38px;font-size:19px;padding:3px 18px 0;margin:0}body #duo p{min-height:0}
+body .sg button,body .pick button{height:36px;font-size:14px;border-width:2.5px;border-radius:11px}body .step button,body #dOvers button{height:36px;font-size:22px;border-width:2.5px;border-radius:11px}body .step span,body #dN{font-size:22px}
+body #brd .sheet{width:440px}body #bTabs button,body #bFree button{height:36px;font-size:14px;border-width:2.5px}body #brd li{font-size:15px;min-height:34px}body #bList{height:min(380px,46vh)}
+body #crew .sheet{width:600px}body #crew[data-s=join] .sheet{width:380px}
+body #cNew{grid-template-columns:1fr 1fr;gap:0 16px}body #crew[data-s=new] #cNew{display:grid}
+body #crew small{font-size:13.5px}body #cCode b{font-size:26px}body #cCode a,body #cCode button{height:36px;font-size:14px;line-height:32px;border-width:2.5px}body .tm{min-height:150px}body .tm h4{font-size:20px}body .pl{min-height:36px;font-size:15px}body .pl button{width:28px;height:28px}body .tm .get{height:34px;font-size:14px}body #cPub{font-size:14px;padding:4px 8px 3px 12px;border-width:2.5px}
+body #gs .sheet{width:min(900px,calc(100vw - 60px))}body .gl{grid-template-columns:repeat(5,1fr);gap:10px}body .gl button{font-size:14px;border-width:3px;border-radius:13px}body .gl button:last-child:nth-child(odd){grid-column:auto}body .gl button:last-child:nth-child(odd) img{aspect-ratio:3/2}body #gs h4{font-size:21px;margin-top:8px}
+body .sw,body #paused .sw{font-size:15px;padding:7px 11px;border-width:3px}body #gs .sw{width:360px;margin:0 auto}body .sw small{font-size:13px}
+body #kit .sheet{width:min(980px,calc(100vw - 48px));padding:14px 18px 4px;text-align:left}body #kit h3{text-align:center}body #kit #kX{display:block;margin:0 auto}body #kTabs{display:none}body #kit h4{display:block;font:400 21px/1 Bangers;margin:8px 2px 6px;letter-spacing:.5px}
+body #kit .kl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:6px;text-align:center}body #kit #kBadges{grid-template-columns:repeat(11,1fr);gap:6px}body .kl button,body .kl div{border-width:2.5px;border-radius:12px}body .kl img{height:clamp(46px,8.2vh,84px)}body #kBats img{height:clamp(52px,9.2vh,94px)}body #kBadges img{height:clamp(36px,5.8vh,56px)}body .kl b{font-size:15px}body #kBadges b{font-size:15px}body .kl small{font-size:12px}
+body .soc i{width:48px;height:48px}body #dBig{font-size:44px}
+body #fld .sheet{width:min(760px,96vw);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}body #fld .sheet>#fMap{grid-row:1/6;width:min(400px,calc(100vh - 90px))}
+body #abt{width:min(900px,calc(100vw - 60px));border-width:3px;font-size:15px;padding:18px 20px 6px}body #abt h2{font-size:30px}body #abt h3{font-size:22px}body #abt .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}body #abt section{border-width:3px;padding:13px 14px}body #abt section a{font-size:18px;padding:9px 18px 6px;margin-top:10px}
+body #abt .cof div{width:min(560px,100%);grid-template-columns:repeat(4,1fr) 2.6fr;margin-inline:auto}body #abt .cof .own{grid-column:auto}body #abt .cof a,body #abt .cof button{font-size:17px;padding:10px 4px 7px;margin:0}body #abt .at{grid-template-columns:auto auto;justify-content:center;gap:30px;margin-top:8px}body #abt .at a{font-size:16px;padding:4px}
+
+/* pause and result */
+body #end h2,body #paused h2{font-size:64px;-webkit-text-stroke-width:9px}body #paused{gap:16px}body #end{padding-bottom:calc(6vh + var(--sb))}body #endS{font-size:16px}body #shareE{font-size:20px;padding:8px 18px 5px}
+
+/* while playing */
+body .ico button{width:38px;height:38px;border-radius:11px}body .ico svg{width:20px;height:20px}
+body .card{width:52px;font-size:28px}body .pill{font-size:14px}
+body:has(#stand) #pad{width:204px;height:204px;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb))}body:has(#stand) #stick{width:104px;left:calc(var(--gap) + var(--sl));bottom:calc(var(--gap) + var(--sb))}
+body #stand{left:calc(var(--gap) - 6px + var(--sl));bottom:calc(var(--gap) + 112px + var(--sb))}body #stand button{width:38px;height:40px}body #stand svg{width:33px;height:33px}
+body #pad .big b{font-size:31px}body #pad .mid b{font-size:23px}body #pad b{font-size:20px}body #pad .sm2 b{font-size:17px}
+body #hint{inset:auto 0 calc(250px + var(--sb));padding:0 var(--gap)}body #hint p{font-size:15px;border-width:2.5px}
+body #vsw{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #vsw.big{bottom:42%;font-size:17px}
+body:not(:has(#stand)) #pad .a{width:94px;font-size:24px}body:not(:has(#stand)) #pad .b{width:70px;font-size:18px}body #pad.duo .b{width:94px;font-size:24px}body:not(:has(#stand)) #stick{width:104px}
+body #next{font-size:14px;min-height:38px;padding:4px 13px}body #nx{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #skip{min-height:36px;font-size:14px}
+body #list h2{font-size:30px}body #todo button{font-size:15px;min-height:40px;padding:5px 12px;border-width:2.5px}body #foot .go{font-size:22px;padding:9px 26px 6px}
+}

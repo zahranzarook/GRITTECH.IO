@@ -1,7 +1,7 @@
 // A cricket match between two friends. The room passes messages from one phone to the other, remembers who is
 // playing and the score after every ball, and sleeps whenever nobody is sending anything.
 import { DurableObject } from 'cloudflare:workers';
-import { chat } from './names.js';
+import { chat, wear } from './names.js';
 import { Team, fresh } from './team.js';
 
 const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
@@ -30,7 +30,7 @@ export class Room extends DurableObject {
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return true;
   }
-  look() { return this.r && (this.team?.look() ?? { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }); }
+  look() { return this.r && this.r.phase !== 'off' && (this.team?.look() ?? { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }); }
   async alarm() {
     if (this.ctx.getWebSockets().length) return void await this.ctx.storage.setAlarm(Date.now() + KEEP);
     this.r = null; await this.ctx.storage.deleteAll();
@@ -75,13 +75,13 @@ export class Room extends DurableObject {
     if (i < 0) i = [0, 1].findIndex((k) => !this.seat(k));      // someone left for good: their place is free
     if (i < 0) return ws.close(4001, 'full');
     const old = this.seat(i); ws.serializeAttachment({ i }); if (old) { old.serializeAttachment(null); old.close(4002, 'opened somewhere else'); }
-    r.who[i] = { id, name: clean(m.name), v: m.v === 2 ? 2 : 1 };
+    r.who[i] = { id, name: clean(m.name), v: m.v === 2 ? 2 : 1, wear: wear(m.wear) };
     ws.send(JSON.stringify({ t: 'you', i, overs: r.overs, names: r.who.map((w) => w?.name ?? '') }));
     if (!this.seat(1 - i)) { await this.save(); return; }
     if (!r.game) return this.begin();
     r.epoch++; await this.save(); this.both(this.state());
   }
-  state() { const r = this.r; return { t: 'go', game: r.game, epoch: r.epoch, first: r.first, seed: r.seed, overs: r.overs, rules: r.play?.rules ?? 'village', wkts: r.play?.wkts ?? 3, names: r.who.map((w) => w?.name ?? ''), s: r.s }; }
+  state() { const r = this.r; return { t: 'go', game: r.game, epoch: r.epoch, first: r.first, seed: r.seed, overs: r.overs, rules: r.play?.rules ?? 'village', wkts: r.play?.wkts ?? 3, names: r.who.map((w) => w?.name ?? ''), wear: r.who.map((w) => w?.wear ?? null), s: r.s }; }
   async begin() {
     const r = this.r; r.first = r.game ? 1 - r.first : crypto.getRandomValues(new Uint8Array(1))[0] & 1;      // the toss, then turn about
     r.game++; r.epoch++; r.again = []; r.s = null;

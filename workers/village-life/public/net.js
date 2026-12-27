@@ -29,8 +29,8 @@ export async function makeRoom(overs, rules, ground) {
   const r = await fetch(`${http}/room?overs=${overs}&rules=${rules}${ground === 'village' ? '' : '&ground=' + ground}`, { method: 'POST' });
   if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
 }
-export async function makeTeam({ ground, format, overs, rules, world }) {
-  const r = await fetch(`${http}/room?team=1&ground=${ground}&format=${format}&overs=${overs}&rules=${rules}${world ? '&world=1' : ''}`, { method: 'POST' });
+export async function makeTeam({ ground, format, overs, rules, size, world }) {
+  const r = await fetch(`${http}/room?team=1&ground=${ground}&format=${format}&overs=${overs}&rules=${rules}&size=${size}${world ? '&world=1' : ''}`, { method: 'POST' });
   if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
 }
 // team matches that anyone may join
@@ -42,6 +42,8 @@ export async function findRoom(code) {
 
 // on(message) gets everything the room or the other phone says, plus { t: 'down' } and { t: 'over', why }
 // remember this phone's place in a match without joining yet: the page loads again on the match's own ground
+// what this player wears, told to the friends in a match (set by cricket.js)
+export const dressed = { wear: () => undefined };
 export const book = (code) => { me(code); };
 // team: the version of team matches this page can play, for a room with two teams
 export function join(code, name, on, team) {
@@ -51,7 +53,7 @@ export function join(code, name, on, team) {
   const end = (why) => { if (shut) return; shut = true; drop(); on({ t: 'over', why }); };
   async function lost(code2) {
     drop(); if (shut) return;
-    if (code2 === 4001) return end('full'); if (code2 === 4002) return end('moved'); if (code2 === 4003) return end('error'); if (code2 === 4005) return end('update'); if (code2 === 4006) return end('removed');
+    if (code2 === 4001) return end('full'); if (code2 === 4002) return end('moved'); if (code2 === 4003) return end('error'); if (code2 === 4005) return end('update'); if (code2 === 4006) return end('removed'); if (code2 === 4007) return end('off');
     if (!first) on({ t: 'down' });
     if (tries++ > 14) return end('lost');
     const mine = tries; await wait(Math.min(5000, 350 * 1.6 ** (tries - 1))); if (!shut && !ws && mine === tries) dial();
@@ -59,7 +61,7 @@ export function join(code, name, on, team) {
   function dial() {
     const w = ws = new WebSocket(`${sock}/room/${code}`); heard = performance.now();
     const slow = setTimeout(() => { if (ws === w && w.readyState !== 1) lost(); }, 8000);
-    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2, grounds: 1, team })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
+    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2, grounds: 1, team, wear: dressed.wear() })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
     w.onclose = (e) => { clearTimeout(slow); if (ws === w) lost(e.code); }; w.onerror = () => { };
     w.onmessage = (e) => {
       heard = performance.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data);
