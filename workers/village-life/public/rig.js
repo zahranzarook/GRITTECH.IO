@@ -47,12 +47,15 @@ varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec
 void main(){ mat4 m=skin(); vec4 w=m*vec4(position,1.); vR=position; vRN=normal; vM=mat; vN=normalize(mat3(m)*normal); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const bodyF = `
 precision highp float;
-uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash;
+uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash; uniform sampler2D kitS,kitB; uniform vec2 kitOn;
 varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec3 vRN;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){
   int m=int(vM+.5); vec3 c=pal[m];
+  // a shirt or bat with a picture: laid on from the front and from behind, in the pose the model was made in
+  if(kitOn.x>.5&&(m==1||m==2)&&vR.y<1.485) c=mix(c,texture2D(kitS,vec2(.5+(vRN.z<0.?-1.:1.)*vR.x/.67,(vR.y-.855)/.622-max(0.,abs(vR.x)-.11)*1.05)).rgb,step(.84,vR.y));
+  if(kitOn.y>.5&&m>12) c=texture2D(kitB,vec2(.5+(vRN.z<0.?-1.:1.)*vR.x/.108,(vR.y+.8475)/.8535)).rgb;
   vec3 N=normalize(vN), V=normalize(cameraPosition-vW);
   float brush=(n3(vR*vec3(22.,9.,22.))-.5)*.16;     // painted, slightly broken shadow edge
   float nl=dot(N,sun)+brush;
@@ -77,6 +80,8 @@ void main(){
   gl_FragColor=vec4(o,1.);
   #include <colorspace_fragment>
 }`;
+// the pictures for shirts and bats, fetched once
+const CLOTH = {}, cloths = new THREE.TextureLoader(), clothOf = (url) => (CLOTH[url] ||= cloths.load(url, (t) => { t.ok = true; for (const f of t.wait) f(); t.wait.length = 0; }), CLOTH[url].wait ||= [], CLOTH[url].colorSpace = THREE.SRGBColorSpace, CLOTH[url]);
 const lineV = `${SKIN} uniform float px;
 void main(){ mat4 m=skin(); vec4 w=m*vec4(position,1.); vec3 n=normalize(mat3(m)*normal); vec4 v=viewMatrix*w;
  float d=-v.z; w.xyz+=n*clamp(d*px,.0016,.030); gl_Position=projectionMatrix*viewMatrix*w; }`;
@@ -224,7 +229,7 @@ export class Player {
     const brow = look.hair, fk = brow + look.skin; FT[fk] ??= faceTex(brow, '#7c2f28');
     const U = { bones: { value: this.bm }, ...world, ...(look.open ? { shade: OPEN } : {}) };
     this.expr = { value: 0 }; this.flash = { value: 0 };
-    this.mBody = new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: PALB.map(k => col(look[k])) }, face: { value: FT[fk] }, expr: this.expr, flash: this.flash } });
+    this.mBody = new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: PALB.map(k => col(look[k])) }, face: { value: FT[fk] }, expr: this.expr, flash: this.flash, kitS: { value: null }, kitB: { value: null }, kitOn: { value: new THREE.Vector2() } } });
     const mLine = new THREE.ShaderMaterial({ vertexShader: lineV, fragmentShader: lineF, side: THREE.BackSide, uniforms: { ...U, px: Player.px, col: { value: col('#23141c') } } });
     const mSh = new THREE.ShaderMaterial({ vertexShader: shadowV, fragmentShader: shadowF, uniforms: U, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.group = new THREE.Group(); this.parts = {};
@@ -233,6 +238,11 @@ export class Player {
     }
     for (const n in this.parts) this.lods.push([this.parts[n], geo(n), GEO_HAS(n + '_lo') ? geo(n + '_lo') : geo(n)]);
     scene.add(this.group);
+  }
+  // a picture for the shirt or the bat; without one the plain colours stay
+  wear(shirt, bat) {
+    const u = this.mBody.uniforms; this.worn = [shirt, bat];
+    for (const [i, n, url] of [[0, 'kitS', shirt], [1, 'kitB', bat]]) { const on = (v) => u.kitOn.value.setComponent(i, v); if (!url) { on(0); continue; } const t = clothOf(url), put = () => { if (this.worn[i] !== url) return; u[n].value = t; on(1); }; if (t.ok) put(); else { on(0); t.wait.push(put); } }
   }
   play(c, fade = .15, t = 0) { if (this.clip === c && c.loop) return this; if (this.clip && this.clip.run && c.run) { this.clip = c; return this; } this.old.set(this.cur); this.mix = 0; this.mixT = Math.max(.001, fade); this.clip = c; this.t = t; return this; }
   face(x, z) { return Math.atan2(x - this.pos.x, z - this.pos.z); }
@@ -346,7 +356,7 @@ export class Extra extends Player {
 export class Prop {
   constructor(scene, name, pal, shadow = true) {
     this.m = new THREE.Matrix4(); this.pos = v(); this.r = new THREE.Euler(0, 0, 0, 'YXZ'); this.s = v().set(1, 1, 1); const U = { bones: { value: Array(NB).fill(this.m) }, ...world };
-    const ms = [new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: pal.map(col) }, face: { value: null }, expr: { value: 0 }, flash: { value: 0 } } }),
+    const ms = [new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: pal.map(col) }, face: { value: null }, expr: { value: 0 }, flash: { value: 0 }, kitS: { value: null }, kitB: { value: null }, kitOn: { value: new THREE.Vector2() } } }),
       new THREE.ShaderMaterial({ vertexShader: lineV, fragmentShader: lineF, side: THREE.BackSide, uniforms: { ...U, px: Player.px, col: { value: col('#23141c') } } })];
     if (shadow) ms.push(new THREE.ShaderMaterial({ vertexShader: shadowV, fragmentShader: shadowF, uniforms: U, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     this.bones = U.bones; this.group = new THREE.Group(); this.name = name; this.meshes = ms.map((m, i) => { const k = new THREE.Mesh(geo(name), m); k.frustumCulled = false; k.renderOrder = i === 2 ? 2 : 3; this.group.add(k); return k; }); scene.add(this.group); this.set();

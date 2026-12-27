@@ -9,7 +9,7 @@ import { friends } from './friend.js';
 import { team } from './crew.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
-import { extras } from './extras.js';
+import { extras, cloth, worn } from './extras.js';
 import { G, STEP, BALL_R, stepBall, delivery, batSpin, carry, pace } from './physics.js';
 import { serious, windVec, legBefore, paintPitch, conditions, PITCH } from './serious.js';
 import { FIELDS, fielding, fieldOf, fullTeam, presetOf } from './fielding.js';
@@ -902,7 +902,7 @@ function kits() {
   const mine0 = TEAL, mine = more?.shirt ?? TEAL, his = ev?.team ?? RED, wood = bowling ? null : more?.bat;
   for (const p of all) {
     const k = vs?.team ? [mine0, RED][p.o.bat ? vs.I.side : 1 - vs.I.side] : !p.o.bat !== bowling ? his : mine, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
-    if (p.o.bat) ['wood', 'gripc', 'sticker'].forEach((n, i) => { u[13 + i] = rgb(wood?.[n] ?? ['#e9bf7c', '#d8412f', '#d8412f'][i]); });
+    p.wear(k.art && cloth(k), p.o.bat && wood?.art && cloth(wood)); if (p.o.bat) ['wood', 'gripc', 'sticker'].forEach((n, i) => { u[13 + i] = rgb(wood?.[n] ?? ['#e9bf7c', '#d8412f', '#d8412f'][i]); });
   }
 }
 // a match of the player's own: any target up to 1,000 and up to 50 overs. It is kept after every ball, so a long one can be left and finished later
