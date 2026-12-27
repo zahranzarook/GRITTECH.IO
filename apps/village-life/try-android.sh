@@ -16,6 +16,8 @@ adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivit
 # the website's "Open the app with my score" button: once with the app open, once with it closed
 LINK="${APP/-/}://score?c=TESTER-ABC234"; adb shell am start -a android.intent.action.VIEW -d "'$LINK'"; sleep 30; shot linkopen; alive link
 adb shell am force-stop "$PKG"; sleep 2; adb shell am start -a android.intent.action.VIEW -d "'$LINK'"; sleep 60; shot linkclosed; alive coldlink
+# an invitation to a team match
+adb shell am start -a android.intent.action.VIEW -d "'${APP/-/}://team?room=ZZZZ2'"; sleep 25; shot team; alive team
 echo "crashes:"; adb logcat -d -b crash | head -20
 adb logcat -d | grep -iE "$PKG|chromium|Capacitor|AndroidRuntime|billing" | grep -iE " E |error|exception|fatal" | head -40
 adb logcat -d > shots/log.txt; echo "still running"

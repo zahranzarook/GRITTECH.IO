@@ -7,7 +7,7 @@ import { LIMITS } from './board.js';
 export { Room } from './room.js';
 export { Board } from './board.js';
 
-const ROOMS_A_DAY = 1200;
+const ROOMS_A_DAY = 1200, TEAMS_A_DAY = 100;
 const APPS = ['https://localhost', 'capacitor://localhost'];      // the Android and iPhone apps
 const day = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Dubai's date
 
@@ -21,11 +21,18 @@ export class Counter extends DurableObject {
     this.sql.exec('INSERT INTO played VALUES (?, ?, 1, ?) ON CONFLICT DO UPDATE SET players = players + 1, fresh = fresh + excluded.fresh', day(), country, fresh ? 1 : 0);
   }
   // new rooms are limited each day (UTC, like Cloudflare's own limit), so that friend matches never outgrow the free plan
-  room() {
-    const d = new Date().toISOString().slice(0, 10), n = (this.ctx.storage.kv.get('rooms')?.[d] ?? 0) + 1;
-    if (n > ROOMS_A_DAY) return false;
-    this.ctx.storage.kv.put('rooms', { [d]: n }); return true;
+  // a team match has up to six phones, so it counts as three rooms and has its own, lower limit
+  room(team) {
+    const d = new Date().toISOString().slice(0, 10), kv = this.ctx.storage.kv, n = (kv.get('rooms')?.[d] ?? 0) + (team ? 3 : 1), t = (kv.get('teams')?.[d] ?? 0) + 1;
+    if (n > ROOMS_A_DAY || team && t > TEAMS_A_DAY) return false;
+    kv.put('rooms', { [d]: n }); if (team) kv.put('teams', { [d]: t }); return true;
   }
+  // team matches that anyone may join. Each stays on the list for 15 minutes at most
+  open(code, m) {
+    const kv = this.ctx.storage.kv, t = Date.now(), was = kv.get('open') ?? {}, all = Object.fromEntries(Object.entries(was).filter(([k, v]) => k !== code && v.until > t).slice(-49));
+    if (m) all[code] = m; kv.put('open', all);
+  }
+  waiting(world) { const t = Date.now(); return Object.entries(this.ctx.storage.kv.get('open') ?? {}).filter(([, m]) => m.until > t && m.players < 6 && !(world && m.ground === 'galle')).map(([code, m]) => ({ code, ...m, until: undefined, left: Math.ceil((m.until - t) / 6e4) })).sort((a, b) => b.left - a.left).slice(0, 12); }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
@@ -51,6 +58,7 @@ const page = (s) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <h2>By country</h2><table>${s.countries.map((c) => `<tr><td>${place(c.country)}</td><td>${num(c.n)}</td></tr>`).join('')}</table>
 <p>A player is one browser that played for at least 10 seconds, counted once a day. Days follow Dubai time.</p></main></body></html>`;
 
+const local = (url) => /^(localhost|127\.0\.0\.1)$/.test(url.hostname);      // trying it on a computer
 const room = (env, code) => env.ROOM.get(env.ROOM.idFromName(code));
 
 export default {
@@ -66,11 +74,16 @@ export default {
     }
     if (url.pathname === '/room' && req.method === 'POST') {
       if (!ours) return new Response(null, { status: 403 });
-      const headers = app ? { 'Access-Control-Allow-Origin': from } : {};
-      if (!await counter().room()) return new Response(null, { status: 429, headers });
+      const headers = app ? { 'Access-Control-Allow-Origin': from } : {}, q = Object.fromEntries(url.searchParams), team = q.team === '1';
+      if (team && !app && !local(url)) return new Response(null, { status: 403 });            // team matches are only in the phone apps
+      if (!await counter().room(team)) return new Response(null, { status: 429, headers });
       const overs = Number(url.searchParams.get('overs')), rules = url.searchParams.get('rules'), ground = url.searchParams.get('ground');
-      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground)) return Response.json({ code }, { headers }); }
+      for (let i = 0; i < 5; i++) { const code = newCode(); if (await room(env, code).create(overs, rules, ground, team && { code, format: q.format, world: q.world === '1' })) return Response.json({ code }, { headers }); }
       return new Response(null, { status: 503 });
+    }
+    if (url.pathname === '/open' && req.method === 'GET') {
+      if (!app && !local(url)) return new Response(null, { status: 403 });
+      return Response.json(await counter().waiting(url.searchParams.has('world')), { headers: { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) } });
     }
     const ask = url.pathname.match(/^\/board\/(top|join|login|send|face|report|remove)$/)?.[1];
     if (ask) {

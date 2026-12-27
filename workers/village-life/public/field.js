@@ -64,7 +64,7 @@ export function buildScene(renderer, tex, place) {
   const P = 26, pole = new Kit(); pole.tube([0, 0, 0], [0, FLAG_H + .25, 0], .065, .045, '#a87a42', { seg: 7 }); for (let y = .7; y < FLAG_H; y += .8) pole.tube([0, y, 0], [0, y + .05, 0], .070, .070, '#8a6234', { seg: 7, line: false });
   const fence = new THREE.Group(); S.add(fence);
   if (place?.tight) { const k = new Kit(); for (let i = 0; i < P; i++) { const [x, z] = ring(i / P * 6.283, R_FENCE); k.push(x, 0, z, i); k.tube([0, 0, 0], [0, FLAG_H + .25, 0], .075, .055, '#8d979c', { seg: 7 }); k.pop(); } fence.add(solid(S, k)); }
-  else many(S, pole, Array.from({ length: P }, (_, i) => { const [x, z] = ring(i / P * 6.283, R_FENCE); return [x, 0, z, i, 1]; }), { cell: 200 });
+  else if (!place?.world) many(S, pole, Array.from({ length: P }, (_, i) => { const [x, z] = ring(i / P * 6.283, R_FENCE); return [x, 0, z, i, 1]; }), { cell: 200 });
   const fp = [], fc = [], fs = [], cols = ['#e8432e', '#ffd23c', '#fff4dc', '#e8432e', '#29b5a8'].map(c => new THREE.Color(c)), FN = P * 7;
   const at = i => { const [x, z] = ring(i / FN * 6.283, R_FENCE), u = (i % 7) / 7; return [x, FLAG_H - .30 * 4 * u * (1 - u), z]; };
   for (let i = 0; i < FN; i++) { const a = at(i), b = at(i + 1), c = cols[i % 5], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .62, (a[2] + b[2]) / 2], l = (p, q, t) => p + (q - p) * t; fp.push(l(a[0], b[0], .14), l(a[1], b[1], .14), l(a[2], b[2], .14), ...m, l(a[0], b[0], .86), l(a[1], b[1], .86), l(a[2], b[2], .86)); for (const s of [0, 1, 0]) { fc.push(c.r, c.g, c.b); fs.push(s, i); }
@@ -73,7 +73,7 @@ export function buildScene(renderer, tex, place) {
   const flags = new THREE.Mesh(fg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { time: world.time, warn: { value: 0 } }, vertexShader: `attribute vec3 col; attribute vec2 s; varying vec3 c; uniform float time; void main(){ c=col*(1.-.22*s.x*(1.+sin(time*4.+s.y*1.3))); vec3 p=position; vec2 o=normalize(p.xz-vec2(${C0.x.toFixed(1)},${C0.z.toFixed(1)})); p.xz+=o*s.x*sin(time*4.+s.y*1.3)*.16; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
     fragmentShader: `varying vec3 c; uniform float warn,time; void main(){ gl_FragColor=vec4(mix(c,vec3(1.,.13,.06),warn*(.5+.5*sin(time*12.))),1.);
     #include <colorspace_fragment>
-    }` })); flags.frustumCulled = false; flags.renderOrder = 1; fence.add(flags);
+    }` })); flags.frustumCulled = false; flags.renderOrder = 1; fence.add(flags); if (place?.world) fence.visible = false;        // a stadium has a rope instead
   // grass blades: clumps that take the ground's own colour and bend in the wind
   const bl = [], bs = []; for (let i = 0; i < 6; i++) { const a = rr(-.5, .5), x = rr(-.13, .13), z = rr(-.08, .08), h = rr(.55, 1), w = rr(.012, .022); bl.push(x - w, 0, z, x + w, 0, z, x + a * .08 + w * .7, h * .55, z, x - w, 0, z, x + a * .08 + w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 - w * .7, h * .55, z, x + a * .08 + w * .7, h * .55, z, x + a * .24, h, z); bs.push(...Array(9).fill(rnd())); }
   const NG = 10500 * (place?.blades || 1) | 0, bg = new THREE.InstancedBufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bl, 3)); bg.setAttribute('v', new THREE.Float32BufferAttribute(bs, 1));

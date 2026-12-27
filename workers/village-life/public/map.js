@@ -286,9 +286,9 @@ function water(S) {
       #include <colorspace_fragment>
     }` })); m.frustumCulled = false; m.renderOrder = 6; S.add(m);
 }
-function sky(S) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { time: world.time, sun: world.sun }, vertexShader: `varying vec3 p; void main(){ p=normalize(position); vec4 q=viewMatrix*vec4(position+cameraPosition,1.); gl_Position=projectionMatrix*q; }`,
-    fragmentShader: `precision highp float; varying vec3 p; uniform float time; uniform vec3 sun; float h(vec2 a){return fract(sin(dot(a,vec2(12.9,78.2)))*43758.5);} float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} float fb(vec2 x){return n(x)*.5+n(x*2.1+3.)*.27+n(x*4.3+7.)*.15+n(x*8.7)*.08;}
+function sky(S, hills = 1) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { time: world.time, sun: world.sun, hills: { value: hills } }, vertexShader: `varying vec3 p; void main(){ p=normalize(position); vec4 q=viewMatrix*vec4(position+cameraPosition,1.); gl_Position=projectionMatrix*q; }`,
+    fragmentShader: `precision highp float; varying vec3 p; uniform float time,hills; uniform vec3 sun; float h(vec2 a){return fract(sin(dot(a,vec2(12.9,78.2)))*43758.5);} float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} float fb(vec2 x){return n(x)*.5+n(x*2.1+3.)*.27+n(x*4.3+7.)*.15+n(x*8.7)*.08;}
     #define F(e) mix(fb(e(a)),fb(e(b)),sw)
     #define C1(q) vec2(q*3.52+time*.0064,yy*1.6)
     #define C2(q) vec2(q*15.4+time*.028,yy*7.)
@@ -297,7 +297,7 @@ function sky(S) {
     #define M2(q) vec2(q*4.+9.,1.)
     void main(){ vec3 d=normalize(p); float y=d.y, a=atan(d.x,-d.z), b=a-sign(a)*6.28318, sw=smoothstep(2.4,3.14159,abs(a))*.5, yy=y*5.5/(.35+y); vec3 c=mix(vec3(.55,.76,.80),vec3(.16,.45,.78),smoothstep(.0,.28,y)); c=mix(c,vec3(.045,.21,.56),smoothstep(.25,.95,y)); c+=vec3(.55,.38,.12)*pow(max(dot(d,sun),0.),9.)*.5;
       float f=F(C1)+.035*F(C2)+.032; float cl=smoothstep(.52,.585,f)*smoothstep(.03,.12,y)*(1.-smoothstep(.55,.9,y)); float up=smoothstep(.0,.10,f-F(C3)); c=mix(c,mix(vec3(.62,.72,.84),vec3(1.,.97,.90),up),cl*.94);
-      float m1=.055+.075*F(M1)+.02*n(vec2(abs(a)*14.,1.)); float pk=.215-abs(a+.75)*.62; m1=max(m1,min(pk,.215-.0)); float m2=.022+.075*F(M2)+.012*n(vec2(abs(a)*30.,4.));
+      float m1=.055+.075*F(M1)+.02*n(vec2(abs(a)*14.,1.)); float pk=.215-abs(a+.75)*.62; m1=max(m1,min(pk,.215-.0)); float m2=.022+.075*F(M2)+.012*n(vec2(abs(a)*30.,4.)); m1-=1.-hills; m2-=1.-hills;
       c=mix(c,mix(vec3(.30,.50,.66),vec3(.42,.62,.72),smoothstep(.2,0.,y)),smoothstep(.004,-.002,y-m1)); c=mix(c,mix(vec3(.15,.38,.38),vec3(.36,.58,.60),smoothstep(.07,-.01,y)),smoothstep(.003,-.002,y-m2));
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
@@ -341,7 +341,7 @@ export function buildPark(S, grass, C, base, place) {
   // a low garden wall along the far side of the road, open at every gate; poles and wires behind it
   if (!place) { const n = 72; let k = new Kit(); for (let i = 0; i < n; i++) { const a = (i + .5) / n * 6.283 - PI; if (hs.some(([b]) => { let d = Math.abs(a - b); return Math.min(d, 6.283 - d) < .052; })) continue; const [x, z] = at(a, 39.2), L = 2 * 39.2 * Math.tan(PI / n); k.box(x, .36, z, L, .72, .22, '#efe3c8', { ry: -a }); k.box(x, .76, z, L + .06, .10, .32, '#c46a45', { ry: -a }); shadowBoxes.push([x, z, L, .3, -a, .8]); if (i % 12 === 11) { solid(S, k); k = new Kit(); } } solid(S, k); }
   if (!place) { const n = 14, P = Array.from({ length: n }, (_, i) => at((i + .32) / n * 6.283, 38.4)); for (let i = 0; i < n; i++) { const k = new Kit(), [x, z] = P[i], q = P[(i + 1) % n], a = (i + .32) / n * 6.283; k.tube([x, 0, z], [x, 6.6, z], .12, .08, '#6f5a48'); k.box(x, 6.1, z, .1, .1, 1.5, '#6f5a48', { ry: -a }); shadowBoxes.push([x, z, .2, .2, 0, 6.6]); for (const s of [-.6, .6]) { let o = null; for (let j = 0; j <= 6; j++) { const t = j / 6, e = [lerp(x, q[0], t) * (1 + s * .012), 6.2 - 2.4 * t * (1 - t), lerp(z, q[1], t) * (1 + s * .012)]; if (o) k.tube(o, e, .018, .018, '#1d1a22', { seg: 3, line: false, cap: false }); o = e; } } solid(S, k); } }
-  statics.on = false; sky(S);
+  statics.on = false; sky(S, place?.world ? 0 : 1);
   // the two painted maps: light and shade, and bare earth
   const H = 64, box = [C.x - H, C.z - H, H * 2, H * 2], N = FINE ? 2048 : 1536, cv = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); draw(x, n); x.scale(n / (H * 2), n / (H * 2)); x.translate(-box[0], -box[1]); return [c, x]; };
   const m = 512, im = new ImageData(m, m); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const o = (j * m + i) * 4, v = 255 * base(box[0] + (i + .5) / m * H * 2, box[1] + (j + .5) / m * H * 2); im.data[o] = v; im.data[o + 1] = 255; im.data[o + 2] = v; im.data[o + 3] = 255; }
