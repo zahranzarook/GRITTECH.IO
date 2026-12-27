@@ -85,10 +85,10 @@ async function storeLead(data) {
   return res.ok;
 }
 export async function saveLead(data) {
-  const { kind, subject: own, ...rest } = data; // own: a subject line of the form's choice
-  const subject = own || `${KIND_SUBJECT[kind] || 'New message'}${rest.name ? ' — ' + rest.name : rest.email ? ' — ' + rest.email : ''}`;
+  const { kind, ...rest } = data;
+  const subject = `${KIND_SUBJECT[kind] || 'New message'}${rest.name ? ' — ' + rest.name : rest.email ? ' — ' + rest.email : ''}`;
   // Save first; the owner email goes out in the background so the visitor isn't kept waiting on it.
-  const saved = await storeLead({ ...rest, kind: kind === 'support' ? 'contact' : kind }).catch(() => false);
+  const saved = await storeLead({ ...data, kind: kind === 'support' ? 'contact' : kind }).catch(() => false);
   if (saved) {
     notify(subject, rest).then(ok => { if (!ok) trackEvent('formfail', 'email'); });
     return;
