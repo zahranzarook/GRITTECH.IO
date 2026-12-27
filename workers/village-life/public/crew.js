@@ -129,7 +129,8 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
   }
   const api = {
     on: online, first, ask, hide, card, bar: strip, draw,
-    leave() { const l = line; line = null; T = null; playing = false; bar.textContent = ''; hide(); if (l) { l.leave(); mine(code, null); store.set('crewAt', null); tidy(); } },
+    // someone who goes out in the middle of a match keeps their place: the link, or the next start of the game, brings them back in
+    leave() { const l = line, on = playing && T?.phase === 'play'; line = null; T = null; playing = false; bar.textContent = ''; hide(); if (l) { l.leave(); if (!on) { mine(code, null); store.set('crewAt', null); } tidy(); } },
     // the app was closed in the middle of a match: offer the way back
     async back() { const s = store.get('crewAt', null); if (!s || Date.now() - s.t > 3 * 36e5 || !mine(s.code)) return; let r = null; try { r = await findRoom(s.code); } catch { return; } if (!r?.team || r.phase === 'end') { store.set('crewAt', null); return; } code = s.code; asked = r; show('join', 'Your team is waiting', `You were in a 3 a side match${r.name ? ` with ${r.name}` : ''}. Go back in?`); $('cName').value = keep('name') || ''; $('cIn').hidden = false; },
   };
