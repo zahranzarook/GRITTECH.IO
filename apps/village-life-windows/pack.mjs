@@ -2,8 +2,8 @@
 import { packager } from '@electron/packager';
 process.chdir(import.meta.dirname);
 const [dir] = await packager({
-  dir: '.', out: 'out', overwrite: true, platform: 'win32', arch: 'x64', asar: true, icon: 'icon.ico', executableName: 'Village Life', appCopyright: 'GRIT Technologies FZE LLC',
-  ignore: [/^\/(out|node_modules|README\.md|(sync|pack|check)\.mjs|desktop\.js|icon\.ico|package-lock\.json)($|\/)/],
+  dir: '.', out: 'out', overwrite: true, platform: 'win32', arch: 'x64', asar: true, icon: 'icon.ico', executableName: 'VillageLife', appCopyright: 'GRIT Technologies FZE LLC',
+  ignore: [/^\/(out|node_modules|README\.md|(sync|pack|check|msix)\.mjs|desktop\.js|store\.json|icon\.ico|package-lock\.json)($|\/)/],
   win32metadata: { CompanyName: 'GRIT Technologies FZE LLC', FileDescription: 'Village Life', ProductName: 'Village Life' },
 });
 console.log(dir);

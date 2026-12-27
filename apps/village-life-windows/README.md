@@ -8,4 +8,4 @@ and the Microsoft Store only lets games sell through its own purchase system.
 - Every page is served from `https://localhost`, the same address as the Android app, so the game server needs no change. Do not change it: saved games are tied to it.
 - `node check.mjs` (Windows) starts the packed game by itself; `.github/workflows/village-windows.yml` does this on every push.
 - F11 or Alt+Enter: full screen.
-- For the Microsoft Store the folder still has to go into an MSIX package. It needs the app identity from Partner Center; Microsoft then signs it.
+- `npm run msix` makes `out/VillageLife.msix` for the Microsoft Store (unsigned, Microsoft signs it). `store.json` holds the identity from Partner Center, Product identity. Raise `version` in package.json for every upload.

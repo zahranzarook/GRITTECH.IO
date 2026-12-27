@@ -1,8 +1,9 @@
 // Starts the packed game on Windows, reads its own report and fails if a page did not load, draw or reach the server.
 import { spawnSync } from 'node:child_process'; import { existsSync, readFileSync } from 'node:fs'; import { join } from 'node:path'; import { tmpdir } from 'node:os';
-const to = join(tmpdir(), 'village-check'), exe = join(import.meta.dirname, 'out/Village Life-win32-x64/Village Life.exe');
-const r = spawnSync(exe, [], { env: { ...process.env, VILLAGE_CHECK: to }, timeout: 240e3, encoding: 'utf8' });
+const to = join(tmpdir(), 'village-check'), exe = join(import.meta.dirname, 'out/Village Life-win32-x64/VillageLife.exe');
+// with "read" the game was already started another way (from the installed store package)
+const r = process.argv[2] === 'read' ? {} : spawnSync(exe, ['--village-check=' + to], { timeout: 240e3, encoding: 'utf8' });
 if (!existsSync(to + '.json')) { console.log(`::error::no report, exit ${r.status} ${r.error || ''} ${(r.stderr || '').slice(-600).replace(/\s+/g, ' ')}`); process.exit(1); }
 const text = readFileSync(to + '.json', 'utf8'), d = JSON.parse(text); console.log('::notice::' + text);
 // 404: the server answered that this made-up match does not exist
-if (!(d.village?.ready && d.cricket?.ready && d.village.colours > 60 && d.cricket.colours > 60 && d.server === 404 && !d.errors.filter((e) => !/404/.test(e)).length)) { console.log('::error::the check failed'); process.exit(1); }
+if (!(d.village?.ready && d.cricket?.ready && d.village.colours > 60 && d.cricket.colours > 60 && d.match?.started && d.match.chat && d.server === 404 && !d.errors.filter((e) => !/404/.test(e)).length)) { console.log('::error::the check failed'); process.exit(1); }

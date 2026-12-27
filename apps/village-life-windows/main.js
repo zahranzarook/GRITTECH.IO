@@ -2,7 +2,7 @@
 const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('electron');
 const { join, normalize, sep } = require('node:path'), { pathToFileURL } = require('node:url'), { writeFileSync } = require('node:fs');
 
-const WWW = join(__dirname, 'www'), HOME = 'https://localhost/', CHECK = process.env.VILLAGE_CHECK;       // CHECK: check.mjs starts the game by itself and writes its report here
+const WWW = join(__dirname, 'www'), HOME = 'https://localhost/', CHECK = process.argv.find((a) => a.startsWith('--village-check='))?.slice(16);       // check.mjs starts the game with this and finds the report there
 if (CHECK) { app.setPath('userData', CHECK + '-data'); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -24,6 +24,16 @@ function open() {
   win.loadURL(HOME); if (CHECK) check();
 }
 
+// runs in the page: opens a match as this Windows player, lets a friend join from a second line, and sends a chat message each way
+async function match() {
+  const { makeRoom, join } = await import('./net.js'), code = await makeRoom(1, 'village', 'village'), got = { here: [], friend: [] };
+  const line = join(code, 'Windows', (m) => got.here.push(m)), until = async (f) => { for (let i = 0; i < 40 && !f(); i++) await new Promise((ok) => setTimeout(ok, 250)); return !!f(); };
+  await until(() => got.here.some((m) => m.t === 'you')); const w = new WebSocket('wss://villagelife.grittech.io/room/' + code);
+  w.onmessage = (e) => { if (e.data !== 'pong') got.friend.push(JSON.parse(e.data)); }; w.onopen = () => w.send(JSON.stringify({ t: 'hi', id: 'check-friend', name: 'Phone', v: 2, grounds: 1 }));
+  const started = await until(() => got.here.some((m) => m.t === 'go') && got.friend.some((m) => m.t === 'go')); line.send({ t: 'txt', x: 'hello from Windows' }); w.send(JSON.stringify({ t: 'txt', x: 'hello from the phone' }));
+  const chat = await until(() => got.here.some((m) => m.t === 'txt' && /phone/.test(m.x)) && got.friend.some((m) => m.t === 'txt' && /Windows/.test(m.x))); line.leave(); w.close(1000); return { started, chat };
+}
+
 async function check() {
   const errors = [], out = {}, wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000)), js = (c) => win.webContents.executeJavaScript(c), ready = "!!document.getElementById('load')?.classList.contains('gone')";
   win.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); win.webContents.on('render-process-gone', (_, d) => errors.push('gone: ' + d.reason));
@@ -34,6 +44,7 @@ async function check() {
       const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
       out[name] = { ready: await js(ready), seconds: n, colours: seen.size };
     }
+    out.match = await js('(' + match + ')()');
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
