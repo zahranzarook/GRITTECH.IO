@@ -18,7 +18,7 @@ android {
     defaultConfig {
         applicationId "io.grittech.villagelife"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
+        versionCode 4
         versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -38,7 +38,7 @@ android {
     buildTypes {
         release {
             if (keyFile) signingConfig signingConfigs.release
-            minifyEnabled false        // shrinking removed code that the ads library starts by name, and the app closed on opening
+            minifyEnabled false        // shrinking removes code that is started by name, and the app then closes on opening
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

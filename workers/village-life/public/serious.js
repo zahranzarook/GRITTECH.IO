@@ -14,8 +14,9 @@ export const PITCH = {
 };
 const USUAL = { london: ['green', 'green', 'flat', 'dry'], melbourne: ['hard', 'hard', 'flat', 'green'], capetown: ['green', 'hard', 'hard', 'dry'], dharamshala: ['green', 'hard', 'flat', 'dry'], galle: ['dry', 'dry', 'dry', 'flat'] };
 const BREEZE = { capetown: [14, 32], london: [6, 22], melbourne: [8, 26], dharamshala: [5, 20], galle: [12, 28] };
-export function conditions(ground) {
-  const [a, b] = BREEZE[ground] || [5, 25]; return { pitch: pickOne(USUAL[ground] || Object.keys(PITCH)), wind: { a: rnd(-180, 180), k: rnd(a, b) }, cloud: rnd() < (ground === 'london' ? .6 : .4) };
+// luck: the same seed gives every phone of a team match the same day
+export function conditions(ground, luck = Math.random) {
+  const [a, b] = BREEZE[ground] || [5, 25], days = USUAL[ground] || Object.keys(PITCH); return { pitch: days[luck() * days.length | 0], wind: { a: lerp(-180, 180, luck()), k: lerp(a, b, luck()) }, cloud: luck() < (ground === 'london' ? .6 : .4) };
 }
 // wind.a: where it blows to, seen by the batter. 0 is towards the bowler, 90 the off side. Gives metres a second
 export const windVec = ({ a, k }) => { const r = a * Math.PI / 180, v = k / 3.6; return { x: Math.sin(r) * v, z: -Math.cos(r) * v }; };
@@ -88,7 +89,7 @@ export function serious({ store, tap, ground }) {
 
   // ---------- looks
   document.head.insertAdjacentHTML('beforeend', `<style>
-.pro #menu .pick,.pro #ownGo,.pro #xCup,.pro #xDay,.pro #duoGo,.pro #playB,.ser .pill,.ser #stand.tell{display:none!important}.pro #menu .ex{grid-template-columns:1fr}.ser .card{width:80px}.card.long{font-size:26px;padding-top:11px}#pad .long b{font-size:17px}.ser .card.none{display:none}
+.pro #menu .pick,.pro #ownGo,.pro #xCup,.pro #xDay,.pro:not(.apps) #duoGo,.pro #playB,.ser .pill,.ser #stand.tell{display:none!important}.pro #menu .ex{grid-template-columns:1fr}.ser .card{width:80px}.card.long{font-size:26px;padding-top:11px}#pad .long b{font-size:17px}.ser .card.none{display:none}
 .wind{width:88px;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;text-align:center;padding:4px 0 2px;font:800 13px/1.15 Baloo;display:none}.ser .wind{display:block}#fldB{order:2}.wind svg{display:block;width:44px;height:44px;margin:0 auto 1px}.wind b{font:400 19px/1 Bangers;display:block}
 #age{display:none;align-items:center;gap:6px;background:var(--cream);border:2.5px solid var(--ink);border-radius:99px;padding:2px 11px 2px 4px;font:800 14px/1.45 Baloo;margin-top:9px;width:max-content}.ser.bowls #age{display:flex}#age svg{width:28px;height:28px}
 .bar{height:12px;border:2px solid var(--ink);border-radius:9px;background:#d9ccb0;overflow:hidden}.bar i{display:block;height:100%}
