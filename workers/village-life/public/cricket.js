@@ -8,6 +8,7 @@ import { makePost } from './post.js';
 import { settings } from './settings.js';
 import { friends } from './friend.js';
 import { team, teamName } from './crew.js';
+import { tiles } from './menu.js';
 import { dressed } from './net.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
@@ -1054,6 +1055,7 @@ friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys,
 function goTo(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); }
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits }); dressed.wear = () => more.wear;
+tiles({ ground: document.querySelector('.gl [aria-pressed=true] b')?.textContent || 'Village', runs: () => career().runs || 0 });
 // the menu fits a short screen: first it shrinks, then the three rule lines give way
 { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
   const over = () => bot.getBoundingClientRect().bottom > innerHeight - 10 || title.getBoundingClientRect().top < 2, zoom = k => { bot.style.zoom = k; title.style.zoom = innerWidth > innerHeight ? k : ''; };
