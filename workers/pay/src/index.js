@@ -11,6 +11,7 @@
 //   POST /plan/cancel     (member)   stop / restart renewal reminders for a monthly plan
 //   POST /admin/membership           extend or end a member's plan  (owner, manager)
 //   POST /admin/suspend              put an account on hold / release it (owner, manager)
+//   POST /beta/code, /beta/join      Dead Ceylon beta testers: email code, then the sign-up (src/beta.js)
 //   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
 //   POST /share           (member)   store an Academy score card; GET /s/:id share page, /s/:id.png image
 //   POST /download        (member)   short-lived link to a file the member owns
@@ -42,6 +43,7 @@ import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LI
 import * as licence from './licence.js';
 import { filmApi, receiptsApi } from './film.js';
 import { coffeeApi } from './coffee.js';
+import { betaApi } from './beta.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
@@ -918,6 +920,7 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
+      if (path.startsWith('/beta/') && req.method === 'POST') return await betaApi(req, env, path, { json, fail });
       if (path === '/licence/offer' && req.method === 'GET') return json(req, await officeOffer(env));
       // The Admin price overrides for the site (src/page.js), from the cached copy: no Firestore read per visitor.
       if (path === '/catalog' && req.method === 'GET') return new Response(JSON.stringify(await catalogDocs(env)), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60', ...cors(req) } });
