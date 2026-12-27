@@ -25,7 +25,7 @@ body #menu .ex{gap:7px}body #menu .ex button{border-width:2.5px;border-radius:12
 body #menu .cup{font-size:14px;height:36px;border-width:2.5px;box-shadow:0 3px 0 var(--ink)}
 body #menu .shr{top:calc(var(--gap) + var(--st));height:36px;font-size:14px;border-width:2.5px;border-radius:11px;box-shadow:0 3px 0 var(--ink);padding:0 12px 0 9px}body #menu .shr svg{width:18px;height:18px}
 body #menu #shareM{right:calc(var(--gap) + var(--sr));left:auto}body #menu #abGo.shr{right:calc(var(--gap) + 98px + var(--sr));left:auto}body #menu #toMain{left:calc(var(--gap) + var(--sl))}
-body:not(.world) #menu #toMain~h1{padding-top:56px}
+body:not(.world) #menu #toMain~h1{padding-top:56px}body #menu h1{pointer-events:none}
 /* the open world's first page has a line of help and two links in the same panel */
 body #menu .bot .keys:first-child{background:none;border:0;color:var(--cream);font-size:14px;line-height:1.35;padding:0;text-align:left;max-width:none;order:4;border-top:2px solid #fff4dc33;border-radius:0;padding-top:10px}
 body #menu .bot>.txt{width:auto;align-self:center;padding:2px 10px}
@@ -62,7 +62,7 @@ body .card{width:52px;font-size:28px}body .pill{font-size:14px}
 body:has(#stand) #pad{width:204px;height:204px;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb))}body:has(#stand) #stick{width:104px;height:104px;left:calc(var(--gap) + 18px + var(--sl));bottom:calc(var(--gap) + var(--sb))}
 body #stand{left:calc(var(--gap) - 6px + var(--sl));bottom:calc(var(--gap) + 118px + var(--sb))}body #top #form{position:static;width:196px;margin-top:10px}body #chgB{left:calc(var(--gap) + var(--sl));bottom:calc(var(--gap) + 122px + var(--sb));zoom:var(--g)}body #stand button{width:38px;height:40px}body #stand svg{width:33px;height:33px}
 body #pad .big b{font-size:31px}body #pad .mid b{font-size:23px}body #pad b{font-size:20px}body #pad .sm2 b{font-size:17px}
-body #hint{inset:auto 0 calc(236px*var(--g) + var(--gap) + var(--sb));padding:0 var(--gap)}body #hint p{font-size:15px;border-width:2.5px}
+body #hint{inset:calc(12px + var(--st)) 0 auto;justify-content:center;padding:0 calc(118px*var(--g)) 0 calc(236px*var(--g))}body #hint p{font-size:calc(15.5px*var(--g));max-width:calc(210px*var(--g));border-width:2.5px}
 body #vsw{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #vsw.big{bottom:42%;font-size:17px}
 body:not(:has(#stand)) #pad .a{width:94px;font-size:24px}body:not(:has(#stand)) #pad .b{width:70px;font-size:18px}body #pad.duo .b{width:94px;font-size:24px}body:not(:has(#stand)) #stick{width:104px;height:104px}
 body #next{font-size:14px;min-height:38px;padding:4px 13px}body #nx{bottom:calc(var(--gap) + var(--sb));font-size:15px}body #skip{min-height:36px;font-size:14px}
