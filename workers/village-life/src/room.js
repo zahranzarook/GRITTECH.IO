@@ -2,12 +2,14 @@
 // playing and the score after every ball, and sleeps whenever nobody is sending anything.
 import { DurableObject } from 'cloudflare:workers';
 import { chat } from './names.js';
+import { Team, fresh } from './team.js';
 
 const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE = /^[A-HJKMNP-Z2-9]{5}$/;
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => LETTERS[n % LETTERS.length]).join('');
 const GROUNDS = ['city', 'flats', 'school', 'street'];      // these are only in the phone apps, so both players need one; everything else is the village
+const STADIUMS = ['london', 'melbourne', 'capetown', 'dharamshala', 'galle'];      // team matches only
 const clean = (s) => String(s ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12) || 'Friend';
 
 export class Room extends DurableObject {
@@ -18,20 +20,24 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.r = (await ctx.storage.get('room')) ?? null; });
   }
   async save() { await this.ctx.storage.put('room', this.r); }
-  async create(overs, rules, ground) {
+  // a room is either a match between two friends, or a team match (team.js)
+  get team() { return this.r?.team ? this.crew ??= new Team(this) : null; }
+  get keep() { return KEEP; }
+  async create(overs, rules, ground, team) {
     if (this.r) return false;
-    this.r = { overs: [1, 2, 3, 4, 5].includes(overs) ? overs : 2, rules: rules === 'international' ? rules : 'village', ground: GROUNDS.includes(ground) ? ground : 'village', who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
+    const big = STADIUMS.includes(ground); rules = rules === 'international' || big && team ? 'international' : 'village';
+    this.r = team ? fresh({ ...team, overs, rules, ground: big || GROUNDS.includes(ground) ? ground : 'village' }) : { overs: [1, 2, 3, 4, 5].includes(overs) ? overs : 2, rules, ground: GROUNDS.includes(ground) ? ground : 'village', who: [null, null], game: 0, first: 0, seed: 0, epoch: 0, again: [], s: null };
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return true;
   }
-  look() { return this.r && { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }; }
+  look() { return this.r && (this.team?.look() ?? { name: this.r.who[0]?.name ?? '', overs: this.r.overs, rules: this.r.rules ?? 'village', ground: this.r.ground ?? 'village' }); }
   async alarm() {
     if (this.ctx.getWebSockets().length) return void await this.ctx.storage.setAlarm(Date.now() + KEEP);
     this.r = null; await this.ctx.storage.deleteAll();
   }
   fetch() {
     if (!this.r) return new Response('No such match', { status: 404 });
-    if (this.ctx.getWebSockets().length > 5) return new Response('Too many', { status: 429 });
+    if (this.ctx.getWebSockets().length > (this.r.team ? 12 : 5)) return new Response('Too many', { status: 429 });
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     return new Response(null, { status: 101, webSocket: client });
@@ -48,6 +54,7 @@ export class Room extends DurableObject {
     this.sent.set(ws, c); if (++c.n > 400) return ws.close(4003, 'too fast');
     let m; try { m = JSON.parse(raw); } catch { return ws.close(4003, 'bad message'); }
     if (!m || typeof m !== 'object') return ws.close(4003, 'bad message');
+    if (this.team) return this.team.message(ws, m);
     const me = ws.deserializeAttachment()?.i;
     if (me === undefined) return m.t === 'hi' ? this.join(ws, m) : ws.close(4003, 'say hi first');
     if (m.t === 'again') {
@@ -84,7 +91,7 @@ export class Room extends DurableObject {
     await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP); this.both(this.state());
   }
   // a phone that leaves on purpose closes with code 1000; anything else is a lost connection that may come back
-  async gone(ws, left) { const i = ws.deserializeAttachment()?.i; if (i !== undefined && !this.seat(i, ws)) this.tell(1 - i, { t: left ? 'bye' : 'gone' }); }
+  async gone(ws, left) { if (this.team) return this.team.gone(ws, left); const i = ws.deserializeAttachment()?.i; if (i !== undefined && !this.seat(i, ws)) this.tell(1 - i, { t: left ? 'bye' : 'gone' }); }
   async webSocketClose(ws, code) { await this.gone(ws, code === 1000); try { ws.close(); } catch { /* already closed */ } }
   async webSocketError(ws) { await this.gone(ws); }
 }
