@@ -11,6 +11,7 @@
 //   POST /plan/cancel     (member)   stop / restart renewal reminders for a monthly plan
 //   POST /admin/membership           extend or end a member's plan  (owner, manager)
 //   POST /admin/suspend              put an account on hold / release it (owner, manager)
+//   POST /beta/code, /beta/join      Dead Ceylon beta testers: email code, then the sign-up (src/beta.js)
 //   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
 //   POST /share           (member)   store an Academy score card; GET /s/:id share page, /s/:id.png image
 //   POST /download        (member)   short-lived link to a file the member owns
@@ -42,6 +43,7 @@ import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LI
 import * as licence from './licence.js';
 import { filmApi, receiptsApi } from './film.js';
 import { coffeeApi } from './coffee.js';
+import { betaApi } from './beta.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
@@ -382,9 +384,7 @@ async function syncWithZiina(env, order) {
 
 // Launch interest from the product pages. The person asked to be emailed, so they go straight to Brevo:
 // the tag's own list (created on first use) and the Launches list. The site also saves it to leads/ for Admin.
-// Dead Ceylon beta testers (/dead-ceylon/) get one list per platform, and not the Launches list: they asked about the game only.
-const BETA_TAGS = ['Android', 'iOS', 'macOS', 'PC'].map(p => `Dead Ceylon beta: ${p}`);
-const WAITLIST_TAGS = ['GRIT Office', 'NYRA', 'GRIT Studio', ...BETA_TAGS];
+const WAITLIST_TAGS = ['GRIT Office', 'NYRA', 'GRIT Studio'];
 async function waitlist(req, env) {
   const b = await req.json().catch(() => ({}));
   if (b.website) return json(req, { ok: true }); // bots fill the hidden field
@@ -395,7 +395,7 @@ async function waitlist(req, env) {
   const name = String(b.name || '').trim().slice(0, 80);
   try {
     const list = await listByName(env, tag);
-    await upsertContact(env, email, { name, listIds: [list, !BETA_TAGS.includes(tag) && LISTS.launches].filter(Boolean) });
+    await upsertContact(env, email, { name, listIds: [list, LISTS.launches].filter(Boolean) });
   } catch (e) { console.warn('brevo waitlist failed', e.message); return fail(req, 'Could not save right now. Please try again.', 502); }
   return json(req, { ok: true, tag });
 }
@@ -920,6 +920,7 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
+      if (path.startsWith('/beta/') && req.method === 'POST') return await betaApi(req, env, path, { json, fail });
       if (path === '/licence/offer' && req.method === 'GET') return json(req, await officeOffer(env));
       // The Admin price overrides for the site (src/page.js), from the cached copy: no Firestore read per visitor.
       if (path === '/catalog' && req.method === 'GET') return new Response(JSON.stringify(await catalogDocs(env)), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60', ...cors(req) } });

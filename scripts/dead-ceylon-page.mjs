@@ -33,6 +33,7 @@ const FAQ = [
   ['What do you do with my email?', 'We use it to invite you to the beta and to tell you about Dead Ceylon. We don’t sell it. Write to hello@grittech.io and we delete it.'],
 ];
 
+const ADS = [['kandy', 'Kandy'], ['jaffna', 'Jaffna'], ['anuradhapura', 'Anuradhapura']];
 const SHOTS = [
   ['bus-stand', 'Pettah bus stand', 'One bus still runs. First find the key.'],
   ['clock-tower', 'The clock tower', 'They come out of the fog. All of them.'],
@@ -116,13 +117,23 @@ const page = () => `<!DOCTYPE html>
           <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="field"><label class="check"><input type="checkbox" name="adult" required aria-describedby="e-adult" /><span>I am 18 or older. The game has blood, violence and flashing lights.</span></label><p class="err" id="e-adult" hidden>Dead Ceylon is for adults only. Tick this if you are 18 or older.</p></div>
           <button class="go" type="submit">Join the <span data-name>Android</span> beta</button>
-          <p class="err err--form" role="alert" hidden>That didn’t go through. Check your connection and press the button again, or write to <a href="mailto:hello@grittech.io">hello@grittech.io</a>.</p>
+          <p class="err err--form" role="alert" hidden><span data-why></span> Still stuck? Write to <a href="mailto:hello@grittech.io">hello@grittech.io</a>.</p>
           <p class="quiet">By joining you agree that we email you about Dead Ceylon. See our <a href="/privacy/">privacy policy</a>.</p>
+        </form>
+
+        <form id="code" class="form code" novalidate hidden>
+          <h3>Check your email</h3>
+          <p>We sent a 6-digit code to <b data-code-email></b>. Enter it here to join the <span data-name>Android</span> beta. It can take a minute, and it may be in your spam folder.</p>
+          <div class="field"><label for="f-code">Code</label><input id="f-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-describedby="e-code" /><p class="err" id="e-code" role="alert" hidden></p></div>
+          <button class="go" type="submit">Confirm my email</button>
+          <div class="code__more"><button type="button" class="link" data-resend>Send a new code</button><button type="button" class="link" data-back>Change my email</button></div>
+          <p class="quiet" role="status" data-sent></p>
         </form>
 
         <div class="done" tabindex="-1" hidden>
           <h3>You are on the <span data-done-name>Android</span> list.</h3>
-          <p>We will write to <b data-done-email></b> when your group opens. Look in your spam folder too.</p>
+          <p data-done-text>We will write to <b data-done-email></b> when your group opens.</p>
+          <p data-done-later hidden>We could not send your code right now, but your sign-up is saved. You don’t need to do it again.</p>
           <p>Know somebody who would scream louder than you?</p>
           <div class="done__go"><button type="button" class="go" data-share>Share the beta</button><button type="button" class="plain" data-again>Add another device</button></div>
           <p class="quiet" data-copied role="status"></p>
@@ -155,7 +166,7 @@ const page = () => `<!DOCTYPE html>
     <section class="how" aria-labelledby="how-h">
       <h2 id="how-h">What happens next</h2>
       <ol>
-        <li><b>You register</b><span>Pick your platform and leave your email.</span></li>
+        <li><b>You register</b><span>Pick your platform and confirm your email with a code.</span></li>
         <li><b>We invite you</b><span>Each platform opens in groups. Your invite comes by email.</span></li>
         <li><b>You play and tell us</b><span>Where it lagged, where you got lost, where you jumped.</span></li>
       </ol>
@@ -170,11 +181,24 @@ const page = () => `<!DOCTYPE html>
       ${pic(`${M}/flag.webp`, 'A soldier salutes the raised flag at sunrise', { w: 1600, h: 900, sizes: '100vw', cls: 'end__bg' })}
       <div><h2>Bring the island back.</h2><a class="go" href="#register">Join the beta</a></div>
     </section>
+
+    <section class="ads" aria-labelledby="ads-h">
+      ${pic(`${M}/ad-space.webp`, 'An empty billboard on a rainy Colombo street in Dead Ceylon. It says: Your brand could be here, hello@grittech.io', { w: 1600, h: 900, sizes: '100vw', cls: 'ads__bg' })}
+      <div class="ads__copy">
+        <h2 id="ads-h">Your brand on these streets.</h2>
+        <p>Billboards and shop boards inside the game are open for sponsors, in all five cities. Players walk past them, fight under them and film them.</p>
+        <a class="go" href="mailto:hello@grittech.io?subject=Dead%20Ceylon%20sponsor">Ask for a space</a>
+      </div>
+      <div class="ads__grid">
+        ${ADS.map(([f, n]) => `<figure>${pic(`${M}/ad-${f}.webp`, `An example billboard on a street in ${n} in Dead Ceylon`, { w: 1000, h: 562, sizes: '(min-width: 900px) 33vw, 100vw' })}<figcaption><b>${n}</b> Billboard</figcaption></figure>`).join('\n        ')}
+      </div>
+      <p class="quiet">The brands on these three boards are invented examples.</p>
+    </section>
   </main>
 
   <footer>
     <p>${mark}</p>
-    <p>Made by <a href="/">GRIT Technologies</a>. Want your brand on a billboard in the game? <a href="mailto:hello@grittech.io?subject=Dead%20Ceylon%20sponsor">hello@grittech.io</a></p>
+    <p>Made by <a href="/">GRIT Technologies</a>. Write to us: <a href="mailto:hello@grittech.io">hello@grittech.io</a></p>
     <p class="quiet">Dead Ceylon is a work of fiction. Real places are used only as locations; no person, business or force shown is connected to the game or endorses it. Pictures are from a version in development. Map data © OpenStreetMap contributors, Overture Maps Foundation.</p>
   </footer>
   <script type="module" src="/src/track.js"></script>

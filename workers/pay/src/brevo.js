@@ -61,6 +61,12 @@ export async function sendEmail(env, { to, name = '', subject, html }) {
   return true;
 }
 
+// How many emails Brevo will still send today (free plan: a daily limit). Infinity on plans without one.
+export async function emailsLeft(env) {
+  const plan = ((await brevo(env, '/account', 'GET'))?.plan || []).find(p => p.creditsType === 'sendLimit');
+  return plan ? plan.credits : Infinity;
+}
+
 // Plain, on-brand email body: a heading, a few lines and one button.
 export function emailHtml({ title, lines = [], button, url }) {
   const p = lines.map(l => `<p style="margin:0 0 14px;color:#C9CEC7;font-size:15px;line-height:1.6">${l}</p>`).join('');
