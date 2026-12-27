@@ -3,6 +3,7 @@
 (() => {
   const C = window.Capacitor; if (!C?.isNativePlatform?.()) return;
   const $ = (i) => document.getElementById(i);
+  if (C.getPlatform() === 'ios') document.body.classList.add('big');       // iPads, and Macs, which draw the iPad app at 77%: larger buttons (desk.css)
   // the opening picture stays until the game is drawn, so there is never an empty screen
   const ld = $('load'), hide = () => C.Plugins.SplashScreen?.hide({ fadeOutDuration: 250 }); let shown = false;
   const up = () => { if (shown || ld && !ld.classList.contains('gone')) return; shown = true; requestAnimationFrame(() => requestAnimationFrame(hide)); };
