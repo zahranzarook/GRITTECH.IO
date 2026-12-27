@@ -114,26 +114,15 @@ const page = () => `<!DOCTYPE html>
             ${PLATFORMS.map((p, i) => `<div class="specs" data-for="${p.k}"${i ? ' hidden' : ''}>${p.specs.map(([n, l, e]) => `<div class="field"><label for="f-${p.k}-${n}">${l}</label><input id="f-${p.k}-${n}" data-spec="${l}" type="text" maxlength="50" autocomplete="off" placeholder="${e}" /></div>`).join('')}</div>`).join('\n            ')}
           </fieldset>
           <div class="field"><label for="f-channel">Your channel, if you make videos or stream <em>optional</em></label><input id="f-channel" name="channel" type="text" maxlength="180" autocomplete="off" placeholder="YouTube, TikTok or Twitch link" /></div>
-          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="field"><label class="check"><input type="checkbox" name="adult" required aria-describedby="e-adult" /><span>I am 18 or older. The game has blood, violence and flashing lights.</span></label><p class="err" id="e-adult" hidden>Dead Ceylon is for adults only. Tick this if you are 18 or older.</p></div>
           <button class="go" type="submit">Join the <span data-name>Android</span> beta</button>
           <p class="err err--form" role="alert" hidden><span data-why></span> Still stuck? Write to <a href="mailto:hello@grittech.io">hello@grittech.io</a>.</p>
           <p class="quiet">By joining you agree that we email you about Dead Ceylon. See our <a href="/privacy/">privacy policy</a>.</p>
         </form>
 
-        <form id="code" class="form code" novalidate hidden>
-          <h3>Check your email</h3>
-          <p>We sent a 6-digit code to <b data-code-email></b>. Enter it here to join the <span data-name>Android</span> beta. It can take a minute, and it may be in your spam folder.</p>
-          <div class="field"><label for="f-code">Code</label><input id="f-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-describedby="e-code" /><p class="err" id="e-code" role="alert" hidden></p></div>
-          <button class="go" type="submit">Confirm my email</button>
-          <div class="code__more"><button type="button" class="link" data-resend>Send a new code</button><button type="button" class="link" data-back>Change my email</button></div>
-          <p class="quiet" role="status" data-sent></p>
-        </form>
-
         <div class="done" tabindex="-1" hidden>
           <h3>You are on the <span data-done-name>Android</span> list.</h3>
-          <p data-done-text>We will write to <b data-done-email></b> when your group opens.</p>
-          <p data-done-later hidden>We could not send your code right now, but your sign-up is saved. You don’t need to do it again.</p>
+          <p>We will write to <b data-done-email></b> when your group opens.</p>
           <p>Know somebody who would scream louder than you?</p>
           <div class="done__go"><button type="button" class="go" data-share>Share the beta</button><button type="button" class="plain" data-again>Add another device</button></div>
           <p class="quiet" data-copied role="status"></p>
@@ -166,7 +155,7 @@ const page = () => `<!DOCTYPE html>
     <section class="how" aria-labelledby="how-h">
       <h2 id="how-h">What happens next</h2>
       <ol>
-        <li><b>You register</b><span>Pick your platform and confirm your email with a code.</span></li>
+        <li><b>You register</b><span>Pick your platform and leave your email.</span></li>
         <li><b>We invite you</b><span>Each platform opens in groups. Your invite comes by email.</span></li>
         <li><b>You play and tell us</b><span>Where it lagged, where you got lost, where you jumped.</span></li>
       </ol>

@@ -1,6 +1,6 @@
 // A team match: one lobby, two teams, 2 to 6 phones. The host says how many play, and it starts when all of them are in. One batter and one bowler play each ball and every other phone watches it.
 // The room keeps the score, says who is next, and gives a missing player's turn to a team mate.
-import { chat, wear, wrong } from './names.js';
+import { chat, crew, wear, wrong } from './names.js';
 
 export const TEAM = 1;                 // goes up when an older app could no longer play along
 const SEATS = 6, GONE = 15e3, IDLE = 25e3, EMPTY = 18e4, OPEN = 15 * 6e4;
@@ -12,7 +12,7 @@ const count = (n) => Number.isInteger(n) && n >= 2 && n <= SEATS;
 
 export const fresh = ({ code, ground, rules, format, overs, world, size }) => {
   const f = FORMATS[format] ? format : 'all';
-  return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, size: count(size) ? size : SEATS, phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
+  return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, size: count(size) ? size : SEATS, names: ['', ''], phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
 };
 
 export class Team {
@@ -70,6 +70,8 @@ export class Team {
 
     if (r.phase !== 'play') {
       if (m.t === 'side') { const w = this.who(m.p ?? p); if (!w || (w !== me && !boss) || (m.side !== 0 && m.side !== 1)) return; w.side = m.side; return this.news(); }
+      // a team is named by its own players, or by the host
+      if (m.t === 'call' && (m.side === 0 || m.side === 1) && (boss || me.side === m.side)) { const t = crew(m.name); if (t === null || t && t.toLowerCase() === r.names?.[1 - m.side]?.toLowerCase()) return this.send(ws, { t: 'no', why: 'name' }); (r.names ??= ['', ''])[m.side] = t; return this.news(); }
       if (m.t === 'mix' && boss) { const a = [...r.who]; for (let i = a.length - 1; i > 0; i--) { const j = dice(i + 1); [a[i], a[j]] = [a[j], a[i]]; } const k = dice(2); a.forEach((w, i) => { w.side = (i + k) & 1; }); return this.news(); }
       if (m.t === 'set' && boss) { if (FORMATS[m.format]) { r.format = m.format; r.overs = FORMATS[r.format].includes(m.overs) ? m.overs : FORMATS[r.format][0]; } if (m.rules === 'village' || m.rules === 'international') r.rules = m.rules; if (count(m.size) && m.size >= r.who.length) r.size = m.size; return this.news(); }
       if (m.t === 'cancel' && boss && r.phase === 'lobby') return this.cancel();

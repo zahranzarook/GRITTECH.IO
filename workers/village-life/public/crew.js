@@ -3,6 +3,7 @@
 import { worn, picture } from './extras.js';
 import { site, online, makeTeam, findRoom, openRooms, join, mine } from './net.js';
 import { windTo } from './serious.js';
+import { scorecard } from './scorecard.js';
 
 const $ = (i) => document.getElementById(i), WORLD = !!window.WORLD, COL = ['Teal', 'Red'];
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : v === null ? localStorage.removeItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
@@ -11,13 +12,16 @@ const FORMATS = { all: { name: 'Everyone bats', overs: [1, 2, 3], say: (n) => `E
 const SAY = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road' }, on = (g) => SAY[g] ?? `in ${place(g)}`;
 const place = (g) => GROUNDS.find((q) => q[0] === g)?.[1] ?? 'Village';
 const WHY = { full: 'This match already has all its players.', off: 'The host cancelled this match.', moved: 'This match is open on another phone.', lost: 'The connection was lost. Check your internet and try again.', update: 'This match needs the newest version of the app. Please update, then join again.', removed: 'The host took you out of this match.', error: 'Something went wrong. Please try again.' };
+const EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffc61e" stroke="#1b1a2b" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+export const teamName = (T, k) => T?.names?.[k] || COL[k];
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#1b1a2b" stroke-width="3.4" stroke-linecap="round"/></svg>';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
-export function team({ play, unlock, sys, store, ground, rules, home, begin, message, visit }) {
+export function team({ photo, play, unlock, sys, store, ground, rules, home, begin, message, visit }) {
   document.head.insertAdjacentHTML('beforeend', `<style>
 #crew{background:#101b2ac9;justify-content:center;z-index:5}#crew .sheet{padding:16px 16px 6px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#crew p{margin:2px 6px 8px}#crew p.bad{color:#b3230f;font-weight:800}#crew label{display:block;text-align:left;font-weight:800;margin:9px 4px 4px}#crew input,#crew select{width:100%;height:50px;border:3.5px solid var(--ink);border-radius:15px;background:#fff;color:var(--ink);font:800 20px/1 Baloo;padding:0 14px;user-select:text;-webkit-user-select:text;touch-action:auto}#crew .go{font-size:28px;padding:11px 20px 8px;width:100%;margin-top:14px}
-#crew [data-in]{display:none}#crew[data-s=new] [data-in~=new],#crew[data-s=join] [data-in~=join],#crew[data-s=lobby] [data-in~=lobby],#crew[data-s=card] [data-in~=card]{display:block}#crew [hidden]{display:none!important}
+.tm h4{display:flex;align-items:center;gap:6px}.tm h4 b{flex:1;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm h4 .long{font-size:.76em}.tm h4 button{flex:none;width:32px;height:32px;margin:-3px -5px 1px 0;border:2.5px solid var(--ink);border-radius:10px;background:var(--cream);display:grid;place-items:center;padding:0}.tm h4 svg{width:18px;height:18px}#crew .tm h4 input{height:34px;min-width:0;padding:0 8px;font:400 22px/1 Bangers,Kiyana,sans-serif;border-width:2.5px;border-radius:9px;margin:-3px 0 1px}.tm .rows{flex:1;display:flex;flex-direction:column}#cImg{display:block;width:min(100%,58vh);aspect-ratio:1;margin:4px auto 0;border:3px solid var(--ink);border-radius:14px;background:#101b2a}#cPs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}#crew #cSav{background:#fff}#crew #cPic{background:var(--y)}#crew[data-s=card] #cPic~#cAgain{background:#fff}
+#crew [data-in]{display:none}#crew[data-s=new] [data-in~=new],#crew[data-s=join] [data-in~=join],#crew[data-s=lobby] [data-in~=lobby],#crew[data-s=card] [data-in~=card],#crew[data-s=pic] [data-in~=pic]{display:block}#crew [hidden]{display:none!important}
 .sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.sg button{height:46px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font:800 17px/1 Baloo}.sg [aria-pressed=true]{background:var(--t)}.sg button:disabled{opacity:.35;cursor:default}#crew small{display:block;font:600 15px/1.25 Baloo;margin:6px 4px 0;text-align:left}
 #cCode{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:15px;padding:5px 6px 5px 14px;margin:0 0 10px}#cCode b{flex:1;font:400 31px/1.15 Bangers;letter-spacing:3px;text-align:left;user-select:text;-webkit-user-select:text}#cCode a,#cCode button{white-space:nowrap;height:42px;border:3px solid var(--ink);border-radius:12px;font:800 16px/38px Baloo;padding:0 10px;color:var(--ink);text-decoration:none}#cWa{background:#5fe08c}#cSh{background:var(--y)}
 .tms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tm{border:3px solid var(--ink);border-radius:15px;background:#fff;overflow:hidden;text-align:left;padding:0;min-height:176px;display:flex;flex-direction:column;color:var(--ink)}.tm h4{margin:0;padding:6px 12px 2px;font:400 25px/1.1 Bangers;border-bottom:3px solid var(--ink)}.tm:first-child h4{background:#23d3c8}.tm:last-child h4{background:#ee4630;color:#fff}
@@ -35,7 +39,8 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
 <div data-in="new"><small id="cHow"></small><button id="cGo" class="go">Make the match</button><div id="cOpen" hidden><label>Open matches</label></div></div>
 <div data-in="join"><button id="cIn" class="go">Join the match</button></div>
 <div data-in="lobby"><div id="cCode"><b></b><a id="cWa" target="_blank" rel="noopener">WhatsApp</a><button id="cSh">Copy link</button></div><div class="tms"><div class="tm" data-k="0"></div><div class="tm" data-k="1"></div></div><div id="cSz"><label id="cSl">Players</label><div class="sg" role="group" aria-labelledby="cSl"></div></div><small id="cFmt"></small><button id="cPub" aria-pressed="false"><span></span><i></i></button><div id="cRow"><button id="cMix" class="go">Shuffle</button><button id="cStart" class="go">Start</button></div></div>
-<div data-in="card"><table id="cRes"></table><button id="cAgain" class="go">Play again</button></div>
+<div data-in="card"><table id="cRes"></table><button id="cPic" class="go">Share the score card</button><button id="cAgain" class="go">Play again</button></div>
+<div data-in="pic"><img id="cImg" alt="Score card of this match"><div id="cPs"><button id="cSnd" class="go">Share</button><button id="cSav" class="go">Save picture</button></div></div>
 <div data-in="new join"><p class="ag">By playing you agree to the <a href="https://grittech.io/village-life/rules/" target="_blank" rel="noopener">player rules</a>.</p></div><button id="cX" class="txt">Back</button></div></div>`);
   const bar = el('div'); bar.id = 'cBar'; document.querySelector('#top>div').append(bar);
   const box = $('crew'), say = (t, bad) => { $('cSay').textContent = t; $('cSay').classList.toggle('bad', !!bad); }, show = (s, title, text = '') => { box.dataset.s = s; $('cT').textContent = title; say(text); box.classList.add('show'); }, hide = () => box.classList.remove('show');
@@ -85,7 +90,7 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
     history.replaceState(null, '', `${location.pathname}?room=${code}`); T = null; playing = false; show('lobby', '3 a side', 'Joining...'); store.set('crewAt', { code, t: Date.now() });
     line = join(code, keep('name') || 'Friend', (m) => {
       if (m.t === 'you') { line.p = m.p; return; }
-      if (m.t === 'no') return say(m.why === 'wait' ? 'Not everyone is in yet.' : 'Each team needs at least one player.', true);
+      if (m.t === 'no') return say(m.why === 'name' ? 'That team name can\'t be used. Try another one.' : m.why === 'wait' ? 'Not everyone is in yet.' : 'Each team needs at least one player.', true);
       if (m.t === 'over') { m.text = WHY[m.why] || WHY.error; line = null; T = null; tidy(); store.set('crewAt', null); hide(); if (playing) { playing = false; message(m); } else { first(); say(m.text, true); } return; }
       if (m.t === 'team') { const was = T; T = m; if (m.phase === 'lobby') { playing && message(m); lobby(was); return; } if (m.phase === 'play' && !playing) { playing = true; hide(); begin(m, line); return; } if (m.phase === 'end' && !playing) { card(m); return; } }
       if (playing) message(m); else if (m.t === 'down') say('Reconnecting...');
@@ -93,6 +98,16 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
   }
 
   // ---------- the lobby
+  // the name of a team, with a pencil for its own players and the host. It stays in place while the rest is drawn again, so nobody loses what they type
+  function head(col, k, may) {
+    let h = col.querySelector('h4'); if (!h) { h = el('h4'); col.replaceChildren(h, el('div', 'rows')); } if (h.querySelector('input')) return;
+    const b = el('button'); b.innerHTML = EDIT; b.setAttribute('aria-label', `Name the ${COL[k]} team`); b.hidden = !may; const t = teamName(T, k), n = el('b', t.length > 8 ? 'long' : '', t); h.replaceChildren(n, b);
+    b.onclick = () => {
+      play('tap'); const i = el('input'); i.maxLength = 12; i.value = T.names?.[k] || ''; i.placeholder = 'Team name'; i.setAttribute('aria-label', 'Team name'); i.enterKeyHint = 'done'; h.replaceChildren(i); i.focus(); let done = false;
+      const end = (send) => { if (done) return; done = true; const v = i.value.replace(/\s+/g, ' ').trim(); i.remove(); if (send && v !== (T?.names?.[k] || '')) line?.send({ t: 'call', side: k, name: v }); if (T) head(col, k, may); };
+      i.onblur = () => end(true); i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
+    };
+  }
   function lobby(was) {
     const me = line.p, host = boss(), n = T.who.length, f = FORMATS[T.format], size = T.size ?? 6, left = size - n, away = T.who.some((w) => !w.on), sided = [0, 1].every((k) => T.who.some((w) => w.side === k)), ready = left < 1 && !away && sided; if (was && was.who.length < n) play('ping');
     show('lobby', '3 a side', left > 0 ? `${n} of ${size} players are in. ${n < 2 ? 'Send the link to your friends.' : `Waiting for ${left} more.`}` : away ? 'Waiting for a player to come back.' : !sided ? 'Each team needs at least one player.' : host ? 'Everyone is in. Start the match!' : 'Everyone is in. The host starts the match.');
@@ -100,7 +115,7 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
     for (const col of box.querySelectorAll('.tm')) {
       const k = +col.dataset.k, list = T.who.filter((w) => w.side === k), rows = list.map((w) => { const r = el('div', `pl${w.p === me ? ' me' : ''}${w.on ? '' : ' off'}`); const top = worn(w.wear).badge; if (top) { const i = el('img'); i.src = picture(top); i.alt = `${top.runs.toLocaleString('en-US')} runs`; r.append(i); } r.append(el('span', '', w.name)); if (w.p === T.host) r.append(el('em', '', 'HOST')); else if (!w.on) r.append(el('em', '', 'AWAY'));
         if (host && w.p !== me) { const s = el('button', '', k ? '←' : '→'), x = el('button'); s.setAttribute('aria-label', `Move ${w.name} to the other team`); s.onclick = () => { play('tap'); line.send({ t: 'side', p: w.p, side: 1 - k }); }; r.append(s); if (T.host === me) { x.innerHTML = PEN; x.setAttribute('aria-label', `Remove ${w.name}`); x.onclick = () => { play('tap'); line.send({ t: 'kick', p: w.p }); }; r.append(x); } } return r; });
-      const get = el('button', 'get', `Join ${COL[k]}`); get.hidden = T.who.find((w) => w.p === me)?.side === k; get.onclick = () => { play('tap'); line.send({ t: 'side', side: k }); }; col.replaceChildren(el('h4', '', COL[k]), ...rows, get);
+      const get = el('button', 'get', 'Join this team'); get.hidden = T.who.find((w) => w.p === me)?.side === k; get.onclick = () => { play('tap'); line.send({ t: 'side', side: k }); }; head(col, k, host || T.who.find((w) => w.p === me)?.side === k); col.lastChild.replaceChildren(...rows, get);
     }
     const uneven = Math.abs(T.who.filter((w) => w.side).length * 2 - n) > 0 && n > 1;
     $('cFmt').textContent = `${T.ground === 'village' ? 'Village ground' : place(T.ground)}, ${T.rules} rules. ${f.say(T.overs)}${uneven ? ' The smaller team takes turns twice, so it stays fair.' : ''}`;
@@ -115,13 +130,30 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
   // ---------- after the match
   function card(q) {
     const a = q.inn[0], b = q.inn[1], sum = (k) => q.inn.find((I) => I.side === k), d = b ? a.runs - b.runs : 0, me = q.who.find((w) => w.p === line?.p)?.side, w = d > 0 ? a.side : 1 - a.side;
-    show('card', q.why === 'empty' || !b ? 'Match over' : !d ? "It's a tie!" : `${COL[w]} win!`, q.why === 'empty' ? 'A whole team left, so the match ended early.' : b && d ? `${me === w ? 'Well played!' : 'Good fight!'} ${COL[w]} won by ${Math.abs(d)} ${Math.abs(d) === 1 ? 'run' : 'runs'}.` : 'Both teams made the same score.');
-    $('cRes').replaceChildren(...[a.side, 1 - a.side].flatMap((k) => { const I = sum(k), h = el('tr', 't' + k); h.append(el('th', '', COL[k]), el('th', '', I ? `${I.runs} for ${I.wk}` : '-'), el('th', '', 'Bowling')); return [h, ...q.who.filter((p) => p.side === k).map((p) => { const c = q.card[p.p] ?? { r: 0, b: 0, w: 0, c: 0 }, r = el('tr'); r.append(el('td', '', p.name), el('td', '', c.b ? `${c.r} (${c.b})` : '-'), el('td', '', c.bb ? `${c.w} for ${c.c}` : '-')); return r; })]; }));
+    show('card', q.why === 'empty' || !b ? 'Match over' : !d ? "It's a tie!" : `${teamName(q, w)} win!`, q.why === 'empty' ? 'A whole team left, so the match ended early.' : b && d ? `${me === w ? 'Well played!' : 'Good fight!'} ${teamName(q, w)} won by ${Math.abs(d)} ${Math.abs(d) === 1 ? 'run' : 'runs'}.` : 'Both teams made the same score.');
+    $('cRes').replaceChildren(...[a.side, 1 - a.side].flatMap((k) => { const I = sum(k), h = el('tr', 't' + k); h.append(el('th', '', teamName(q, k)), el('th', '', I ? `${I.runs} for ${I.wk}` : '-'), el('th', '', 'Bowling')); return [h, ...q.who.filter((p) => p.side === k).map((p) => { const c = q.card[p.p] ?? { r: 0, b: 0, w: 0, c: 0 }, r = el('tr'); r.append(el('td', '', p.name), el('td', '', c.b ? `${c.r} (${c.b})` : '-'), el('td', '', c.bb ? `${c.w} for ${c.c}` : '-')); return r; })]; }));
+    end = q; $('cPic').hidden = q.why === 'empty' || !b || !!d && me !== w;
     const h = boss(); $('cAgain').hidden = !h; if (!h) say(`${$('cSay').textContent} The host can start another one.`); $('cX').textContent = 'Leave';
   }
+  // the winning team's picture for WhatsApp, Instagram and the rest
+  let end = null, pic = null;
+  $('cPic').onclick = async () => {
+    play('tap'); if (!end) return; const q = end, a = q.inn[0], b = q.inn[1], w = a.runs > b.runs ? a.side : 1 - a.side, d = Math.abs(a.runs - b.runs), app = WORLD ? 'Village Cricket' : 'Village Life', url = `${site}/cricket${WORLD ? '?world' : ''}`;
+    const cv = await scorecard(q, { names: [teamName(q, 0), teamName(q, 1)], photo: photo?.(), ground: q.ground, place: q.ground === 'village' ? 'Village ground' : place(q.ground), address: site.replace(/^https?:\/\//, '') }), blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', .92)); if (!blob || box.dataset.s !== 'card') return;
+    if (pic) URL.revokeObjectURL(pic.src); pic = { blob, src: URL.createObjectURL(blob), file: new File([blob], 'village-cricket-score.jpg', { type: 'image/jpeg' }), text: d ? `${teamName(q, w)} won by ${d} ${d === 1 ? 'run' : 'runs'} in ${app}! Can your team beat us? ${url}` : `What a match, a tie in ${app}! Can your team beat us? ${url}` };
+    $('cImg').src = pic.src; $('cSnd').hidden = !(plugs?.Filesystem && plugs.Share || navigator.canShare?.({ files: [pic.file] })); $('cSav').hidden = !!plugs?.Filesystem; $('cX').textContent = 'Back'; show('pic', 'Your score card');
+  };
+  const plugs = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
+  $('cSnd').onclick = async () => {
+    play('tap'); try {
+      if (!plugs?.Filesystem) return void await navigator.share({ files: [pic.file], text: pic.text });
+      const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(pic.blob); }), { uri } = await plugs.Filesystem.writeFile({ path: 'village-cricket-score.jpg', data, directory: 'CACHE' }); await plugs.Share.share({ text: pic.text, files: [uri] });
+    } catch (e) { if (e.name !== 'AbortError' && !/cancel/i.test(e.message)) say('That did not work. Please try again.', true); }
+  };
+  $('cSav').onclick = () => { play('tap'); const a = el('a'); a.href = pic.src; a.download = 'village-cricket-score.jpg'; a.click(); say('Saved to your downloads.'); };
   $('cAgain').onclick = () => { play('tap'); line?.send({ t: 'lobby' }); };
 
-  $('cX').onclick = () => { play('tap'); if (line && T?.phase === 'lobby' && T.host === line.p) line.send({ t: 'cancel' }); const on = !!line; hide(); if (on) home(); else tidy(); };
+  $('cX').onclick = () => { play('tap'); if (box.dataset.s === 'pic') return card(end); if (line && T?.phase === 'lobby' && T.host === line.p) line.send({ t: 'cancel' }); const on = !!line; hide(); if (on) home(); else tidy(); };
   // the strip under the score: who bats, who bowls, who is next
   function strip(q, v) {
     if (q.phase !== 'play') { bar.textContent = ''; return; } const n = (p) => p === v.p ? 'You' : q.who.find((w) => w.p === p)?.name ?? '-', I = q.inn[q.inn.length - 1], c = q.card[q.bat] ?? { r: 0 };
@@ -129,7 +161,8 @@ export function team({ play, unlock, sys, store, ground, rules, home, begin, mes
   }
   const api = {
     on: online, first, ask, hide, card, bar: strip, draw,
-    leave() { const l = line; line = null; T = null; playing = false; bar.textContent = ''; hide(); if (l) { l.leave(); mine(code, null); store.set('crewAt', null); tidy(); } },
+    // someone who goes out in the middle of a match keeps their place: the link, or the next start of the game, brings them back in
+    leave() { const l = line, on = playing && T?.phase === 'play'; line = null; T = null; playing = false; bar.textContent = ''; hide(); if (l) { l.leave(); if (!on) { mine(code, null); store.set('crewAt', null); } tidy(); } },
     // the app was closed in the middle of a match: offer the way back
     async back() { const s = store.get('crewAt', null); if (!s || Date.now() - s.t > 3 * 36e5 || !mine(s.code)) return; let r = null; try { r = await findRoom(s.code); } catch { return; } if (!r?.team || r.phase === 'end') { store.set('crewAt', null); return; } code = s.code; asked = r; show('join', 'Your team is waiting', `You were in a 3 a side match${r.name ? ` with ${r.name}` : ''}. Go back in?`); $('cName').value = keep('name') || ''; $('cIn').hidden = false; },
   };

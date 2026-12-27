@@ -6,7 +6,7 @@ import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } fro
 import { makePost } from './post.js';
 import { settings } from './settings.js';
 import { friends } from './friend.js';
-import { team } from './crew.js';
+import { team, teamName } from './crew.js';
 import { dressed } from './net.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
@@ -737,7 +737,7 @@ $('sayM').onclick = () => { quiet = !quiet; play('tap'); $('sayM').textContent =
 $('sayR').onclick = () => { play('tap'); if (!quiet) $('sayM').click(); const said = [...$('chat').children].filter(p => p.className !== 'me').slice(-10).map(p => p.textContent).join('\n'); location.href = `mailto:hello@grittech.io?subject=${encodeURIComponent('Report messages from ' + (vs?.team ? 'a team match' : friend()))}&body=${encodeURIComponent('What happened:\n\n\nTheir last messages:\n' + said)}`; };
 // ---------- a team match (crew.js has the lobby, the room says who plays). Two phones play a ball exactly like a match between
 // two friends; every other phone gets the same messages and shows the same ball a moment later
-let lobby = null; const nameOfP = p => vs.team.who.find(w => w.p === p)?.name || 'A player', COL = ['Teal', 'Red'];
+let lobby = null; const nameOfP = p => vs.team.who.find(w => w.p === p)?.name || 'A player', side = k => teamName(vs.team, k);
 const hash = (a, b, c) => (a ^ Math.imul(b * 1000 + c * 7919 + 37, 0x9E3779B1)) | 0;
 function dice(seed) { let u = seed | 0; return () => { let t = u = u + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function beginTeam(T, line) {
@@ -745,6 +745,12 @@ function beginTeam(T, line) {
   vs = { team: T, line, p: line.p, go: { names: [] }, s: { inn: 0, on: 0 }, box: {}, b: 1, u: 0, ek: '', done: -1, sw: null, no: false, o: null, away: '', since: 0, idle: 0, here: 0, mine: 0, new: true, I: T.inn[T.inn.length - 1], side: 0, cond: FULL ? conditions(GROUND, dice(T.seed)) : null };
   unban(); W.folk.loose(false); paan?.show(false); road?.show(false); W.folk.clear?.(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; boardAt = -12;
   slow = 1; slowT = 0; document.body.classList.add('playing', 'vs', 'team'); if (vs.cond) pitchLook(vs.cond.pitch); $('chat').replaceChildren(); teamGo();
+}
+// the winner celebrating, for the score card: a square picture, 2.7 metres high, whatever the shape of the screen. The camera goes back to its place with the next step
+function snap() {
+  const a = $('c'), p = hero, y = p.yaw + .32, half = 1.35, f = 34, D = half / Math.tan(f * Math.PI / 360), k = Math.min(1, cam.aspect);
+  cam.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) / k) * 180 / Math.PI; cam.position.set(p.pos.x + Math.sin(y) * D, .75, p.pos.z + Math.cos(y) * D); cam.lookAt(p.pos.x, .62, p.pos.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); draw();
+  const n = Math.min(a.width, a.height), c = document.createElement('canvas'); c.width = c.height = Math.min(1080, n); c.getContext('2d').drawImage(a, (a.width - n) / 2, (a.height - n) / 2, n, n, 0, 0, c.width, c.height); return c;
 }
 const teamGo = () => { slow = 1; slowT = 0; script = teamMatch(); waiting = null; mode = 'ready'; };
 function fromTeam(q) {
@@ -756,7 +762,10 @@ function fromTeam(q) {
   else if (q.t === 'down') vs.away = 'Reconnecting...';
   else if (q.t === 'over') { const t = q.text; menu(); toast(t, 'bad'); }
   else if (q.t === 'team') {
-    vs.away = ''; vs.team = q; vs.idle = 0; lobby.bar(q, vs); if (q.phase !== 'play') return;
+    vs.away = ''; vs.team = q; vs.idle = 0; lobby.bar(q, vs);
+    // the match is over although this phone is still in a ball: a whole team left, or this phone is far behind
+    if (q.phase === 'end' && vs.ek && mode !== 'end' && (q.why || q.n > +vs.ek.split('.')[1] + 1)) { vs.ek = ''; teamGo(); }
+    if (q.phase !== 'play') return;
     if (vs.cond && vs.seed !== q.seed) { vs.seed = q.seed; vs.cond = conditions(GROUND, dice(q.seed)); pitchLook(vs.cond.pitch); }
     const [e, n] = vs.ek.split('.').map(Number); if (!vs.ek || mode === 'end') return;
     // the same ball again, because someone came back or a team mate took over; or this phone is far behind
@@ -772,7 +781,7 @@ function* teamMatch() {
     bowling = me !== T.bat; if (was.bowl !== T.bowl || was.inn !== T.inn.length) spots = T.bowl === me ? myField() : FIELDS[0].p; aim.a = 0; aim.p = .5; tgt.x = tgt.y = 0; setKnob(); setStand(0, 0); intl = T.rules === 'international';
     m.level = 5; m.wkts = T.turns + (all ? 1 : 0); m.total = all ? T.turns * one : one; m.balls = all ? I.turn * one + I.tb : I.balls; m.target = T.inn.length > 1 ? T.inn[0].runs + 1 : Infinity; m.runs = I.runs; m.wk = I.wk; m.on = T.who.filter(w => w.side === I.side).findIndex(w => w.p === T.bat) & 1;
     kits(); setup(); lobby.bar(T, vs);
-    if (was.inn !== T.inn.length) { was.inn = T.inn.length; cutTo(V(VIEW()[0][0] + 1.2, 3.4, 7), V(...VIEW()[1]), 50); wipe(false); play('ping'); toast(isFinite(m.target) ? `${COL[I.side]} need ${m.target} to win` : `${COL[I.side]} bat first`, 'good'); yield wait(1.9); if (vs.cond && !isFinite(m.target)) { toast(PITCH[vs.cond.pitch].name); yield wait(1.3); } }
+    if (was.inn !== T.inn.length) { was.inn = T.inn.length; cutTo(V(VIEW()[0][0] + 1.2, 3.4, 7), V(...VIEW()[1]), 50); wipe(false); play('ping'); toast(isFinite(m.target) ? `${side(I.side)} need ${m.target} to win` : `${side(I.side)} bat first`, 'good'); yield wait(1.9); if (vs.cond && !isFinite(m.target)) { toast(PITCH[vs.cond.pitch].name); yield wait(1.3); } }
     if (was.bat !== T.bat || was.bowl !== T.bowl) {
       const bat_ = nameOfP(T.bat), bowl_ = nameOfP(T.bowl); wipe(false); if (!vs.watch) { play('ping'); buzz([80, 60, 80]); }
       toast(T.bat === me ? `You bat! ${bowl_} bowls` : T.bowl === me ? `You bowl to ${bat_}!` : `${bowl_} bowls to ${bat_}`, vs.watch ? '' : 'good'); was.bat = T.bat; was.bowl = T.bowl; yield wait(1.5);
@@ -787,14 +796,14 @@ function* nextTeamBall() {
   if (T.bowl !== vs.p) { yield () => from(T.bowl); setField(from(T.bowl).f); }
 }
 // everyone bats: the turns matter, because getting out only ends a turn
-function teamNeed(n, l) { const T = vs.team, c = COL[vs.I.side], t = T.format === 'all' ? `turn ${Math.min(vs.I.turn + 1, T.turns)} of ${T.turns}` : `${l} balls left`; return T.phase === 'end' ? 'Match over' : !isFinite(n) ? `${c} bat, ${t}` : n ? `${c} need ${n}, ${t}` : `${c} are ahead, ${t}`; }
+function teamNeed(n, l) { const T = vs.team, c = side(vs.I.side), t = T.format === 'all' ? `turn ${Math.min(vs.I.turn + 1, T.turns)} of ${T.turns}` : `${l} balls left`; return T.phase === 'end' ? 'Match over' : !isFinite(n) ? `${c} bat, ${t}` : n ? `${c} need ${n}, ${t}` : `${c} are ahead, ${t}`; }
 // who is everyone waiting for? 0: a whole team is away
 function teamHold() {
   const T = vs.team, a = vs.box[vs.ek] || [], has = (t, p) => a.some(q => q.t === t && (!p || q.w === p)), me = p => p === vs.p; if (T.hole) return 0;
   return !has('rd', T.bat) && !me(T.bat) ? T.bat : !has('rd', T.bowl) && !me(T.bowl) ? T.bowl : !has('pk') ? !me(T.bat) && !has('set') ? T.bat : T.bowl : !has('del') ? T.bowl : T.bat;
 }
 function teamWait() {
-  if (mode === 'end') return ''; const T = vs.team; if (T.phase !== 'play') return ''; if (T.hole) { const k = T.bat ? 1 - vs.I.side : vs.I.side; return `Waiting for the ${COL[k]} team...`; }
+  if (mode === 'end') return ''; const T = vs.team; if (T.phase !== 'play') return ''; if (T.hole) { const k = T.bat ? 1 - vs.I.side : vs.I.side; return `Waiting for ${side(k)}...`; }
   if (vs.done === T.n || vs.ek !== `${T.epoch}.${T.n}` || ball0.res && mode !== 'play' && mode !== 'past') return ''; const p = teamHold(); return p === vs.p || mode === 'bset' || mode === 'brun' ? '' : !(vs.box[vs.ek] || []).some(q => q.t === 'pk') && p === T.bowl && mode === 'ready' ? `${nameOfP(p)} is choosing a ball` : `Waiting for ${nameOfP(p)}...`;
 }
 // if a player does not answer, the phones tell the room, and a team mate takes the turn
@@ -805,7 +814,7 @@ function teamLate(dt) {
 function* teamEnd(T) {
   const a = T.inn[0], b = T.inn[1] ?? { side: 1 - a.side, runs: 0 }, tie = a.runs === b.runs, w = tie ? -1 : a.runs > b.runs ? a.side : b.side, good = tie || w === vs.side, bats = !tie && w === vs.I.side;
   setup(); mode = 'end'; buttons(); const h = bats ? striker() : bowler; h.pos.set(0, 0, -6); h.yaw = 0; h.play(tie ? M.cheer : pick(h === bowler ? 'field' : 'bat', h === bowler ? M.FIELD_PARTY : M.BAT_PARTY), 0); h.expr.value = 1; h.look = null; closeup(h, 1, wide() ? 3.2 : 3.4); wipe(false); play(good ? 'win' : 'lose'); if (good) play('cheer', 1, .2);
-  banner(good ? 'six' : 'out', tie ? "It's a tie!" : `${COL[w]} win!`); yield wait(2.2, true); unban(); board.sync(); lobby.card(T, vs); vs.was = {}; vs.done = -1; vs.ek = ''; vs.new = true;
+  banner(good ? 'six' : 'out', T.why ? 'Match over' : tie ? "It's a tie!" : `${side(w)} win!`); yield wait(2.2, true); unban(); board.sync(); vs.photo = snap(); lobby.card(T, vs); vs.was = {}; vs.done = -1; vs.ek = ''; vs.new = true;
   yield () => vs.team.phase === 'play' && vs.team.game !== T.game; lobby.hide(); teamGo();
 }
 // a small, polite invitation: after the second match, then only now and again, and never again once shared
@@ -1040,7 +1049,7 @@ const fieldUI = fielding({ get: () => spots, tap() { unlock(); play('tap'); }, h
 const openField = () => { if (bowling && mode === 'bset' && !older) { unlock(); play('tap'); fieldUI.open(); } }; $('fldB').onclick = openField; $('map').addEventListener('click', openField);
 const gsOff = settings({ store, ground: GROUND, tap() { unlock(); play('tap'); }, quiet: calmStreet, stadiums: true });
 showRules();
-friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), crew: (lobby = team({ play, unlock, sys, store, ground: GROUND, rules: () => RULES() ? 'international' : 'village', home: () => menu(), begin: beginTeam, message: fromTeam, visit: goTo })), message: fromFriend, begin: beginVs, ground: GROUND, visit: goTo });
+friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), crew: (lobby = team({ photo: () => vs?.photo, play, unlock, sys, store, ground: GROUND, rules: () => RULES() ? 'international' : 'village', home: () => menu(), begin: beginTeam, message: fromTeam, visit: goTo })), message: fromFriend, begin: beginVs, ground: GROUND, visit: goTo });
 function goTo(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); }
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits }); dressed.wear = () => more.wear;
