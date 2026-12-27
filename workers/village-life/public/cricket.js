@@ -7,9 +7,10 @@ import { makePost } from './post.js';
 import { settings } from './settings.js';
 import { friends } from './friend.js';
 import { team } from './crew.js';
+import { dressed } from './net.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
-import { extras, cloth, worn } from './extras.js';
+import { extras, cloth, worn, picture } from './extras.js';
 import { G, STEP, BALL_R, stepBall, delivery, batSpin, carry, pace } from './physics.js';
 import { serious, windVec, legBefore, paintPitch, conditions, PITCH } from './serious.js';
 import { FIELDS, fielding, fieldOf, fullTeam, presetOf } from './fielding.js';
@@ -651,6 +652,7 @@ function beginVs(go, line) {
   vs = { line, i: line.i, go, b: 0, box: vs?.box ?? {}, u: 0, s: go.s ? structuredClone(go.s) : { inn: 0, on: 0, sc: [[0, 0, 0], [0, 0, 0]] }, sw: null, no: false, o: null, away: '', since: 0 };
   for (const k in vs.box) if (!k.startsWith(go.epoch + '.')) delete vs.box[k];
   unban(); W.folk.loose(false); paan?.show(false); road?.show(false); W.folk.clear?.(false); paused = false; for (const i of ['paused', 'says', 'share', 'soc', 'menu']) $(i).classList.remove('show'); $('end').className = 'panel'; $('again').disabled = false;
+  { const w = worn(go.wear?.[1 - line.i]), i = $('foe').firstChild; $('foe').lastChild.textContent = friend(); i.hidden = !w.badge; if (w.badge) { i.src = picture(w.badge); i.alt = `${w.badge.runs.toLocaleString('en-US')} runs`; } }
   slow = 1; slowT = 0; document.body.classList.add('playing', 'vs'); if (again) toast('Same ball again!', 'good'); script = versus(); waiting = null; mode = 'ready'; for (let i = 0; i < 5; i++) setTimeout(() => line.ping(), i * 350);       // how far apart are we?
 }
 // news from the friend's phone or the room
@@ -899,9 +901,16 @@ const goal = (b, l) => FULL ? b ? Math.max(11, 19 - l) : Math.min(26, 10 + Math.
 // the player's side wears the shirt they chose; the others wear red, or their village's colours in the cup
 const rgb = h => { const c = new THREE.Color(h); return V(c.r, c.g, c.b); };
 function kits() {
-  const mine0 = TEAL, mine = more?.shirt ?? TEAL, his = ev?.team ?? RED, wood = bowling ? null : more?.bat;
+  let mine = more?.shirt ?? TEAL, his = ev?.team ?? RED, wood = bowling ? null : more?.bat, hit = mine, field_ = his;
+  if (vs?.team) {      // each side wears the shirt of the one who bats or bowls. The plain teal one means nothing was picked: then it is the colour of the team
+    const T = vs.team, of = q => worn(T.who.find(w => w.p === q)?.wear), own = (w, k) => w.shirt && w.shirt.id !== 'teal' ? w.shirt : [TEAL, RED][k], a = of(T.bat), b = of(T.bowl);
+    hit = own(a, vs.I.side); field_ = own(b, 1 - vs.I.side); if (hit === field_) field_ = [TEAL, RED][1 - vs.I.side]; wood = a.bat;
+  } else {
+    if (vs) { const w = worn(vs.go.wear?.[1 - vs.i]); if (w.shirt && w.shirt.id !== 'teal' && w.shirt !== mine) his = w.shirt; if (bowling) wood = w.bat; }
+    [hit, field_] = bowling ? [his, mine] : [mine, his];
+  }
   for (const p of all) {
-    const k = vs?.team ? [mine0, RED][p.o.bat ? vs.I.side : 1 - vs.I.side] : !p.o.bat !== bowling ? his : mine, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
+    const k = p.o.bat ? hit : field_, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
     p.wear(k.art && cloth(k), p.o.bat && wood?.art && cloth(wood)); if (p.o.bat) ['wood', 'gripc', 'sticker'].forEach((n, i) => { u[13 + i] = rgb(wood?.[n] ?? ['#e9bf7c', '#d8412f', '#d8412f'][i]); });
   }
 }
@@ -1034,7 +1043,7 @@ showRules();
 friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: () => menu(), crew: (lobby = team({ play, unlock, sys, store, ground: GROUND, rules: () => RULES() ? 'international' : 'village', home: () => menu(), begin: beginTeam, message: fromTeam, visit: goTo })), message: fromFriend, begin: beginVs, ground: GROUND, visit: goTo });
 function goTo(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); }
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
-more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits });
+more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits }); dressed.wear = () => more.wear;
 // the menu fits a short screen: first it shrinks, then the three rule lines give way
 { const menu = $('menu'), bot = menu.querySelector('.bot'), title = menu.querySelector('h1'), rules = menu.querySelector('.rules'); let was = '';
   const over = () => bot.getBoundingClientRect().bottom > innerHeight - 10 || title.getBoundingClientRect().top < 2, zoom = k => { bot.style.zoom = k; title.style.zoom = innerWidth > innerHeight ? k : ''; };

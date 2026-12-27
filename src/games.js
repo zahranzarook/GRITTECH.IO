@@ -11,7 +11,7 @@ export const GAMES = [
     line: 'One evening back in the village. Race bicycles, catch the bus to town, find a lost puppy and play cricket until it is too dark to see the ball.',
     seo: 'A small open world set in a Sri Lankan village, with 20 missions, bicycles, buses, a tuk-tuk and a full cricket game.',
     facts: [['Type', '3D open world'], ['Runs on', 'Any browser'], ['Next', 'iPhone app'], ['Built with', 'Three.js']],
-    made: ['A whole village, town, lake and river that load in a web page', '20 missions with a map, a route and short scenes', 'Village Cricket inside, with friend matches phone to phone', 'Online leaderboards with no account needed'],
+    made: ['A whole village, town, lake and river that load in a web page', '20 missions with a map, a route and short scenes', 'Village Cricket inside, with ten grounds and 3 a side matches by one link', 'Online leaderboards with no account needed'],
     video: `${M}/village-life/gameplay.mp4`,
     shots: [['race-start', 'The village bicycle race'], ['race', 'Racing friends through the village'], ['cricket', 'Village Cricket, ready to bat'], ['town', 'Walking into town'], ['paddy', 'The paddy fields']],
     play: 'https://villagelife.grittech.io/', links: [['Play Village Cricket', 'https://villagelife.grittech.io/cricket']],

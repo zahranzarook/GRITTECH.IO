@@ -1,6 +1,6 @@
 // A team match: one lobby, two teams, 2 to 6 phones. The host says how many play, and it starts when all of them are in. One batter and one bowler play each ball and every other phone watches it.
 // The room keeps the score, says who is next, and gives a missing player's turn to a team mate.
-import { chat, wrong } from './names.js';
+import { chat, wear, wrong } from './names.js';
 
 export const TEAM = 1;                 // goes up when an older app could no longer play along
 const SEATS = 6, GONE = 15e3, IDLE = 25e3, EMPTY = 18e4, OPEN = 15 * 6e4;
@@ -46,7 +46,7 @@ export class Team {
       w = { p: ++r.last, id, name: '', side: this.side(0).length <= this.side(1).length ? 0 : 1, on: false }; r.who.push(w);
     }
     const old = this.sock(w.p); if (old) { old.serializeAttachment(null); old.close(4002, 'opened somewhere else'); }
-    ws.serializeAttachment({ p: w.p }); w.name = this.name(m.name, w); w.on = true; delete w.idle; delete w.left; this.seen.set(w.p, Date.now());
+    ws.serializeAttachment({ p: w.p }); w.name = this.name(m.name, w); w.wear = wear(m.wear); w.on = true; delete w.idle; delete w.left; this.seen.set(w.p, Date.now());
     if (!this.who(r.host)) r.host = w.p;
     this.send(ws, { t: 'you', p: w.p });
     // a player who comes back in the middle of their own ball: both start that ball again
