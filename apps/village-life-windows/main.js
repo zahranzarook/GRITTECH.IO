@@ -8,7 +8,11 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // the pages live inside the app under https://localhost, the address the Android app uses too, so our server knows it and saved games keep one fixed home
 function serve(req) {
-  const u = new URL(req.url); if (u.host !== 'localhost') return net.fetch(req, { bypassCustomProtocolHandlers: true });
+  const u = new URL(req.url);
+  if (u.host !== 'localhost') {          // our server: say where the page lives, because this road leaves that out and the server then refuses to open a match
+    const headers = new Headers(req.headers); headers.set('Origin', 'https://localhost');
+    return net.fetch(req.url, { method: req.method, headers, body: req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
+  }
   const f = normalize(join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
   return f.startsWith(WWW + sep) ? net.fetch(pathToFileURL(f).href) : new Response('Not found', { status: 404 });
 }
@@ -38,8 +42,8 @@ async function check() {
   const errors = [], out = {}, wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000)), js = (c) => win.webContents.executeJavaScript(c), ready = "!!document.getElementById('load')?.classList.contains('gone')";
   win.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); win.webContents.on('render-process-gone', (_, d) => errors.push('gone: ' + d.reason));
   try {
-    for (const [name, page] of [['village', ''], ['cricket', 'cricket.html']]) {
-      if (page) await win.loadURL(HOME + page); let n = 0; while (!await js(ready) && n++ < 90) await wait(1);
+    for (const [name, page] of [['village', ''], ['cricket', 'cricket.html'], ['stadium', 'cricket.html']]) {
+      if (name === 'stadium') await js("window.name = 'ground:capetown'"); if (page) await win.loadURL(HOME + page); let n = 0; while (!await js(ready) && n++ < 90) await wait(1);
       await wait(3); await js("document.querySelectorAll('.panel.show:not(#menu) .txt').forEach((b) => /Not now/.test(b.textContent) && b.click())"); await wait(1); const shot = (await win.webContents.capturePage()); writeFileSync(`${CHECK}-${name}.png`, shot.toPNG());
       const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
       out[name] = { ready: await js(ready), seconds: n, colours: seen.size };
