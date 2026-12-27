@@ -29,6 +29,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          trap { echo "::error::line $($_.InvocationInfo.ScriptLineNumber): $($_ -replace '\s+', ' ')"; exit 1 }
           $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1 | Split-Path
           & "$sdk\makeappx.exe" unpack /p out\VillageLife.msix /d out\unpacked /o /v > out\makeappx.txt 2>&1
           if ($LASTEXITCODE) { echo "::error::makeappx: $((Get-Content out\makeappx.txt | Select-Object -Last 6) -join ' | ')"; exit 1 }
