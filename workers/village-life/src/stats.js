@@ -9,14 +9,14 @@ const plus = (o, k, n = 1) => { if (n) o[k] = (o[k] ?? 0) + n; };
 export function report(m, site) {
   const on = Object.hasOwn(PLACES, m.on) && m.on.startsWith('web') === site ? m.on : site ? 'web-c' : null; if (!on) return null;
   const g = {}; for (const k of Object.keys(GROUNDS)) { const n = upTo(m.g?.[k], 60); if (n) g[k] = n; }
-  return { on, app: m.app === 'cricket' ? 'cricket' : 'life', first: m.first === true, fresh: m.fresh === true, week: m.week === true, month: m.month === true, friends: m.friends === true, world: upTo(m.world, 600), cricket: upTo(m.cricket, 600), boards: upTo(m.boards, 300), sixes: upTo(m.sixes, 2000), runs: upTo(m.runs, 12000), g };
+  return { on, app: m.app === 'cricket' ? 'cricket' : 'life', first: m.first === true, fresh: m.fresh === true, week: m.week === true, month: m.month === true, friends: m.friends === true, world: upTo(m.world, 600), cricket: upTo(m.cricket, 600), boards: upTo(m.boards, 300), views: upTo(m.views, 3000), sixes: upTo(m.sixes, 2000), runs: upTo(m.runs, 12000), g };
 }
 // d: everything about one day
 export function add(d, r) {
   plus(d, 'n'); const s = d[r.on] ??= {};
   if (r.first) { plus(s, 'p'); plus(d, 'app-' + r.app); if (r.fresh) plus(s, 'f'); if (r.week) plus(s, 'w'); if (r.month) plus(s, 'm'); }
   if (r.friends) plus(d, 'friends');
-  for (const k of ['world', 'cricket']) { plus(d, k, r[k]); plus(s, 't', r[k]); } for (const k of ['boards', 'sixes', 'runs']) plus(d, k, r[k]);
+  for (const k of ['world', 'cricket']) { plus(d, k, r[k]); plus(s, 't', r[k]); } for (const k of ['boards', 'views', 'sixes', 'runs']) plus(d, k, r[k]);
   for (const k in r.g) plus(d, 'g-' + k, r.g[k]); return d;
 }
 
@@ -33,7 +33,7 @@ export function page(s) {
   const from = (n) => new Date(Date.parse(s.today) - n * 864e5).toISOString().slice(0, 10), monday = from((new Date(s.today).getUTCDay() + 6) % 7), month = s.today.slice(0, 7), since = s.stats.at(-1)?.day ?? s.today;
   const sum = (k, ok = () => true) => s.stats.reduce((a, r) => a + (ok(r.day) ? r.d[k] ?? 0 : 0), 0), of = (p, k, ok = () => true) => s.stats.reduce((a, r) => a + (ok(r.day) ? r.d[p]?.[k] ?? 0 : 0), 0), all = (k, ok) => Object.keys(PLACES).reduce((a, p) => a + of(p, k, ok), 0);
   const today = (d) => d === s.today, last30 = (d) => d > from(30), played = s.days.find((d) => d.day === s.today) ?? { players: 0, fresh: 0 }, apps = ['ios', 'mac', 'android', 'windows'], appFresh = apps.reduce((a, p) => a + of(p, 'f'), 0);
-  const minutes = sum('world') + sum('cricket'), visits = all('p'), chart = s.days.filter((d) => last30(d.day)).reverse(), top = Math.max(1, ...chart.map((d) => d.players)), games = Object.keys(GROUNDS).map((g) => [GROUNDS[g], sum('g-' + g)]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]), matches = games.reduce((a, r) => a + r[1], 0);
+  const firstView = s.stats.findLast((r) => r.d.views)?.day, seen = (ok) => sum('boards', ok) + sum('views', ok), minutes = sum('world') + sum('cricket'), visits = all('p'), chart = s.days.filter((d) => last30(d.day)).reverse(), top = Math.max(1, ...chart.map((d) => d.players)), games = Object.keys(GROUNDS).map((g) => [GROUNDS[g], sum('g-' + g)]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]), matches = games.reduce((a, r) => a + r[1], 0);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Players · Village Life</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#101211;color:#e9ece7;font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:32px 20px 48px}h1{font-size:26px;margin:0}h2{font-size:17px;margin:0 0 10px}p,small,th,.two span{color:#9aa39b}p{font-size:14px;margin:8px 0 0}
 section{margin-top:36px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}.two div{background:#1b1f1c;border-radius:14px;padding:14px 16px}.two b{display:block;font-size:30px;line-height:1.2}.two span{display:block;font-size:14px}small{display:block;font-size:13px}
@@ -46,11 +46,12 @@ section{margin-top:36px}.two{display:grid;grid-template-columns:repeat(auto-fit,
 <p>${num(appFresh)} players in the apps and ${num(Math.max(0, s.total - appFresh))} on the website since the start. The split by device began on ${date(since, {})}.</p></section>
 <section><h2>Players each day</h2><div style="max-width:${Math.max(7, chart.length) * 46}px"><div class="cols">${chart.map((d) => `<div tabindex="0"><i style="height:${(d.players / top * 100).toFixed(1)}%"></i><em>${date(d.day)}<br>${num(d.players)} played, ${num(d.fresh)} new</em></div>`).join('')}</div>${chart.length ? `<div class="ends"><span>${date(chart[0].day)}</span><span>Most in one day: ${num(top)}</span><span>${date(chart.at(-1).day)}</span></div>` : ''}</div>
 <details><summary>Show as a table</summary><table><tr><th>Day</th><th>Played</th><th>First time</th><th>Came back</th></tr>${s.days.slice(0, 60).map((d) => `<tr><td>${date(d.day)}</td><td>${num(d.players)}</td><td>${num(d.fresh)}</td><td>${num(d.players - d.fresh)}</td></tr>`).join('')}</table></details></section>
-<section><h2>How much they play</h2><div class="two">${box(hours(minutes), 'played in all', `${hours(sum('world', today) + sum('cricket', today))} today`)}${box(visits ? `${(minutes / visits).toFixed(1)} min` : '0 min', 'per player a day')}${box(num(matches), 'cricket matches finished')}${box(num(sum('sixes')), 'sixes hit', `${num(sum('runs'))} runs`)}${box(num(sum('boards')), 'close-ups of a brand board', `${num(sum('boards', today))} today, about 2 seconds each`)}</div>
-<p>Cricket ${hours(sum('cricket'))}, open world ${hours(sum('world'))}. ${num(s.names)} players have a name on the leaderboard. Counted from ${date(since, {})}.</p></section>
+<section><h2>How much they play</h2><div class="two">${box(hours(minutes), 'played in all', `${hours(sum('world', today) + sum('cricket', today))} today`)}${box(visits ? `${(minutes / visits).toFixed(1)} min` : '0 min', 'per player a day')}${box(num(matches), 'matches against the computer, played to the end')}${box(num(sum('sixes')), 'sixes hit', `${num(sum('runs'))} runs`)}${box(num(seen()), 'times a brand board was seen', `${num(seen(today))} today`)}${box(num(sum('boards')), 'of these in a close-up', `${num(sum('boards', today))} today, about 2 seconds each`)}</div>
+<p>Cricket ${hours(sum('cricket'))}, open world ${hours(sum('world'))}. ${num(s.names)} players have a name on the leaderboard. Counted from ${date(since, {})}.</p>
+<p>A brand board counts as seen when at least half of it is on the screen for one second, and again each time it comes back into view.${firstView ? ` Until ${date(firstView, {})} only the close-ups were counted.` : ''}</p></section>
 <section><h2>Playing together</h2><div class="two">${box(num(sum('friends', today)), 'played with friends today', `${num(sum('friends'))} player days in all`)}${box(num(sum('groups')), 'groups created', `${num(sum('groups-on'))} started a match`)}${box(num(sum('groups-p')), 'players in those matches', sum('groups-on') ? `${(sum('groups-p') / sum('groups-on')).toFixed(1)} in each` : '')}${box(num(sum('pairs')), 'matches of two created', `${num(sum('pairs-on'))} were played`)}</div>
 <p>A group is a team match with up to six people. ${num(s.rooms)} of ${num(s.limit)} free match rooms used today.</p></section>
 <div class="side"><section><h2>Countries, players in all</h2>${bars(s.countries.map((c) => [place(c.country), c.n, `${Math.round(c.n / Math.max(1, s.total) * 100) || 'under 1'}%`]))}</section>
-<section><h2>Grounds, matches finished</h2>${games.length ? bars(games) : '<p>Nothing yet.</p>'}</section></div>
+<section><h2>Grounds, matches against the computer</h2>${games.length ? bars(games) : '<p>Nothing yet.</p>'}</section></div>
 <section><p>A player is one phone, computer or browser that played for at least 10 seconds, counted once a day. Someone who uses two devices counts twice. Version 1.0 of the apps is not counted. All numbers are totals: no names, ids or internet addresses are kept.</p></section></main></body></html>`;
 }

@@ -874,7 +874,7 @@ let boardAt = -12, stood = null;
 function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
-  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return; dispatchEvent(new Event('board'));
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
   // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
   const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
   shotCam = () => {
@@ -885,6 +885,16 @@ function* overBoard() {
     B.p.copy(C.tp).addScaledVector(fw.addScaledVector(up, by).add(_h.set(nz * bx, 0, -nx * bx)), D * (.36 + .75 * k)); B.v.set(0, 0, 0);
   };
   B.live = true; B.bounces = 0; shotCam(); play('whoosh', .5); yield wait(2, true);
+}
+// a brand board counts as seen when half of it or more is on the screen, large enough to notice, for one second. Then again only after it was out of sight
+let lookT = 0; const SEEN = [-.5, -.25, 0, .25, .5].flatMap(x => [0, .5, 1].map(y => [x, y])), eye = V();
+function seeBoards(dt) {
+  if (paused || split.k || (lookT += dt) < .25) return; const t = lookT; lookT = 0; const off = hero || mode === 'menu' || mode === 'end' || mode === 'review'; cam.updateMatrixWorld();
+  for (const q of W.boards) {
+    let n = 0, low = 9, top = -9; const s = Math.sin(q.ry), c = Math.cos(q.ry), front = (cam.position.x - q.x) * s + (cam.position.z - q.z) * c > 0;
+    if (!off && front) for (const [x, y] of SEEN) { eye.set(q.x + c * x * q.w, q.low + y * q.h, q.z - s * x * q.w).applyMatrix4(cam.matrixWorldInverse); if (eye.z > -.1) continue; eye.applyMatrix4(cam.projectionMatrix); if (Math.abs(eye.x) < 1 && Math.abs(eye.y) < 1) n++; if (!x) { low = Math.min(low, eye.y); top = Math.max(top, eye.y); } }
+    if (n < 8 || (top - low) / 2 * vh < 18) q.seen = q.seen < 0 && shotCam && stood === q ? -1 : 0; else if (q.seen >= 0 && (q.seen += t) >= 1) { q.seen = -1; dispatchEvent(new Event('boardview')); }
+  }
 }
 function* sixScene() { if (forBat()) play('cheer', 1); yield wait(.45); yield* overBoard(); banner('six', intl ? 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (!forBat()) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }
 function* fourScene(at) {
@@ -952,7 +962,7 @@ function step(real) {
   if (mode === 'play') { stepField(dt); } if (mode === 'play' || (mode === 'after' && run2.going)) stepRun(dt);
   if (mode === 'after') for (const f of reds) if (f.clip?.run) { f.sp = 0; f.play(M.ready, .25); }
   const danger = !intl && mode === 'play' && B.hit && B.bounces === 0 && B.p.y > FLAG_H - .5 && rad(B.p) > 18; W.flags.material.uniforms.warn.value = danger || (!intl && aiming() && aim.p > .8) ? 1 : 0;
-  splitStep(paused ? 0 : dt0); camera(dt || (paused ? 0 : dt0));
+  splitStep(paused ? 0 : dt0); camera(dt || (paused ? 0 : dt0)); seeBoards(dt0);
   for (const p of all) { p.detail(p === hero || p === mate || cam.position.distanceTo(p.pos) < 9 || (split.k && bat.includes(p)) || mode === 'menu'); p.soft = p.clip && (p.clip.run || p.clip.loop) ? 24 : 0; p.update(dt); }
   if (B.held) { B.held.bone('handR', B.p, HANDR); } B.spin && W.ball.rotateX(dt * (B.live ? 14 : 0));
   W.setBall(B.p, cam, B.live); W.ball.visible = W.blob.visible = !hero && mode !== 'menu' && mode !== 'review'; W.trail.material.uniforms.k.value = B.live && !hero ? 1 : 0; W.stumps.forEach(s => s.step(dt)); W.folk.busyPitch = ['runup', 'bset', 'brun', 'bowl', 'play', 'after', 'dog'].includes(mode); W.folk.step(dt, B.p, mode === 'play' && B.hit); W.tick(dt); road?.tick(dt); W.faceCards(cam);

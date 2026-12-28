@@ -30,7 +30,7 @@ if (window.COUNT || (app ? !window.TEST : location.hostname === 'villagelife.gri
   }, 1000);
   addEventListener('matchend', () => change((c) => { const g = document.body.dataset.ground || 'village'; (c.g ??= {})[g] = (c.g[g] || 0) + 1; }));
   addEventListener('ball', ({ detail: d }) => { if (d.runs) change((c) => { c.runs = (c.runs || 0) + d.runs; if (d.sixes) c.sixes = (c.sixes || 0) + 1; }); });
-  addEventListener('board', () => more('boards'));
+  addEventListener('board', () => more('boards')); addEventListener('boardview', () => more('views'));      // the close look at a brand board, and every other time one is seen
   addEventListener('friendmatch', () => { const c = read(); if (c.friends === today() || c.friends === 'new') return; change((q) => { q.friends = 'new'; }); if (get(KEY) === today()) send(); });
   // when the game is put away: at most three times a day, and only when there is something to tell
   document.addEventListener('visibilitychange', () => { const c = read(); if (document.hidden && get(KEY) === today() && (c.sent || 0) < 3 && ((c.world || 0) + (c.cricket || 0) >= 5 || c.g)) send(); });
