@@ -1,5 +1,5 @@
 // Game development service page (/services/game-development/): a hero that switches between our games, a game builder made of
-// clickable boxes, a small racer that carries the visitor's brand name, our three games, and the enquiry flow.
+// clickable boxes, a small racer that carries the visitor's brand name, our four games, and the enquiry flow.
 // Data: src/games.js. Styles: .gm- in src/main.css, on top of the shared .ws- service styles. Behaviour: src/games-service.js.
 // All text is in the HTML, so search engines read every game and game type without running the script.
 import { GAMES, GAME_TYPES } from '../src/games.js';
@@ -134,7 +134,7 @@ export function gamesBody({ esc, ico, crumb }) {
     <section id="games" class="ws-sec" aria-labelledby="gm-games-h">
       <header class="ws-sec__head" data-rv>
         <h2 id="gm-games-h" class="ws-h2">Games we made.</h2>
-        <p class="ws-sec__sub">Three very different games by the same team. Every picture here comes from the game itself.</p>
+        <p class="ws-sec__sub">Four very different games by the same team. Every picture here comes from the game itself.</p>
       </header>
       <div class="gm-tabs" role="tablist" aria-label="Our games">${GAMES.map((g, i) => `
         <button type="button" role="tab" class="gm-tab" id="gm-tab-${g.slug}" aria-controls="${g.slug}" aria-selected="${i ? 'false' : 'true'}" tabindex="${i ? '-1' : '0'}" data-tab="${g.slug}">

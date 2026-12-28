@@ -37,6 +37,17 @@ export const GAMES = [
     phones: [['home', 'Start the clock and pick a game'], ['battle', 'Bathroom Battle for two'], ['game', 'One of the 20 mini games'], ['wardrobe', 'Dressing King Loo'], ['report', 'The Throne Report share card']],
     links: [], genre: ['Arcade', 'Casual'], platform: ['iOS'],
   },
+  {
+    slug: 'boomer-code', cover: 'title', name: 'Boomer Code', kind: 'Retro maze game', status: 'Play free in your browser',
+    line: 'You are the vibe coder. They think AI is slop. Catch them, line them up and cage them before your tokens run out. All in good fun, 1990s DOS style.',
+    seo: 'A light-hearted 1990s DOS style maze game about AI hate. Catch the boomer coders, take them to the cage and do not run out of tokens.',
+    facts: [['Type', 'Retro maze game'], ['Runs on', 'Any browser'], ['Idea to live', 'The same evening'], ['Built with', 'JavaScript']],
+    made: ['Six boomer coders, each with their own trick', 'Seven levels that repeat, harder each time', 'Boosts named after AI models', 'Square wave sound made in code, no files to load'],
+    video: `${M}/boomer-code/gameplay.mp4`,
+    shots: [['title', 'The vibe coder and four boomer coders'], ['maze', 'Leading a line of caught coders'], ['boost', 'An AI model boost in the Legacy Basement'], ['cage', 'The cage filling up'], ['monitor', 'The whole game on its old monitor']],
+    play: 'https://boomercode.grittech.io/', links: [],
+    genre: ['Arcade', 'Maze'], platform: ['Web browser'], live: true,
+  },
 ];
 
 // Game types: the clickable boxes. [key, name, short line, longer text, features, picture, picture text]
