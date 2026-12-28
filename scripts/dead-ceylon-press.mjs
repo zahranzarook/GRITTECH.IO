@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pic } from './pic.mjs';
 
-const TRAILER = '';
+const TRAILER = 'O8ZowlgKM74';
 const TRAILER_DAY = '2026-12-30';
 
 const SITE = 'https://grittech.io', URL_ = `${SITE}/dead-ceylon/press/`, M = '/media/games/dead-ceylon/press';
@@ -44,6 +44,7 @@ const day = new Date(`${TRAILER_DAY}T12:00:00Z`).toLocaleDateString('en-GB', { d
 
 const trailer = TRAILER
   ? `<div class="film"><iframe src="https://www.youtube-nocookie.com/embed/${TRAILER}" title="Dead Ceylon, the trailer" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <p><b>Premiere on YouTube: ${day}, 5:30 PM in Dubai, 7 PM in Sri Lanka, 8:30 AM in New York.</b> Before that, the player shows the countdown.</p>
       <p>Embed it from <a href="https://www.youtube.com/watch?v=${TRAILER}" rel="noopener">YouTube</a>, or ask us for the video file to publish it on your own channel.</p>`
   : `<div class="film film--soon">${pic(`${M}/khan-clock-tower.webp`, 'A soldier in front of the clock tower in Colombo, facing a crowd of infected', { w: 1600, h: 900, sizes: '(min-width: 900px) 66vw, 100vw' })}<p><b>The trailer comes out on ${day}.</b></p></div>
       <p>It will play here on that day. To publish it on your own channel, ask us for the video file.</p>`;
@@ -71,7 +72,7 @@ const page = () => `<!DOCTYPE html>
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': URL_, url: URL_, name: 'Dead Ceylon press kit', description: DESC, about: { '@id': `${SITE}/dead-ceylon/#game` }, primaryImageOfPage: `${SITE}${M}/four-soldiers.jpg` },
     { '@type': 'BreadcrumbList', itemListElement: [['GRIT', '/'], ['Dead Ceylon', '/dead-ceylon/'], ['Press kit', '/dead-ceylon/press/']].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
-    ...(TRAILER ? [{ '@type': 'VideoObject', name: 'Dead Ceylon, the trailer', description: TEXTS[1][1], uploadDate: TRAILER_DAY, thumbnailUrl: `${SITE}${M}/og.jpg`, embedUrl: `https://www.youtube-nocookie.com/embed/${TRAILER}` }] : []),
+    ...(TRAILER ? [{ '@type': 'VideoObject', name: 'Dead Ceylon, the trailer', description: TEXTS[1][1], uploadDate: `${TRAILER_DAY}T17:30:00+04:00`, thumbnailUrl: `${SITE}${M}/og.jpg`, embedUrl: `https://www.youtube-nocookie.com/embed/${TRAILER}` }] : []),
   ] })}</script>
 </head>
 <body>
