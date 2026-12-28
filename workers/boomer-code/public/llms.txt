@@ -1,0 +1,24 @@
+# Boomer Code
+
+> Boomer Code is a free maze game in the style of 1990s DOS games. You play a vibe coder who chases coders who hate AI, drags them to a cage and tries not to run out of tokens. Made for fun by GRIT Technologies.
+
+- Play: https://boomercode.grittech.io/
+
+## What is Boomer Code?
+Boomer Code is a free maze game in the style of 1990s DOS games. You play a vibe coder who chases coders who hate AI, drags them to a cage and tries not to run out of tokens.
+
+## Is Boomer Code free?
+Yes. It is free, it runs in your browser, and there is nothing to download and no account to make.
+
+## Does it work on a phone?
+Yes. Drag a finger on the screen or hold the arrow pad under the game. On a computer, hold the arrow keys or W, A, S and D.
+
+## Is the game making fun of older people?
+No. In this game a boomer is a mindset, not an age. One of the six is 22 years old. It is a light-hearted joke about how loudly people argue over AI, and the vibe coder gets laughed at too.
+
+## How does the game end?
+When your tokens run out you see "Usage limit reached", your score and your new job title, from Unpaid Intern to The Singularity. There are seven levels, and then they repeat, harder.
+
+## Who made Boomer Code?
+GRIT Technologies, a software and game studio in the United Arab Emirates.
+

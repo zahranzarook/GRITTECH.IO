@@ -250,18 +250,21 @@ function steer(d){Snd.start();if(G.st==='ready'){G.st='play';G.moved=1}if(G.st==
 const letGo=d=>{held=d==null?[]:held.filter(k=>k!==d)};
 
 const KEY={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return;Snd.start();const d=KEY[e.code];if(d!=null){e.preventDefault();if(!e.repeat)steer(d)}
+// true while the reader is in the text below the game: keys then scroll the page as usual
+const away=()=>scrollY>innerHeight*.4;
+addEventListener('scroll',()=>{if(away())pause(true)},{passive:true});
+addEventListener('keydown',e=>{if(away())return;if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return;Snd.start();const d=KEY[e.code];if(d!=null){e.preventDefault();if(!e.repeat)steer(d)}
  else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)confirm_()}else if(e.code==='KeyP'||e.code==='Escape')pause(G.st!=='pause');else if(e.code==='KeyM')sound()});
 addEventListener('keyup',e=>{const d=KEY[e.code];if(d!=null)letGo(d)});
 let sw=null;
-addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.body.classList.contains('touch')){document.body.classList.add('touch');fit()}if(e.target.closest('button'))return;Snd.start();sw={x:e.clientX,y:e.clientY,m:0}});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.body.classList.contains('touch')){document.body.classList.add('touch');fit()}if(e.target.closest('button,#info,a'))return;Snd.start();sw={x:e.clientX,y:e.clientY,m:0}});
 addEventListener('pointermove',e=>{if(!sw||e.target.closest?.('#pad'))return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(Math.max(Math.abs(x),Math.abs(y))>16){if(G.st==='play'||G.st==='ready'){letGo();steer(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0))}sw={x:e.clientX,y:e.clientY,m:1}}});
 addEventListener('pointerup',e=>{const s=sw;sw=null;if(s)letGo();if(!s||s.m||e.target.closest?.('button'))return;if(G.st==='boot')return confirm_();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH;const h=hits.find(h=>x>=h.x-6&&x<=h.x+h.w+6&&y>=h.y-4&&y<=h.y+h.h+4);if(h){Snd.key();act(h.id)}});
 addEventListener('pointercancel',()=>{sw=null;letGo()});
 const pad=document.getElementById('pad'),pb=[...pad.children];
 const press=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.max(Math.abs(x),Math.abs(y))<12)return;const d=Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0);pb.forEach(b=>b.classList.toggle('on',+b.dataset.d===d));if(e.type==='pointerdown'||held[0]!==d){letGo();steer(d)}};
 pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);press(e)});pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))press(e)});for(const k of['pointerup','pointercancel'])pad.addEventListener(k,()=>{pb.forEach(b=>b.classList.remove('on'));letGo()});
-addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>{if(!e.target.closest('#info'))e.preventDefault()});
 const sb=document.getElementById('snd');const lab=()=>sb.textContent=Snd.on?'Sound on':'Sound off';function sound(){Snd.toggle();lab()}sb.onclick=()=>{sound();cv.focus()};lab();
 document.getElementById('pause').onclick=()=>{Snd.start();pause(G.st!=='pause');cv.focus()};
 addEventListener('blur',()=>{letGo();pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);Snd.suspend()}else if(navigator.userActivation?.hasBeenActive)Snd.start()});
