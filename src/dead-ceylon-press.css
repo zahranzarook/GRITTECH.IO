@@ -1,0 +1,24 @@
+/* Dead Ceylon press kit (/dead-ceylon/press/). Comes after dead-ceylon.css and only adds what that page does not have. */
+.top { position: relative; isolation: isolate; min-height: min(78svh, 760px); display: grid; align-items: end; overflow: hidden; }
+.top__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
+.top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--bg) 6%, #060708b0 34%, #06070800 70%), linear-gradient(180deg, #060708b0, #06070800 18%); }
+.top__copy { padding: 220px var(--pad) 40px; }
+.top h1 { font-weight: 300; line-height: 1.1; } .top h1 .mark { display: block; font-size: clamp(1.75rem, 5vw, 4.2rem); }
+.top__copy > p { margin: 14px 0 26px; max-width: 34em; color: #dedbd2; }
+.top__go { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.kit { padding: clamp(36px, 5vw, 64px) var(--pad); display: grid; gap: 24px 60px; }
+.film { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; } .film iframe, .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.film--soon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #060708f0, #06070800 60%); } .film--soon p { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 20px; font-size: clamp(1.05rem, 2vw, 1.5rem); } .film--soon b { font-weight: 500; }
+.film + p { margin-top: 14px; color: #cfccc3; }
+.facts div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .facts div:first-child { border-top: 1px solid var(--line); } .facts dt { color: var(--dim); } .facts dd { margin: 0; }
+.text { display: grid; gap: 8px 24px; padding: 20px 0; border-top: 1px solid var(--line); justify-items: start; } .text:last-child { border-bottom: 1px solid var(--line); } .text p { color: #cfccc3; max-width: 44em; } .text .plain { min-height: 44px; padding: 8px 20px; width: auto; align-self: start; }
+.pics { padding: clamp(36px, 5vw, 64px) var(--pad); } .pics > p { margin: 14px 0 30px; color: #cfccc3; }
+.press__grid { display: grid; gap: 26px 18px; } .press__grid a { display: block; overflow: hidden; } .press__grid img { transition: transform .4s; } .press__grid a:hover img { transform: scale(1.03); }
+.kit--use img { width: min(100%, 340px); } .kit--use div { display: grid; gap: 14px; align-content: center; } .kit--use p { max-width: 40em; color: #cfccc3; }
+
+@media (min-width: 600px) { .press__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) {
+  .kit { grid-template-columns: 1fr 2fr; } .press__grid { grid-template-columns: repeat(3, 1fr); }
+  .text { grid-template-columns: 1fr auto; } .text h3 { grid-column: 1 / -1; }
+}
