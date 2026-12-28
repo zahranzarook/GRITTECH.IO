@@ -562,7 +562,7 @@ function follow() { const I = pro.I; Object.assign(m, { runs: I.runs, wk: I.wk, 
 function newOver() { pro.over(); takeBall(pro.bowler().p); }
 function* match() {
   if (!PRO()) {
-    let go = null; pro.toss((n, side) => go = [n, side]); yield () => go; if (go[1] === 'x') { menu(); return; } film.list.length = 0; pro.begin(...go); document.body.classList.add('playing'); wipe(true); yield wait(.3); hero = null; shotCam = null;
+    let go = null; pro.toss((n, side) => go = [n, side]); yield () => go; if (go[1] === 'x') { menu(); return; } film.list.length = 0; pro.begin(...go); dispatchEvent(new Event('matchstart')); document.body.classList.add('playing'); wipe(true); yield wait(.3); hero = null; shotCam = null;
   }
   while (true) {
     const I = pro.I; bowling = pro.bowling; intl = true; m.wkts = 10; m.own = null; m.level = pro.level(); m.total = pro.total; m.target = pro.target; follow(); if (I.now >= 0) takeBall(pro.bowler().p);
@@ -945,7 +945,7 @@ function start(b = bowling, e = null, g = null) { if (pro) return startPro(g); e
 
 function startPro(saved) {
   ev = null; board.close?.(); more.close(); pro.drop(); if (saved) pro.resume(saved); intl = true; spot0.x = spot0.y = 0; bowling = false; store.set('going', null); $('menu').classList.remove('show'); $('end').className = 'panel'; $('share').classList.remove('show'); if (saved) document.body.classList.add('playing');
-  script = match(); waiting = null; if (saved) mode = 'ready'; else dispatchEvent(new Event('matchstart'));
+  script = match(); waiting = null; if (saved) mode = 'ready';
 }
 
 // ---------- frame
