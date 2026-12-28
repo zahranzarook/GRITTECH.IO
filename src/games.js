@@ -25,7 +25,7 @@ export const GAMES = [
     made: ['Real places: Keyzer Street, Fort station, Old Parliament and Galle Face', 'Rain, torchlight and street lamps that set the mood', 'Six kinds of infected, and sudden rushes', 'A bus you drive through the city yourself'],
     video: `${M}/dead-ceylon/gameplay.mp4`,
     shots: [['shootout', 'Holding Keyzer Street'], ['evacuation', 'The evacuation point at Galle Face'], ['clock-tower', 'The clock tower, lights out'], ['bus', 'Driving the bus out of Pettah'], ['brute', 'A brute outside Old Parliament']],
-    links: [['Join the beta', '/dead-ceylon/']], credit: 'Map data © OpenStreetMap contributors, Overture Maps Foundation.',
+    links: [['Join the beta', '/dead-ceylon/'], ['Watch the trailer', 'https://youtu.be/O8ZowlgKM74']], credit: 'Map data © OpenStreetMap contributors, Overture Maps Foundation.',
     genre: ['Shooter', 'Survival horror'], platform: ['iOS', 'Android', 'macOS', 'Windows'],
   },
   {
