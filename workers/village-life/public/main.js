@@ -67,7 +67,7 @@ walker(folk('boy', { skin: '#8f5a36', shirt: '#fffaf0', trim: '#dfe8ee', shorts:
 walker(folk('girl', { skin: '#a56d44', shirt: '#fffaf0', trim: '#2c4f9a', shorts: '#f2ece0', hair: '#2b2530', sock: '#fffaf0', shoe: '#2c2830', scale: .70 }), G.PATHS[2], 6, 40, 1.25, { lines: [['අයියේ!', 'Hey, big brother!']] });
 walker(folk('uncle', { skin: '#7d4b2c', shirt: '#6aa3c9', trim: '#fff4e2', shorts: '#a8452e', hair: '#2b2530' }), G.LOOP, 8, 40, 1.05, { short: 1, off: 3.6, lines: [['බස් එක පරක්කුයි', 'The bus is late again']] });
 walker(folk('aunty', { skin: '#a56d44', shirt: '#2f8f7c', trim: '#ffcf3a', shorts: '#d6447a', hair: '#4a4048', scale: .92 }), G.LOOP, LOOPN - 60, LOOPN - 25, 1, { short: 1, off: -3.6, aunty: '#d6447a', lines: [['අම්මට කිව්වද?', 'Did you tell your mother?']] });
-walker(folk('uncle', { skin: '#8f5a36', shirt: '#f3d77a', trim: '#fff4e2', shorts: '#5a4a80', hair: '#8a8488' }), G.PATHS[1], 2, 28, .85, { short: 1, lines: [['පන්සලට යනවා', 'Going to the temple']] });
+walker(folk('uncle', { skin: '#8f5a36', shirt: '#f3d77a', trim: '#fff4e2', shorts: '#5a4a80', hair: '#8a8488' }), G.PATHS[1], 2, 28, .85, { short: 1, lines: [['වැව පැත්තට යනවා', 'Going for a walk by the lake']] });
 // the town and the lake
 walker(folk('uncle', { skin: '#7d4b2c', shirt: '#fffaf0', trim: '#dfe8ee', shorts: '#35628f', hair: '#8a8488' }), PAVE(204.3), 4, 52, 1.05, { short: 1, off: 0, lines: [['නගරයේ සෙනඟ වැඩියි', 'The town is busy today']] });
 walker(folk('aunty', { skin: '#9c643c', shirt: '#7a3f8a', trim: '#ffcf3a', shorts: '#ffcf3a', hair: '#2b2228', scale: .93 }), PAVE(204.3), 34, 90, 1, { short: 1, off: 0, aunty: '#ffcf3a', lines: [['සාරියක් ගන්න ආවා', 'I came to buy a saree']] });
