@@ -1,0 +1,12 @@
+# Boomer Code, the free DOS style browser game: https://boomercode.grittech.io
+# Only static files and no server code, so Cloudflare serves it free however many people play,
+# and it takes nothing from the daily free requests that Village Life and pay.grittech.io share.
+# Deployed by .github/workflows/boomer-code.yml.
+name = "grit-boomer-code"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = false
+routes = [{ pattern = "boomercode.grittech.io", custom_domain = true }]
+
+[assets]
+directory = "./public"
