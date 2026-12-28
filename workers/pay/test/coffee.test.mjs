@@ -1,4 +1,4 @@
-// Buy me a coffee (Dead Ceylon): fixed amounts or your own, paid with Ziina, unlocks nothing.
+// Buy me a coffee (Dead Ceylon, Village Life): fixed amounts or your own, paid with Ziina, unlocks nothing.
 // node --import ./workers/pay/test/loader.mjs --test workers/pay/test/coffee.test.mjs
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,6 +46,16 @@ test('pay: Ziina gets the amount, the thank-you comes only after Ziina says paid
   intents.get('pi_1').status = 'completed';
   assert.match((await page(back)).text, /Your \$20 coffee has arrived/);
   assert.equal(fs.get ? fs.get(`orders/${c.order}`).status : 'paid', 'paid');
+});
+
+test('Village Life has its own page, order and thank-you; an unknown game falls back to Dead Ceylon', async () => {
+  const p = await page('/coffee?g=village-life&a=3');
+  assert.match(p.text, /Love Village Life\?/); assert.match(p.text, /value="3" checked/); assert.doesNotMatch(p.text, /Dead Ceylon|donat/i);
+  const c = await post({ amount: 3, game: 'village-life' });
+  assert.match(made[0].message, /^Village Life, a coffee/); assert.equal(fs.db.get(`orders/${c.order}`).data.items[0].id, 'village-life-coffee');
+  assert.match((await page(`/coffee/done?order=${c.order}&s=cancel`)).text, /href="\/coffee\?g=village-life"/);
+  intents.get('pi_1').status = 'completed'; assert.match((await page(`/coffee/done?order=${c.order}&s=success`)).text, /· Village Life<\/title>/);
+  for (const g of ['nope', '__proto__', '"><script>']) { assert.match((await page('/coffee?g=' + encodeURIComponent(g))).text, /Love Dead Ceylon\?/); await post({ amount: 3, game: g }); assert.match(made.at(-1).message, /^Dead Ceylon/); }
 });
 
 test('a bad amount or a made-up order never thanks or charges', async () => {

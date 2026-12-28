@@ -28,3 +28,7 @@ export function wrong(name) {
   if (forms.some((s) => whole.has(s) || /^shit(?!h)/.test(s) || parts.some((p) => s.includes(p)))) return 'rude';
   return '';
 }
+// a team's own name: '' when it is empty (the colour is used), null when it can't be used
+export const crew = (s) => { const t = Array.from(clean(s)).slice(0, 12).join('').trim(); return !t ? '' : wrong(t) ? null : t; };
+// the shirt, bat and badge a player wears: short names only, the game itself knows what they mean
+export const wear = (w) => { const id = (x) => (/^[a-z]{2,12}$/.test(x) ? x : ''); return { shirt: id(w?.shirt), bat: id(w?.bat), badge: Number.isInteger(w?.badge) && w.badge > 0 && w.badge < 50 ? w.badge : 0 }; };

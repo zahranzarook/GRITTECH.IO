@@ -1,5 +1,6 @@
 // What brings people back: the Village Cup (three matches in a row), one challenge a day, and shirts and bats that
 // come with the all-time score. Everything is kept on this phone.
+import { unlockAll } from './unlock.js';
 const $ = (i) => document.getElementById(i), num = (n) => n.toLocaleString('en-US');
 
 // ---------- the Cup: r = the round to play next, 0 to 2. won = trophies
@@ -24,37 +25,62 @@ const DAYS = [
 ];
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 
-// ---------- shirts and bats: runs = the all-time score that opens it, cups = trophies that open it
-const SHIRTS = [
-  { id: 'teal', name: 'Teal', runs: 0, shirt: '#159a92', trim: '#fff1d6', shorts: '#22304e' },
-  { id: 'sky', name: 'Sky', runs: 60, shirt: '#2f7fd6', trim: '#fff1d6', shorts: '#22304e' },
-  { id: 'leaf', name: 'Leaf', runs: 200, shirt: '#3f9a3a', trim: '#ffcf4a', shorts: '#2d2a24' },
-  { id: 'mango', name: 'Mango', runs: 500, shirt: '#f2b21c', trim: '#22304e', shorts: '#22304e' },
-  { id: 'rose', name: 'Rose', runs: 1200, shirt: '#ef7fb0', trim: '#fff1d6', shorts: '#3b2140' },
-  { id: 'night', name: 'Night', cups: 1, shirt: '#252b45', trim: '#ffcf4a', shorts: '#14182a' },
+// ---------- shirts, bats and badges: runs = the all-time score that opens it. The pictures are in art/kit; cloth-* is the same picture flat, for the players in the match.
+// The colours are used until the picture is there, and for the shorts.
+const WORLD = !!globalThis.window?.WORLD;             // Village Cricket: the same blue shirt without a country on it
+const S = (id, name, runs, shirt, trim, shorts, art = id) => ({ id, name, runs, shirt, trim, shorts, art: `shirt-${art}` });
+const B = (id, name, runs, wood, gripc, sticker) => ({ id, name, runs, wood, gripc, sticker, art: `bat-${id}` });
+export const SHIRTS = [
+  S('teal', 'Village Teal', 0, '#159a92', '#fff1d6', '#22304e'),
+  S('retro', 'Retro 90s', 1000, '#e9dcc0', '#7a1f33', '#3a2a22'),
+  S('whites', 'All Whites', 2500, '#efece6', '#d9d4ca', '#e6e2da'),
+  S('jungle', 'Jungle Green', 5000, '#2f7a3f', '#173b22', '#1d2b20'),
+  S('stripes', 'Super Stripes', 10000, '#2a4fb0', '#e23b2a', '#1c2c66'),
+  S('sunset', 'Sunset Orange', 15000, '#f07a1c', '#1b1a1e', '#1b1a1e'),
+  S('purple', 'Royal Purple', 20000, '#6a2bb0', '#f2b21c', '#2b1846'),
+  S('ten', 'Number 10', 27500, '#1c1c22', '#f4f4f4', '#141418'),
+  S('king', 'Village King', 35000, '#22335c', '#efe9dc', '#18233f'),
+  WORLD ? S('blue', 'Ocean Blue', 45000, '#1559c9', '#f6d13a', '#0f2f73', 'ocean') : S('blue', 'Sri Lanka Blue', 45000, '#1559c9', '#f6d13a', '#0f2f73', 'sl'),
+  S('thunder', 'Neon Thunder', 60000, '#b6e61a', '#1b1c1a', '#1b1c1a'),
+  S('cup', 'Golden Cup', 75000, '#f5b50f', '#3a2c10', '#2c2413'),
+  S('champion', 'Champion', 100000, '#1b1a1c', '#f0b82a', '#141315'),
 ];
-const BATS = [
-  { id: 'red', name: 'Red grip', runs: 0, wood: '#e9bf7c', gripc: '#d8412f', sticker: '#d8412f' },
-  { id: 'blue', name: 'Blue grip', runs: 120, wood: '#e9bf7c', gripc: '#2456b8', sticker: '#2f7fd6' },
-  { id: 'coco', name: 'Coconut', runs: 350, wood: '#8a5730', gripc: '#f4ead6', sticker: '#f4ead6' },
-  { id: 'jungle', name: 'Jungle', runs: 800, wood: '#d9a86a', gripc: '#2f7a35', sticker: '#5fbf4a' },
-  { id: 'black', name: 'Midnight', runs: 2000, wood: '#33343f', gripc: '#ee4630', sticker: '#ffcf4a' },
-  { id: 'gold', name: 'Golden', cups: 3, wood: '#f0b82a', gripc: '#1b1a2b', sticker: '#fff4dc' },
+export const BATS = [
+  B('start', 'Red Grip', 0, '#e9bf7c', '#d8412f', '#d8412f'),
+  B('kashmir', 'Kashmir Willow', 1500, '#dcae72', '#d8412f', '#c5321f'),
+  B('english', 'English Willow', 3500, '#ecc88a', '#1f4fa8', '#1f4fa8'),
+  B('vintage', 'Vintage Bat', 7500, '#d9a868', '#7a4526', '#8c2f22'),
+  B('sweep', 'Reverse Sweep', 12500, '#ecc88a', '#d92a2a', '#d92a2a'),
+  B('coconut', 'Coconut Bat', 17500, '#cf9a58', '#8a5730', '#f4ead6'),
+  B('six', 'Six Machine', 22500, '#efe2cb', '#1c4aa6', '#1c4aa6'),
+  B('heli', 'Helicopter Bat', 30000, '#e6b878', '#22222a', '#d92a2a'),
+  B('power', 'Power Hitter', 40000, '#e9bf7c', '#1c5fd0', '#2fa8f0'),
+  B('flame', 'Flame Bat', 52500, '#f2a21c', '#1b1a1e', '#e2401c'),
+  B('neon', 'Neon Bat', 67500, '#9fe01c', '#8fd61c', '#1b1c1a'),
+  B('golden', 'Golden Bat', 85000, '#f0b82a', '#e0a51c', '#f0b82a'),
+  B('diamond', 'Diamond Bat', 100000, '#e6c998', '#6a6fd0', '#4a55b8'),
 ];
+const BADGES = [1000, 2500, 5000, 10000, 15000, 20000, 25000, 50000, 60000, 75000, 100000].map((runs, i) => ({ runs, art: `badge-${i}` }));
+export const picture = (k) => `art/kit/${k.art}.webp`, cloth = (k) => `art/kit/cloth-${k.art}.webp`;
+// what somebody else wears, by the names their game sent. Unknown names (an older or newer game) give nothing
+export const worn = (w) => ({ shirt: SHIRTS.find((k) => k.id === w?.shirt), bat: BATS.find((k) => k.id === w?.bat), badge: BADGES[(w?.badge | 0) - 1] });
 const LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="#1b1a2b"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#1b1a2b" stroke-width="3"/></svg>';
-const shirtSvg = (k) => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 6l-12 7 5 10 5-2v21h20V21l5 2 5-10-12-7q-8 7-16 0z" fill="${k.shirt}" stroke="#1b1a2b" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 6q8 9 16 0" fill="none" stroke="${k.trim}" stroke-width="3.4"/></svg>`;
-const batSvg = (k) => `<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(38 24 24)" stroke="#1b1a2b" stroke-width="2.4" stroke-linejoin="round"><rect x="21" y="0" width="6" height="16" rx="2.600" fill="${k.gripc}"/><path d="M17 19q0-4 7-5 7 1 7 5v25q0 4-7 4t-7-4z" fill="${k.wood}"/><path d="M18.500 25h11v8h-11z" fill="${k.sticker}" stroke="none"/></g></svg>`;
 
 // play, unlock: sound. career(): the all-time score. start(event): begin a match. dress(): colours changed
 export function extras({ play, unlock, store, career, start, dress }) {
   const cup = () => ({ r: 0, won: 0, ...store.get('cup', {}) }), day = () => ({ last: 0, row: 0, ...store.get('daily', {}) });
-  const open = (k) => (k.cups ? cup().won >= k.cups : career().runs >= k.runs), pick = (l, id) => l.find((k) => k.id === id && open(k)) ?? l[0];
+  // earned: by runs. open: earned, or everything was bought. Badges have only 'earned'
+  const earned = (k) => career().runs >= k.runs, open = (k) => earned(k) || all.on, pick = (l, id) => l.find((k) => k.id === id && open(k)) ?? l[0];
   const plan = () => DAYS[today() % DAYS.length], done = () => day().last === today(), streak = () => { const d = day(); return d.last >= today() - 1 ? d.row : 0; };
   const count = () => [...SHIRTS, ...BATS].filter(open).length;
   let fresh = false;
+  // bought: wear the one they tapped, and show the bag with everything open
+  const all = unlockAll({ store, tap: () => play('tap'), bought(item) { if (item && all.on) store.set(item.what === 'bat' ? 'bat' : 'shirt', item.k.id); dress(); if (all.on) bag('All jerseys and bats are open. Thank you!'); else api.draw(); } }); all.note = (t) => bag(t);
 
   const api = {
     get shirt() { return pick(SHIRTS, store.get('shirt')); }, get bat() { return pick(BATS, store.get('bat')); },
+    // sent to the friends in a match: the names of the shirt and bat, and how many badges
+    get wear() { return { shirt: api.shirt.id, bat: api.bat.id, badge: BADGES.filter(earned).length }; },
     cup() { const { r, won } = cup(); return { kind: 'cup', r, bowl: r === 1, level: 1 + r + Math.min(5, won), team: TEAMS[r], intro: `${ROUND[r]} against ${TEAMS[r].name}` }; },
     day() { const d = plan(); return { kind: 'day', bowl: !!d.bowl, level: 4, target: d.target, plan: d, at: today(), intro: d.t }; },
     // the end of a cup or challenge match: what the end screen says. s = { win, runs, wk, six, four, dot, left }
@@ -76,18 +102,22 @@ export function extras({ play, unlock, store, career, start, dress }) {
     },
     // after a match: is there something new in the bag?
     news() { api.draw(); $('newK').hidden = !fresh; },
-    close() { if (!$('kit').classList.contains('show')) return false; $('kit').classList.remove('show'); return true; },
+    close() { if (all.close()) return true; if (!$('kit').classList.contains('show')) return false; $('kit').classList.remove('show'); return true; },
   };
-  function bag() {
-    store.set('opened', count()); $('newK').hidden = true; api.draw(); const runs = career().runs; $('kSay').textContent = `All-time score: ${num(runs)}. Keep batting to open more.`;
-    for (const [id, list, svg, key] of [['kShirts', SHIRTS, shirtSvg, 'shirt'], ['kBats', BATS, batSvg, 'bat']]) $(id).replaceChildren(...list.map((k) => {
-      const b = document.createElement('button'), ok = open(k), need = k.cups ? (k.cups === 1 ? 'Win the Cup' : `Win ${k.cups} Cups`) : `${num(k.runs)} runs`; b.innerHTML = `${svg(k)}${ok ? '' : LOCK}<span></span>`; b.querySelector('span').textContent = ok ? k.name : need;
-      b.setAttribute('aria-pressed', api[key].id === k.id); b.setAttribute('aria-label', ok ? k.name : `${k.name}, locked: ${need}`); if (!ok) b.setAttribute('aria-disabled', 'true');
-      b.onclick = () => { play('tap'); if (!ok) { $('kSay').textContent = k.cups ? `${k.name}: ${need.toLowerCase()} to open it.` : `${k.name}: ${num(k.runs - runs)} more runs to open it.`; return; } store.set(key, k.id); dress(); bag(); }; return b;
+  const tab = (t) => { $('kit').dataset.tab = t; for (const b of $('kTabs').children) b.setAttribute('aria-pressed', b.value === t); };
+  function bag(say) {
+    store.set('opened', count()); $('newK').hidden = true; api.draw(); const runs = career().runs, list = [...SHIRTS, ...BATS, ...BADGES], next = (all.on ? BADGES : list).filter((k) => !earned(k)).sort((a, b) => a.runs - b.runs)[0], from = Math.max(0, ...list.filter(earned).map((k) => k.runs));
+    $('kRuns').textContent = num(runs); $('kNext').textContent = say || (next ? `${next.name ?? 'Next badge'} opens at ${num(next.runs)}` : 'You have opened everything'); $('kBar').style.width = `${next ? 100 * (runs - from) / (next.runs - from) : 100}%`;
+    for (const [id, list, key] of [['kShirts', SHIRTS, 'shirt'], ['kBats', BATS, 'bat']]) $(id).replaceChildren(...list.map((k) => {
+      const b = document.createElement('button'), ok = open(k), on = api[key].id === k.id; b.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy">${ok ? '' : LOCK}<b></b><small></small>`; b.querySelector('b').textContent = k.name; b.querySelector('small').textContent = ok ? (on ? 'Wearing' : 'Tap to pick') : `${num(k.runs)} runs`; if (on && key === 'bat') b.querySelector('small').textContent = 'In your hands';
+      b.setAttribute('aria-pressed', on); if (!ok) b.setAttribute('aria-disabled', 'true');
+      b.onclick = () => { play('tap'); if (!ok) return all.show(k, key === 'bat' ? 'bat' : 'jersey', picture(k), runs); store.set(key, k.id); dress(); bag(); }; return b;
     }));
-    $('kit').classList.add('show');
+    $('kBadges').replaceChildren(...BADGES.map((k) => { const d = document.createElement('div'); d.innerHTML = `<img src="${picture(k)}" alt="" loading="lazy"><b></b>`; d.querySelector('b').textContent = num(k.runs); d.className = earned(k) ? 'got' : ''; return d; }));
+    all.mine(); tab($('kit').dataset.tab); $('kit').classList.add('show'); $('kit').querySelector('.sheet').scrollTop = 0;
   }
+  for (const b of $('kTabs').children) b.onclick = () => { play('tap'); tab(b.value); $('kit').querySelector('.sheet').scrollTop = 0; };
   const go = (f) => () => { unlock(); play('tap'); start(f()); };
   $('xCup').onclick = go(api.cup); $('xDay').onclick = go(api.day); for (const i of ['xKit', 'newK']) $(i).onclick = () => { unlock(); play('tap'); bag(); }; $('kX').onclick = () => { play('tap'); api.close(); };
-  return api;
+  all.begin(); return api;
 }

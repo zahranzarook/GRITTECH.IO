@@ -49,7 +49,7 @@ const mailto = (to, subject, body = '') => `mailto:${encodeURIComponent(to)}?sub
 // ---------------------------------------------------------------- state
 const ACCESS = {
   owner: null, manager: null, // null = everything
-  sales: ['overview', 'orders', 'enquiries', 'customers', 'marketing'],
+  sales: ['overview', 'orders', 'enquiries', 'beta', 'customers', 'marketing'],
   support: ['overview', 'orders', 'customers', 'support', 'reviews', 'keys'],
   viewer: ['overview', 'marketing', 'health'],
 };
@@ -73,7 +73,7 @@ const LOAD = {
   licences: async () => (await getDocs(collection(db, 'licences'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toD(b.issuedAt) || 0) - (toD(a.issuedAt) || 0)),
 };
 const NEEDS = {
-  orders: ['orders'], enquiries: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'], reviews: ['reviews', 'users'],
+  orders: ['orders'], enquiries: ['leads'], beta: ['leads'], customers: ['users', 'orders', 'memberships'], support: ['tickets', 'users'], reviews: ['reviews', 'users'],
   products: ['catalog', 'events', 'orders', 'memberships'], keys: ['licences'], marketing: ['events'], health: ['events'], settings: ['config', 'team'],
 };
 async function need(names, fresh = false) {
@@ -235,6 +235,29 @@ function enquiriesView() {
         ${seg('lpath', S.ui.lpath, PATHS)}</div>
        <p class="font-mono text-[11px] text-industrialSage mb-3">${fmt(list.length)} ticket${list.length === 1 ? '' : 's'} in this view</p>
        <div class="grid gap-3">${cards.join('') || empty(all.length ? 'Nothing in this view.' : 'No enquiries yet. The guided enquiry flow lands here.')}</div>`);
+}
+
+// ---------------------------------------------------------------- Beta testers
+// Sign-ups from /dead-ceylon/ (src/dead-ceylon.js): waitlist leads with the topic "Dead Ceylon beta: <platform>".
+// One row per email and platform; somebody with a phone and a PC is on both lists. The newest entry wins.
+const BETA = 'Dead Ceylon beta: ', BETA_PLATFORMS = ['Android', 'iOS', 'macOS', 'PC'];
+function testers(platform) {
+  const seen = new Map();
+  (S.data.leads || []).filter(l => l.topic === BETA + platform).forEach(l => { const k = String(l.email).toLowerCase(); if (!seen.has(k)) seen.set(k, l); });
+  return [...seen.values()];
+}
+const channelOf = l => String(l.details || '').replace(/^Channel: /, '');
+function betaView() {
+  const cur = S.ui.beta || 'Android', q = (S.ui.bq || '').trim().toLowerCase(), all = testers(cur);
+  const people = new Set(BETA_PLATFORMS.flatMap(p => testers(p).map(l => String(l.email).toLowerCase()))).size;
+  const list = all.filter(l => !q || `${l.name} ${l.email} ${l.need || ''} ${l.details || ''}`.toLowerCase().includes(q));
+  const rows = list.slice(0, 1000).map(l => `<tr><td>${when(l.createdAt)}</td><td>${esc(l.name || '—')}</td><td>${esc(l.email)}</td><td class="wrap">${esc(l.need || '—')}</td><td class="wrap">${esc(channelOf(l) || '—')}</td></tr>`);
+  return head('Beta testers', `Dead Ceylon · ${fmt(people)} ${people === 1 ? 'person' : 'people'} registered`, btn('reload', 'Refresh') + btn('copy', `Copy ${cur} emails`, '', `data-text="${esc(all.map(l => l.email).join(', '))}" data-what="${cur} emails"`) + btn('xlsx-beta', 'Export to Excel', 'mt-btn--primary'))
+    + `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${BETA_PLATFORMS.map(p => `<div class="mt-plate p-4 sm:p-5"><span class="mt-label block mb-2">${p}</span><b class="ad-kpi">${fmt(testers(p).length)}</b></div>`).join('')}</div>`
+    + plate(`${cur} testers`, 'Newest first. The Excel file has one sheet per platform.', `<div class="flex flex-wrap items-center gap-2 mb-3">
+        ${seg('beta', cur, BETA_PLATFORMS.map(p => [p, p]))}
+        <input id="ops-bq" data-input="bq" type="search" value="${esc(S.ui.bq || '')}" placeholder="Search name, email or device" class="mt-input !py-2 !text-sm max-w-[260px]" /></div>`
+      + table(['Date', 'Name', 'Email', 'Device', 'Channel'], rows, all.length ? 'No testers match.' : `No ${cur} testers yet. They appear here when someone registers on grittech.io/dead-ceylon.`));
 }
 
 // ---------------------------------------------------------------- Customers
@@ -541,7 +564,7 @@ function settingsView() {
         <button class="mt-btn mt-btn--sm mt-btn--primary" type="submit">Add</button></form>` : '<p class="text-xs text-industrialSage mt-3">Only the owner (@grittech.io) can change the team.</p>'}`);
 }
 
-const VIEW = { orders: ordersView, enquiries: enquiriesView, customers: customersView, support: supportView, reviews: reviewsView, products: productsView, keys: keysView, marketing: marketingView, health: healthView, settings: settingsView };
+const VIEW = { orders: ordersView, enquiries: enquiriesView, beta: betaView, customers: customersView, support: supportView, reviews: reviewsView, products: productsView, keys: keysView, marketing: marketingView, health: healthView, settings: settingsView };
 
 // ---------------------------------------------------------------- Excel
 async function excel(name, sheets) {
@@ -562,6 +585,8 @@ const EXPORT = {
   leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 24, 22, 18, 16, 18, 18, 22, 22, 14, 60, 50, 40, 34], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Path', 'Budget / package', 'Timeline', 'Reply via', 'Reply time', 'Phone', 'Source', 'Page', 'Status', 'Message', 'Details', 'Notes', 'Enquiry ID'],
     rows: (S.data.leads || []).filter(isEnquiry).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.path || null, l.budget || null, l.timeline || null, l.reply_via || null, l.reply_time || null, l.phone || null, l.source || null, l.page || null,
       STATUS_LABEL[l.status || 'new'] || l.status, l.message || null, l.details || null, l.notes || null, l.enquiry_id || null]) }]),
+  beta: () => excel('Dead Ceylon beta testers', BETA_PLATFORMS.map(p => ({ sheet: p, cols: [18, 24, 34, 50, 44], head: ['Date', 'Name', 'Email', 'Device', 'Channel'],
+    rows: testers(p).map(l => [xd(l.createdAt), l.name || null, l.email, l.need || null, channelOf(l) || null]) }))),
   customers: () => {
     const spent = {}; (S.data.orders || []).filter(o => o.uid && o.status === 'paid' && !o.test).forEach(o => { spent[o.uid] = (spent[o.uid] || 0) + o.amount - (o.refunded || 0); });
     return excel('GRIT customers', [{ sheet: 'Members', cols: [22, 32, 8, 18, 12], head: ['Name', 'Email', 'Plan', 'Joined', 'Spent'], rows: (S.data.users || []).map(u => [u.name || null, u.email, u.plan || 'free', xd(u.createdAt), xm(spent[u.id])]) }]);
@@ -806,6 +831,9 @@ const DEMO = (() => {
   });
   orders.splice(2, 0, { id: 'G261203-DEMOSERV', email: 'hello@cafe-luna.ae', name: 'Cafe Luna', items: [{ id: 'service', title: 'Website project — deposit', price: 75000 }], amount: 75000, status: 'paid', kind: 'service', createdAt: ago(2), paidAt: ago(2) });
   const leads = [
+    { id: 'b1', kind: 'waitlist', name: 'Ishara Silva', email: 'ishara@example.com', topic: 'Dead Ceylon beta: Android', need: 'Phone model: Galaxy S23 · Memory: 8 GB', details: 'Channel: youtube.com/@example', createdAt: ago(0.2) },
+    { id: 'b2', kind: 'waitlist', name: 'Omar Khan', email: 'omar@example.com', topic: 'Dead Ceylon beta: PC', need: 'Graphics card: RTX 3060 · Memory: 16 GB', createdAt: ago(0.4) },
+    { id: 'b3', kind: 'waitlist', name: 'Ishara Silva', email: 'ishara@example.com', topic: 'Dead Ceylon beta: PC', createdAt: ago(0.5) },
     { id: 'l4', kind: 'enquiry', name: 'Hana Yusuf', email: 'hana@bloomclinic.ae', topic: 'Website revamp · Growth', need: 'Website', path: 'Revamp existing website', details: "Current site / product: bloomclinic.ae · What isn't working: Slow, Not mobile-friendly · Business type: Clinic or healthcare", timeline: '1–2 months', budget: 'Growth · $499', reply_via: 'Phone or WhatsApp call', reply_time: 'Weekdays after 4pm', phone: '+971 50 123 4567', source: 'instagram · december-websites', enquiry_id: 'demo4', page: '/services/websites/',
       message: "Need: Website\nStarting point: Revamp existing website\nCurrent site / product: bloomclinic.ae\nWhat isn't working: Slow, Not mobile-friendly\nBusiness type: Clinic or healthcare\nTimeline: 1–2 months\nPackage: Growth · $499\nPhone / WhatsApp: +971 50 123 4567\nReply via: Phone or WhatsApp call (Weekdays after 4pm)\n\nMessage:\nWe want online booking for two doctors.", status: 'new', createdAt: ago(0.05) },
     { id: 'l4b', kind: 'enquiry', name: 'Hana Yusuf', email: 'hana@bloomclinic.ae', topic: 'Website revamp · Growth', need: 'Website', path: 'Revamp existing website', timeline: '1–2 months', budget: 'Growth · $499', message: 'Need: Website', status: 'new', createdAt: ago(0.05 + 3 / 1440) },

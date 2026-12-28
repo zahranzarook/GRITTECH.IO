@@ -23,18 +23,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- the website's "Open the app with my score" button -->
+            <!-- the website's "Open the app with my score" button, and invitations to a team match -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="villagelife" android:host="score" />
+                <data android:scheme="villagelife" android:host="team" />
             </intent-filter>
 
         </activity>
-
-        <!-- Our AdMob app id for this app on Android -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2187993901328616~4692691805" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

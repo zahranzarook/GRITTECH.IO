@@ -8,7 +8,7 @@ const WHY = { full: 'This match already has two players.', moved: 'This match is
 const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground', street: 'the main road' };
 
 // ground: where this page plays. visit(place, query): load the page again on another ground, for this match only
-export function friends({ rules, play, unlock, begin, message, home, sys, ground = 'village', visit }) {
+export function friends({ rules, play, unlock, begin, message, home, sys, ground = 'village', visit, crew }) {
   $('duoGo').hidden = !online; if (!online) return;
   const sheet = $('duo'), say = (t, bad) => { $('dSay').textContent = t; $('dSay').classList.toggle('bad', !!bad); };
   const show = (s, title, text) => { sheet.dataset.s = s; $('dT').textContent = title; say(text); sheet.classList.add('show'); };
@@ -17,7 +17,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const name = () => { const n = $('dName').value.replace(/[<>]/g, '').trim().slice(0, 12); if (!n) { say('Type your name first.', true); $('dName').focus(); return ''; } keep('name', n); return n; };
   const drop = () => { line?.leave(); line = null; started = false; };
   const each = (n) => `${n} over${n === 1 ? '' : 's'} each`, setOvers = (n) => { overs = Math.min(5, Math.max(1, n)); $('dN').textContent = each(overs); $('dLess').disabled = overs === 1; $('dMore').disabled = overs === 5; };
-  const first = () => { invited = ''; show('new', 'Play a friend', PLACE[ground] ? `You play on ${PLACE[ground]}. One bats, one bowls, then you swap. Each on your own phone.` : 'One bats, one bowls, then you swap. Each on your own phone.'); };
+  const first = () => { invited = ''; show('new', 'Play a friend', PLACE[ground] ? `You play on ${PLACE[ground]}. One bats, one bowls, then you swap. Each on your own screen.` : 'One bats, one bowls, then you swap. Each on your own screen.'); };
   const sameGround = (r, c, named = true) => { if (!r.ground || r.ground === ground) return true; if (named) book(c); visit(r.ground, `?room=${c}${WORLD ? '&world' : ''}`); return false; };
 
   // the room stays in the address, so a phone that reloads the page finds its way back into the match
@@ -43,11 +43,13 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   async function go(c) {
     if (busy || !name()) return; c = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 5) return say('The code has 5 letters or numbers.', true);
     busy = true; say('Looking for the match...');
-    try { const r = await findRoom(c); if (r) { if (sameGround(r, c)) { code = c; enter(); } } else say('No match has this code. Ask your friend to send it again.', true); } catch { say('No connection. Check your internet and try again.', true); } busy = false;
+    try { const r = await findRoom(c); if (r?.team) teams(c, r); else if (r) { if (sameGround(r, c)) { code = c; enter(); } } else say('No match has this code. Ask your friend to send it again.', true); } catch { say('No connection. Check your internet and try again.', true); } busy = false;
   }
 
+  const teams = (c, r) => { sheet.classList.remove('show'); crew.ask(c, r); };
+  $('duoGo').textContent = 'Play with friends'; $('dSay').insertAdjacentHTML('afterend', '<button id="duoT" class="go n" style="background:var(--t)">3 a side, with a team</button>'); $('duoT').onclick = () => { unlock(); play('tap'); sheet.classList.remove('show'); crew.first(); };
   $('dName').value = keep('name') || '';
-  $('duoGo').onclick = () => { unlock(); play('tap'); first(); };
+  $('duoGo').onclick = () => { unlock(); play('tap'); if (document.body.classList.contains('pro')) crew.first(); else first(); };
   $('dLess').onclick = () => { play('tap'); setOvers(overs - 1); }; $('dMore').onclick = () => { play('tap'); setOvers(overs + 1); }; setOvers(2);
   $('dMake').onclick = () => { unlock(); play('tap'); make(); };
   $('dJoin').onclick = () => { unlock(); play('tap'); go(invited || $('dCode').value); };
@@ -60,7 +62,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const query = new URLSearchParams(location.search), asked = query.get('room')?.toUpperCase(); if (query.has('duo')) { tidy(); first(); }
   if (asked && /^[A-Z0-9]{5}$/.test(asked)) (async () => {
     show('join', 'Play a friend', 'Looking for the match...'); if (known(asked)) { code = asked; return enter(); } invited = asked;
-    try { const r = await findRoom(asked); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
+    try { const r = await findRoom(asked); if (r?.team) return teams(asked, r); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
     catch { say('No connection. Check your internet and try again.', true); }
-  })();
+  })(); else if (!query.has('duo')) setTimeout(crew.back, 600);
 }

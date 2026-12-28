@@ -16,6 +16,8 @@ import { buildFreeToolsPages } from './free-tools-pages.mjs';
 import { buildAlternativesPages } from './alternatives-pages.mjs';
 import { websitesBody, websitesLd, WEB_TITLE, WEB_DESC, WEB_OG } from './websites-page.mjs';
 import { appsBody, appsLd, APP_TITLE, APP_DESC, APP_OG } from './apps-page.mjs';
+import { buildDeadCeylon } from './dead-ceylon-page.mjs';
+import { buildDeadCeylonPress } from './dead-ceylon-press.mjs';
 import { gamesBody, gamesLd, GAME_TITLE, GAME_DESC, GAME_OG } from './games-page.mjs';
 import { aiBody, aiLd, AI_TITLE, AI_DESC, AI_OG } from './ai-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
@@ -1259,6 +1261,8 @@ legalPage({
 buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
 buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd });
 buildUaePage({ page, esc, ico, SITE, breadcrumbLd });
+buildDeadCeylon();
+buildDeadCeylonPress();
 const academyCount = await buildAcademyPages({ page, esc, ico, SITE, breadcrumbLd });
 console.log(`build-pages: ${academyCount} Academy program pages under /learn/.`);
 const journalCount = await buildJournalPages({ page, esc, ico, SITE, breadcrumbLd });

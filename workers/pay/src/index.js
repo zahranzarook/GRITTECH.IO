@@ -11,6 +11,7 @@
 //   POST /plan/cancel     (member)   stop / restart renewal reminders for a monthly plan
 //   POST /admin/membership           extend or end a member's plan  (owner, manager)
 //   POST /admin/suspend              put an account on hold / release it (owner, manager)
+//   POST /beta/join                  Dead Ceylon beta testers (src/beta.js)
 //   POST /waitlist                   launch interest: Brevo list named after the tag (e.g. "GRIT Office") + Launches
 //   POST /share           (member)   store an Academy score card; GET /s/:id share page, /s/:id.png image
 //   POST /download        (member)   short-lived link to a file the member owns
@@ -42,11 +43,13 @@ import { upsertContact, leaveConsumerLists, listByName, sendEmail, emailHtml, LI
 import * as licence from './licence.js';
 import { filmApi, receiptsApi } from './film.js';
 import { coffeeApi } from './coffee.js';
+import { kitApi } from './kit.js';
+import { betaApi } from './beta.js';
 import { keyOk, listEnquiries, setStatus, sendReply, enquiryDigest } from './enquiries.js';
 
 const ZIINA = 'https://api-v2.ziina.com/api';
 const ZIINA_IPS = ['3.29.184.186', '3.29.190.95', '20.233.47.127', '13.202.161.181'];
-const ORIGINS = /^https:\/\/((www\.)?grittech\.io|grittech-io(--[a-z0-9-]+)?\.web\.app|grittech-io\.firebaseapp\.com)$|^http:\/\/localhost:\d+$/;
+const ORIGINS = /^https:\/\/((www\.|villagelife\.)?grittech\.io|grittech-io(--[a-z0-9-]+)?\.web\.app|grittech-io\.firebaseapp\.com)$|^http:\/\/localhost:\d+$/;
 
 // ---------------------------------------------------------------- helpers
 const dayKey = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(d);
@@ -127,7 +130,7 @@ async function fulfil(env, order, intent) {
     writes.push(setW(env, `users/${order.uid}/invoices/${order.id}`, {
       title: order.items.map(i => i.title).join(', '), amount: order.amount / 100, status: order.amount ? 'Paid' : 'Free', paidAt: now, method: order.amount ? 'Ziina' : '—',
     }));
-  } else if (order.kind === 'film' || order.kind === 'receipts' || order.kind === 'coffee') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
+  } else if (order.kind === 'film' || order.kind === 'receipts' || order.kind === 'coffee' || order.kind === 'kit') for (const it of order.items) inc.push([['sold', it.id], 1], [['earned', it.id], it.price]);
   else inc.push([['services'], order.amount]);
   if (order.leadId) writes.push(setW(env, `leads/${order.leadId}`, { status: 'paid', updatedAt: now }, { merge: true }));
   writes.push(incW(env, `events/${day}`, inc));
@@ -918,6 +921,7 @@ export default {
       if (path.startsWith('/order/') && req.method === 'GET') return await orderStatus(req, env, path.slice(7));
       if (path === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (path === '/waitlist' && req.method === 'POST') return await waitlist(req, env);
+      if (path.startsWith('/beta/') && req.method === 'POST') return await betaApi(req, env, path, { json, fail });
       if (path === '/licence/offer' && req.method === 'GET') return json(req, await officeOffer(env));
       // The Admin price overrides for the site (src/page.js), from the cached copy: no Firestore read per visitor.
       if (path === '/catalog' && req.method === 'GET') return new Response(JSON.stringify(await catalogDocs(env)), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60', ...cors(req) } });
@@ -941,6 +945,7 @@ export default {
       if (path.startsWith('/film/')) return await filmApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/receipts/')) return await receiptsApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path === '/coffee' || path.startsWith('/coffee/')) return await coffeeApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
+      if (path.startsWith('/kit/')) return await kitApi(req, env, path, { json, fail, ziina, config, orderId, syncWithZiina });
       if (path.startsWith('/enquiry/')) return await enquiryApi(req, env, path);
       if (path.startsWith('/admin/')) return await admin(req, env, path);
       if (path === '/') return Response.redirect(env.SITE, 302);
