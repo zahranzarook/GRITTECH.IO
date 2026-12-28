@@ -1768,7 +1768,7 @@ select.mt-input { appearance: none; background-image: linear-gradient(45deg, tra
 .gm-hero__copy .ws-display { color: #fff; font-size: clamp(40px, 5vw, 72px); }
 .gm-hero__copy .ws-display span { color: #b9dc7c; }
 .gm-hero__copy > p { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; color: rgb(255 255 255 / .86); max-width: 460px; }
-.gm-hero__picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgb(255 255 255 / .16); border-top: 1px solid rgb(255 255 255 / .16); }
+.gm-hero__picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgb(255 255 255 / .16); border-top: 1px solid rgb(255 255 255 / .16); }
 .gm-pick { display: grid; gap: 2px; text-align: left; padding: 16px clamp(12px, 2.4vw, 28px); background: rgb(13 15 14 / .82); color: rgb(255 255 255 / .74); transition: background .3s, color .3s; }
 .gm-pick b { font: 700 clamp(14px, 1.4vw, 18px)/1.25 var(--mt-display); color: #fff; }
 .gm-pick span { font-size: 13px; }
@@ -1823,7 +1823,7 @@ select.mt-input { appearance: none; background-image: linear-gradient(45deg, tra
 .gm-screen__over[hidden] { display: none; }
 .gm-screen__over p { font: 700 clamp(18px, 2vw, 26px)/1.3 var(--mt-display); max-width: 440px; text-wrap: balance; }
 .gm-screen__over small { font-size: 14px; color: rgb(255 255 255 / .85); }
-.gm-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: clamp(24px, 3vw, 40px); }
+.gm-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: clamp(24px, 3vw, 40px); }
 .gm-tab { position: relative; display: grid; text-align: left; border-radius: 16px; overflow: hidden; background: rgb(var(--c-soft) / .05); color: var(--mt-sub); box-shadow: inset 0 0 0 1px rgb(var(--c-soft) / .1); transition: box-shadow .3s, background .3s; }
 .gm-tab img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; opacity: .8; transition: opacity .3s; }
 .gm-tab:hover img, .gm-tab[aria-selected="true"] img { opacity: 1; }
@@ -1831,7 +1831,7 @@ select.mt-input { appearance: none; background-image: linear-gradient(45deg, tra
 .gm-tab b { font: 700 clamp(14px, 1.5vw, 19px)/1.25 var(--mt-display); color: var(--mt-ink); }
 .gm-tab small { font-size: 13.5px; }
 .gm-tab[aria-selected="true"] { background: rgb(var(--c-lime) / .16); box-shadow: 0 0 0 2px var(--mt-accent); }
-@media (max-width: 639px) { .gm-tabs { gap: 8px; } .gm-tab img { aspect-ratio: 1; } .gm-tab small { display: none; } .gm-tab span { padding: 10px; } }
+@media (max-width: 639px) { .gm-hero__picks { grid-template-columns: repeat(2, 1fr); } .gm-tabs { grid-template-columns: repeat(2, 1fr); gap: 8px; } .gm-tab img { aspect-ratio: 16 / 9; } .gm-tab small { display: none; } .gm-tab span { padding: 10px; } }
 .gm-games { display: grid; gap: 64px; }
 .gm-game { display: grid; gap: 28px; scroll-margin-top: 100px; }
 .gm-js .gm-game { animation: ws-up .5s var(--mt-out); }

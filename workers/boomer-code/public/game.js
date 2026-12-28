@@ -270,8 +270,8 @@ document.getElementById('pause').onclick=()=>{Snd.start();pause(G.st!=='pause');
 addEventListener('blur',()=>{letGo();pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);Snd.suspend()}else if(navigator.userActivation?.hasBeenActive)Snd.start()});
 
 function fit(){const t=document.body.classList.contains('touch'),land=innerWidth>innerHeight&&innerHeight<=560;const bw=t?22:52,bh=(t?15:32)+44;let aw=innerWidth-bw-(t?8:24)-(t&&land?230:0),ah=innerHeight-bh-(t?(land?8:228):24);const dpr=devicePixelRatio||1,z=Math.max(.6,Math.min(aw/VW,ah/VH))*dpr;
- // sharp screens get the exact size; on ordinary screens only whole pixel sizes, which keeps the picture steady
- const q=dpr<1.5&&!t&&z>=1?Math.floor(z):z;K=Math.max(1,Math.ceil(q-.02));cv.width=VW*K;cv.height=VH*K;g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=false;cv.style.width=VW*q/dpr+'px';cv.style.height=VH*q/dpr+'px';cv.style.imageRendering=q===K?'pixelated':'auto'}
+ // sharp screens get the exact size; ordinary screens get a whole pixel size when it is nearly as big
+ const q=dpr<1.5&&!t&&Math.floor(z)>z*.87?Math.floor(z):z;K=Math.max(1,Math.ceil(q-.02));cv.width=VW*K;cv.height=VH*K;g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=false;cv.style.width=VW*q/dpr+'px';cv.style.height=VH*q/dpr+'px';cv.style.imageRendering=q===K?'pixelated':'auto'}
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');addEventListener('resize',fit);fit();
 let last=0,hand=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!hand){step(dt);if(G.st==='boot'&&G.t>5.2)toTitle();draw()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 window.BC={G,step,draw,act,steer,letGo,hold(a){held=a},manual(){hand=1},makeMap,LV,get s(){return{p,boom,bugs,chain,items,dots,map,dist,pen}},open,bfs,DX,DY,W,intro};
