@@ -34,7 +34,7 @@ const TEXTS = [
 
 const SHOTS = [
   ['street-of-fire', 'A burning street in Pettah'], ['pettah-bus-stand', 'Pettah bus stand'], ['fort-railway-station', 'Fort railway station'],
-  ['khan-clock-tower', 'The clock tower, Colombo'], ['majestic-city', 'Majestic City, Colombo'], ['the-infected', 'One of the infected'],
+  ['khan-clock-tower', 'The clock tower, Colombo'], ['majestic-plaza', 'Majestic Plaza, Colombo'], ['the-infected', 'One of the infected'],
   ['stf-truck', 'Soldiers leave the truck'], ['air-force-helicopter', 'The helicopter comes in'], ['four-soldiers', 'The four soldiers'],
   ['boat-explosion', 'By jet ski off Galle'], ['jaffna-searchlight', 'A searchlight over Jaffna Fort'], ['raise-the-flag', 'The flag at sunrise'],
 ];
