@@ -4,8 +4,8 @@ const H='http://localhost:8799', A={Origin:'https://localhost'};
 import WS from 'ws';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)); let bad=0; const ok=(c,t)=>{ if(!c){bad++;console.log('FAIL',t)} else console.log('ok  ',t)};
 export const make=async(q,h=A)=>{const r=await fetch(`${H}/room?team=1&${q}`,{method:'POST',headers:h});return r.ok?(await r.json()).code:r.status};
-export function phone(code,name,id=name+Math.random(),team=1){const p={name,id,log:[],p:0,s:null,close:0};p.ws=new WS(`${H.replace('http','ws')}/room/${code}`,{headers:A});p.send=m=>p.ws.send(JSON.stringify(m));
- p.ws.on('open',()=>p.send({t:'hi',id,name,team}));p.ws.on('message',d=>{const m=JSON.parse(d);p.log.push(m);if(m.t==='you')p.p=m.p;if(m.t==='team')p.s=m;p.on?.(m)});p.ws.on('close',c=>p.close=c);p.ws.on('error',()=>{});return p}
+export function phone(code,name,id=name+Math.random(),team=1,grounds=2){const p={name,id,log:[],p:0,s:null,close:0};p.ws=new WS(`${H.replace('http','ws')}/room/${code}`,{headers:A});p.send=m=>p.ws.send(JSON.stringify(m));
+ p.ws.on('open',()=>p.send({t:'hi',id,name,team,grounds}));p.ws.on('message',d=>{const m=JSON.parse(d);p.log.push(m);if(m.t==='you')p.p=m.p;if(m.t==='team')p.s=m;p.on?.(m)});p.ws.on('close',c=>p.close=c);p.ws.on('error',()=>{});return p}
 const names=a=>a.map(x=>x.name);
 async function play(phones,res){let g=0;while(phones.find(p=>p.ws.readyState===1).s.phase==='play'&&g++<400){const live=phones.filter(p=>p.ws.readyState===1),s=live[0].s,k=`${s.epoch}.${s.n}`,b=live.find(p=>p.p===s.bat);if(!b){await wait(20);continue}b.send({t:'res',k,r:res(s)});let z=0;while(live[0].s.n===s.n&&live[0].s.epoch===s.epoch&&z++<500)await wait(2)}return g}
 const c=await make('format=all&overs=1&ground=city&rules=village'); ok(typeof c==='string','app can make a team match '+c);
@@ -31,6 +31,9 @@ const h=live.find(p=>p.p===z.s.host);h.ws.close(1000);await wait(100);const y=li
 const one=y.s.who.find(q=>q.p!==y.s.host&&q.on);const host=live.find(p=>p.p===y.s.host);host.send({t:'kick',p:one.p});await wait(80);ok(live.find(p=>p.p===one.p).close===4006,'host removes someone');
 // the friend match still works as before
 const r=await(await fetch(`${H}/room?overs=2&rules=village`,{method:'POST',headers:A})).json();const F=['a','b'].map(n=>{const p={log:[]};p.ws=new WS(`ws://localhost:8799/room/${r.code}`,{headers:A});p.ws.on('open',()=>p.ws.send(JSON.stringify({t:'hi',id:n,name:n,v:2,grounds:1})));p.ws.on('message',d=>p.log.push(JSON.parse(d)));return p});await wait(300);ok(F.every(p=>p.log.some(m=>m.t==='go'&&m.wkts===3)),'one to one friend match still starts');
+// the three grounds of 28 Dec: an app that does not have them is asked to update
+for(const g of ['khettarama','pallekele','dambulla']){const c=await make(`format=all&overs=1&ground=${g}`),n=phone(c,'New'),o=phone(c,'Old',undefined,1,1);await wait(250);ok(n.s?.ground===g&&n.s.rules==='international'&&o.close===4005,'ground '+g);n.send({t:'open',on:true});await wait(150);const has=async q=>(await(await fetch(H+'/open'+q,{headers:A})).json()).some(m=>m.code===c);ok(await has('')&&!await has('?world'),g+' is listed, but not in Village Cricket');n.ws.close()}
+
 // the list of matches anyone may join
 {
 const list=async(q='',h=A)=>{const r=await fetch(H+'/open'+q,{headers:h});return r.ok?r.json():r.status};

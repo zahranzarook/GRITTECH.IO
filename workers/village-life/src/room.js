@@ -9,7 +9,7 @@ const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE = /^[A-HJKMNP-Z2-9]{5}$/;
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => LETTERS[n % LETTERS.length]).join('');
 const GROUNDS = ['city', 'flats', 'school', 'street'];      // these are only in the phone apps, so both players need one; everything else is the village
-const STADIUMS = ['london', 'melbourne', 'capetown', 'dharamshala', 'galle'];      // team matches only
+const STADIUMS = ['london', 'melbourne', 'capetown', 'dharamshala', 'galle', 'khettarama', 'pallekele', 'dambulla'];      // team matches only
 const clean = (s) => String(s ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 12) || 'Friend';
 
 export class Room extends DurableObject {

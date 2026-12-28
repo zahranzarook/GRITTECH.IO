@@ -16,7 +16,7 @@ a.go{display:block;background:#ffc61e;border:4px solid var(--ink);border-radius:
 </main><script type="module">
 import { STORES } from './net.js';
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), code = (q.get('room') || '').toUpperCase(), world = q.has('world'), ok = /^[A-Z0-9]{5}$/.test(code), name = world ? 'Village Cricket' : 'Village Life';
-const PLACE = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road', london: 'in London', melbourne: 'in Melbourne', capetown: 'in Cape Town', dharamshala: 'in Dharamshala', galle: 'in Galle' };
+const PLACE = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road', london: 'in London', melbourne: 'in Melbourne', capetown: 'in Cape Town', dharamshala: 'in Dharamshala', galle: 'in Galle', khettarama: 'at Khettarama', pallekele: 'in Pallekele', dambulla: 'in Dambulla' };
 const gone = (t) => { $('t').textContent = 'Match not found'; $('s').textContent = t; $('code').hidden = $('open').hidden = $('web').hidden = true; };
 $('code').textContent = code; $('web').href = `/cricket?room=${code}`; $('open').textContent = `Open the ${name} app`; $('open').href = `${world ? 'villagecricket' : 'villagelife'}://team?room=${code}`;
 for (const [n, to] of STORES) { const a = document.createElement('a'); a.className = 'go b'; a.href = to; a.textContent = n; $('get').append(a); } $('get').hidden = !STORES.length;

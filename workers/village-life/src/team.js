@@ -10,6 +10,7 @@ const dice = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
 const count = (n) => Number.isInteger(n) && n >= 2 && n <= SEATS;
 
+const LATER = ['khettarama', 'pallekele', 'dambulla'];      // not in the apps made before 28 Dec 2026
 export const fresh = ({ code, ground, rules, format, overs, world, size }) => {
   const f = FORMATS[format] ? format : 'all';
   return { team: TEAM, code, ground, rules, format: f, overs: FORMATS[f].includes(overs) ? overs : FORMATS[f][0], world: !!world, size: count(size) ? size : SEATS, names: ['', ''], phase: 'lobby', who: [], host: 0, last: 0, game: 0, epoch: 0, n: 0, seed: 0, first: 0, inn: [], card: {}, bat: 0, bowl: 0, hole: 0 };
@@ -38,6 +39,7 @@ export class Team {
   async hi(ws, m) {
     const r = this.r, id = String(m.id ?? '').slice(0, 40); if (!id) return ws.close(4003, 'no id');
     if (m.team !== r.team) return ws.close(4005, 'needs the newest app');
+    if (LATER.includes(r.ground) && !(m.grounds >= 2)) return ws.close(4005, 'does not have this ground yet');
     let w = r.who.find((q) => q.id === id);
     if (!w) {
       if (r.phase === 'lobby' && r.who.length >= this.seats) { const k = r.who.findIndex((q) => !q.on && q.p !== r.host && this.quiet(q.p, 6e4)); if (k >= 0) r.who.splice(k, 1); }      // someone who never came back

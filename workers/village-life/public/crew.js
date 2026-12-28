@@ -3,13 +3,14 @@
 import { worn, picture } from './extras.js';
 import { site, online, makeTeam, findRoom, openRooms, join, mine } from './net.js';
 import { windTo } from './serious.js';
+import { LANKA } from './settings.js';
 import { scorecard } from './scorecard.js';
 
 const $ = (i) => document.getElementById(i), WORLD = !!window.WORLD, COL = ['Teal', 'Red'];
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : v === null ? localStorage.removeItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
-const GROUNDS = [['village', 'Village'], ['city', 'City car park'], ['flats', 'The flats'], ['school', 'School ground'], ['street', 'Main road'], ['london', 'London'], ['melbourne', 'Melbourne'], ['capetown', 'Cape Town'], ['dharamshala', 'Dharamshala']], STADIUMS = ['london', 'melbourne', 'capetown', 'dharamshala', 'galle'];
+const GROUNDS = [['village', 'Village'], ['city', 'City car park'], ['flats', 'The flats'], ['school', 'School ground'], ['street', 'Main road'], ['london', 'London'], ['melbourne', 'Melbourne'], ['capetown', 'Cape Town'], ['dharamshala', 'Dharamshala'], ...(WORLD ? [] : LANKA)], STADIUMS = ['london', 'melbourne', 'capetown', 'dharamshala', ...LANKA.map((g) => g[0])];
 const FORMATS = { all: { name: 'Everyone bats', overs: [1, 2, 3], say: (n) => `Each player bats ${n === 1 ? 'one over' : n + ' overs'}. Out ends your turn, not the match.` }, inn: { name: 'Real innings', overs: [3, 5, 10], say: (n) => `${n} overs for each team. When you are out, the next player comes in.` } };
-const SAY = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road' }, on = (g) => SAY[g] ?? `in ${place(g)}`;
+const SAY = { village: 'on the village ground', city: 'at the city car park', flats: 'at the flats', school: 'on the school ground', street: 'on the main road', khettarama: 'at Khettarama' }, on = (g) => SAY[g] ?? `in ${place(g)}`;
 const place = (g) => GROUNDS.find((q) => q[0] === g)?.[1] ?? 'Village';
 const WHY = { full: 'This match already has all its players.', off: 'The host cancelled this match.', moved: 'This match is open on another phone.', lost: 'The connection was lost. Check your internet and try again.', update: 'This match needs the newest version of the app. Please update, then join again.', removed: 'The host took you out of this match.', error: 'Something went wrong. Please try again.' };
 const EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffc61e" stroke="#1b1a2b" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -78,7 +79,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
   // ---------- joining
   let asked = null;
   function ask(c, r) {      // r: what the room says about itself
-    if (r.ground === 'galle' && WORLD) { show('join', '3 a side', 'This ground is only in the Village Life app.'); $('cIn').hidden = true; return; }
+    if (WORLD && LANKA.some((g) => g[0] === r.ground)) { show('join', '3 a side', 'This ground is only in the Village Life app.'); $('cIn').hidden = true; return; }
     code = c; asked = r; if (mine(c)) return go(); $('cIn').hidden = r.full; $('cName').value = keep('name') || '';
     show('join', `${r.name || 'A friend'} invites you!`, r.full ? WHY.full : `3 a side ${on(r.ground)}: ${FORMATS[r.format].name.toLowerCase()}, ${r.overs} ${r.overs === 1 ? 'over' : 'overs'}${r.format === 'all' ? ' each' : ''}. ${r.players} of ${r.size ?? 6} players are in.`);
   }

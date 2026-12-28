@@ -1,13 +1,16 @@
 // Player counter for Village Life. The game's own files are served without running this code;
 // it only answers POST /played (a few times per player per day), GET /players (the numbers, see stats.js)
-// /room (cricket between two friends, see room.js) and /board (the leaderboard, see board.js).
+// /room (cricket between two friends, see room.js), /board (the leaderboard, see board.js)
+// and /wind (the real wind at the stadiums, see wind.js).
 import { DurableObject } from 'cloudflare:workers';
 import { CODE, newCode } from './room.js';
 import { add, page, report } from './stats.js';
+import { wind, windPlace } from './wind.js';
 export { Room } from './room.js';
 export { Board } from './board.js';
 
 const ROOMS_A_DAY = 1200, TEAMS_A_DAY = 100, REPORTS_A_DAY = 40000;
+const LANKA = ['galle', 'khettarama', 'pallekele', 'dambulla'];      // never shown in Village Cricket
 const APPS = ['https://localhost', 'capacitor://localhost'];      // the Android and iPhone apps
 const day = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Dubai's date
 
@@ -33,12 +36,13 @@ export class Counter extends DurableObject {
     if (n > ROOMS_A_DAY || team && t > TEAMS_A_DAY) return false;
     kv.put('rooms', { [d]: n }); if (team) kv.put('teams', { [d]: t }); return true;
   }
+  wind(ground) { return wind(this.ctx.storage.kv, ground); }
   // team matches that anyone may join. Each stays on the list for 15 minutes at most
   open(code, m) {
     const kv = this.ctx.storage.kv, t = Date.now(), was = kv.get('open') ?? {}, all = Object.fromEntries(Object.entries(was).filter(([k, v]) => k !== code && v.until > t).slice(-49));
     if (m) all[code] = m; kv.put('open', all);
   }
-  waiting(world) { const t = Date.now(); return Object.entries(this.ctx.storage.kv.get('open') ?? {}).filter(([, m]) => m.until > t && m.players < (m.size ?? 6) && !(world && m.ground === 'galle')).map(([code, m]) => ({ code, ...m, until: undefined, left: Math.ceil((m.until - t) / 6e4) })).sort((a, b) => b.left - a.left).slice(0, 12); }
+  waiting(world) { const t = Date.now(); return Object.entries(this.ctx.storage.kv.get('open') ?? {}).filter(([, m]) => m.until > t && m.players < (m.size ?? 6) && !(world && LANKA.includes(m.ground))).map(([code, m]) => ({ code, ...m, until: undefined, left: Math.ceil((m.until - t) / 6e4) })).sort((a, b) => b.left - a.left).slice(0, 12); }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
@@ -66,6 +70,10 @@ export default {
     }
     if (url.pathname === '/players' && req.method === 'GET') {
       return new Response(page({ ...await counter().read(), ...await board().numbers() }), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (url.pathname === '/wind' && req.method === 'GET') {
+      const ground = url.searchParams.get('ground'), headers = { 'Access-Control-Allow-Origin': app ? from : url.origin, Vary: 'Origin' }; if (!windPlace(ground)) return new Response(null, { status: 404, headers });
+      const w = await counter().wind(ground); return w ? Response.json(w, { headers: { ...headers, 'Cache-Control': 'public, max-age=1800' } }) : new Response(null, { status: 503, headers });
     }
     if (url.pathname === '/room' && req.method === 'POST') {
       if (!ours) return new Response(null, { status: 403 });

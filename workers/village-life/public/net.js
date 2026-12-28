@@ -61,7 +61,7 @@ export function join(code, name, on, team) {
   function dial() {
     const w = ws = new WebSocket(`${sock}/room/${code}`); heard = performance.now();
     const slow = setTimeout(() => { if (ws === w && w.readyState !== 1) lost(); }, 8000);
-    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2, grounds: 1, team, wear: dressed.wear() })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
+    w.onopen = () => { clearTimeout(slow); w.send(JSON.stringify({ t: 'hi', id, name, v: 2, grounds: 2, team, wear: dressed.wear() })); beat = setInterval(() => { if (performance.now() - heard > 22000) lost(); else if (w.readyState === 1) w.send('ping'); }, 8000); };
     w.onclose = (e) => { clearTimeout(slow); if (ws === w) lost(e.code); }; w.onerror = () => { };
     w.onmessage = (e) => {
       heard = performance.now(); if (e.data === 'pong') return; const m = JSON.parse(e.data);
