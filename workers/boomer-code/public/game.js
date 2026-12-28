@@ -227,7 +227,7 @@ function draw(){hits=[];g.fillStyle='#000';g.fillRect(0,0,VW,VH);const s=G.st,t=
 const rank=()=>RANKS.filter(r=>G.caged>=r[0]).pop()[1];
 
 /* ---------- flow ---------- */
-function newGame(lv){Object.assign(G,{score:0,caged:0,maxChain:0,tok:100,lv,copied:0});intro()}
+function newGame(lv){Object.assign(G,{score:0,caged:0,maxChain:0,tok:100,lv,copied:0});dispatchEvent(new Event('newgame'));intro()}
 function intro(){G.st='intro';G.t=0;const w=cfg().who;G.card=null;for(const id of w)if(!G.seen[id]){G.card=id;G.seen[id]=1;break}G.moved=0;loadLevel();Snd.music('title')}
 function act(id){if(id==='start')newGame(0);else if(id==='cont')newGame(Math.min(G.best,LV.length-1));else if(id==='go'){if(G.t>.35){G.st='ready';G.t=0;say('hero',pick(HERO.go),2)}}
  else if(id==='next'){if(G.t>.7){G.lv++;intro()}}else if(id==='again'){G.seen={};newGame(0)}else if(id==='unpause')pause(false);

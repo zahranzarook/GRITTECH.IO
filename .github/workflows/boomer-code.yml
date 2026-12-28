@@ -28,7 +28,7 @@ jobs:
       - name: Check the game answers
         run: |
           for i in $(seq 1 30); do
-            if curl -sf https://boomercode.grittech.io/game.js | cmp -s - public/game.js && curl -sf https://boomercode.grittech.io/ | cmp -s - public/index.html && curl -sf https://boomercode.grittech.io/share.png | cmp -s - public/share.png; then echo "Live."; exit 0; fi
+            if curl -sf https://boomercode.grittech.io/game.js | cmp -s - public/game.js && curl -sf https://boomercode.grittech.io/ | cmp -s - public/index.html && curl -sf https://boomercode.grittech.io/share.png | cmp -s - public/share.png && curl -sf https://boomercode.grittech.io/plays | grep -q 'plays in all'; then echo "Live."; exit 0; fi
             sleep 10
           done
           echo "::error::boomercode.grittech.io is not serving this version yet."; exit 1
