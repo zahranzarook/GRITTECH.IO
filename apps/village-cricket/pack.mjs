@@ -1,6 +1,6 @@
 // Finds every file the cricket page uses, starting from cricket.html, and copies only those into www/.
 import { cpSync, existsSync, readFileSync, readdirSync, mkdirSync } from 'node:fs'; import { dirname, join } from 'node:path';
-const from = process.argv[2], seen = new Set(), left = ['cricket.html', 'three-LICENSE.txt'], not = /^(played|main)\.js$|lorry\.mp3|tuktuk\.mp3|share|noto-|pick-|food|shirt-sl/;
+const from = process.argv[2], seen = new Set(), left = ['cricket.html', 'three-LICENSE.txt'], not = /^main\.js$|lorry\.mp3|tuktuk\.mp3|share|noto-|pick-|food|shirt-sl/;
 while (left.length) {
   const f = left.pop(); if (seen.has(f) || not.test(f) || !existsSync(join(from, f))) continue; seen.add(f); mkdirSync(join('www', dirname(f)), { recursive: true }); cpSync(join(from, f), join('www', f === 'cricket.html' ? 'index.html' : f));
   if (!/\.(js|html)$/.test(f)) continue; const t = readFileSync(join(from, f), 'utf8');

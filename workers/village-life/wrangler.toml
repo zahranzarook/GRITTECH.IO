@@ -1,6 +1,6 @@
 # Village Life, the free browser game (open world, and village cricket at /cricket): https://villagelife.grittech.io
 # The game is static files, which Cloudflare serves free however many people play.
-# src/index.js runs for the player counter (once per player per day, and /players)
+# src/index.js runs for the player counter (a few times per player per day, and /players)
 # for matches between two friends (/room, src/room.js), and for the leaderboard (/board, src/board.js).
 # Deployed by .github/workflows/village-life.yml.
 # The worker keeps its first name because the player counter's numbers belong to it.

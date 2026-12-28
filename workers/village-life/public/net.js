@@ -68,7 +68,7 @@ export function join(code, name, on, team) {
       if (m.t === 'you') { tries = 0; first = false; }
       if (m.t === 'p') return api.send({ t: 'q', i: m.i });
       if (m.t === 'q') { const a = pings.get(m.i); pings.delete(m.i); if (a) { const l = Math.min(1, (heard - a) / 2000); lag += (l - lag) * (l > lag ? .5 : .3); } return; }
-      on(m);
+      if (m.t === 'go' || m.t === 'team' && m.phase === 'play') dispatchEvent(new Event('friendmatch')); on(m);        // for the player counter
     };
   }
   const wake = () => { if (document.hidden || shut) return; if (!ws) { tries = 0; dial(); } else if (performance.now() - heard > 12000) lost(); };
