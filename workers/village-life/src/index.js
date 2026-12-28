@@ -25,7 +25,7 @@ export class Counter extends DurableObject {
   keep(d) { this.sql.exec('INSERT INTO stats VALUES (?, ?) ON CONFLICT DO UPDATE SET d = excluded.d', day(), JSON.stringify(d)); }
   report(country, r) { if (r.first) this.add(country, r.fresh); const d = add(this.day(), r); this.keep(d); return d.n < REPORTS_A_DAY; }
   // a match of two (pairs) or a group was created, or started with this many players
-  match(team, players) { const d = this.day(), k = team ? 'groups' : 'pairs', up = (q, n) => { d[q] = (d[q] ?? 0) + n; }; if (players) { up(k + '-on', 1); up(k + '-p', players); } else up(k, 1); this.keep(d); }
+  match(team, players, ground) { const d = this.day(), k = team ? 'groups' : 'pairs', up = (q, n) => { d[q] = (d[q] ?? 0) + n; }; if (players) { up(k + '-on', 1); up(k + '-p', players); up('f-' + ground, 1); } else up(k, 1); this.keep(d); }
   // new rooms are limited each day (UTC, like Cloudflare's own limit), so that friend matches never outgrow the free plan
   // a team match has up to six phones, so it counts as three rooms and has its own, lower limit
   room(team) {

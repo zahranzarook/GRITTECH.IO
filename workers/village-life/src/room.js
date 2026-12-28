@@ -23,7 +23,7 @@ export class Room extends DurableObject {
   // a room is either a match between two friends, or a team match (team.js)
   get team() { return this.r?.team ? this.crew ??= new Team(this) : null; }
   get keep() { return KEEP; }
-  count(team, players) { return this.env.COUNTER.get(this.env.COUNTER.idFromName('all')).match(team, players); }
+  count(team, players, ground) { return this.env.COUNTER.get(this.env.COUNTER.idFromName('all')).match(team, players, ground); }
   async create(overs, rules, ground, team) {
     if (this.r) return false;
     const big = STADIUMS.includes(ground); rules = rules === 'international' || big && team ? 'international' : 'village';
@@ -89,7 +89,7 @@ export class Room extends DurableObject {
     // a page opened before the rules choice existed only knows village rules and three wickets
     const both = r.who.every((w) => w?.v === 2); r.play = { rules: both ? r.rules ?? 'village' : 'village', wkts: both ? Math.max(3, r.overs + 1) : 3 };
     r.seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP); this.both(this.state()); if (r.game === 1) await this.count(false, 2);
+    await this.save(); await this.ctx.storage.setAlarm(Date.now() + KEEP); this.both(this.state()); if (r.game === 1) await this.count(false, 2, r.ground ?? 'village');
   }
   // a phone that leaves on purpose closes with code 1000; anything else is a lost connection that may come back
   async gone(ws, left) { if (this.team) return this.team.gone(ws, left); const i = ws.deserializeAttachment()?.i; if (i !== undefined && !this.seat(i, ws)) this.tell(1 - i, { t: left ? 'bye' : 'gone' }); }
