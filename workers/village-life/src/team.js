@@ -99,7 +99,7 @@ export class Team {
     if (![0, 1].every((k) => this.side(k).some((w) => w.on))) return this.send(ws, { t: 'no', why: 'sides' });
     r.phase = 'play'; r.first = r.game ? 1 - r.first : dice(2); r.game++; r.seed = dice(2 ** 32); r.n = 0; r.inn = [this.innings(r.first)]; r.card = {}; r.why = '';
     r.turns = Math.max(this.side(0).length, this.side(1).length); this.turn();
-    await this.room.ctx.storage.setAlarm(Date.now() + this.room.keep); await this.news();
+    await this.room.ctx.storage.setAlarm(Date.now() + this.room.keep); await this.news(); if (r.game === 1) await this.room.count(true, r.who.length);
   }
   innings(side) { return { side, runs: 0, wk: 0, balls: 0, turn: 0, tb: 0 }; }
 

@@ -33,7 +33,7 @@ const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISI
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); calmStreet(store.get('quiet', false));
 // the famous grounds: a full team in the field, stadium rules, and sixes only for perfect timing
 const FULL = !!PLACE?.world, SAVED = FULL ? 'field11' : 'field'; if (FULL) fullTeam();
-const pro = FULL ? serious({ store, ground: GROUND, tap() { unlock(); play('tap'); } }) : null, PRO = () => !!pro?.on;        // toss, pitch, wind, two innings: only there, and not against a friend
+document.body.dataset.ground = GROUND; const pro = FULL ? serious({ store, ground: GROUND, tap() { unlock(); play('tap'); } }) : null, PRO = () => !!pro?.on;        // toss, pitch, wind, two innings: only there, and not against a friend
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
 const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null, road = GROUND === 'street' ? (await import('./passing.js')).makePassing(S) : null;
 let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
@@ -102,7 +102,7 @@ function scored(r) {
   if (ball && c.last?.ball === ball) for (const k of NUMS) if (k !== 'best') c[k] = count(c[k] - count(c.last[k]));
   const d = { runs, balls: r.wide ? 0 : 1, sixes: !r.wide && !r.out && runs === 6 ? 1 : 0, fours: !r.wide && !r.out && runs === 4 ? 1 : 0, matches: first ? 1 : 0 };
   for (const k in d) c[k] += d[k]; if (first) newBest = false; if (total > c.best) { newBest ||= c.best > 0; c.best = total; }
-  if (ball) c.last = { ball, ...d }; else delete c.last; mem = c; store.set('career', c);
+  dispatchEvent(new CustomEvent('ball', { detail: d })); if (ball) c.last = { ball, ...d }; else delete c.last; mem = c; store.set('career', c);
 }
 const num = n => n.toLocaleString('en-US'), some = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 function showCareer() {
@@ -874,7 +874,7 @@ let boardAt = -12, stood = null;
 function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
-  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return;
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return; dispatchEvent(new Event('board'));
   // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
   const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
   shotCam = () => {
