@@ -1,9 +1,11 @@
 // Player counter for Village Life. The game's own files are served without running this code;
 // it only answers POST /played (once per player per day), GET /players (the numbers)
-// /room (cricket between two friends, see room.js) and /board (the leaderboard, see board.js).
+// /room (cricket between two friends, see room.js), /board (the leaderboard, see board.js)
+// and /wind (the real wind at the stadiums, see wind.js).
 import { DurableObject } from 'cloudflare:workers';
 import { CODE, newCode } from './room.js';
 import { LIMITS } from './board.js';
+import { wind, windPlace } from './wind.js';
 export { Room } from './room.js';
 export { Board } from './board.js';
 
@@ -26,6 +28,7 @@ export class Counter extends DurableObject {
     if (n > ROOMS_A_DAY) return false;
     this.ctx.storage.kv.put('rooms', { [d]: n }); return true;
   }
+  wind(ground) { return wind(this.ctx.storage.kv, ground); }
   read() {
     const all = (q, ...a) => this.sql.exec(q, ...a).toArray();
     return {
@@ -63,6 +66,10 @@ export default {
     }
     if (url.pathname === '/players' && req.method === 'GET') {
       return new Response(page({ ...await counter().read(), ...await board().numbers() }), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (url.pathname === '/wind' && req.method === 'GET') {
+      const ground = url.searchParams.get('ground'), headers = { 'Access-Control-Allow-Origin': app ? from : url.origin, Vary: 'Origin' }; if (!windPlace(ground)) return new Response(null, { status: 404, headers });
+      const w = await counter().wind(ground); return w ? Response.json(w, { headers: { ...headers, 'Cache-Control': 'public, max-age=1800' } }) : new Response(null, { status: 503, headers });
     }
     if (url.pathname === '/room' && req.method === 'POST') {
       if (!ours) return new Response(null, { status: 403 });

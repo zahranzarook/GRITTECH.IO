@@ -12,10 +12,27 @@ export const PITCH = {
   flat: { name: 'Flat pitch', pace: .48, spin: .40, runs: .90, seam: .35, turn: .90, rest: 0, ease: 1.07, col: '#ecdcae', dab: '#cdb98a', marks: 30 },
   hard: { name: 'Hard pitch', pace: .80, spin: .35, runs: .66, seam: .8, turn: .85, rest: .045, ease: 1.01, col: '#dcc9a0', dab: '#a8946a', marks: 70 },
 };
-const USUAL = { london: ['green', 'green', 'flat', 'dry'], melbourne: ['hard', 'hard', 'flat', 'green'], capetown: ['green', 'hard', 'hard', 'dry'], dharamshala: ['green', 'hard', 'flat', 'dry'], galle: ['dry', 'dry', 'dry', 'flat'] };
-const BREEZE = { capetown: [14, 32], london: [6, 22], melbourne: [8, 26], dharamshala: [5, 20], galle: [12, 28] };
-export function conditions(ground) {
-  const [a, b] = BREEZE[ground] || [5, 25]; return { pitch: pickOne(USUAL[ground] || Object.keys(PITCH)), wind: { a: rnd(-180, 180), k: rnd(a, b) }, cloud: rnd() < (ground === 'london' ? .6 : .4) };
+const USUAL = { london: ['green', 'green', 'flat', 'dry'], melbourne: ['hard', 'hard', 'flat', 'green'], capetown: ['green', 'hard', 'hard', 'dry'], dharamshala: ['green', 'hard', 'flat', 'dry'], galle: ['dry', 'dry', 'dry', 'flat'], khettarama: ['dry', 'dry', 'flat', 'flat'], pallekele: ['green', 'flat', 'hard', 'dry'], dambulla: ['dry', 'dry', 'hard', 'green'] };
+const BREEZE = { capetown: [14, 32], london: [6, 22], melbourne: [8, 26], dharamshala: [5, 20], galle: [12, 28], khettarama: [8, 22], pallekele: [5, 18], dambulla: [10, 28] };
+export function conditions(ground, live) {
+  const [a, b] = BREEZE[ground] || [5, 25]; return { live: !!live, pitch: pickOne(USUAL[ground] || Object.keys(PITCH)), wind: live || { a: rnd(-180, 180), k: rnd(a, b) }, cloud: rnd() < (ground === 'london' ? .6 : .4) };
+}
+// the real wind at the real ground, this hour. FACES: where the batter looks, in degrees from north, as each ground is drawn here
+const FACES = { london: 235, melbourne: 0, capetown: 280, dharamshala: 10, galle: 190, khettarama: 200, pallekele: 0, dambulla: 0 };
+export const CITY = { london: 'London', melbourne: 'Melbourne', capetown: 'Cape Town', dharamshala: 'Dharamshala', galle: 'Galle', khettarama: 'Colombo', pallekele: 'Pallekele', dambulla: 'Dambulla' };
+export function liveWind({ store, ground, site }) {
+  let hours = null, asked = 0; const api = {
+    get on() { return !store.get('ownwind', false); }, set on(v) { store.set('ownwind', !v); api.ask(); },
+    async ask() {
+      if (!api.on || !(ground in FACES) || Date.now() - asked < 18e5) return; asked = Date.now();
+      try { const r = await fetch(`${site}/wind?ground=${ground}`, { signal: AbortSignal.timeout(8000) }); if (r.ok) hours = (await r.json()).hours; else asked -= 15e5; } catch { asked -= 15e5; /* no net: the game's own wind */ }
+    },
+    // the hour we are in, or null when it is switched off or not known
+    now(t = Date.now()) {
+      const h = api.on && Array.isArray(hours) && hours.filter((q) => q[0] <= t && t - q[0] < 36e5).pop(); if (!h || !h.every(Number.isFinite)) return null;
+      return { a: ((h[2] + 180 - FACES[ground]) % 360 + 540) % 360 - 180, k: clamp(h[1], 0, 60) };
+    },
+  }; api.ask(); return api;
 }
 // wind.a: where it blows to, seen by the batter. 0 is towards the bowler, 90 the off side. Gives metres a second
 export const windVec = ({ a, k }) => { const r = a * Math.PI / 180, v = k / 3.6; return { x: Math.sin(r) * v, z: -Math.cos(r) * v }; };
@@ -31,7 +48,7 @@ const BOWLERS = [
 export const WKTS = 10, OVERS = [2, 5, 10, 20];
 const other = (s) => s === 'me' ? 'they' : 'me', overs = (b) => `${b / 6 | 0}.${b % 6}`;
 
-export function serious({ store, tap, ground }) {
+export function serious({ store, tap, ground, live }) {
   let P = null, I = null;                        // the match, and the innings being played
   const api = {
     get on() { return !!P; }, get P() { return P; }, get I() { return I; }, get bowling() { return I?.side === 'they'; },
@@ -70,7 +87,7 @@ export function serious({ store, tap, ground }) {
       if (runs && a !== undefined && !r.out) I.wheel.push([Math.round(a * 100) / 100, runs]);
       if (r.out) { s.out = r.out; I.wk++; if (r.out !== 'RUN OUT') b.wk++; } if (runs < 4 && runs & 1) I.on ^= 1;
       if (r.out) { const w = I.men.indexOf(s), k = I.at.indexOf(w); if (I.wk < WKTS) { I.men.push(man(I.men.length, I.men[I.at[1 - k]].g)); I.at[k] = I.men.length - 1; } I.on = k; }
-      if (I.balls % 6 === 0) { I.on ^= 1; I.last = I.now; I.bowl.forEach((q, i) => { if (i !== I.now) q.e = clamp(q.e + .10, 0, 1); }); if (I.balls < api.total) I.overs.push(0); P.c.wind.a += rnd(-14, 14); P.c.wind.k = clamp(P.c.wind.k + rnd(-3, 3), 4, 36); }
+      if (I.balls % 6 === 0) { I.on ^= 1; I.last = I.now; I.bowl.forEach((q, i) => { if (i !== I.now) q.e = clamp(q.e + .10, 0, 1); }); if (I.balls < api.total) I.overs.push(0); if (!P.c.live) P.c.wind.a += rnd(-14, 14); if (!P.c.live) P.c.wind.k = clamp(P.c.wind.k + rnd(-3, 3), 4, 36); }
       api.save();
     },
     // what the runs still needed ask for, a ball. The side that bats first plays for a good score
@@ -99,6 +116,7 @@ export function serious({ store, tap, ground }) {
 #toss,#chg,#sum{background:#101b2ac9;justify-content:center;z-index:5}#toss .sheet,#chg .sheet,#sum .sheet{max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 16px 18px}#toss .sheet p,#sum .sheet p{margin:4px 0 0}
 .lab{display:block;text-align:left;font:800 16px/1.2 Baloo;margin:13px 0 6px}.g4{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.g2{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:17px}.g4 button{height:46px;border:3px solid var(--ink);border-radius:13px;background:#fff;font:800 17px/1 Baloo}.g4 [aria-pressed=true]{background:var(--t)}.g2 .go,#toss .one,#sum .hi{font-size:29px;padding:12px 6px 8px;border-radius:18px;box-shadow:0 5px 0 var(--ink)}#toss .one,#sum .hi{width:100%;margin-top:17px}
 .pit{display:grid;grid-template-columns:74px 1fr;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:15px;padding:9px 12px 9px 9px;align-items:center;text-align:left}.pit.w{grid-template-columns:52px 1fr;padding:6px 12px}.pit .r{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;font:800 14px/1.5 Baloo}.pit b{font:400 22px/1.1 Bangers;display:block}.pit span{font:600 15px/1.25 Baloo}
+.met{display:block;text-align:left;font:600 13px/1.3 Baloo;margin:5px 2px 0}.met a{color:inherit}.wind em{display:block;width:max-content;margin:1px auto 0;padding:1px 8px 0;border-radius:9px;background:var(--t);font:800 12px/1.35 Baloo}
 .men{display:grid;gap:8px;margin:12px 0}.men button{display:grid;grid-template-columns:1fr 84px;gap:2px 10px;align-items:center;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px 5px;font:800 17px/1.2 Baloo;min-height:52px}.men small{font:600 14px/1.2 Baloo}.men [aria-pressed=true]{background:var(--y)}.men button:disabled{opacity:.5;cursor:default}
 #lbw{position:absolute;inset:0;display:none;z-index:4}#lbw.show{display:block}#lbw svg{position:absolute;inset:0;width:100%;height:100%}#lbw .top{position:absolute;left:0;right:0;top:calc(16px + var(--st));text-align:center}#lbw .top b{display:inline-block;background:var(--ink);color:var(--cream);font:400 32px/1 Bangers;padding:11px 24px 7px;border-radius:14px}
 #lbw .tr,#ask{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));background:var(--cream);border:4px solid var(--ink);border-radius:22px;padding:12px 14px 14px;max-width:420px;margin:0 auto}.tr h3,#ask h3{margin:0 0 8px;font:400 30px/1 Bangers;text-align:center}.tr .l{display:grid;grid-template-columns:1fr auto;border-top:2px solid #1b1a2b22;padding:6px 4px 3px;font:800 17px/1.3 Baloo}.tr em{font-style:normal;color:#fff;background:#0d7168;border-radius:9px;padding:0 12px;visibility:hidden}.tr em.r{background:#c22a16}.tr em.y{background:var(--y);color:var(--ink)}.tr em.on{visibility:visible;animation:pop .25s}
@@ -120,7 +138,7 @@ export function serious({ store, tap, ground }) {
   function draw() {
     const on = !!I, bowls = on && api.bowling, c = document.body.classList; c.toggle('ser', on); c.toggle('bowls', bowls); if (!on) { cards[0].lastChild.textContent = 'runs'; cards[1].classList.remove('none'); $('form').classList.remove('on'); $('chgB').classList.remove('on'); return; }
     cards[0].lastChild.textContent = `${overs(I.balls)} ${I.balls === 6 ? 'over' : 'overs'}`; cards[1].classList.toggle('none', !isFinite(api.target));
-    const w = P.c.wind, to = windTo(w); put($('wind'), `${arrow(w.a + (bowls ? 180 : 0))}<b>${Math.round(w.k)} km/h</b>${to.replace('to the', 'To')}`); $('wind').setAttribute('aria-label', `Wind ${Math.round(w.k)} km/h ${to}`);
+    const w = P.c.wind, to = windTo(w); put($('wind'), `${arrow(w.a + (bowls ? 180 : 0))}<b>${Math.round(w.k)} km/h</b>${to.replace('to the', 'To')}${P.c.live ? '<em>Live</em>' : ''}`); $('wind').setAttribute('aria-label', `${P.c.live ? 'Live wind' : 'Wind'} ${Math.round(w.k)} km/h ${to}`);
     const f = api.age; $('age').lastChild.textContent = f < .22 ? 'New ball: more swing' : f < .5 ? 'Ball is getting old' : 'Old ball: more spin'; $('age').querySelector('circle').setAttribute('fill', f < .22 ? '#d63a2a' : f < .5 ? '#bb3c2c' : '#97402f'); $('age').querySelector('.worn').style.opacity = f < .22 ? 0 : f < .5 ? .5 : 1;
     const show = bowls ? ['bset', 'brun'].includes(api.mode) : ['ready', 'runup', 'bowl'].includes(api.mode); $('form').classList.toggle('on', show && I.now >= 0);
     if (bowls && I.now >= 0) { const b = api.bowler(), n = Math.max(0, Math.ceil(api.quota - b.balls / 6)), e = b.e; put($('form'), `<div><span>${esc(b.n)}, ${b.type}</span><span>${n > 1 ? `${n} overs left` : 'Last over'}</span></div><div class="bar"><i style="width:${e * 100 | 0}%;background:${e > .6 ? '#14978f' : e > .35 ? '#ffc61e' : '#ee4630'}"></i></div><small>${api.see ? `Batter: ${esc(api.see)}` : e > .75 ? 'Fresh' : e > .45 ? 'Working hard' : e > .25 ? 'Getting tired' : 'Very tired: slower, less accurate'}</small>`); }
@@ -130,11 +148,11 @@ export function serious({ store, tap, ground }) {
 
   // ---------- before the match. done(overs, who bats first)
   function toss(done) {
-    const c = api.c = conditions(ground), q = PITCH[c.pitch], won = rnd() < .5, they = rnd() < ({ green: .3, dry: .8, flat: .6, hard: .5 }[c.pitch] - (c.cloud ? .15 : 0)) ? 'they' : 'me'; let n = OVERS.includes(store.get('povers', 5)) ? store.get('povers', 5) : 5;
+    const c = api.c = conditions(ground, live?.now()), q = PITCH[c.pitch], won = rnd() < .5, they = rnd() < ({ green: .3, dry: .8, flat: .6, hard: .5 }[c.pitch] - (c.cloud ? .15 : 0)) ? 'they' : 'me'; let n = OVERS.includes(store.get('povers', 5)) ? store.get('povers', 5) : 5;
     const bar = (t, v, col) => `<div class="r">${t}<div class="bar"><i style="width:${v * 100}%;background:${col}"></i></div></div>`, sheet = $('toss').firstChild, dabs = Array.from({ length: c.pitch === 'green' ? 13 : c.pitch === 'dry' ? 9 : 4 }, () => { const y = rnd(14, 78), x = 37 + rnd(-1, 1) * (8 + y * .14); return `M${x.toFixed(1)} ${y.toFixed(1)}l${c.pitch === 'dry' ? `${rnd(-7, 7).toFixed(1)} ${rnd(2, 5).toFixed(1)}l${rnd(-4, 4).toFixed(1)} ${rnd(2, 4).toFixed(1)}` : '2.500 5'}`; }).join('');
     sheet.innerHTML = `<h3>${won ? 'You won the toss' : 'They won the toss'}</h3><p style="margin-bottom:-4px">${won ? 'Look at the pitch, then choose.' : they === 'they' ? 'They want to bat. You bowl first.' : 'They want to bowl. You bat first.'}</p>
 <div class="cols"><div><span class="lab">Pitch today</span><div class="pit"><svg viewBox="0 0 74 92" aria-hidden="true"><rect x="2" y="2" width="70" height="88" rx="9" fill="#6fae4a" stroke="#1b1a2b" stroke-width="3"/><path d="M25 8h24l8 76H17z" fill="${c.pitch === 'green' ? '#b9bd6c' : q.col}" stroke="#1b1a2b" stroke-width="2"/><path d="${dabs}" fill="none" stroke="${q.dab}" stroke-width="${c.pitch === 'dry' ? 1.8 : 3}" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>${q.name}</b>${bar('Pace', q.pace, '#ee4630')}${bar('Spin', q.spin, '#14978f')}${bar('Runs', q.runs, '#ffc61e')}</div></div></div><div>
-<span class="lab">Wind and sky</span><div class="pit w">${arrow(c.wind.a)}<div><b>${Math.round(c.wind.k)} km/h ${windTo(c.wind)}</b><span>${c.cloud ? 'Cloudy: the new ball swings more.' : 'Clear sky: the ball swings less.'}</span></div></div></div><div>
+<span class="lab">${c.live ? `Live wind in ${CITY[ground]}` : 'Wind and sky'}</span><div class="pit w">${arrow(c.wind.a)}<div><b>${Math.round(c.wind.k)} km/h ${windTo(c.wind)}</b><span>${c.cloud ? 'Cloudy: the new ball swings more.' : 'Clear sky: the ball swings less.'}</span></div></div>${c.live ? '<small class="met">This hour\'s forecast. Data from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>' : ''}</div><div>
 <span class="lab">Overs for each side</span><div class="g4" role="group" aria-label="Overs for each side">${OVERS.map((o) => `<button value="${o}" aria-pressed="${o === n}">${o}</button>`).join('')}</div></div><div>
 ${won ? '<div class="g2"><button class="go" value="me">Bat first</button><button class="go b" value="they">Bowl first</button></div>' : `<button class="go one" value="${they}">${they === 'they' ? 'Bowl' : 'Bat'}</button>`}<button class="txt" value="x" style="margin-bottom:-14px">Back to menu</button></div></div>`;
     for (const b of sheet.querySelectorAll('.g4 button')) b.onclick = () => { tap(); n = +b.value; store.set('povers', n); for (const k of sheet.querySelectorAll('.g4 button')) k.setAttribute('aria-pressed', k === b); };
