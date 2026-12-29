@@ -1,0 +1,12 @@
+# Dead Ceylon, the boards of the sponsors: https://boards.grittech.io/boards.json and the pictures beside it.
+# The game asks for the list when it starts and shows the boards built into it when this address is not there.
+# Only static files, which Cloudflare serves free however many people play.
+# Deployed by .github/workflows/dead-ceylon-boards.yml.
+name = "dead-ceylon-boards"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = false
+routes = [{ pattern = "boards.grittech.io", custom_domain = true }]
+
+[assets]
+directory = "./public"

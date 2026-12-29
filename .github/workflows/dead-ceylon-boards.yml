@@ -1,0 +1,41 @@
+# Deploys the sponsors' boards of Dead Ceylon (workers/dead-ceylon-boards -> https://boards.grittech.io) to Cloudflare.
+# A pull request only checks the list. It goes live when it is merged.
+# Uses the same CLOUDFLARE_API_TOKEN secret as Village Life and the payments server.
+name: Dead Ceylon boards
+on:
+  push:
+    branches: [main]
+    paths: ['workers/dead-ceylon-boards/**', '.github/workflows/dead-ceylon-boards.yml']
+  pull_request:
+    paths: ['workers/dead-ceylon-boards/**', '.github/workflows/dead-ceylon-boards.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: dead-ceylon-boards-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+jobs:
+  boards:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/dead-ceylon-boards
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node board.mjs check
+      - if: github.event_name != 'pull_request'
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # A new address can take a few minutes to get its certificate; the list itself may be a minute old.
+      - name: Check that the list and every picture answer
+        if: github.event_name != 'pull_request'
+        run: |
+          for i in $(seq 1 30); do
+            ok=1
+            for f in public/*.json $(ls public/*.jpg public/*.png 2>/dev/null); do curl -sf "https://boards.grittech.io/$(basename $f)" | cmp -s - "$f" || ok=0; done
+            if [ $ok = 1 ]; then echo "Live."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::boards.grittech.io is not serving this list yet."; exit 1
