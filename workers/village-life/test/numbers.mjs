@@ -1,7 +1,7 @@
 // The player counter against the real server code: every platform, the limits, and matches between friends.
 //   npx wrangler dev --port 8799 --host localhost:8799     and in a second window     npm i --no-save ws && node test/numbers.mjs
 import WS from 'ws';
-import { add, report } from '../src/stats.js';
+import { add, page, report } from '../src/stats.js';
 const H = 'http://localhost:8799', APP = 'https://localhost'; let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', t); }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const send = async (m, from = APP) => (await fetch(H + '/played', { method: 'POST', headers: { Origin: from }, body: typeof m === 'string' ? m : JSON.stringify(m) })).status;
 const text = async () => (await (await fetch(H + '/players')).text()).replace(/<style.*?<\/style>/s, '').replace(/<[^>]+>+/g, ' ').replace(/\s+/g, ' ');
@@ -15,6 +15,10 @@ ok(await send({ on: 'android', cricket: 1e9, sixes: -5, g: { london: 1e9, moon: 
 const b = await text(); for (const on in devices) ok(row(b, devices[on])[0] - row(a, devices[on])[0] === 1 && row(b, devices[on])[2] - row(a, devices[on])[2] === 1, devices[on] + ' has its own row');
 ok(n(b, 'played today') - n(a, 'played today') === 7, 'seven players today'); ok(n(b, 'sixes hit') - n(a, 'sixes hit') === 12, 'sixes add up'); ok(n(b, 'times a brand board was seen') - n(a, 'times a brand board was seen') === 28 && n(b, 'of these in a close-up') - n(a, 'of these in a close-up') === 8, 'brand boards: every view and the close-ups'); ok(n(b, 'played to the end') - n(a, 'played to the end') === 64, 'matches, wild one cut to 60'); ok(!/undefined|NaN|moon/.test(b), 'no holes on the page');
 { const d = add({ 'g-galle': 7 }, report({ v: 2, on: 'ios', s: { galle: 1 } }, false)); ok(d['s-galle'] === 8 && !('s-city' in d), 'a day that began without starts takes over its finished matches, and nothing else'); }
+{ // brand boards by day: a quiet day keeps its row, and the rows add up to the total
+  const t = page({ today: '2027-01-03', total: 9, days: [], countries: [], names: 0, rooms: 0, limit: 1, stats: [{ day: '2027-01-03', d: { views: 30, boards: 4 } }, { day: '2027-01-01', d: { views: 1000, boards: 50 } }, { day: '2026-12-31', d: { boards: 7 } }, { day: '2026-12-30', d: { n: 3 } }] }), cells = (t.split('Brand board views each day')[1].match(/<tr><td.*?<\/tr>/g) || []).slice(0, 4).map((r) => r.replace(/<\/td>/g, ' ').replace(/<[^>]+>/g, '').trim());
+  ok(cells.join('|') === 'Sun 3 Jan 34 4 1,091|Sat 2 Jan 0 0 1,057|Fri 1 Jan 1,050 50 1,057|Thu 31 Dec 7 7 7', 'brand board views by day: ' + cells.join('|')); ok(!page({ today: '2027-01-03', total: 0, days: [], countries: [], names: 0, stats: [] }).includes('views each day'), 'no table before the first view');
+}
 // starts: an older page only tells what it finished, a new one both
 const ground = (t, name) => t.match(new RegExp(name + ' ([\\d,]+) ([\\d,]+) ([\\d,]+)'))?.slice(1).map((x) => +x.replace(/,/g, '')) ?? [0, 0, 0], less = (x, y) => x.map((q, i) => q - y[i]).join();
 await send({ on: 'ios', g: { galle: 2 } }); const b1 = await text(); ok(less(ground(b1, 'Galle'), ground(b, 'Galle')) === '2,2,0', 'finished on an older page is also started'); await send({ v: 2, on: 'ios', s: { galle: 5 }, g: { galle: 1 } }); await send({ v: 2, on: 'ios', s: { galle: 1e9 } });
