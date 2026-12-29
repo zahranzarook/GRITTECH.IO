@@ -5,18 +5,26 @@ const $ = (i) => document.getElementById(i);
 // through them (Apple 3.1.1), so there it is a purchase of the store, with the store's own prices. It gives nothing in the game, and we never call it a donation.
 const PHONE = ['ios', 'android'].includes(window.Capacitor?.getPlatform?.()), WEB = !window.Capacitor, SUMS = [3, 5, 10, 20];
 const link = (n, text, own) => `<a${own ? ' class="own"' : ''} href="https://pay.grittech.io/coffee?g=village-life&a=${n}" target="_blank" rel="noopener">${text}</a>`;
-const cup = (n, text, own) => `<button${own ? ' class="own"' : ''} data-n="${n}">${text}</button>`;
-const coffee = `<section class="cof" id="abC"${PHONE ? ' hidden' : ''}><h3>Buy me a coffee</h3><p>This game is free, with no ads. Buy me a coffee so we can keep building amazing games like this.</p><div>${SUMS.map((n) => (PHONE ? cup : link)(n, '$' + n)).join('')}${PHONE ? cup(50, 'I am generous', true) : link(25, 'I am generous, enter amount', true)}</div><small id="abS">A thank-you to the makers. It unlocks nothing. ${PHONE ? 'You can do it as often as you like.' : WEB ? 'Paid securely with Ziina, on a new page.' : 'Opens in your browser, paid securely with Ziina.'}</small></section>`;
+const cup = (n, text, own) => `<button${own ? ' class="own"' : ''} data-n="${n}" hidden>${text}</button>`;
+const coffee = `<section class="cof" id="abC"><h3>Buy me a coffee</h3><p>This game is free, with no ads. Buy me a coffee so we can keep building amazing games like this.</p><div>${SUMS.map((n) => (PHONE ? cup : link)(n, '$' + n)).join('')}${PHONE ? cup(50, 'I am generous', true) : link(25, 'I am generous, enter amount', true)}${PHONE ? '<button id="abR" class="own" hidden>Try again</button>' : ''}</div><small id="abS">A thank-you to the makers. It unlocks nothing. ${PHONE ? 'You can do it as often as you like.' : WEB ? 'Paid securely with Ziina, on a new page.' : 'Opens in your browser, paid securely with Ziina.'}</small></section>`;
 
-// the store's side: it shows only what the store offers in this country, and nothing at all while the store has no coffee for us
-async function cups(ready) {
-  const Shop = window.Capacitor.Plugins?.NativePurchases; if (!Shop) return; const id = (n) => `${window.WORLD ? 'villagecricket' : 'villagelife'}_coffee_${n}`, box = $('abC'), all = [...box.querySelectorAll('button')], say = (t) => { $('abS').textContent = t; };
-  try { const { products } = await Shop.getProducts({ productIdentifiers: all.map((b) => id(b.dataset.n)), productType: 'inapp' }); for (const b of all) { const p = products.find((q) => q.identifier === id(b.dataset.n)); b.hidden = !p; if (p) b.textContent = b.className === 'own' ? `I am generous, ${p.priceString}` : p.priceString; } } catch { return; }
-  if (all.every((b) => b.hidden)) return; box.hidden = false; let busy = false; ready();
+// the store's side: the prices the store has in this country. The menu button is always there, so while the store has not answered we say so,
+// ask again by ourselves, and let the player ask too
+function cups() {
+  const id = (n) => `${window.WORLD ? 'villagecricket' : 'villagelife'}_coffee_${n}`, all = [...$('abC').querySelectorAll('[data-n]')], again = $('abR'), say = (t) => { $('abS').textContent = t; }, thanks = $('abS').textContent; let busy = false, asking = false, ready = false;
+  const ask = async () => {
+    if (ready || asking) return; asking = true; again.hidden = true; say('Getting the prices from the store...');
+    try {
+      const { products } = await Promise.race([window.Capacitor.Plugins.NativePurchases.getProducts({ productIdentifiers: all.map((b) => id(b.dataset.n)), productType: 'inapp' }), new Promise((_, no) => setTimeout(no, 12000))]);
+      for (const b of all) { const p = products.find((q) => q.identifier === id(b.dataset.n)); b.hidden = !p; if (p) { b.textContent = b.className === 'own' ? `I am generous, ${p.priceString}` : p.priceString; ready = true; } }
+    } catch { /* no net, or no store on this phone */ } asking = false; again.hidden = ready; say(ready ? thanks : 'The store is not answering right now. Check your internet and try again.');
+  };
+  ask(); for (const s of [4, 15, 45]) setTimeout(ask, s * 1000); addEventListener('online', ask); document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); }); again.onclick = ask;
   for (const b of all) b.onclick = async () => {
     if (busy) return; busy = true; say('Opening the store...');
-    try { const t = await Shop.purchaseProduct({ productIdentifier: id(b.dataset.n), productType: 'inapp', isConsumable: true }); say(t?.purchaseState && t.purchaseState !== '1' && window.Capacitor.getPlatform() === 'android' ? 'The store is still confirming it. Thank you!' : 'Thank you so much! You made our day.'); } catch { say('Nothing was paid. Thank you for playing!'); } busy = false;
+    try { const t = await window.Capacitor.Plugins.NativePurchases.purchaseProduct({ productIdentifier: id(b.dataset.n), productType: 'inapp', isConsumable: true }); say(t?.purchaseState && t.purchaseState !== '1' && window.Capacitor.getPlatform() === 'android' ? 'The store is still confirming it. Thank you!' : 'Thank you so much! You made our day.'); } catch { say('Nothing was paid. Thank you for playing!'); } busy = false;
   };
+  return ask;
 }
 
 // name: of the game. button(): puts the button that opens it on the menu. Returns close(), true when it was open
@@ -39,8 +47,8 @@ ${coffee}
   const close = () => { if (!$('about').classList.contains('show')) return false; $('about').classList.remove('show'); $('abGo').focus({ preventScroll: true }); return true; };
   $('abGo').onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = 0; $('abt').focus({ preventScroll: true }); };
   // a way straight to it: under About in the village, and last on the match menu (menu.js makes the tile for it on a phone)
-  const button = () => { const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
-  if (PHONE) cups(button); else button();
+  const button = () => { const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { ask?.(); $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
+  const ask = PHONE ? cups() : null; button();
   $('abX').onclick = () => { tap(); close(); };
   $('about').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   return close;
