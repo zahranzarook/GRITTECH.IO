@@ -106,7 +106,7 @@ export function serious({ store, tap, ground, live }) {
 
   // ---------- looks
   document.head.insertAdjacentHTML('beforeend', `<style>
-.pro #menu .pick,.pro #ownGo,.pro #xCup,.pro #xDay,.pro #playB,.ser .pill,.ser #stand.tell{display:none!important}.pro #menu .ex{grid-template-columns:1fr}.ser .card{width:80px}.card.long{font-size:26px;padding-top:11px}#pad .long b{font-size:17px}.ser .card.none{display:none}
+.ser .pill,.ser #stand.tell{display:none!important}.ser .card{width:80px}.card.long{font-size:26px;padding-top:11px}#pad .long b{font-size:17px}.ser .card.none{display:none}
 .wind{width:88px;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;text-align:center;padding:4px 0 2px;font:800 13px/1.15 Baloo;display:none}.ser .wind{display:block}#fldB{order:2}.wind svg{display:block;width:44px;height:44px;margin:0 auto 1px}.wind b{font:400 19px/1 Bangers;display:block}
 #age{display:none;align-items:center;gap:6px;background:var(--cream);border:2.5px solid var(--ink);border-radius:99px;padding:2px 11px 2px 4px;font:800 14px/1.45 Baloo;margin-top:9px;width:max-content}.ser.bowls #age{display:flex}#age svg{width:28px;height:28px}
 .bar{height:12px;border:2px solid var(--ink);border-radius:9px;background:#d9ccb0;overflow:hidden}.bar i{display:block;height:100%}
@@ -150,10 +150,11 @@ export function serious({ store, tap, ground, live }) {
   }
 
   // ---------- before the match. done(overs, who bats first)
-  function toss(done) {
-    const c = api.c = conditions(ground, Math.random, live?.now()), q = PITCH[c.pitch], won = rnd() < .5, they = rnd() < ({ green: .3, dry: .8, flat: .6, hard: .5 }[c.pitch] - (c.cloud ? .15 : 0)) ? 'they' : 'me'; let n = OVERS.includes(store.get('povers', 5)) ? store.get('povers', 5) : 5;
+  // first: the side that bats first, when the player chose it on the menu. Without it there is a coin
+  function toss(done, first) {
+    const c = api.c = conditions(ground, Math.random, live?.now()), q = PITCH[c.pitch], won = !first && rnd() < .5, they = first || (rnd() < ({ green: .3, dry: .8, flat: .6, hard: .5 }[c.pitch] - (c.cloud ? .15 : 0)) ? 'they' : 'me'); let n = OVERS.includes(store.get('povers', 5)) ? store.get('povers', 5) : 5;
     const bar = (t, v, col) => `<div class="r">${t}<div class="bar"><i style="width:${v * 100}%;background:${col}"></i></div></div>`, sheet = $('toss').firstChild, dabs = Array.from({ length: c.pitch === 'green' ? 13 : c.pitch === 'dry' ? 9 : 4 }, () => { const y = rnd(14, 78), x = 37 + rnd(-1, 1) * (8 + y * .14); return `M${x.toFixed(1)} ${y.toFixed(1)}l${c.pitch === 'dry' ? `${rnd(-7, 7).toFixed(1)} ${rnd(2, 5).toFixed(1)}l${rnd(-4, 4).toFixed(1)} ${rnd(2, 4).toFixed(1)}` : '2.500 5'}`; }).join('');
-    sheet.innerHTML = `<h3>${won ? 'You won the toss' : 'They won the toss'}</h3><p style="margin-bottom:-4px">${won ? 'Look at the pitch, then choose.' : they === 'they' ? 'They want to bat. You bowl first.' : 'They want to bowl. You bat first.'}</p>
+    sheet.innerHTML = `<h3>${first ? first === 'me' ? 'You bat first' : 'You bowl first' : won ? 'You won the toss' : 'They won the toss'}</h3><p style="margin-bottom:-4px">${first ? 'Look at the pitch and choose the overs.' : won ? 'Look at the pitch, then choose.' : they === 'they' ? 'They want to bat. You bowl first.' : 'They want to bowl. You bat first.'}</p>
 <div class="cols"><div><span class="lab">Pitch today</span><div class="pit"><svg viewBox="0 0 74 92" aria-hidden="true"><rect x="2" y="2" width="70" height="88" rx="9" fill="#6fae4a" stroke="#1b1a2b" stroke-width="3"/><path d="M25 8h24l8 76H17z" fill="${c.pitch === 'green' ? '#b9bd6c' : q.col}" stroke="#1b1a2b" stroke-width="2"/><path d="${dabs}" fill="none" stroke="${q.dab}" stroke-width="${c.pitch === 'dry' ? 1.8 : 3}" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>${q.name}</b>${bar('Pace', q.pace, '#ee4630')}${bar('Spin', q.spin, '#14978f')}${bar('Runs', q.runs, '#ffc61e')}</div></div></div><div>
 <span class="lab">${c.live ? `Live wind in ${CITY[ground]}` : 'Wind and sky'}</span><div class="pit w">${arrow(c.wind.a)}<div><b>${Math.round(c.wind.k)} km/h ${windTo(c.wind)}</b><span>${c.cloud ? 'Cloudy: the new ball swings more.' : 'Clear sky: the ball swings less.'}</span></div></div>${c.live ? '<small class="met">This hour\'s forecast. Data from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>' : ''}</div><div>
 <span class="lab">Overs for each side</span><div class="g4" role="group" aria-label="Overs for each side">${OVERS.map((o) => `<button value="${o}" aria-pressed="${o === n}">${o}</button>`).join('')}</div></div><div>
