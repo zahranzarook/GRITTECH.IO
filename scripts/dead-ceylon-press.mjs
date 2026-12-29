@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pic } from './pic.mjs';
 
-const TRAILER = 'O8ZowlgKM74';
+const TRAILER = 'SQqOzPggeaA';
 const TRAILER_DAY = '2026-12-30';
 
 const SITE = 'https://grittech.io', URL_ = `${SITE}/dead-ceylon/press/`, M = '/media/games/dead-ceylon/press';

@@ -133,8 +133,8 @@ const page = () => `<!DOCTYPE html>
 
     <section class="shots" aria-labelledby="film-h">
       <h2 id="film-h">Watch the trailer.</h2>
-      <p>Premiere on YouTube: 30 December 2026, 5:30 PM in Dubai, 7 PM in Sri Lanka, 8:30 AM in New York. Before that, the player shows the countdown. <a href="https://youtu.be/O8ZowlgKM74" rel="noopener">Set a reminder on YouTube</a></p>
-      <div class="film"><iframe src="https://www.youtube-nocookie.com/embed/O8ZowlgKM74" title="Dead Ceylon, the trailer" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <p>Premiere on YouTube: 30 December 2026, 5:30 PM in Dubai, 7 PM in Sri Lanka, 8:30 AM in New York. Before that, the player shows the countdown. <a href="https://youtu.be/SQqOzPggeaA" rel="noopener">Set a reminder on YouTube</a></p>
+      <div class="film"><iframe src="https://www.youtube-nocookie.com/embed/SQqOzPggeaA" title="Dead Ceylon, the trailer" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
     </section>
 
     <section class="make" aria-labelledby="make-h">
