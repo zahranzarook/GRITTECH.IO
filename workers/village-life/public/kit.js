@@ -51,7 +51,8 @@ const BL = {};
 
 export const FOG = `vec3 haze(vec3 c,float d){ return mix(c,vec3(.50,.69,.77),smoothstep(70.,400.,d)*.80); }`;
 // slow cloud shadows that drift over the whole country
-export const CLOUD = `float cloud(vec2 q,float t){ float a=sin(q.x*.019+t*.055+sin(q.y*.015)*2.1)*sin(q.y*.022-t*.035+sin(q.x*.012+1.)*2.3); return smoothstep(.22,.42,a+.05*sin(q.x*.33+q.y*.21)*sin(q.y*.4)); }`;
+export let CLOUD = `float cloud(vec2 q,float t){ float a=sin(q.x*.019+t*.055+sin(q.y*.015)*2.1)*sin(q.y*.022-t*.035+sin(q.x*.012+1.)*2.3); return smoothstep(.22,.42,a+.05*sin(q.x*.33+q.y*.21)*sin(q.y*.4)); }`;
+export const indoors = () => { CLOUD = 'float cloud(vec2 q,float t){ return 0.; }'; };      // no clouds under a roof
 const INST = `
 #ifdef USE_INSTANCING
   mat4 M=modelMatrix*instanceMatrix;

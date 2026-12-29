@@ -33,7 +33,7 @@ await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().loa
 const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || store.get('ground', /^ground:(\w+)$/.exec(window.name)?.[1] || 'village'), PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); calmStreet(store.get('quiet', false));
 // the famous grounds: a full team in the field, stadium rules, and sixes only for perfect timing
-const FULL = !!PLACE?.world, SAVED = FULL ? 'field11' : 'field'; if (FULL) fullTeam();
+const FULL = !!PLACE?.world, SAVED = FULL ? 'field11' : 'field'; if (FULL) fullTeam(PLACE.men);
 document.body.dataset.ground = GROUND; const live = FULL ? liveWind({ store, ground: GROUND, site }) : null, pro = FULL ? serious({ store, ground: GROUND, live, tap() { unlock(); play('tap'); } }) : null, PRO = () => !!pro?.on;        // toss, pitch, wind, two innings: only there, and not against a friend
 const W = buildScene(R, tex, PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
 const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null, road = GROUND === 'street' ? (await import('./passing.js')).makePassing(S) : null;
@@ -62,7 +62,7 @@ const crew = [mk({ ...RED, name: 'Nina', style: 'bun', skin: '#b9713f' }), mk({ 
 if (FULL) { crew.unshift(mk({ ...RED, name: 'Omar', pads: 1, hat: 'cap', style: 'short', skin: '#a9673a' })); crew.push(mk({ ...RED, name: 'Finn', style: 'short', hair: '#d9a441', skin: '#f0c19c' }), mk({ ...RED, name: 'Devi', style: 'bun', skin: '#8f5530' }), mk({ ...RED, name: 'Jonah', hat: 'cap', style: 'short', skin: '#6f4027' })); }        // the keeper comes first
 const bench = FULL ? [mk({ ...TEAL, name: 'Arjun', bat: 1, pads: 1, style: 'curly', skin: '#7a4a2c', shoe: '#fff6e6' }), mk({ ...TEAL, name: 'Elena', bat: 1, pads: 1, style: 'bun', skin: '#e8b48c', hair: '#8a4a22', shoe: '#ffcf4a' })] : [], bodies = [...bat, ...bench];        // more batters, for a full innings
 const all = [...bodies, bowler, ...crew], seeBats = () => { for (const p of bodies) p.group.visible = bat.includes(p); }; seeBats(); let field, reds;
-function version(old) { older = B.plain = old; field = crew.slice(0, FULL ? 10 : old ? 6 : 4); reds = [bowler, ...field]; crew.forEach(p => p.group.visible = field.includes(p)); }
+function version(old) { older = B.plain = old; field = crew.slice(0, FULL ? PLACE.side || 10 : old ? 6 : 4); reds = [bowler, ...field]; crew.forEach(p => p.group.visible = field.includes(p)); }
 function takeBall(name) { const i = crew.findIndex(p => p.name === name); if (i < 0) return; const p = crew[i]; crew[i] = bowler; bowler = p; version(older); }
 function setField(f) { f = fieldOf(f); if (!f || older) return; spots = f; walk = true; }
 const myField = () => fieldOf(store.get(SAVED, null)) ?? FIELDS[0].p;
@@ -582,7 +582,7 @@ function* after() {
     if (to === 'film') { yield* film.show(); continue; } if (to === 'menu') return menu(); mode = 'ready'; waiting = null; return start();
   }
 }
-let pitchLook = () => { }; if (pro) pitchLook = paintPitch(THREE, S);
+let pitchLook = () => { }; if (pro && !PLACE.hall) pitchLook = paintPitch(THREE, S); if (PLACE?.hall) document.body.classList.add('hall');
 
 // ---------- leg before: the fielders ask, the umpire decides and is not always right, and each side can ask for a review
 function appeal(d, v) {
@@ -922,6 +922,7 @@ function tickScript() { if (!script) return; for (let g = 0; g < 8; g++) { if (t
 const goal = (b, l) => FULL ? b ? Math.max(11, 19 - l) : Math.min(26, 10 + Math.round(l * 1.5)) : (b ? Math.max(15, 25 - l) : Math.min(48, 16 + l * 4)) + (RULES() ? 10 : 0);          // big hits are safer under international rules
 // the player's side wears the shirt they chose; the others wear red, or their village's colours in the cup
 const rgb = h => { const c = new THREE.Color(h); return V(c.r, c.g, c.b); };
+const WHITES = ['#12807a', '#a5282a'].map(cap => ({ shirt: '#f7f3e8', trim: cap, shorts: '#f3efe3', cap }));       // Test cricket: only the cap and the thin line on the shirt tell the teams apart
 function kits() {
   let mine = more?.shirt ?? TEAL, his = ev?.team ?? RED, wood = bowling ? null : more?.bat, hit = mine, field_ = his;
   if (vs?.team) {      // each side wears the shirt of the one who bats or bowls. The plain teal one means nothing was picked: then it is the colour of the team
@@ -931,8 +932,10 @@ function kits() {
     if (vs) { const w = worn(vs.go.wear?.[1 - vs.i]); if (w.shirt && w.shirt.id !== 'teal' && w.shirt !== mine) his = w.shirt; if (bowling) wood = w.bat; }
     [hit, field_] = bowling ? [his, mine] : [mine, his];
   }
+  if (PLACE?.whites) { hit = WHITES[bowling ? 1 : 0]; field_ = WHITES[bowling ? 0 : 1]; }
   for (const p of all) {
     const k = p.o.bat ? hit : field_, u = p.mBody.uniforms.pal.value; ['shirt', 'trim', 'shorts'].forEach((n, i) => { u[i + 1] = rgb(k[n]); });
+    if (k.cap) { const c = rgb(k.cap); p.whites.value.set(c.x, c.y, c.z, 1); u[4] = u[5] = rgb('#fffdf6'); }
     p.wear(k.art && cloth(k), p.o.bat && wood?.art && cloth(wood)); if (p.o.bat) ['wood', 'gripc', 'sticker'].forEach((n, i) => { u[13 + i] = rgb(wood?.[n] ?? ['#e9bf7c', '#d8412f', '#d8412f'][i]); });
   }
 }
@@ -997,7 +1000,7 @@ W.leaves.layers.enable(1);
 // ---------- score, map and controls
 function hud() { W.score?.(m.runs, m.wk, isFinite(m.target) ? m.target : '-'); const f = (id, v) => { const e = $(id); if (e.textContent !== String(v)) { e.textContent = v; e.parentElement.classList.remove('flip'); void e.offsetWidth; e.parentElement.classList.add('flip'); } }; $('runs').parentElement.classList.toggle('long', PRO() && m.runs > 99); f('runs', PRO() ? `${m.runs}/${m.wk}` : m.runs); f('tgt', isFinite(m.target) ? m.target : '-'); const n = Math.max(0, m.target - m.runs), l = m.total - m.balls; $('need').textContent = vs?.team ? teamNeed(n, l) : vs ? (isFinite(n) ? (n ? `${bowling ? friend() + ' needs' : 'Need'} ${n} off ${l}` : bowling ? friend() + ' won' : 'Won it!') : `${bowling ? friend() + ' bats' : 'You bat'}, ${l} left`) : bowling ? (n ? `They need ${n} off ${l}` : 'They won') : n ? `Need ${n} off ${l}` : 'Won it!'; $('who').textContent = bowling ? 'Bat' : 'You'; $('wk').innerHTML = vs?.team?.format === 'all' ? '' : Array.from({ length: m.wkts }, (_, i) => `<i class="${i < m.wkts - m.wk ? '' : 'gone'}"></i>`).join(''); $('wk').setAttribute('aria-label', `${m.wkts - m.wk} wickets left`); }
 const rx = $('map').getContext('2d');
-function radar() { const s = 88; rx.setTransform(2, 0, 0, 2, 0, 0); rx.clearRect(0, 0, s, s); const X = x => s / 2 + (x - C0.x) / R_LINE * 38, Y = z => s / 2 + (z - C0.z) / R_LINE * 38; rx.fillStyle = '#1f3f52'; rx.beginPath(); rx.arc(s / 2, s / 2, 42, 0, 7); rx.fill(); rx.strokeStyle = 'rgba(255,244,220,.75)'; rx.lineWidth = 1.5; rx.beginPath(); rx.arc(s / 2, s / 2, 38, 0, 7); rx.stroke(); rx.fillStyle = 'rgba(226,178,110,.8)'; rx.fillRect(s / 2 - 2, Y(-17), 4, Y(0) - Y(-17));
+function radar() { const s = 88; rx.setTransform(2, 0, 0, 2, 0, 0); rx.clearRect(0, 0, s, s); const X = x => s / 2 + (x - C0.x) / R_LINE * 38, Y = z => s / 2 + (z - C0.z) / R_LINE * 38; rx.fillStyle = '#1f3f52'; rx.beginPath(); rx.arc(s / 2, s / 2, 42, 0, 7); rx.fill(); rx.strokeStyle = 'rgba(255,244,220,.75)'; rx.lineWidth = 1.5; rx.beginPath(); if (PLACE?.box) { const b = PLACE.box; rx.rect(X(-b.x), Y(b.z0), X(b.x) - X(-b.x), Y(b.z1) - Y(b.z0)); } else rx.arc(s / 2, s / 2, 38, 0, 7); rx.stroke(); rx.fillStyle = 'rgba(226,178,110,.8)'; rx.fillRect(s / 2 - 2, Y(-17), 4, Y(0) - Y(-17));
   if (aiming()) { rx.fillStyle = !intl && aim.p > .8 ? 'rgba(238,60,40,.55)' : 'rgba(255,207,46,.45)'; const a = aim.a - Math.PI / 2, y = Y(-1.2); rx.beginPath(); rx.moveTo(s / 2, y); rx.arc(s / 2, y, 14 + 46 * aim.p, a - .13, a + .13); rx.fill(); }
   const dot = (p, c, r) => { rx.fillStyle = c; rx.beginPath(); rx.arc(clamp(X(p.x), 3, s - 3), clamp(Y(p.z), 3, s - 3), r, 0, 7); rx.fill(); }; for (const f of reds) dot(f.pos, '#ff5a3c', 3); for (const b of bat) dot(b.pos, '#35d6c9', 3); dot(B.p, '#fff', 2.2); }
 const SETS = { shot: [['smash', 'Smash', 'big y'], ['drive', 'Drive', 'mid t'], ['tap', 'Tap', 'sm'], ['trick', 'Heli', 'sm2 p']], run: [['run', 'Run', 'big y'], ['back', 'Back', 'mid r']], ball: [['fast', 'Fast', 'big y'], ['off', 'Off<br>spin', 'mid t'], ['leg', 'Leg<br>spin', 'sm'], ['slow', 'Slower', 'sm2 p']], rel: [['rel', 'Bowl!', 'big y']], none: [],
