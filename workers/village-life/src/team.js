@@ -99,11 +99,11 @@ export class Team {
   async start(ws) {
     const r = this.r; if (r.who.length < this.seats || r.who.some((w) => !w.on)) return this.send(ws, { t: 'no', why: 'wait' });
     if (![0, 1].every((k) => this.side(k).some((w) => w.on))) return this.send(ws, { t: 'no', why: 'sides' });
-    r.phase = 'play'; r.first = r.game ? 1 - r.first : dice(2); r.game++; r.seed = dice(2 ** 32); r.n = 0; r.inn = [this.innings(r.first)]; r.card = {}; r.why = '';
+    r.phase = 'play'; r.first = r.game ? 1 - r.first : dice(2); r.game++; r.seed = dice(2 ** 32); r.n = 0; r.inn = [this.innings(r.first)]; r.card = {}; r.cast = {}; r.why = '';
     r.turns = Math.max(this.side(0).length, this.side(1).length); this.turn();
     await this.room.ctx.storage.setAlarm(Date.now() + this.room.keep); await this.news(); if (r.game === 1) await this.room.count(true, r.who.length, r.ground ?? 'village');
   }
-  innings(side) { return { side, runs: 0, wk: 0, balls: 0, turn: 0, tb: 0 }; }
+  innings(side) { return { side, runs: 0, wk: 0, balls: 0, turn: 0, tb: 0, log: [] }; }
 
   // who plays the next ball. Everyone has a fixed place in the order; whoever is missing is covered by the next team mate
   turn() {
@@ -116,6 +116,8 @@ export class Team {
   async score(ws, m) {
     const r = this.r, q = m.r ?? {}, I = r.inn[r.inn.length - 1], wide = !!q.wide, out = !wide && OUTS.test(q.out ?? '') ? q.out : '', runs = wide ? 1 : Math.min(6, Math.max(0, q.runs | 0));
     const c = (p) => r.card[p] ??= { r: 0, b: 0, out: 0, w: 0, c: 0, bb: 0, s: 0, f: 0 }, b = c(r.bat), o = c(r.bowl);
+    // every ball, for the score card: who batted, who bowled, runs, wide, how out. The names stay although a player may leave
+    I.log?.push([r.bat, r.bowl, wide ? 0 : runs, wide ? 'w' : '', ...(out ? [out] : [])]); if (r.cast) for (const p of [r.bat, r.bowl]) r.cast[p] = this.who(p)?.name ?? r.cast[p];
     I.runs += runs; o.c += runs;
     if (!wide) { I.balls++; I.tb++; o.bb++; b.b++; b.r += runs; if (runs === 6) b.s++; if (runs === 4) b.f++; if (out) { I.wk++; b.out++; if (out !== 'RUN OUT') o.w++; } }
     this.all({ t: 'res', k: m.k, w: r.bat, r: { runs, out, wide, who: q.who | 0, at: Array.isArray(q.at) ? q.at.slice(0, 3).map(Number) : undefined } });
