@@ -172,3 +172,4 @@ export function makeFolk(S, ring0, place) {
   F.cull = cam => { F.cullStands?.(cam); cam.getWorldDirection(f); const hor = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.aspect)) + .12, c = Math.cos(Math.min(3, hor)); for (const o of [...props, ...people, ...cross]) { d.copy(o.pos).sub(cam.position); const l = d.length(); o.group.visible = (l < 5 || d.dot(f) / l > c) && !o.off; o.detail(l < 14); if (o.sticker) { o.sticker.visible = o.group.visible; o.sticker.matrixWorldNeedsUpdate = true; } } };
   F.people = people; F.props = props; return F;
 }
+export { PAL };

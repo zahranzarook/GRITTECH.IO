@@ -1,0 +1,11 @@
+{
+  "boards": [
+    {
+      "name": "new-year-2027",
+      "until": "2027-01-04T00:00+04:00",
+      "wide": "new-year-2027-wide-myam2sop.webp",
+      "tall": "new-year-2027-tall-myam2sop.webp",
+      "strip": "new-year-2027-strip-myam2sop.webp"
+    }
+  ]
+}
