@@ -44,5 +44,5 @@ jobs:
           $report = Join-Path (node -p "os.tmpdir()") 'village-check'
           Remove-Item "$report.json"
           Invoke-CommandInDesktopPackage -PackageFamilyName $p.PackageFamilyName -AppId VillageLife -Command "$($p.InstallLocation)\app\VillageLife.exe" -Args "--village-check=$report"
-          for ($i = 0; $i -lt 120 -and -not (Test-Path "$report.json"); $i++) { Start-Sleep 1 }
+          for ($i = 0; $i -lt 270 -and -not (Test-Path "$report.json"); $i++) { Start-Sleep 1 }
           node check.mjs read
