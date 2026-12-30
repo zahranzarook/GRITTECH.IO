@@ -1,11 +1,15 @@
-// "We are on the Play Store now": a card for people who play in a browser on an Android phone, over the main menu only.
-// Never inside the apps, never when they come to a friend's match, and at most once a day (a week after they tapped the store button).
-const LINK = 'https://play.google.com/store/apps/details?id=io.grittech.villagelife&referrer=' + encodeURIComponent('utm_source=website&utm_medium=popup'), KEY = 'lostball.getapp', DAY = 864e5;
-const get = () => { try { return +localStorage.getItem(KEY) || 0; } catch { return 0; } }, wait = (days) => { try { localStorage.setItem(KEY, Date.now() + days * DAY); } catch { /* private mode */ } };
-const $ = (i) => document.getElementById(i), menu = () => $('load')?.classList.contains('gone') && $('menu')?.classList.contains('show') && !document.body.classList.contains('playing') && !document.querySelector('.panel.show:not(#menu)');
+// The download card: every time someone opens the web link, on Android (Google Play) and on Windows (Microsoft Store). Nobody else sees it.
+// Never inside the apps, never when the game itself loads a page again, never in the middle of a match.
+const from = encodeURIComponent('utm_source=website&utm_medium=popup'), OWN = 'lostball.own', ua = navigator.userAgent;
+const STORE = /Android/i.test(ua) ? ['Play Store', 'https://play.google.com/store/apps/details?id=io.grittech.villagelife&referrer=' + from] : /Windows NT/.test(ua) ? ['Microsoft Store', 'https://apps.microsoft.com/detail/9MTPNVTN6JCH?cid=website'] : null;
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), room = /^[A-Z0-9]{4,6}$/i.test(q.get('room') || '') ? q.get('room').toUpperCase() : '';
+const playing = () => document.body.classList.contains('playing'), free = () => $('load')?.classList.contains('gone') && !playing() && (room || ($('menu')?.classList.contains('show') && !document.querySelector('.panel.show:not(#menu)')));
+// A tap in the game that loads a page again (a new ground, back to the menu) is not a new visit; a refresh by the player is.
+let own = false, tap = 0; try { own = performance.timeOrigin - (+sessionStorage.getItem(OWN) || 0) < 8000; sessionStorage.removeItem(OWN); } catch { /* private mode */ }
+addEventListener('click', () => { tap = Date.now(); }, true); addEventListener('pagehide', () => { if (Date.now() - tap < 3000) try { sessionStorage.setItem(OWN, Date.now()); } catch { /* private mode */ } });
 
-if (!window.Capacitor && /Android/i.test(navigator.userAgent) && window.top === window && !/[?&](room|duo|kit|score)\b/.test(location.search) && Date.now() > get()) {
-  const t = setInterval(() => { if (menu()) { clearInterval(t); show(); } }, 700);
+if (STORE && !window.Capacitor && !/Electron/i.test(ua) && window.top === window && !own && !q.has('kit') && !q.has('score')) {
+  const t = setInterval(() => { if (free()) { clearInterval(t); show(); } }, 300);
 }
 
 function show() {
@@ -16,9 +20,9 @@ function show() {
 #getapp .not{display:block;width:100%;min-height:46px;margin-top:10px;background:none;border:0;color:var(--ink);font:800 17px/1 Baloo;text-decoration:underline}#getapp .x{position:absolute;right:10px;top:10px;width:46px;height:46px;padding:0;background:#fff;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center}
 #getapp a:focus-visible,#getapp button:focus-visible{outline:4px solid var(--r);outline-offset:2px}@media(max-height:480px) and (orientation:landscape){#getapp>div{width:min(620px,96vw);padding-top:16px}#getapp img{float:left;margin:4px 16px 8px 4px}#getapp .get{clear:both;margin-top:12px}#getapp .not{margin-top:4px}}</style>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="getapp" role="dialog" aria-modal="true" aria-labelledby="gaT"><div tabindex="-1"><button class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1b1a2b" stroke-width="3.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-<img src="art/icon-192.png" alt="" width="96" height="96"><h2 id="gaT">We are on the Play Store now!</h2><p>Get the Village Life app for a better playing experience. It opens from your home screen, and you can play solo without internet.</p><p><b>Free, with no ads.</b></p>
-<a class="get" href="${LINK.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Get the app</a><button class="not">Keep playing here</button></div></div>`);
-  const box = $('getapp'), close = (days) => { wait(days); box.remove(); };
-  box.querySelector('.x').onclick = box.querySelector('.not').onclick = () => close(1); box.querySelector('.get').onclick = () => setTimeout(close, 300, 7);
+<img src="art/icon-192.png" alt="" width="96" height="96"><h2 id="gaT">We are on the ${STORE[0]} now!</h2><p>Get the Village Life app${window.CRICKET ? ', with the whole cricket game inside,' : ''} for a better playing experience. ${STORE[0] === 'Play Store' ? 'It opens from your home screen, and' : 'It opens like any other program, and'} you can play solo without internet.</p><p><b>Free, with no ads.</b></p>${room ? `<p>Coming to a friend's match? In the app, open Friends and type <b>${room}</b>.</p>` : ''}
+<a class="get" href="${STORE[1].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Get the app</a><button class="not">Keep playing here</button></div></div>`);
+  const box = $('getapp'), close = () => { clearInterval(w); box.remove(); }, w = setInterval(() => { if (playing()) close(); }, 300);
+  box.querySelector('.x').onclick = box.querySelector('.not').onclick = close; box.querySelector('.get').onclick = () => setTimeout(close, 300);
   box.firstElementChild.focus({ preventScroll: true });
 }
