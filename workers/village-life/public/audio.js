@@ -40,6 +40,11 @@ async function ambience() {
       clip(n, t, { v: { koel: .26 * (snd.koel ?? 1), tuktuk: .42, crow: .22, bell: .10, dog: .16, horn: .10, bus: .34, toot: .13, moto: .16, car: .22 }[n], pan: MOVES.has(n) ? -side * .9 : side * (.3 + Math.random() * .5), to: MOVES.has(n) ? side * .9 : undefined, rate: .94 + Math.random() * .12, bus: street }); }
     setTimeout(life, (6500 + Math.random() * 8000) * (snd.often || 1)); }; setTimeout(life, 2500);
 }
+// a villager speaks. Tells back how loud every twentieth of a second is, so that the mouth can move with it. One voice at a time
+let speaking = 0; export function speak(n, v, pan, on) {
+  if (!A || !snd.on || calm || A.state !== 'running' || A.currentTime < speaking) return false; speaking = A.currentTime + 1;
+  (clips[n] ? Promise.resolve() : load(n)).then(() => { const b = clips[n]; if (!b) { speaking = 0; return; } const d = b.getChannelData(0), k = b.sampleRate / 20 | 0, e = []; for (let i = 0; i < d.length; i += k) { let q = 0; for (let j = i; j < Math.min(d.length, i + k); j += 4) q = Math.max(q, Math.abs(d[j])); e.push(q); } speaking = A.currentTime + b.duration; clip(n, A.currentTime + .02, { v, pan }); on?.(e, b.duration); }); return true;
+}
 // the music on the bus. It waits for the first tap, like every other sound
 let tape; export function baila(b) { if (!A || !tape && !b) return; (tape ||= makeBaila(A, noise, out)).play(b); }
 // a sound that belongs to somebody on the street
