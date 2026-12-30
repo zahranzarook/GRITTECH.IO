@@ -9,7 +9,7 @@ const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the scho
 
 // ground: where this page plays. visit(place, query): load the page again on another ground, for this match only
 export function friends({ rules, play, unlock, begin, message, home, sys, ground = 'village', visit, crew }) {
-  $('duoGo').hidden = !online; if (!online) return;
+  if (!online) { $('duoGo').disabled = true; return { first() { home(); } }; }
   const sheet = $('duo'), say = (t, bad) => { $('dSay').textContent = t; $('dSay').classList.toggle('bad', !!bad); };
   const show = (s, title, text) => { sheet.dataset.s = s; $('dT').textContent = title; say(text); sheet.classList.add('show'); };
   let line = null, code = '', invited = '', overs = 2, busy = false, started = false;
@@ -47,9 +47,8 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   }
 
   const teams = (c, r) => { sheet.classList.remove('show'); crew.ask(c, r); };
-  $('duoGo').textContent = 'Play with friends'; $('dSay').insertAdjacentHTML('afterend', '<button id="duoT" class="go n" style="background:var(--t)">3 a side, with a team</button>'); $('duoT').onclick = () => { unlock(); play('tap'); sheet.classList.remove('show'); crew.first(); };
+  $('dSay').insertAdjacentHTML('afterend', '<button id="duoT" class="go n" style="background:var(--t)">3 a side, with a team</button>'); $('duoT').onclick = () => { unlock(); play('tap'); sheet.classList.remove('show'); crew.first(); };
   $('dName').value = keep('name') || '';
-  $('duoGo').onclick = () => { unlock(); play('tap'); if (document.body.classList.contains('pro')) crew.first(); else first(); };
   $('dLess').onclick = () => { play('tap'); setOvers(overs - 1); }; $('dMore').onclick = () => { play('tap'); setOvers(overs + 1); }; setOvers(2);
   $('dMake').onclick = () => { unlock(); play('tap'); make(); };
   $('dJoin').onclick = () => { unlock(); play('tap'); go(invited || $('dCode').value); };
@@ -59,10 +58,11 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   $('dWa').addEventListener('click', () => play('tap'));
   $('dX').onclick = () => { play('tap'); drop(); tidy(); sheet.classList.remove('show'); home(); };
 
-  const query = new URLSearchParams(location.search), asked = query.get('room')?.toUpperCase(); if (query.has('duo')) { tidy(); first(); }
+  const query = new URLSearchParams(location.search), asked = query.get('room')?.toUpperCase(); if (query.has('duo')) tidy();
   if (asked && /^[A-Z0-9]{5}$/.test(asked)) (async () => {
     show('join', 'Play a friend', 'Looking for the match...'); if (known(asked)) { code = asked; return enter(); } invited = asked;
     try { const r = await findRoom(asked); if (r?.team) return teams(asked, r); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
     catch { say('No connection. Check your internet and try again.', true); }
-  })(); else if (!query.has('duo')) setTimeout(crew.back, 600);
+  })(); else if (window.name === '' && !document.querySelector('.panel.show:not(#menu)')) setTimeout(() => { if (!document.querySelector('.panel.show:not(#menu)') && !document.body.classList.contains('playing')) crew.back(); }, 600);
+  return { first };
 }
