@@ -12,9 +12,20 @@ const NB = BONES.length;
 
 // ---------- geometry
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const GEO = {}; const GEO_HAS = n => n in DATA.geo;
+const GEO = {}; const GEO_HAS = n => n in DATA.geo || n === 'frock_lo';
+// The village frock: the blouse of the neighbour, her skirt cut below the knee and made wide, and the bare legs of a player.
+function frock(lo) {
+  const g = new THREE.BufferGeometry(), N = ['position', 'normal', 'mat', 'si', 'sw'], out = N.map(() => []), idx = [];
+  for (const [n, legs] of [['f_aunty', 0], ['body', 1]]) {
+    const s = geo(n + lo), A = N.map(k => s.attributes[k]), p = A[0], m = A[2], at = new Map(), ok = i => { const low = p.getY(i) < .80 && Math.abs(p.getX(i)) < .30 && [0, 4, 5, 6].includes(m.getX(i)); return legs ? low : !low && m.getX(i) !== 7; };
+    const put = i => { if (!at.has(i)) { at.set(i, out[2].length); A.forEach((a, k) => { for (let j = 0; j < a.itemSize; j++) out[k].push(a.array[i * a.itemSize + j]); }); if (!legs && [1, 3].includes(m.getX(i)) && Math.abs(p.getX(i)) < .24) { const o = out[0], q = o.length - 3, d = (o[q + 1] - .97) / .13, w = 1 - .15 * Math.exp(-d * d); o[q] *= w; o[q + 2] *= w; } if (m.getX(i) === 3) { const o = out[0], q = o.length - 3, x = o[q], y = o[q + 1], z = o[q + 2], t = Math.max(0, Math.min(1, (.94 - y) / .81)), f = 1 + .62 * t + .07 * t * Math.sin(9 * Math.atan2(x, z)); o[q] = x * f; o[q + 1] = .94 - (.94 - y) * .62; o[q + 2] = z * f; } } return at.get(i); };
+    const I = s.index.array; for (let i = 0; i < I.length; i += 3) if (ok(I[i]) && ok(I[i + 1]) && ok(I[i + 2])) idx.push(put(I[i]), put(I[i + 1]), put(I[i + 2]));
+  }
+  N.forEach((k, i) => { const a = geo('body').attributes[k]; g.setAttribute(k, new THREE.BufferAttribute(new a.array.constructor(out[i]), a.itemSize, a.normalized)); }); g.setIndex(idx); return g;
+}
 function geo(name) {
   if (GEO[name]) return GEO[name];
+  if (name.startsWith('frock')) return GEO[name] = frock(name.slice(5));
   const d = DATA.geo[name], g = new THREE.BufferGeometry();
   const p16 = new Int16Array(bytes(d.p).buffer), p = new Float32Array(p16.length);
   for (let i = 0; i < p.length; i++) p[i] = p16[i] / (d.k || 16000);
@@ -48,7 +59,7 @@ varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec
 void main(){ mat4 m=skin(); vec4 w=m*vec4(cloth(position,normal),1.); vR=position; vRN=normal; vM=mat; vN=normalize(mat3(m)*normal); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const bodyF = `
 precision highp float;
-uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash; uniform sampler2D kitS,kitB; uniform vec2 kitOn; uniform vec4 whites;
+uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash; uniform sampler2D kitS,kitB; uniform vec2 kitOn; uniform vec4 whites; uniform float bloom;
 varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec3 vRN;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -59,6 +70,9 @@ void main(){
   if(kitOn.y>.5&&m>12) c=texture2D(kitB,vec2(.5+(vRN.z<0.?-1.:1.)*vR.x/.108,(vR.y+.8475)/.8535)).rgb;
   // Test cricket: long trousers and sleeves in the colours of the kit, and the cap or helmet in the colour of the team
   if(whites.w>.5){ if(m==2) c=vR.y>1.5?whites.rgb:vR.y>1.38&&abs(vR.x)<.13?c:vR.y>.95?pal[1]*.93:pal[3]*.95; if((m==0||m==4)&&vR.y<.93&&abs(vR.x)<.30) c=pal[3]*(1.-.10*smoothstep(.012,.0,abs(vR.y-.075))); if(m==0&&abs(vR.x)>.16&&abs(vR.x)<.445&&vR.y>.97) c=pal[1]*(1.-.12*smoothstep(.012,.0,abs(abs(vR.x)-.435))); }
+  // a cotton frock printed with flowers, and a band at the waist
+  if(bloom>.5&&(m==1||m==3)){ vec2 q=abs(vR.x)>.19&&vR.y>1.1?vec2(vR.x*9.,vR.y*9.):vec2(atan(vR.x,vR.z)*1.5915,vR.y*9.); q.x+=.5*mod(floor(q.y),2.); vec2 k=vec2(mod(floor(q.x),10.),floor(q.y)); float r1=h(vec3(k,1.7)), r2=h(vec3(k,5.3)); vec2 d=fract(q)-.5-vec2(r1-.5,r2-.5)*.22; float a=atan(d.y,d.x)+r1*6., R=length(d), pt=.24+.10*cos(a*5.);
+    c=mix(c,vec3(.13,.36,.10),step(length((d-vec2(.27,-.24))*mat2(.7,.7,-.7,.7)*vec2(1.,2.2)),.13)); c=mix(c,r2>.45?vec3(.76,.035,.10):vec3(.90,.22,.34),step(R,pt)); c=mix(c,vec3(1.,.62,.05),step(R,.085)); if(abs(vR.y-.955)<.022) c=pal[2]; }
   vec3 N=normalize(vN), V=normalize(cameraPosition-vW);
   float brush=(n3(vR*vec3(22.,9.,22.))-.5)*.16;     // painted, slightly broken shadow edge
   float nl=dot(N,sun)+brush;
@@ -66,7 +80,7 @@ void main(){
   float s=mix(.0,1.,texture2D(shade,(g-shadeBox.xy)/shadeBox.zw).r)*sunlit;
   if(m==8){                                                              // face: painted features on the front of the head
     c=pal[0];
-    if(vRN.z>.05){ vec2 u=vec2(vR.x/.22+.5,(vR.y-1.50)/.22); vec4 f=texture2D(face,vec2((u.x+expr)/4.,u.y)); c=mix(c,f.rgb,f.a*smoothstep(.05,.25,vRN.z)); }
+    if(vRN.z>.05){ vec2 u=vec2(vR.x/.22+.5,(vR.y-1.50)/.22); vec4 f=texture2D(face,vec2((u.x+expr)/6.,u.y)); c=mix(c,f.rgb,f.a*smoothstep(.05,.25,vRN.z)); }
     nl+=.12;
   }
   if(m==1||m==3){ float fd=n3(vec3(vR.x*16.+vR.y*9.,vR.y*7.-abs(vR.x)*12.,vR.z*14.)); fd=1.-abs(fd*2.-1.); float at=m==1?.45+.55*smoothstep(1.12,.92,vR.y):.8; nl-=smoothstep(.62,.95,fd)*.30*at; c*=1.-smoothstep(.70,.97,fd)*.16*at; c*=.90+.20*n3(vR*vec3(6.,4.,6.)); }
@@ -96,12 +110,12 @@ void main(){ vec4 w=skin()*vec4(position,1.); w.xyz-=sun*(w.y/sun.y); w.y=.012; 
 const shadowF = `precision highp float; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; varying vec2 vG;
 void main(){ float s=texture2D(shade,(vG-shadeBox.xy)/shadeBox.zw).r*sunlit; gl_FragColor=vec4(.010,.085,.085,.10+.52*s); }`;
 
-// ---------- faces: a strip of four expressions drawn once per skin tone (0 calm, 1 happy, 2 shout, 3 sad)
+// ---------- faces: a strip of six expressions drawn once per skin tone (0 calm, 1 happy, 2 shout, 3 sad, 4 talking, 5 talking and sad)
 function faceTex(brow, lip) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = 1536; c.height = 256; const x = c.getContext('2d');
   const line = (w, col, pts) => { x.lineWidth = w; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(pts[0], pts[1]); x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); x.stroke(); };
-  for (let e = 0; e < 4; e++) {
-    x.save(); x.translate(e * 256 + 128, 0);
+  for (let n = 0; n < 6; n++) { const e = n === 4 ? 0 : n === 5 ? 3 : n;
+    x.save(); x.translate(n * 256 + 128, 0);
     for (const s of [-1, 1]) {
       x.save(); x.scale(s, 1);
       x.fillStyle = 'rgba(214,72,48,.20)'; x.beginPath(); x.ellipse(60, 158, 19, 11, 0, 0, 7); x.fill();
@@ -116,6 +130,7 @@ function faceTex(brow, lip) {
       const b = { 0: [28, 84, 46, 74, 68, 82], 1: [28, 76, 46, 64, 68, 74], 2: [26, 88, 46, 72, 70, 68], 3: [27, 74, 46, 74, 68, 88] }[e];
       line(8, brow, b); x.restore();
     }
+    if (n > 3) { x.fillStyle = '#5a1420'; x.beginPath(); x.moveTo(-18, 178); x.quadraticCurveTo(0, n === 5 ? 170 : 176, 18, 178); x.quadraticCurveTo(15, 202, 0, 203); x.quadraticCurveTo(-15, 202, -18, 178); x.fill(); x.fillStyle = '#fff8ee'; x.beginPath(); x.moveTo(-13, 179); x.quadraticCurveTo(0, n === 5 ? 173 : 179, 13, 179); x.lineTo(11, 184); x.lineTo(-11, 184); x.fill(); x.fillStyle = '#d8524f'; x.beginPath(); x.ellipse(0, 201, 9, 5, 0, Math.PI, 0); x.fill(); line(4, lip, [-18, 178, 0, n === 5 ? 170 : 176, 18, 178]); x.restore(); continue; }
     if (e === 0) line(5, lip, [-17, 184, 2, 191, 20, 181]);
     if (e === 1 || e === 2) {
       const w = e === 1 ? 31 : 25, hh = e === 1 ? 27 : 38;
@@ -232,7 +247,7 @@ export class Player {
     const brow = look.hair, fk = brow + look.skin; FT[fk] ??= faceTex(brow, '#7c2f28');
     this.whites = { value: new THREE.Vector4(0, 0, 0, 0) }; const U = { bones: { value: this.bm }, whites: this.whites, ...world, ...(look.open ? { shade: OPEN } : {}) };
     this.expr = { value: 0 }; this.flash = { value: 0 };
-    this.mBody = new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: PALB.map(k => col(look[k])) }, face: { value: FT[fk] }, expr: this.expr, flash: this.flash, kitS: { value: null }, kitB: { value: null }, kitOn: { value: new THREE.Vector2() } } });
+    this.mBody = new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: PALB.map(k => col(look[k])) }, face: { value: FT[fk] }, expr: this.expr, flash: this.flash, kitS: { value: null }, kitB: { value: null }, kitOn: { value: new THREE.Vector2() }, bloom: { value: o.bloom ? 1 : 0 } } });
     const mLine = new THREE.ShaderMaterial({ vertexShader: lineV, fragmentShader: lineF, side: THREE.BackSide, uniforms: { ...U, px: Player.px, col: { value: col('#23141c') } } });
     const mSh = new THREE.ShaderMaterial({ vertexShader: shadowV, fragmentShader: shadowF, uniforms: U, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.group = new THREE.Group(); this.parts = {};
