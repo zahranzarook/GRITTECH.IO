@@ -3,7 +3,6 @@
 import * as THREE from './three.module.min.js';
 import { Kit, solid, many, sign, rnd, rr, pick, reseed, statics } from './kit.js';
 import { busKit, busWheel } from './things.js';
-import { adBoard } from './map.js';
 const PI = Math.PI, W_ = !!window.WORLD, C = { x: 0, z: -8 };
 const FN = `float ph(vec2 a){return fract(sin(dot(a,vec2(12.9,78.2)))*43758.5);} float pn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);} float pf(vec2 x){return pn(x)*.55+pn(x*2.3+7.)*.29+pn(x*5.1+3.)*.16;}`;
 // chalk drawn by hand: two creases at each end and the boundary
@@ -107,6 +106,7 @@ function crows(P, sit, fly) {
 
 const PARK = [2, 3, 5, -4, -5, -7, 7, 8, 10, 11, -9, -11, -12];       // spaces between the flag poles with something parked in them
 export const city = {
+  ads: [['straight', -.225, 42.6, 7], ['left', -1.0, 42.6, 7], ['right', 1.02, 42.6, 7], ['back', PI - .225, 42.6, 7]],
   leaves: 14, blades: .16, near: 0, fn: FN, light: () => 1,
   blade(x, z, edge, q) { const j = Math.min(Math.abs(((x / 4 % 1) + 1) % 1 - .5), Math.abs(((z / 4 % 1) + 1) % 1 - .5)); return edge > 27.5 ? q < .5 : j < .012 && Math.sin(x * .7) + Math.sin(z * .9 + 2) > .7; },
   surface: `vec2 sl=w/4.+.5, id=floor(sl), fq=abs(fract(sl)-.5); float edge=min(.5-fq.x,.5-fq.y)*4.+(br-.4)*.05, n1=pf(w*.33), n2=pf(w*1.7+9.), tone=ph(id);
@@ -122,7 +122,7 @@ export const city = {
     const { S, at, put, tree, palm, shadowBoxes } = P; reseed(77);
     oldStore(P, put(-.36, 50.5), W_ ? 'HARBOUR STORES 1906' : 'FORT STORES 1906'); apartments(P, put(.045, 50), 4, 1); mall(P, put(.45, 51), W_ ? 'CITY PLAZA' : 'COLOMBO PLAZA'); glassTower(P, put(.81, 53), 14, 7, 0, W_ ? 'NORTH BANK' : 'CEYLON BANK'); glassTower(P, put(-.79, 54), 13, 9, 1, 'HOTEL OCEAN');
     [[-1.03, 48.5], [-1.24, 48.5], [1.10, 48.5], [1.31, 48.5], [1.94, 48.5], [2.15, 48.5], [-2.0, 48.5], [-2.21, 48.5], [2.80, 48.5], [-2.86, 48.5]].forEach(([a, r], i) => cityHouse(P, put(a, r), i)); [[1.62, 50, 3, 2], [-1.55, 50, 4, 0], [3.13, 50, 4, 3], [-2.52, 50, 3, 4]].forEach(([a, r, f, v]) => apartments(P, put(a, r), f, v)); oldStore(P, put(2.47, 51), W_ ? 'CENTRAL ARCADE' : 'PETTAH ARCADE');
-    billboard(P, put(-.63, 43), 6.4, [['WWW.GRITTECH.IO', .30, .36], ['GAMES, APPS, WEBSITES', .17, .72]], '#101211', '#9cc858'); adBoard(S, put(-.225, 42.6), 7); adBoard(S, put(PI - .225, 42.6), 7); billboard(P, put(1.47, 43), 6.2, [[W_ ? 'GOLDEN TEA' : 'CEYLON TEA', .40, .42], ['A SIX IN EVERY CUP', .2, .78]], '#1f7a4a', '#ffe27a'); billboard(P, put(-1.78, 43), 6.4, [['ICE COLA', .46, .44], ['ICE COLD, ALL DAY', .18, .80]], '#d8311f', '#fffaf0'); billboard(P, put(2.72, 42.6), 6, [['CITY FM 99.5', .36, .42], ['CRICKET ALL DAY', .22, .78]], '#4a2f7a', '#ffd23c');
+    billboard(P, put(-.63, 43), 6.4, [['WWW.GRITTECH.IO', .30, .36], ['GAMES, APPS, WEBSITES', .17, .72]], '#101211', '#9cc858'); billboard(P, put(1.47, 43), 6.2, [[W_ ? 'GOLDEN TEA' : 'CEYLON TEA', .40, .42], ['A SIX IN EVERY CUP', .2, .78]], '#1f7a4a', '#ffe27a'); billboard(P, put(-1.78, 43), 6.4, [['ICE COLA', .46, .44], ['ICE COLD, ALL DAY', .18, .80]], '#d8311f', '#fffaf0'); billboard(P, put(2.72, 42.6), 6, [['CITY FM 99.5', .36, .42], ['CRICKET ALL DAY', .22, .78]], '#4a2f7a', '#ffd23c');
     skyline(P, Array.from({ length: 24 }, (_, i) => [i / 24 * 2 * PI + .12 + rr(-.08, .08), rr(82, 150), rr(.9, 1.3), rr(.8, 1.7)]), .225); const run = buses(P, 4);
     ringWall(P, 39.7, 72, .5, '#cfc6b4', '#a99f8e', a => Math.abs((a * 5 % 1 + 1) % 1 - .5) < .22); wires(P, 12, 38.7, 8, 7, 1.7);
     // parked along the edge, between the flag poles
@@ -150,6 +150,7 @@ function bays(col, v) {      // one home: 4 m wide, 3 m high. The balcony hangs 
   for (let i = 0; i < 3; i++) { const x = -1.7 + rnd() * 3.2, w = rr(.08, .22); k.quad([x, .98, D + .062], [x + w, .98, D + .062], [x + w * .7, rr(.1, .4), D + .062], [x + .02, rr(.1, .35), D + .062], '#7d7566', 0, [0, 0, 1]); } return k; }
 const FLAT = ['#e6d6a8', '#d9b9a0', '#b9cdc4'];
 export const flats = {
+  ads: [['straight', 0, 0, 6.4, { w: 4.8, posts: null, at: { x: -9.3, z: -36.2, ry: 0 } }], ['left', 0, 0, 6.4, { w: 4.8, posts: null, at: { x: -27.4, z: -20.5, ry: PI / 2 } }], ['right', 0, 0, 6.4, { w: 4.8, posts: null, at: { x: 27.4, z: -20.5, ry: -PI / 2 } }], ['back', 0, 0, 6.4, { w: 4.8, posts: null, at: { x: 10, z: 19.8, ry: PI } }]],
   tight: .8, leaves: 6, blades: .03, near: 0, fn: FN, light: () => 1,
   blade: (x, z, edge, q) => Math.abs(Math.abs(x) - 28.4) < .4 || edge > 25 && edge < 26 && q < .3,
   // an old cement road between the blocks: patches, seams, drains, stains
@@ -178,8 +179,6 @@ export const flats = {
     block(-6.8, -61.5, PI / 2, 6, 5); block(6.8, -62, -PI / 2, 6, 4); block(-6.8, 45.5, PI / 2, 6, 4); block(6.8, 45.5, -PI / 2, 6, 5);
     FLAT.forEach((c, i) => L[i].forEach((l, v) => { reseed(200 + i * 5 + v); l.length && many(S, bays(c, v), l, { inkFar: 34, cell: 60 }); }));
     skyline(P, Array.from({ length: 8 }, (_, i) => [i / 8 * 2 * PI + .4 + rr(-.1, .1), rr(140, 190), rr(.9, 1.3), rr(1, 1.9)]), -.004); if (!W_) { palm(-.62, 42.5, .9); palm(2.55, 42, .9); }
-    // a board hung over the balconies at each end
-    for (const [x, z, ry] of [[-9.3, -36.2, 0], [10, 19.8, PI]]) adBoard(S, { x, z, ry }, 6.4, { w: 4.8, posts: null });
     // things people keep outside: washing lines, a tap with pots, a carrom board on a drum, a kiosk, bins, hand carts, chairs
     const G = (x, z, ry) => ({ x, z, ry }), side = s => s * -PI / 2;
     for (const [x, z, ry, m] of [[-27.1, -14, PI / 2, 2], [-27.1, 1, PI / 2, 2], [27.2, -16, -PI / 2, 2], [27.2, -1, -PI / 2, 2], [-21, -35.2, 0, 2], [21.5, -35.1, 0, 2], [20, 19, PI, 2], [-21, 18.9, PI, 2]]) { const k = new Kit(); for (let i = 0; i <= m; i++) { k.tube([(i - m / 2) * 2.6, 0, 0], [(i - m / 2) * 2.6, 2.1, 0], .045, .04, '#8d979c', { seg: 6 }); if (i < m) washing(k, (i - m / 2) * 2.6 + .05, (i - m / 2 + 1) * 2.6 - .05, 2.0, 0, 6); } solid(S, k, G(x, z, ry)); }
@@ -209,6 +208,7 @@ function schoolHouse(P, h, n, floors, name) {      // a long building with an op
   if (name) { const pz = Z + V + 1.2; for (const s of [-1, 1]) k.box(s * 2.7, H / 2 + .1, pz, .5, H + .2, .5, cream); k.box(0, H + .25, pz - .5, 6.4, .3, 2.2, cream); for (const z of [pz + .55, pz - 1.7]) k.tri([-3.1, H + .4, z], [3.1, H + .4, z], [0, H + 2.7, z], cream, 0, [0, 0, 1]); for (const s of [-1, 1]) k.box(s * 1.62, H + 1.55, pz - .5, 4.05, .16, 2.9, '#b8512e', { rz: s * -.63, kind: 2 }); k.tube([0, H + 1.25, pz + .55], [0, H + 1.25, pz + .62], .58, .58, '#fffaf0', { seg: 12 }); k.box(0, H + 1.45, pz + .65, .05, .42, .03, '#23202a', { line: false }); k.box(.14, H + 1.25, pz + .65, .3, .05, .03, '#23202a', { line: false }); k.box(0, Q + F + .1, pz + .02, 5, 1.2, .14, blue); hang(S, h, 0, Q + F + .1, pz + .11, 4.8, 1.05, lettering(blue, '#fffaf0', name, '#ffd23c'), 640); }
   solid(S, k, h); shadowBoxes.push([h.x, h.z, w + 1, d + V * 2, h.ry, H + .9]); }
 export const school = {
+  ads: [['straight', -.285, 39.4, 3.2, { w: 5, posts: '#e9e4d4', frame: '#2f6f56' }], ['left', -1.02, 39.4, 3.2, { w: 5, posts: '#e9e4d4', frame: '#2f6f56' }], ['right', 1.02, 39.4, 3.2, { w: 5, posts: '#e9e4d4', frame: '#2f6f56' }], ['back', PI - .30, 39.4, 3.2, { w: 5, posts: '#e9e4d4', frame: '#2f6f56' }]],
   score: true,
   leaves: 46, blades: 1, fn: FN, light: () => 1,
   blade: (x, z, edge, q) => Math.abs(x) > 1.75 && edge < 31.3 && (edge > 27 || q < .55),
@@ -228,8 +228,6 @@ export const school = {
     for (const a of [0, PI]) { const h = put(a, 32.7), k = new Kit(); for (let i = 0; i < 9; i++) k.box(0, .75 + i * .42, 0, 7.4, .39, .08, '#fffdf4', { line: false }); k.box(0, .5, -.02, 7.6, .14, .2, '#e9e4d4'); k.box(0, 4.46, -.02, 7.6, .14, .2, '#e9e4d4'); for (const x of [-3.75, 0, 3.75]) { k.box(x, 2.4, -.1, .14, 4.2, .12, '#e9e4d4'); k.tube([x, 3.4, -.1], [x, .15, -1.3], .05, .05, '#9aa3aa', { seg: 5 }); k.tube([x - .06, .2, .1], [x + .06, .2, .1], .2, .2, '#3a3640', { seg: 8 }); } solid(S, k, h); shadowBoxes.push([h.x, h.z, 7.4, .3, h.ry, 4.4]); }
     // the scoreboard, kept up to date by the match
     let score; { const h = put(.645, 34.4), k = new Kit(); for (const s of [-1, 1]) { k.box(s * 2.4, 1.6, 0, .22, 3.2, .22, '#6f5a48'); k.tube([s * 2.4, 2.4, -.1], [s * 2.4, 0, -1.3], .06, .06, '#6f5a48', { seg: 5 }); } k.box(0, 3.0, 0, 5.6, 3.1, .18, '#1f3d33'); k.box(0, 4.68, .05, 6, .16, .6, '#b8512e'); solid(S, k, h); shadowBoxes.push([h.x, h.z, 5.6, .4, h.ry, 4.6]); let now = ['', '', '']; const draw = (x, W, H) => { x.fillStyle = '#1f3d33'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle'; const row = (t, v, X, Y, w) => { x.fillStyle = '#f7efd9'; x.font = `800 ${H * .10 | 0}px Baloo, sans-serif`; x.fillText(t, X * W, (Y - .175) * H); x.fillStyle = '#12251f'; x.fillRect((X - w / 2) * W, (Y - .11) * H, w * W, H * .235); x.fillStyle = '#fffaf0'; x.font = `400 ${H * .23 | 0}px Bangers, sans-serif`; x.fillText(v, X * W, (Y + .02) * H); }; row('TOTAL', now[0], .5, .30, .44); row('WICKETS', now[1], .27, .76, .3); row('TARGET', now[2], .73, .76, .34); }, m = hang(S, h, 0, 3.0, .11, 5.4, 2.9, draw); score = (...v) => { v = v.map(String); if (v.join() === now.join()) return; now = v; const c = m.material.map.image; draw(c.getContext('2d'), c.width, c.height); m.material.map.needsUpdate = true; }; }
-    // boards behind the stands
-    for (const a of [-.285, PI - .30]) adBoard(S, put(a, 39.4), 3.2, { w: 5, posts: '#e9e4d4', frame: '#2f6f56' });
     // flags, benches, a tap, the low white wall
     [[-.115, '#8a2f2a', '#ffd23c'], [-.145, '#3567a8', '#fffaf0'], [-.085, '#2f7f5a', '#ffd23c']].forEach(([a, c, e], i) => { const h = put(a, 41.2), k = new Kit(), H = i ? 6.6 : 8; k.tube([0, 0, 0], [0, H, 0], .07, .045, '#fffaf0', { seg: 8 }); k.box(0, .2, 0, .8, .4, .8, '#e9dfc8'); for (let j = 0; j < 4; j++) { const x = j * .42 + .05; k.quad([x, H - .1, j % 2 * .06], [x + .42, H - .1, (j + 1) % 2 * .06], [x + .42, H - 1.15, (j + 1) % 2 * .06], [x, H - 1.15, j % 2 * .06], j === 3 ? e : c, 3, [0, 0, 1]); } solid(S, k, h); });
     // stands: three steps with a plank on each, a house flag at both ends. The pupils who sit here are drawn in folk.js
@@ -263,6 +261,7 @@ function shopHouse(P, v, n) {      // two floors, 11.4 m wide: shops with awning
 function clockTower(P, x, z) { const k = new Kit(), W = '#f8f1de', R = '#c0452f'; k.tube([0, 0, 0], [0, .5, 0], 7, 7, '#cfc6b4', { seg: 20 }); k.tube([0, .5, 0], [0, .62, 0], 6.4, 6.4, '#5f9a3c', { seg: 20 }); k.box(0, 2.4, 0, 5, 4.4, 5, W); k.box(0, 4.8, 0, 5.6, .4, 5.6, R); k.box(0, 11, 0, 3.6, 12.4, 3.6, W); for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(s * 1.75, 11, q * 1.75, .4, 12.4, .4, R, { line: false }); k.box(0, 17.4, 0, 4.6, .4, 4.6, R); k.box(0, 19.4, 0, 4.1, 3.8, 4.1, W); k.box(0, 21.5, 0, 4.9, .4, 4.9, R); k.box(0, 23, 0, 4.3, 2.8, 4.3, '#5f9a8a', { tx: .1, tz: .1 }); k.tube([0, 24.3, 0], [0, 26.4, 0], .1, .04, '#e6c23a', { seg: 5 });
   for (let i = 0; i < 4; i++) { k.push(0, 0, 0, i * PI / 2); k.tube([0, 19.4, 2.0], [0, 19.4, 2.12], 1.6, 1.6, R, { seg: 18 }); k.tube([0, 19.4, 2.1], [0, 19.4, 2.18], 1.4, 1.4, '#fffaf0', { seg: 18, line: false }); k.box(0, 19.9, 2.22, .14, 1.1, .05, DARK, { line: false }); k.box(.38, 19.4, 2.22, .8, .14, .05, DARK, { line: false }); for (const y of [8, 11.4, 14.8]) k.box(0, y, 1.82, .9, 1.8, .08, '#3a4a55', { line: false }); k.box(0, 1.9, 2.52, 1.6, 3, .08, '#3a2c26', { line: false }); k.pop(); } solid(P.S, k, { x, z }); }
 const mainRoad = {
+  ads: [['straight', 0, 0, 9.7, { w: 5, at: { x: -13, z: -47.6, ry: .1 } }], ['left', 0, 0, 9.7, { w: 5, at: { x: -31.6, z: -25.6, ry: PI / 2 } }], ['right', 0, 0, 9.7, { w: 5, at: { x: 31.6, z: -25.6, ry: -PI / 2 } }], ['back', 0, 0, 9.7, { w: 5, at: { x: 13, z: 23.4, ry: PI } }]],
   tight: .8, gap: .25, leaves: 8, blades: .03, near: 0, fn: FN, light: () => 1,
   blade: (x, z, edge, q) => Math.abs(Math.abs(x) - 10.5) < .3 && edge > 9 && q < .6,
   // tar with a worn middle line, painted kerbs, brick pavements, and the old concrete in front of the shops
@@ -286,7 +285,7 @@ const mainRoad = {
       for (let j = 0; j < 6; j++) row(s * 14.2, -61 - j * 11.4, -s * PI / 2, j < 2 ? 2 : 0); for (let j = 0; j < 5; j++) row(s * 14.2, 37 + j * 11.4, -s * PI / 2, j < 1 ? 2 : 0); }
     PAINT.forEach((_, v) => { reseed(330 + v); shopN = v * 2; const k = shopHouse(P, v, 2); many(S, k, [...L[v], ...far[v]], { inkFar: 60, cell: 40, far: 330 }); });
     clockTower(P, 0, -139); backStreets(P, 66, 104, 40, 26); skyline(P, Array.from({ length: 9 }, (_, j) => [j / 9 * 2 * PI + .35 + rr(-.1, .1), rr(170, 210), rr(.8, 1.1), rr(.5, 1)]));
-    adBoard(S, G(-13, -47.6, .1), 9.7, { w: 5 }); billboard(P, G(-21.5, -53, .12), 11, [['WWW.GRITTECH.IO', .30, .36], ['GAMES, APPS, WEBSITES', .17, .72]], '#101211', '#9cc858'); billboard(P, G(19, -53, -.12), 11, [[W_ ? 'GOLDEN TEA' : 'CEYLON TEA', .40, .42], ['A SIX IN EVERY CUP', .2, .78]], '#1f7a4a', '#ffe27a'); adBoard(S, G(13, 23.4, PI), 9.7, { w: 5 }); billboard(P, G(-17, 30, PI), 11, [['ICE COLA', .46, .44], ['ICE COLD, ALL DAY', .18, .80]], '#d8311f', '#fffaf0');
+    billboard(P, G(-21.5, -53, .12), 11, [['WWW.GRITTECH.IO', .30, .36], ['GAMES, APPS, WEBSITES', .17, .72]], '#101211', '#9cc858'); billboard(P, G(19, -53, -.12), 11, [[W_ ? 'GOLDEN TEA' : 'CEYLON TEA', .40, .42], ['A SIX IN EVERY CUP', .2, .78]], '#1f7a4a', '#ffe27a'); billboard(P, G(-17, 30, PI), 11, [['ICE COLA', .46, .44], ['ICE COLD, ALL DAY', .18, .80]], '#d8311f', '#fffaf0');
     // poles and wires down both pavements, and a few lines over the road
     const poles = [...Array.from({ length: 6 }, (_, j) => -47.6 - j * 14), ...Array.from({ length: 5 }, (_, j) => 23 + j * 14)], line = (k, a, b, sag) => { let e = null; for (let j = 0; j <= 6; j++) { const t = j / 6, c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * sag * t * (1 - t), a[2] + (b[2] - a[2]) * t]; if (e) k.tube(e, c, .022, .022, '#1d1a22', { seg: 3, line: false, cap: false }); e = c; } };
     for (const s of [-1, 1]) poles.forEach((z, j) => { const k = new Kit(), x = s * 8.6, H = 8; k.tube([x, 0, z], [x, H, z], .15, .11, '#9b948a'); for (const y of [H - .3, H - 1]) k.box(x, y, z, 1.7, .12, .1, '#7d766e'); k.tube([x, H - 1.5, z], [x - s * 1.9, H - 1.1, z], .045, .045, '#7d766e', { seg: 4, line: false }); k.box(x - s * 2.1, H - 1.12, z, .6, .1, .24, '#efe9d6'); if (j % 2) k.tube([x + s * .32, H - 2.9, z], [x + s * .32, H - 1.7, z], .3, .3, '#8d979c', { seg: 8 }); k.blob(x, H - 1.6, z, .26, .2, .26, '#1d1a22', { detail: 0 }); shadowBoxes.push([x, z, .25, .25, 0, H]); const nx = poles[j + 1]; if (nx !== undefined && Math.sign(nx) === Math.sign(z)) for (let l = 0; l < 5; l++) line(k, [x + (l % 3 - 1) * .7, H - .25 - (l > 2 ? .7 : 0), z], [x + (l % 3 - 1) * .7, H - .25 - (l > 2 ? .7 : 0), nx], rr(.2, .5)); if (s > 0 && j % 2 === 0) for (let l = 0; l < 3; l++) line(k, [x, H - .4 - l * .3, z], [-x, H - .4 - l * .3, z + rr(-1, 1)], rr(.25, .6)); solid(S, k); });
