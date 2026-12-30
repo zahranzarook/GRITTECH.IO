@@ -47,7 +47,7 @@ export function test(api, T) {
     record(r, a) {
       const P = T.P, I = T.I, b = I.bowl[I.now], s = api.striker, bat = r.wide ? 0 : r.runs || 0, extra = r.wide || r.nb ? 1 : 0, all = bat + extra; I.rest = false;
       I.runs += all; I.ex += extra; I.overs[I.overs.length - 1] += all; b.runs += all; I.or += all; P.s.r += all; if (r.wide) { api.save(); return; }
-      s.b++; s.r += bat; if (bat === 4) s.f = (s.f || 0) + 1; if (bat === 6) s.x = (s.x || 0) + 1; s.set = clamp(s.set + (r.hit ? .010 + .005 * Math.min(4, bat) : r.beaten ? -.010 : .007), 0, 1);
+      s.b++; s.r += bat; if (bat === 4) s.f = (s.f || 0) + 1; if (bat === 6) s.x = (s.x || 0) + 1; s.set = clamp(s.set + (r.hit ? .010 + .005 * Math.min(4, bat) : r.beaten ? -.010 : .007) + (r.care ? .008 : 0), 0, 1);
       if (bat && a !== undefined && !r.out) I.wheel.push([Math.round(a * 100) / 100, bat]);
       if (!r.nb) { I.balls++; b.balls++; I.ball++; P.done++; P.s.b++; b.e = clamp(b.e - (T.bowlers[I.now].type === 'fast' ? .0095 : .0042), .12, 1); }
       if (bat < 4 && bat & 1) I.on ^= 1;
