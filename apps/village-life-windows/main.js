@@ -48,11 +48,11 @@ async function check() {
   const errors = [], out = {}, wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000)), js = (c) => win.webContents.executeJavaScript(c), ready = "!!document.getElementById('load')?.classList.contains('gone')";
   win.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); win.webContents.on('render-process-gone', (_, d) => errors.push('gone: ' + d.reason));
   try {
-    for (const [name, page] of [['village', ''], ['cricket', 'cricket.html'], ['stadium', 'cricket.html']]) {
-      if (name === 'stadium') await js("window.name = 'ground:capetown'"); if (page) await win.loadURL(HOME + page); let n = 0; while (!await js(ready) && n++ < 90) await wait(1);
+    for (const [name, page, ground] of [['village', ''], ['cricket', 'cricket.html'], ['stadium', 'cricket.html', 'capetown'], ['indoor', 'cricket.html', 'indoor'], ['test', 'cricket.html', 'test']]) {
+      if (ground) await js(`window.name = 'ground:${ground}'`); if (page) await win.loadURL(HOME + page); let n = 0; while (!await js(ready) && n++ < 90) await wait(1);
       await wait(3); await js("document.querySelectorAll('.panel.show:not(#menu) .txt').forEach((b) => /Not now/.test(b.textContent) && b.click())"); await wait(1); const shot = (await win.webContents.capturePage()); writeFileSync(`${CHECK}-${name}.png`, shot.toPNG());
       const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
-      out[name] = { ready: await js(ready), seconds: n, colours: seen.size };
+      out[name] = { ready: await js(ready), seconds: n, colours: seen.size, ground: await js('document.body.dataset.ground || null') };
     }
     out.match = await js('(' + match + ')()');
     out.store = await js("window.villageStore('look', 'villagelife_all_kit')");
