@@ -924,7 +924,7 @@ function describe(r) {
 }
 // now and then, at most once in two overs, a six is seen flying over the nearest board outside the ground
 let boardAt = -12, stood = null;
-function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
+function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; if (b) { const n = W.boards.indexOf(b); if (n !== W.boards.near) { W.boards.near = n; W.boards.tall.again(); } } W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
   let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
