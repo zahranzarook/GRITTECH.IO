@@ -38,8 +38,8 @@ ${coffee}
 <small>&copy; 2026 GRIT Technologies FZE LLC, UAE. All rights reserved. <a href="https://grittech.io/village-life/privacy/" target="_blank" rel="noopener">Privacy</a> <a href="https://grittech.io/village-life/rules/" target="_blank" rel="noopener">Player rules</a></small><button id="abX" class="txt">Close</button></div></div>`);
   const close = () => { if (!$('about').classList.contains('show')) return false; $('about').classList.remove('show'); $('abGo').focus({ preventScroll: true }); return true; };
   $('abGo').onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = 0; $('abt').focus({ preventScroll: true }); };
-  // a way straight to it: under About in the village, and last on the match menu (menu.js makes the tile for it on a phone)
-  const button = () => { const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
+  // a way straight to it: under About in the village, and at the bottom of every cricket screen while nobody plays
+  const button = () => { if (window.CRICKET) { const b = $('cofGo'); b.hidden = false; document.body.classList.add('cof'); b.onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = $('abC').offsetTop - 60; }; return; } const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
   if (PHONE) cups(button); else button();
   $('abX').onclick = () => { tap(); close(); };
   $('about').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });

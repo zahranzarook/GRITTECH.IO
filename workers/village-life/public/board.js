@@ -34,7 +34,7 @@ export function leaderboard({ play, unlock, store, bank, changed, app }) {
       return { ok: r.ok, status: r.status, ...j };
     } catch { return { ok: false, status: 0, why: 'net' }; }
   }
-  const show = (s, title, text) => { sheet.dataset.s = s; $('bT').textContent = title; say(text); $('bX').textContent = s === 'code' && first ? 'Not now' : 'Close'; sheet.classList.add('show'); };
+  const show = (s, title, text) => { sheet.dataset.s = s; $('bT').textContent = title; say(text); $('bX').setAttribute('aria-label', s === 'code' && first ? 'Not now' : 'Close'); sheet.classList.add('show'); };
   function close() { if (!sheet.classList.contains('show')) return false; sheet.classList.remove('show'); return true; }
 
   // one message for each finished match: what was batted since the last one. If the answer gets lost the same message

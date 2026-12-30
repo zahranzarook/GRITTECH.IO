@@ -3,7 +3,7 @@
 import { worn, picture } from './extras.js';
 import { site, online, makeTeam, findRoom, openRooms, join, mine } from './net.js';
 import { windTo } from './serious.js';
-import { LANKA } from './settings.js';
+import { LANKA } from './journey.js';
 import { scorecard } from './scorecard.js';
 import { show as openCard, teamSheet } from './scoresheet.js';
 
@@ -37,7 +37,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
 #crew .ag{margin-top:13px}</style>`);
   $('duo').insertAdjacentHTML('afterend', `<div id="crew" class="panel" data-s="new" role="dialog" aria-labelledby="cT"><div class="sheet"><h3 id="cT">3 a side</h3><p id="cSay" role="status"></p>
 <div data-in="new join"><label for="cName">Your name</label><input id="cName" maxlength="12" autocomplete="nickname" enterkeyhint="go"></div>
-<div data-in="new" id="cNew"><div><label id="cNl">Players</label><div class="sg" role="group" aria-labelledby="cNl" id="cN"></div></div><div><label for="cPl">Ground</label><select id="cPl"></select></div><div><label id="cFl">How you play</label><div class="sg" role="group" aria-labelledby="cFl" id="cF"></div></div><div><label id="cOl">Overs</label><div class="sg" role="group" aria-labelledby="cOl" id="cO"></div></div><div id="cRb"><label id="cRl">Rules</label><div class="sg" role="group" aria-labelledby="cRl" id="cR"><button value="village">Village</button><button value="international">International</button></div></div></div>
+<div data-in="new" id="cNew"><div><label id="cNl">Players</label><div class="sg" role="group" aria-labelledby="cNl" id="cN"></div></div><div hidden><label for="cPl">Ground</label><select id="cPl"></select></div><div><label id="cFl">How you play</label><div class="sg" role="group" aria-labelledby="cFl" id="cF"></div></div><div><label id="cOl">Overs</label><div class="sg" role="group" aria-labelledby="cOl" id="cO"></div></div><div id="cRb"><label id="cRl">Rules</label><div class="sg" role="group" aria-labelledby="cRl" id="cR"><button value="village">Village</button><button value="international">International</button></div></div></div>
 <div data-in="new"><small id="cHow"></small><button id="cGo" class="go">Make the match</button><div id="cOpen" hidden><label>Open matches</label></div></div>
 <div data-in="join"><button id="cIn" class="go">Join the match</button></div>
 <div data-in="lobby"><div id="cCode"><b></b><a id="cWa" target="_blank" rel="noopener">WhatsApp</a><button id="cSh">Copy link</button></div><div class="tms"><div class="tm" data-k="0"></div><div class="tm" data-k="1"></div></div><div id="cSz"><label id="cSl">Players</label><div class="sg" role="group" aria-labelledby="cSl"></div></div><small id="cFmt"></small><button id="cPub" aria-pressed="false"><span></span><i></i></button><div id="cRow"><button id="cMix" class="go">Shuffle</button><button id="cStart" class="go">Start</button></div></div>
@@ -122,7 +122,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
     const uneven = Math.abs(T.who.filter((w) => w.side).length * 2 - n) > 0 && n > 1;
     $('cFmt').textContent = `${T.ground === 'village' ? 'Village ground' : place(T.ground)}, ${T.rules} rules. ${f.say(T.overs)}${uneven ? ' The smaller team takes turns twice, so it stays fair.' : ''}`;
     const pub = T.open > Date.now(); $('cPub').hidden = T.host !== me || left < 1; $('cPub').setAttribute('aria-pressed', pub); $('cPub').firstChild.textContent = pub ? 'Anyone can join for the next 15 minutes' : 'Let anyone join'; document.body.classList.toggle('pub', !!T.pub);
-    $('cRow').hidden = !host; $('cStart').disabled = !ready; $('cSz').hidden = !host; $('cSz').lastChild.replaceChildren(...sizes(size, Math.max(2, n), (q) => line.send({ t: 'set', size: q }))); $('cStart').style.opacity = $('cStart').disabled ? .45 : 1; $('cX').textContent = T.host === me ? 'Cancel match' : 'Leave';
+    $('cRow').hidden = !host; $('cStart').disabled = !ready; $('cSz').hidden = !host; $('cSz').lastChild.replaceChildren(...sizes(size, Math.max(2, n), (q) => line.send({ t: 'set', size: q }))); $('cStart').style.opacity = $('cStart').disabled ? .45 : 1; $('cX').setAttribute('aria-label', T.host === me ? 'Cancel match' : 'Leave');
   }
   $('cPub').onclick = () => { play('tap'); line?.send({ t: 'open', on: !(T?.open > Date.now()) }); };
   $('cMix').onclick = () => { play('tap'); line?.send({ t: 'mix' }); }; $('cStart').onclick = () => { unlock(); play('tap'); line?.send({ t: 'start' }); };
@@ -135,7 +135,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
     show('card', q.why === 'empty' || !b ? 'Match over' : !d ? "It's a tie!" : `${teamName(q, w)} win!`, q.why === 'empty' ? 'A whole team left, so the match ended early.' : b && d ? `${me === w ? 'Well played!' : 'Good fight!'} ${teamName(q, w)} won by ${Math.abs(d)} ${Math.abs(d) === 1 ? 'run' : 'runs'}.` : 'Both teams made the same score.');
     $('cRes').replaceChildren(...[a.side, 1 - a.side].flatMap((k) => { const I = sum(k), h = el('tr', 't' + k); h.append(el('th', '', teamName(q, k)), el('th', '', I ? `${I.runs} for ${I.wk}` : '-'), el('th', '', 'Bowling')); return [h, ...q.who.filter((p) => p.side === k).map((p) => { const c = q.card[p.p] ?? { r: 0, b: 0, w: 0, c: 0 }, r = el('tr'); r.append(el('td', '', p.name), el('td', '', c.b ? `${c.r} (${c.b})` : '-'), el('td', '', c.bb ? `${c.w} for ${c.c}` : '-')); return r; })]; }));
     end = q; $('cPic').hidden = q.why === 'empty' || !b || !!d && me !== w;
-    const h = boss(); $('cAgain').hidden = !h; if (!h) say(`${$('cSay').textContent} The host can start another one.`); $('cX').textContent = 'Leave';
+    const h = boss(); $('cAgain').hidden = !h; if (!h) say(`${$('cSay').textContent} The host can start another one.`); $('cX').setAttribute('aria-label', 'Leave');
   }
   // the winning team's picture for WhatsApp, Instagram and the rest
   let end = null, pic = null;
@@ -144,7 +144,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
     play('tap'); if (!end) return; const q = end, a = q.inn[0], b = q.inn[1], w = a.runs > b.runs ? a.side : 1 - a.side, d = Math.abs(a.runs - b.runs), app = WORLD ? 'Village Cricket' : 'Village Life', url = `${site}/cricket${WORLD ? '?world' : ''}`;
     const cv = await scorecard(q, { names: [teamName(q, 0), teamName(q, 1)], photo: photo?.(), ground: q.ground, place: q.ground === 'village' ? 'Village ground' : place(q.ground), address: site.replace(/^https?:\/\//, '') }), blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', .92)); if (!blob || box.dataset.s !== 'card') return;
     if (pic) URL.revokeObjectURL(pic.src); pic = { blob, src: URL.createObjectURL(blob), file: new File([blob], 'village-cricket-score.jpg', { type: 'image/jpeg' }), text: d ? `${teamName(q, w)} won by ${d} ${d === 1 ? 'run' : 'runs'} in ${app}! Can your team beat us? ${url}` : `What a match, a tie in ${app}! Can your team beat us? ${url}` };
-    $('cImg').src = pic.src; $('cSnd').hidden = !(plugs?.Filesystem && plugs.Share || navigator.canShare?.({ files: [pic.file] })); $('cSav').hidden = !!plugs?.Filesystem; $('cX').textContent = 'Back'; show('pic', 'Your score card');
+    $('cImg').src = pic.src; $('cSnd').hidden = !(plugs?.Filesystem && plugs.Share || navigator.canShare?.({ files: [pic.file] })); $('cSav').hidden = !!plugs?.Filesystem; $('cX').setAttribute('aria-label', 'Back'); show('pic', 'Your score card');
   };
   const plugs = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
   $('cSnd').onclick = async () => {
@@ -156,7 +156,7 @@ export function team({ photo, play, unlock, sys, store, ground, rules, home, beg
   $('cSav').onclick = () => { play('tap'); const a = el('a'); a.href = pic.src; a.download = 'village-cricket-score.jpg'; a.click(); say('Saved to your downloads.'); };
   $('cAgain').onclick = () => { play('tap'); line?.send({ t: 'lobby' }); };
 
-  $('cX').onclick = () => { play('tap'); if (box.dataset.s === 'pic') return card(end); if (line && T?.phase === 'lobby' && T.host === line.p) line.send({ t: 'cancel' }); const on = !!line; hide(); if (on) home(); else tidy(); };
+  $('cX').onclick = () => { play('tap'); if (box.dataset.s === 'pic') return card(end); if (line && T?.phase === 'lobby' && T.host === line.p) line.send({ t: 'cancel' }); const on = !!line; hide(); if (!on) tidy(); home(); };
   // the strip under the score: who bats, who bowls, who is next
   function strip(q, v) {
     if (q.phase !== 'play') { bar.textContent = ''; return; } const n = (p) => p === v.p ? 'You' : q.who.find((w) => w.p === p)?.name ?? '-', I = q.inn[q.inn.length - 1], c = q.card[q.bat] ?? { r: 0 };
