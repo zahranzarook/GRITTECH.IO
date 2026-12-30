@@ -1,5 +1,6 @@
 // Serious cricket, only for the famous grounds: toss, pitch, wind, two full innings, a batter who settles, bowlers who get
 // tired, a ball that ages, umpire reviews and a match summary. The rules and the sheets are here; cricket.js plays the balls.
+import { sum, totals } from './scoresheet.js';
 const $ = (i) => document.getElementById(i), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, pickOne = (a) => a[Math.random() * a.length | 0];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), some = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -185,7 +186,7 @@ ${won ? '<div class="g2"><button class="go" value="me">Bat first</button><button
   }
 
   // ---------- after the match
-  function summary({ films, again, menu, share }) {
+  function summary({ films, again, menu, share, card }) {
     const mine = P.inn.find((q) => q.side === 'me'), his = P.inn.find((q) => q.side === 'they'), r = api.result(), COL = { 6: '#ee4630', 4: '#ffc61e', 2: '#5fe0cf', 1: '#fff' }, kind = (n) => n >= 6 ? 6 : n >= 4 ? 4 : n >= 2 ? 2 : 1, count = (k) => mine.wheel.filter((w) => kind(w[1]) === k).length;
     const wheel = [...mine.wheel].sort((a, b) => a[1] - b[1]).map(([a, n], i) => { const k = kind(n), R = k === 6 ? 91 : k === 4 ? 86 : k === 2 ? 60 : 38 + i * 7 % 16, x = Math.sin(a), y = -Math.cos(a), b = 8 * y, d = -b + Math.sqrt(b * b - 64 + R * R); return `<path d="M100 108L${(100 + x * d).toFixed(1)} ${(108 + y * d).toFixed(1)}" stroke="${COL[k]}" stroke-width="3" stroke-linecap="round"/>`; }).join('');
     const N = P.overs, top = Math.max(6, ...mine.overs, ...his.overs), W = 310 / N, bars = Array.from({ length: N }, (_, i) => { const x = 8 + i * W, w = Math.min(24, W * .40), bar = (v, k, c) => v ? `<rect x="${(x + W / 2 + (k - 1) * w).toFixed(1)}" y="${84 - v / top * 74}" width="${w.toFixed(1)}" height="${v / top * 74}" fill="${c}" stroke="#1b1a2b" stroke-width="1.500"/>` : ''; return bar(mine.overs[i], 0, '#14978f') + bar(his.overs[i], 1, '#ee4630') + (N < 20 || i % 2 === 0 ? `<text x="${x + W / 2}" y="98" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="11">${i + 1}</text>` : ''); }).join('');
@@ -193,10 +194,21 @@ ${won ? '<div class="g2"><button class="go" value="me">Bat first</button><button
     const sheet = $('sum').firstChild; sheet.innerHTML = `<h3>${r.title}</h3><p>You ${mine.runs}/${mine.wk} in ${overs(mine.balls)} overs. They made ${his.runs}/${his.wk}.</p><div class="cols"><div><span class="lab">Where you scored</span><div class="wh"><svg viewBox="0 0 200 200" role="img" aria-label="The ground from above with your scoring shots"><circle cx="100" cy="100" r="98" fill="#1b1a2b"/><circle cx="100" cy="100" r="94" fill="#5f9f3f"/><circle cx="100" cy="100" r="60" fill="#6fae4a"/><rect x="95" y="68" width="10" height="44" fill="#e2b26e"/>${wheel}<circle cx="100" cy="108" r="5" fill="#35d6c9" stroke="#1b1a2b" stroke-width="2"/></svg><div class="key">${[[6, 'six', 'sixes'], [4, 'four'], [2, 'two or three', 'twos and threes'], [1, 'single']].map(([k, a, b]) => `<div><i style="background:${COL[k]}"></i>${k === 2 && !mine.wheel.some((w) => w[1] === 3) ? some(count(2), 'two') : some(count(k), a, b)}</div>`).join('')}</div></div></div><div>
 <span class="lab">Runs in each over</span><div class="box"><svg viewBox="0 0 326 102" role="img" aria-label="Runs in each over">${bars}</svg></div><p style="font-size:14px"><b style="color:#0d7168">Green: you</b> &nbsp; <b style="color:#c22a16">Red: they</b></p></div><div>
 <span class="lab" style="margin-top:7px">Best of the match</span><div class="best"><div><b>${esc(bat.n)}</b><br>${bat.r} off ${some(bat.b, 'ball')}<br>${who(bat.side)}</div><div><b>${esc(bowl.n)}</b><br>${some(bowl.wk, 'wicket')} for ${bowl.runs}<br>${who(bowl.side)}</div></div></div><div>
-${films ? '<button class="go hi" value="f">Watch highlights</button>' : ''}<div class="g2"><button class="go b" value="a">Play again</button><button class="go" style="background:#ffa8d8" value="s">Share</button><button class="go" style="background:#fff" value="m">Menu</button></div></div></div>`;
-    const act = { f: films, a: again, m: menu, s: share }; for (const b of sheet.querySelectorAll('button')) b.onclick = () => { tap(); if (b.value !== 's') $('sum').classList.remove('show'); act[b.value](); }; $('sum').classList.add('show'); sheet.scrollTop = 0;
+${films ? '<button class="go hi" value="f">Watch highlights</button>' : ''}<div class="g2"><button class="go b" value="a">Play again</button><button class="go" style="background:#ffa8d8" value="s">Share</button><button class="go" style="background:#fff" value="m">Menu</button></div><button class="txt" value="c" style="padding:9px 20px 0">Full score card</button></div></div>`;
+    const act = { f: films, a: again, m: menu, s: share, c: card }; for (const b of sheet.querySelectorAll('button')) b.onclick = () => { tap(); if (b.value !== 's' && b.value !== 'c') $('sum').classList.remove('show'); act[b.value](); }; $('sum').classList.add('show'); sheet.scrollTop = 0;
   }
   if (own) own(api, { get P() { return P; }, set P(v) { P = v; }, get I() { return I; }, set I(v) { I = v; }, get bowlers() { return crew; }, set bowlers(v) { crew = v; }, store, tap, ground, man, draw, other, overs, esc, some, clamp, lerp, rnd, WKTS, PITCH });
+  // every ball is written down for the score card (scoresheet.js), whatever the rules of the match are
+  const record = api.record; api.record = (r, a) => {
+    if (!I.log && !I.balls && !I.runs) I.log = []; const by = r.who?.name && (r.out === 'CAUGHT' || r.out === 'RUN OUT') ? I.bowl.find((b) => b.p === r.who.name)?.n ?? r.who.name : '';
+    I.log?.push([I.at[I.on], I.now, r.wide ? 0 : r.runs || 0, r.wide ? 'w' : r.nb ? 'n' : r.bonus ? 'b' : '', ...(r.out ? by ? [r.out, by] : [r.out] : [])]); record(r, a);
+  };
+  api.full = () => {
+    const end = api.done(), many = api.own === 'indoor', n = P.inn.length; return { note: api.state?.() ?? `${P.inn[0].side === 'me' ? 'You' : 'They'} batted first.${n > 1 ? ` Target ${P.inn[0].runs + 1}.` : ''}`, teams: P.inn.map((q, i) => {
+      const at = q === I && !end && !P.over ? q.at : null, more = many ? 0 : WKTS + 1 - q.men.length, again = P.inn.findIndex((k) => k.side === q.side) !== i;
+      return { name: `${q.side === 'me' ? 'You' : 'They'}${again ? ', 2nd' : ''}`, side: q.side === 'me' ? 0 : 1, I: Object.assign(q.log ? sum(q.log, { men: q.men.map((m, k) => ({ k, n: m.n })), name: (k) => q.bowl[k].n, at, more, runs: q.runs, wk: q.wk, many }) : totals(q, at, more), { dec: !!q.dec }) };
+    }) };
+  };
   return api;
 }
 

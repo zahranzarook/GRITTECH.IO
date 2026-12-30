@@ -100,7 +100,7 @@ export function test(api, T) {
       const P = T.P, I = T.I, n = P.inn.length, d = lead(), out = [[`Day ${P.day}, ${PARTS[P.ses]}`]]; if (n > 1 && n < 4) out.push([d > 0 ? `${api.bowling ? 'They lead' : 'Lead'} by ${d}` : d < 0 ? `${api.bowling ? 'They trail' : 'Trail'} by ${-d}` : 'Scores level']); else if (n === 4) out.push([`${some(Math.ceil(leftAll() / 6), 'over')} left`]);
       if (api.clock <= 15) out.push([`Bowl now: ${Math.ceil(api.clock)}`, 'now']); return out;
     }, clock: 99,
-    get buttons() { return api.bowling && api.mode === 'bset' && api.mayNew ? [['Score card', 'card'], ['Take new ball', 'ball', 'hot']] : [['Score card', 'card']]; },
+    get buttons() { return api.bowling && api.mode === 'bset' && api.mayNew ? [['Take new ball', 'ball', 'hot']] : []; },
     bowlLine() { const b = api.bowler(), e = b.e; return `${bar(0, `${esc(b.n)}, ${b.type}`, `${overs(b.balls)}-${b.m}-${b.runs}-${b.wk}`, e, e > .6 ? '#14978f' : e > .35 ? '#ffc61e' : '#ee4630')}<small>${api.see ? `Batter: ${esc(api.see)}` : e > .75 ? 'Fresh' : e > .45 ? 'Working hard' : e > .25 ? 'Getting tired' : 'Very tired: needs a rest'}</small>`; },
     why: (i) => i === T.I.last ? 'Bowled the last over' : T.I.bowl[i].e > .75 ? 'Fresh' : T.I.bowl[i].e > .4 ? 'Can bowl on' : 'Tired', figures: (b) => `${overs(b.balls)}-${b.m}-${b.runs}-${b.wk}`,
     board() { const P = T.P, I = T.I, a = I.men[I.at[0]], b = I.men[I.at[1]], f = I.fow.at(-1); return { day: `DAY ${P.day}, ${PARTS[P.ses].toUpperCase()}`, runs: I.runs, wk: I.wk, overs: I.balls / 6 | 0, a: [a.n.toUpperCase(), a.r], b: [b.n.toUpperCase(), b.r], last: f ? f[0] : 0, first: P.inn.length > 1 ? P.inn[0].runs : 0, ball: Math.max(0, Math.ceil((NEW - I.ball) / 6)), lead: P.inn.length > 1 ? Math.max(0, lead()) : 0 }; },
@@ -111,19 +111,16 @@ export function test(api, T) {
 <tr class="h"><td>Bowling</td><td>Wickets</td><td>Overs, runs</td></tr>${q.bowl.filter((b) => b.balls || b.runs).map((b) => `<tr><td>${esc(b.n)}<small>${some(b.m, 'maiden')}</small></td><td><b>${b.wk}</b></td><td>${overs(b.balls)}, ${b.runs}</td></tr>`).join('')}</table></details>`; }).reverse().join('');
     },
     state() { const P = T.P, I = T.I, d = lead(), n = P.inn.length; return n === 4 ? `${side(I.side)} need ${Math.max(0, api.target - I.runs)} more to win.` : n === 1 ? '' : d ? `${side(I.side)} ${d > 0 ? 'lead' : 'trail'} by ${Math.abs(d)}.` : 'The scores are level.'; },
-    // the score card. act: 'declare', 'shake', 'skip'
-    card(act) {
-      const me = T.I.side === 'me', b = [['Back to the match', '']]; if (me && T.P.inn.length < 4) b.push(['Declare the innings', 'declare', 'go b']); if (api.mayShake) b.push(['Offer a draw', 'shake', 'go b']); b.push(['Skip ahead', 'skip', 'txt']);
-      sheet(tap, `<h3>Day ${T.P.day}, ${PARTS[T.P.ses]}</h3><p>${api.state()} ${some(Math.ceil(leftDay() / 6), 'over')} left today.</p>${api.table()}`, b, act);
-    },
+    // what a captain can do from the score card
+    get acts() { const b = []; if (T.I.side === 'me' && T.P.inn.length < 4) b.push(['Declare', 'declare']); if (api.mayShake) b.push(['Offer a draw', 'shake']); b.push(['Skip ahead', 'skip']); return b; },
     sure(act) { sheet(tap, `<h3>Declare at ${T.I.runs} for ${T.I.wk}?</h3><p>Your innings ends and they bat.</p>`, [[['Declare', 'yes'], ['Keep batting', '', 'go b']]], act); },
     skips(act) { sheet(tap, '<h3>Skip ahead</h3><p>The game plays these overs for you. Runs made here do not count for your all-time score.</p>', [['One over', 'over', 'go b'], ['Ten overs', 'ten', 'go b'], ['To the next wicket', 'wicket', 'go b'], [`To ${BREAKS[T.P.ses].toLowerCase()}`, 'break', 'go b'], ['Close', '', 'txt']], act); },
     followAsk(act) { const P = T.P; sheet(tap, `<h3>Make them follow on?</h3><p>You lead by ${P.inn[0].runs - P.inn[1].runs}. They can be asked to bat again now, or you bat a second time.</p>`, [[['Follow on', 'yes'], ['We bat', '', 'go b']]], act); },
     interval(b, act) { sheet(tap, `<h3>${b.name}, day ${b.day}</h3><p>${PARTS[Math.max(0, BREAKS.indexOf(b.name))].replace(/^./, (c) => c.toUpperCase())}: ${some(b.r, 'run')} and ${some(b.w, 'wicket')} in ${overs(b.b)} overs. ${api.state()}</p>${api.table()}`, [[b.name === 'Stumps' ? `Start day ${b.day + 1}` : 'Play on', 'on'], ['Save and leave', 'leave', 'txt']], act); },
     again(act) { sheet(tap, `<h3>You have a Test going</h3><p>${api.goOn.replace('Continue: ', '').replace(/^d/, 'D')}. Starting a new one deletes it.</p>`, [['Continue it', 'old'], ['Start a new Test', 'new', 'go b'], ['Close', '', 'txt']], act); },
-    summary({ films, again, menu, share }) {
+    summary({ films, again, menu, share, card }) {
       const r = api.result(), men = T.P.inn.flatMap((q) => q.men.map((m) => ({ ...m, side: q.side }))).sort((a, b) => b.r - a.r)[0], b = Object.values(T.P.inn.flatMap((q) => q.bowl.map((k) => ({ ...k, side: other(q.side) }))).reduce((o, k) => { const w = o[k.n + k.side] ??= { n: k.n, side: k.side, wk: 0, runs: 0 }; w.wk += k.wk; w.runs += k.runs; return o; }, {})).sort((a, c) => c.wk - a.wk || a.runs - c.runs)[0];
-      const act = { f: films, a: again, m: menu, s: share }, show = () => sheet(tap, `<h3>${r.title}</h3><p>${T.P.agreed ? 'Both captains shook hands. ' : ''}Best with the bat: ${esc(men.n)} (${side(men.side).toLowerCase()}), ${men.r}. Best with the ball: ${esc(b.n)} (${side(b.side).toLowerCase()}), ${some(b.wk, 'wicket')} for ${b.runs}.</p>${api.table()}`, [...films ? [['Watch highlights', 'f']] : [], [['Play again', 'a', 'go b'], ['Share', 's', 'go b']], ['Menu', 'm', 'txt']], (v) => { act[v](); if (v === 's') show(); }); show();
+      const act = { f: films, a: again, m: menu, s: share, c: card }, show = () => sheet(tap, `<h3>${r.title}</h3><p>${T.P.agreed ? 'Both captains shook hands. ' : ''}Best with the bat: ${esc(men.n)} (${side(men.side).toLowerCase()}), ${men.r}. Best with the ball: ${esc(b.n)} (${side(b.side).toLowerCase()}), ${some(b.wk, 'wicket')} for ${b.runs}.</p>${api.table()}`, [...films ? [['Watch highlights', 'f']] : [], [['Play again', 'a', 'go b'], ['Share', 's', 'go b']], ['Full score card', 'c', 'txt'], ['Menu', 'm', 'txt']], (v) => { act[v](); if (v === 's' || v === 'c') show(); }); show();
     },
     line() { const r = api.result(), t = (s) => T.P.inn.filter((q) => q.side === s).map((q) => q.wk >= WKTS ? q.runs : `${q.runs}/${q.wk}`).join(' and '); return `${r.win ? r.title.replace('You', 'I') : r.draw ? 'I drew' : r.tie ? 'I tied' : 'I played'} a 5 day Test in Village Cricket: ${t('me')}. Can you?`.replace(/won by (.*?) a 5 day Test/, 'won a 5 day Test by $1'); },
     // ---------- balls nobody plays: a fair average of Test cricket
@@ -184,9 +181,9 @@ export function indoor(api, T) {
     board() { const I = T.I; return [sign(I.runs), String(pairOf() + 1), overs(I.balls)]; }, shown: sign,
     get goOn() { const I = T.store.get('indoor', null).inn.at(-1); return `Continue: ${I.side === 'me' ? 'you' : 'they'} ${I.runs}, over ${(I.balls / 6 | 0) + 1} of 16`; },
     table() { const P = T.P, [a, b] = P.inn, me = a.side === 'me' ? a : b, they = me === a ? b : a, row = (q, i) => `${esc(q.men[i * 2].n)} and ${esc(q.men[i * 2 + 1].n)}`; return `<div class="sc"><table><tr class="h"><td>Pair</td><td>You</td><td>They</td></tr>${api.skins().map(([x, y], i) => `<tr><td>${row(me, i)}<small>against ${row(they, i)}</small></td><td><b>${sign(x)}${x > y ? ' \u2713' : ''}</b></td><td><b>${sign(y)}${y > x ? ' \u2713' : ''}</b></td></tr>`).join('')}<tr class="h"><td>All 16 overs</td><td>${sign(me.runs)}</td><td>${sign(they.runs)}</td></tr><tr><td>Outs, five runs each</td><td>${me.wk}</td><td>${they.wk}</td></tr></table></div>`; },
-    summary({ films, again, menu, share }) {
-      const r = api.result(), m = T.P.inn.flatMap((q) => q.men.map((k) => ({ ...k, side: q.side }))).sort((a, b) => b.r - a.r)[0], act = { f: films, a: again, m: menu, s: share };
-      const show = () => sheet(tap, `<h3>${r.title}</h3><p>Best with the bat: ${esc(m.n)} (${side(m.side).toLowerCase()}), ${m.r} runs.</p>${api.table()}`, [...films ? [['Watch highlights', 'f']] : [], [['Play again', 'a', 'go b'], ['Share', 's', 'go b']], ['Menu', 'm', 'txt']], (v) => { act[v](); if (v === 's') show(); }); show();
+    summary({ films, again, menu, share, card }) {
+      const r = api.result(), m = T.P.inn.flatMap((q) => q.men.map((k) => ({ ...k, side: q.side }))).sort((a, b) => b.r - a.r)[0], act = { f: films, a: again, m: menu, s: share, c: card };
+      const show = () => sheet(tap, `<h3>${r.title}</h3><p>Best with the bat: ${esc(m.n)} (${side(m.side).toLowerCase()}), ${m.r} runs.</p>${api.table()}`, [...films ? [['Watch highlights', 'f']] : [], [['Play again', 'a', 'go b'], ['Share', 's', 'go b']], ['Full score card', 'c', 'txt'], ['Menu', 'm', 'txt']], (v) => { act[v](); if (v === 's' || v === 'c') show(); }); show();
     },
     line() { const r = api.result(), q = T.P.inn.find((k) => k.side === 'me'); return r.win ? `I won at indoor cricket with ${q.runs} runs in Village Cricket. Can you?` : `I made ${q.runs} at indoor cricket in Village Cricket. Can you beat me?`; }, shut,
   });

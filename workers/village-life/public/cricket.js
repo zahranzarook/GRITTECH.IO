@@ -8,6 +8,7 @@ import { makePost } from './post.js';
 import { settings } from './settings.js';
 import { friends } from './friend.js';
 import { team, teamName } from './crew.js';
+import * as full from './scoresheet.js';
 import { tiles } from './menu.js';
 import { dressed } from './net.js';
 import { leaderboard } from './board.js';
@@ -419,7 +420,7 @@ function* bowlRun() {
   if (!older && !HALL && !first && !store.get('seenF')) { store.set('seenF', 1); toast('Tap Field to place your fielders', 'good'); }
   else if (!first && canRound() && !store.get('seenR')) { store.set('seenR', 1); toast('New: bowl over or round the wicket', 'good'); }
   // a Test: 60 seconds between two overs. Two warnings, then five runs for the batting side
-  let left = OWN === 'test' && PRO() && pro.rest() ? 60 : 0; yield () => { if (left > 0 && !document.querySelector('#fld.show,#chg.show,#own3.show')) { left -= dtG; if (Math.ceil(left) !== Math.ceil(pro.clock) && left < 16) { pro.clock = left; pro.draw(); } if (left <= 0) { const n = pro.slow(); toast(n > 2 ? 'Too slow: 5 runs to them' : `Too slow: warning ${n} of 2`, 'bad'); follow(); hud(); pro.clock = 99; pro.draw(); } } return mode === 'brun'; };
+  let left = OWN === 'test' && PRO() && pro.rest() ? 60 : 0; yield () => { if (left > 0 && !document.querySelector('#fld.show,#chg.show,#own3.show,#full.show')) { left -= dtG; if (Math.ceil(left) !== Math.ceil(pro.clock) && left < 16) { pro.clock = left; pro.draw(); } if (left <= 0) { const n = pro.slow(); toast(n > 2 ? 'Too slow: 5 runs to them' : `Too slow: warning ${n} of 2`, 'bad'); follow(); hud(); pro.clock = 99; pro.draw(); } } return mode === 'brun'; };
   if (PRO() && OWN) { pro.clock = 99; pro.draw(); } $('hint').classList.remove('show'); store.set('seenB', 1);
   if (vs) { del2.at = Infinity; yield () => heard('set'); far = clamp(vs.line.lag - .15, 0, .3); tell('pk', { f: spots, rw }); const t = performance.now() + 1000 * (vs.line.lag + .15 + far); yield () => performance.now() >= t; }      // the batter's phone runs a little ahead, so the shot is known here in time.
   // friends far from the server get a longer lead, and an earlier ring for the bowler to match
@@ -613,15 +614,23 @@ function* match() {
 function* interval(b) { mode = 'after'; buttons(); wipe(false); play('cheer', .4); let a = ''; pro.interval(b, v => a = v); yield () => a; if (a === 'leave') { goHome(); return true; } wipe(true); yield wait(.3); return false; }
 // indoor cricket: straight into the net behind the bowler
 function* netScene() { if (forBat()) play('cheer', .9); W.folk.react(forBat()); yield wait(.5); banner('four', 'Straight into the net!'); yield wait(1.2, true); hud(); if (rnd() < .3) { party(1, rnd() < .4); unban(); yield wait(1.7, true); } else unban(); }
-// the buttons under the score: the score card, and the new ball
+// the button under the score: the new ball
 function ownButton(a) {
-  unlock(); play('tap'); if (a === 'ball') { if (mode === 'bset' && pro.mayNew) { pro.newBall(); toast('New ball!', 'good'); } return; } if (a !== 'card' || !PRO() || mode === 'end') return; const was = paused; paused = true; const back = () => { paused = was; };
-  pro.card(v => { if (v === 'declare') pro.sure(y => { back(); if (y) between(() => pro.declare()); }); else if (v === 'skip') pro.skips(k => { back(); if (k) between(() => pro.sim(k)); }); else if (v === 'shake') { back(); if (pro.shake()) between(() => { }); else toast('They want to play on', 'bad'); } else back(); });
+  unlock(); play('tap'); if (a === 'ball' && mode === 'bset' && pro.mayNew) { pro.newBall(); toast('New ball!', 'good'); }
 }
+// the full score card. Alone, the match waits while it is open. With friends it goes on, and the card closes when this player is needed
+let tapSign = null; const hasCard = () => PRO() || !!vs?.team, busyNow = () => vs && !vs.watch && ['runup', 'bowl', 'brun', 'play'].includes(mode);
+const mayCard = () => hasCard() && document.body.classList.contains('playing') && mode !== 'end' && mode !== 'menu' && !busyNow();
+function scoreCard() {
+  if (!mayCard()) return; if (vs) return full.show(() => vs?.team && full.teamSheet(vs.team, [side(0), side(1)]), { tap: () => play('tap') });
+  const was = paused; paused = true; const back = () => { paused = was || $('paused').classList.contains('show'); };
+  full.show(() => pro.full(), { tap: () => play('tap'), shut: back, acts: pro.acts, act: v => { if (v === 'declare') pro.sure(y => { back(); if (y) between(() => pro.declare()); }); else if (v === 'skip') pro.skips(k => { back(); if (k) between(() => pro.sim(k)); }); else if (v === 'shake') { back(); if (pro.shake()) between(() => { }); else toast('They want to play on', 'bad'); } else back(); } });
+}
+tapSign = full.onScore(hasCard, mayCard, () => { unlock(); play('tap'); scoreCard(); });
 if (OWN) $('mk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ownButton(b.dataset.a); });
 function* after() {
   while (true) {
-    let to = ''; pro.summary({ films: film.list.length ? () => to = 'film' : null, again: () => to = 'again', menu: () => to = 'menu', share: () => shareSheet(brag) }); yield () => to;
+    let to = ''; pro.summary({ films: film.list.length ? () => to = 'film' : null, again: () => to = 'again', menu: () => to = 'menu', share: () => shareSheet(brag), card: () => full.show(() => pro.full(), { tap: () => play('tap') }) }); yield () => to;
     if (to === 'film') { yield* film.show(); continue; } if (to === 'menu') return goHome(); mode = 'ready'; waiting = null; return start();
   }
 }
@@ -749,7 +758,7 @@ function* agree(r) {
 function sameScore() { Object.assign(vs.s, vs.next); [m.runs, m.wk, m.balls] = vs.s.sc[vs.s.inn]; m.on = vs.s.on; }
 // every frame: take in what the friend did, and hold the ball if their answer is still on its way
 function vsFrame(dt) {
-  if (vs.team) teamLate(dt);
+  if (vs.team) { teamLate(dt); if (busyNow()) full.close(); }
   const pill = $('vsw'), stuck = mode !== 'end' && (typeof waiting === 'function' && waitingFor() || vs.held); vs.since = stuck ? vs.since + dt : 0;
   const t = vs.away || (stuck && vs.since > (mode === 'bset' ? 9 : 1.1) ? stuck : ''); if (pill.textContent !== t && t) pill.textContent = t; pill.classList.toggle('show', !!t); pill.classList.toggle('big', !!vs.away);
   vs.held = ''; if (vs.watch) for (let q; (q = take('fd'));) setField(q.f);
@@ -808,7 +817,7 @@ function fromTeam(q) {
   else if (q.t === 'down') vs.away = 'Reconnecting...';
   else if (q.t === 'over') { const t = q.text; menu(); toast(t, 'bad'); }
   else if (q.t === 'team') {
-    vs.away = ''; vs.team = q; vs.idle = 0; lobby.bar(q, vs);
+    vs.away = ''; vs.team = q; vs.idle = 0; lobby.bar(q, vs); full.news();
     // the match is over although this phone is still in a ball: a whole team left, or this phone is far behind
     if (q.phase === 'end' && vs.ek && mode !== 'end' && (q.why || q.n > +vs.ek.split('.')[1] + 1)) { vs.ek = ''; teamGo(); }
     if (q.phase !== 'play') return;
@@ -822,7 +831,7 @@ function* teamMatch() {
   for (let was = vs.was ??= {}; ;) {
     yield () => vs.team.phase !== 'play' || vs.team.bat && vs.team.bowl && vs.done !== vs.team.n;
     const T = vs.team; if (T.phase !== 'play') return yield* teamEnd(T);
-    const I = vs.I = T.inn[T.inn.length - 1], me = vs.p, my = T.who.find(w => w.p === me), all = T.format === 'all', one = T.overs * 6; vs.side = my?.side ?? 0; vs.ek = `${T.epoch}.${T.n}`; vs.watch = me !== T.bat && me !== T.bowl; vs.mine = T.card[T.bat]?.r ?? 0;
+    const I = vs.I = T.inn[T.inn.length - 1], me = vs.p, my = T.who.find(w => w.p === me), all = T.format === 'all', one = T.overs * 6; vs.side = my?.side ?? 0; vs.ek = `${T.epoch}.${T.n}`; vs.watch = me !== T.bat && me !== T.bowl; if (!vs.watch) full.close(); vs.mine = T.card[T.bat]?.r ?? 0;
     for (const k in vs.box) if (+k.split('.')[1] < T.n) delete vs.box[k];
     bowling = me !== T.bat; if (was.bowl !== T.bowl || was.inn !== T.inn.length) spots = T.bowl === me ? myField() : FIELDS[0].p; aim.a = 0; aim.p = .5; tgt.x = tgt.y = 0; setKnob(); setStand(0, 0); intl = T.rules === 'international';
     m.level = 5; m.wkts = T.turns + (all ? 1 : 0); m.total = all ? T.turns * one : one; m.balls = all ? I.turn * one + I.tb : I.balls; m.target = T.inn.length > 1 ? T.inn[0].runs + 1 : Infinity; m.runs = I.runs; m.wk = I.wk; m.on = T.who.filter(w => w.side === I.side).findIndex(w => w.p === T.bat) & 1;
@@ -1048,7 +1057,7 @@ function radar() { const s = 88; rx.setTransform(2, 0, 0, 2, 0, 0); rx.clearRect
   const dot = (p, c, r) => { rx.fillStyle = c; rx.beginPath(); rx.arc(clamp(X(p.x), 3, s - 3), clamp(Y(p.z), 3, s - 3), r, 0, 7); rx.fill(); }; for (const f of reds) dot(f.pos, '#ff5a3c', 3); for (const b of bat) dot(b.pos, '#35d6c9', 3); dot(B.p, '#fff', 2.2); }
 const SETS = { shot: [['smash', 'Smash', 'big y'], ['drive', 'Drive', 'mid t'], ['tap', 'Tap', 'sm'], ['trick', 'Heli', 'sm2 p']], run: [['run', 'Run', 'big y'], ['back', 'Back', 'mid r']], ball: [['fast', 'Fast', 'big y'], ['off', 'Off<br>spin', 'mid t'], ['leg', 'Leg<br>spin', 'sm'], ['slow', 'Slower', 'sm2 p']], rel: [['rel', 'Bowl!', 'big y']], none: [],
   seam: [['inn', 'In<br>swing', 'big y'], ['out', 'Out<br>swing', 'mid t'], ['york', 'Yor<br>ker', 'sm'], ['bounce', 'Bouncer', 'sm2 p long']], spin: [['off', 'Off<br>spin', 'big y'], ['leg', 'Leg<br>spin', 'mid t'], ['goog', 'Googly', 'sm long'], ['slide', 'Slider', 'sm2 p']] }; let cur = '';
-function buttons() { const k = bowling ? (mode === 'bset' ? PRO() ? pro.bowler().type === 'fast' ? 'seam' : 'spin' : 'ball' : mode === 'brun' ? 'rel' : 'none') : mode === 'play' ? 'run' : aiming() ? 'shot' : 'none'; $('stick').classList.toggle('hid', !['shot', 'ball', 'seam', 'spin'].includes(k)); standShow(); if (pro) { pro.mode = mode; pro.see = spot0.x || spot0.y ? standName().toLowerCase() : ''; pro.draw(); } if (k === cur) return; cur = k; $('pad').classList.toggle('six', !!TOUCH && k === 'shot'); $('pad').innerHTML = (TOUCH && k === 'shot' ? TOUCH.pad : SETS[k]).map(([id, t, c]) => `<button class="${c}" data-a="${id}"><b>${t}</b></button>`).join(''); }
+function buttons() { tapSign?.(); const k = bowling ? (mode === 'bset' ? PRO() ? pro.bowler().type === 'fast' ? 'seam' : 'spin' : 'ball' : mode === 'brun' ? 'rel' : 'none') : mode === 'play' ? 'run' : aiming() ? 'shot' : 'none'; $('stick').classList.toggle('hid', !['shot', 'ball', 'seam', 'spin'].includes(k)); standShow(); if (pro) { pro.mode = mode; pro.see = spot0.x || spot0.y ? standName().toLowerCase() : ''; pro.draw(); } if (k === cur) return; cur = k; $('pad').classList.toggle('six', !!TOUCH && k === 'shot'); $('pad').innerHTML = (TOUCH && k === 'shot' ? TOUCH.pad : SETS[k]).map(([id, t, c]) => `<button class="${c}" data-a="${id}"><b>${t}</b></button>`).join(''); }
 // the four arrows above the stick; the bowler reads where the batter stands instead
 function standShow() {
   $('fldB').classList.toggle('on', bowling && mode === 'bset' && !older && !HALL); sideShow(bowling && mode === 'bset' && canRound(), rw);
@@ -1085,13 +1094,13 @@ if (pro) $('chgB').onclick = () => { if (mode !== 'bset') return; unlock(); play
 $('quit').onclick = () => { paused = false; $('paused').classList.remove('show'); goHome(); };
 document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !vs && document.body.classList.contains('playing') && script) { paused = true; $('paused').classList.add('show'); } });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
-APP?.App?.addListener('backButton', () => { if ($('own').classList.contains('show')) return $('oX').click(); if (fieldUI.close() || pro?.close()) return; if (gsOff?.() || aboutOff() || more.close() || board.close?.()) return; if ($('soc').classList.contains('show')) $('socX').click(); else if ($('end').classList.contains('show') || paused) { paused = false; $('paused').classList.remove('show'); menu(); } else if (document.body.classList.contains('playing')) $('pause').click(); else APP.App.exitApp(); });
+APP?.App?.addListener('backButton', () => { if ($('own').classList.contains('show')) return $('oX').click(); if (full.close() || fieldUI.close() || pro?.close()) return; if (gsOff?.() || aboutOff() || more.close() || board.close?.()) return; if ($('soc').classList.contains('show')) $('socX').click(); else if ($('end').classList.contains('show') || paused) { paused = false; $('paused').classList.remove('show'); menu(); } else if (document.body.classList.contains('playing')) $('pause').click(); else APP.App.exitApp(); });
 // leaving a match: a clean home, and every choice for a match starts again (ground, rules, overs, target, field). Only an unfinished Test is kept, and what belongs to the player: name, runs, shirts, sounds
 function goHome() {
   const far = GROUND !== 'village' || !!store.get('crew', null), room = !!vs; for (const k of ['going', 'own', 'rules', 'povers', 'crew', 'ground', 'field', 'field11', 'field-test', 'field-indoor']) store.set(k, null); if (pro && OWN !== 'test') pro.forget();
   if (/^ground:/.test(window.name)) window.name = ''; menu(); showRules(); document.body.classList.remove('played'); if (far) { $('load').classList.remove('gone'); setTimeout(() => location.reload(), room ? 300 : 120); }
 }
-function menu() { leaveVs(); ev = null; rw = mine = 0; if (pro) { pro.drop(); pitchLook(null); pro.shut?.(); ownAct = null; for (const i of ['toss', 'chg', 'sum', 'ask', 'lbw', 'tape']) $(i).classList.remove('show'); document.body.classList.remove('film'); bat.splice(0, 2, bodies[0], bodies[1]); seeBats(); B.wind = null; } toastOff(); intl = RULES(); spot0.x = spot0.y = 0; bowling = false; kits(); script = null; unban(); wipe(false); setup(); mode = 'menu'; buttons(); document.body.classList.remove('playing'); $('end').className = 'panel'; $('share').classList.remove('show'); $('menu').classList.add('show'); levels(); newBest = false; showCareer(); more.draw(); board.sync(); const p = striker(); p.pos.set(.18, 0, -5.4); p.yaw = -.12; p.look = null; p.play(M.lean, 0); p.expr.value = 1; const o = other(); o.pos.set(1.15, 0, -6.4); o.yaw = -.2; o.play(M.idle, 0); o.expr.value = 1; o.look = null; camera(9); }
+function menu() { full.close(); leaveVs(); ev = null; rw = mine = 0; if (pro) { pro.drop(); pitchLook(null); pro.shut?.(); ownAct = null; for (const i of ['toss', 'chg', 'sum', 'ask', 'lbw', 'tape']) $(i).classList.remove('show'); document.body.classList.remove('film'); bat.splice(0, 2, bodies[0], bodies[1]); seeBats(); B.wind = null; } toastOff(); intl = RULES(); spot0.x = spot0.y = 0; bowling = false; kits(); script = null; unban(); wipe(false); setup(); mode = 'menu'; buttons(); document.body.classList.remove('playing'); $('end').className = 'panel'; $('share').classList.remove('show'); $('menu').classList.add('show'); levels(); newBest = false; showCareer(); more.draw(); board.sync(); const p = striker(); p.pos.set(.18, 0, -5.4); p.yaw = -.12; p.look = null; p.play(M.lean, 0); p.expr.value = 1; const o = other(); o.pos.set(1.15, 0, -6.4); o.yaw = -.2; o.play(M.idle, 0); o.expr.value = 1; o.look = null; camera(9); }
 // village or international rules: one choice, shown on the menu and when making a match with a friend
 function showRules() { const i = RULES(); document.body.classList.toggle('intl', i); for (const b of document.querySelectorAll('.pick button')) b.setAttribute('aria-pressed', (b.value === 'international') === i); }
 for (const b of document.querySelectorAll('.pick button')) b.onclick = () => { unlock(); play('tap'); store.set('rules', b.value); showRules(); document.body.classList.remove('played'); if (mode === 'menu') { intl = RULES(); W.flags.visible = !intl; levels(); } };
