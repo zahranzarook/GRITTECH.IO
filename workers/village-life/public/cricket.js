@@ -31,14 +31,14 @@ const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: tr
 const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
 // everyone picks a ground. EXTRAS: the phone apps (window.EXTRAS: the same on a test page)
-const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || HOP.g || 'village', PLACE = GROUND === 'village' ? null : (await import('./grounds.js'))[GROUND];
+const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || HOP.g || 'village', PLACE = GROUND === 'village' ? null : (await import(GROUND === 'moon' ? './moon.js' : './grounds.js'))[GROUND];
 if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); calmStreet(store.get('quiet', false));
 // the famous grounds: a full team in the field, stadium rules, and sixes only for perfect timing
 const FULL = !!PLACE?.world, SAVED = PLACE?.own ? 'field-' + PLACE.own : FULL ? 'field11' : 'field', HALL = !!PLACE?.hall, OWN = PLACE?.own || ''; if (FULL) fullTeam(PLACE.men, HALL);        // OWN: indoor cricket or a Test match, which have their own rules (ownrules.js)
 document.body.dataset.ground = GROUND; if (OWN) document.body.classList.add('own'); const live = FULL ? liveWind({ store, ground: GROUND, site }) : null, pro = FULL ? serious({ store, ground: GROUND, live, own: OWN && (await import('./ownrules.js'))[OWN], tap() { unlock(); play('tap'); } }) : null, TOUCH = OWN ? (await import('./shots.js')).shots(OWN) : null, PRO = () => !!pro?.on, played = () => shot.on && shot.kind !== 'leave';        // toss, pitch, wind, two innings: only there, and not against a friend
 const LUNA = !!PLACE?.moon, W = buildScene(R, tex, LUNA ? PLACE.stage : PLACE), S = W.S, cam = new THREE.PerspectiveCamera(50, 1, .12, 900);
 const paan = GROUND === 'flats' ? (await import('./paan.js')).makePaan(S) : null, road = GROUND === 'street' ? (await import('./passing.js')).makePassing(S) : null;
-let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R) : null; if (coarse) dpr = Math.min(dpr, 1.6);
+let vw = 1, vh = 1, dpr = Math.min(window.TEST ? 1 : 2, devicePixelRatio || 1), quality = 1; const coarse = matchMedia('(pointer:coarse)').matches; let post = !coarse && R.extensions.has('EXT_color_buffer_float') ? makePost(R, LUNA ? PLACE.sun : null) : null; if (coarse) dpr = Math.min(dpr, 1.6);
 const fx = $('fx').getContext('2d');
 const rtA = new THREE.WebGLRenderTarget(8, 8, { depthBuffer: true, stencilBuffer: true }), rtB = new THREE.WebGLRenderTarget(8, 8);
 function size() { vw = innerWidth; vh = innerHeight; R.setPixelRatio(dpr * quality); R.setSize(vw, vh, false); post?.size(vw * dpr * quality, vh * dpr * quality); cam.aspect = vw / vh; const d = Math.min(1.5, dpr); $('fx').width = vw * d; $('fx').height = vh * d; fx.setTransform(d, 0, 0, d, 0, 0); rtA.setSize(Math.max(8, vw / 4 | 0), Math.max(8, vh / 4 | 0)); rtB.setSize(rtA.width, rtA.height); }
@@ -63,7 +63,7 @@ const crew = [mk({ ...RED, name: 'Nina', style: 'bun', skin: '#b9713f' }), mk({ 
 if (FULL) { crew.unshift(mk({ ...RED, name: 'Omar', pads: 1, hat: 'cap', style: 'short', skin: '#a9673a' })); crew.push(mk({ ...RED, name: 'Finn', style: 'short', hair: '#d9a441', skin: '#f0c19c' }), mk({ ...RED, name: 'Devi', style: 'bun', skin: '#8f5530' }), mk({ ...RED, name: 'Jonah', hat: 'cap', style: 'short', skin: '#6f4027' })); }        // the keeper comes first
 const bench = FULL ? [mk({ ...TEAL, name: 'Arjun', bat: 1, pads: 1, style: 'curly', skin: '#7a4a2c', shoe: '#fff6e6' }), mk({ ...TEAL, name: 'Elena', bat: 1, pads: 1, style: 'bun', skin: '#e8b48c', hair: '#8a4a22', shoe: '#ffcf4a' })] : [], bodies = [...bat, ...bench];        // more batters, for a full innings
 const all = [...bodies, bowler, ...crew], seeBats = () => { for (const p of bodies) p.group.visible = bat.includes(p); }; seeBats(); let field, reds;
-if (LUNA) { await PLACE.dress(W, R, { Player, world, M }); [...bodies, bowler, ...crew].forEach(p => S.add(p.group) && PLACE.suit(p, bodies.includes(p) ? 0 : 1, bodies.includes(p))); }        // the moon (moon.js) has its own land, sky, light and clothes
+if (LUNA) { await PLACE.dress(W, R, { Player, world, M }); addEventListener('ufo', () => play('ufo')); [...bodies, bowler, ...crew].forEach(p => S.add(p.group) && PLACE.suit(p, bodies.includes(p) ? 0 : 1, bodies.includes(p))); }        // the moon (moon.js) has its own land, sky, light and clothes
 function version(old) { older = B.plain = old; field = crew.slice(0, FULL ? PLACE.side || 10 : old ? 6 : 4); reds = [bowler, ...field]; crew.forEach(p => p.group.visible = field.includes(p)); }
 function takeBall(name) { const i = crew.findIndex(p => p.name === name); if (i < 0) return; const p = crew[i]; crew[i] = bowler; bowler = p; version(older); }
 function setField(f) { f = fieldOf(f); if (!f || older) return; spots = f; walk = true; }
@@ -318,6 +318,7 @@ function launch() {
   else if (k === 'smash' || k === 'lift') { const want = D * (FULL ? (.52 + .62 * aim.p) * might() : .70 + .95 * aim.p) * (q === 3 ? rnd(.97, 1.03) : q === 2 ? rnd(.80, .96) : rnd(.42, .70)); el = q === 1 ? rnd(.85, 1.1) : (older ? .66 : .625) + rnd(-.04, .05); sp = loft(want, el); }
   else if (k === 'drive') { el = q === 3 ? -.05 : q === 2 ? rnd(-.04, FULL ? .08 : .17) : rnd(.05, .30); sp = ((17.5 + 11 * aim.p) * [0, .55, .86, 1][q] + add) * (FULL ? EASE : 1); }
   else { el = -.18; sp = [0, 4, 5, 5.5][q] + aim.p * 2.5; }
+  if (LUNA && el > 0 && (shot.edge || !(k === 'smash' || k === 'lift' || tk === 'heli' || tk === 'scoop'))) el *= .34;        // with so little weight every small lift would sail over the line
   return V(Math.sin(a) * Math.cos(el) * sp, Math.sin(el) * sp, -Math.cos(a) * Math.cos(el) * sp);
 }
 // what a commentator would call it. + is the off side
@@ -926,7 +927,7 @@ let boardAt = -12, stood = null;
 function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
-  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
   // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
   const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
   shotCam = () => {
@@ -1042,7 +1043,7 @@ function draw() { R.info.autoReset = false; R.info.reset();
     return;
   }
   if (post) { if (hero) post.focus.set(Math.max(1, cam.position.distanceTo(hero.pos)), .9); else post.focus.set(60, .4); post.render(S, cam); return; }
-  if (!hero) { R.render(S, cam); return; }
+  if (!hero || LUNA) { R.render(S, cam); return; }
   // close-up: world goes soft behind, the player stays sharp
   hero.group.visible = false; if (mate) mate.group.visible = false; W.leaves.visible = false; R.setRenderTarget(rtA); R.clear(); R.render(S, cam);
   for (let i = 0; i < 2; i++) { blurM.uniforms.last.value = 0; blurM.uniforms.t.value = rtA.texture; blurM.uniforms.d.value.set((1 + i) / rtA.width * .9, 0); R.setRenderTarget(rtB); R.render(blurS, blurC); blurM.uniforms.t.value = rtB.texture; blurM.uniforms.d.value.set(0, (1 + i) / rtA.height * .9); R.setRenderTarget(rtA); R.render(blurS, blurC); }
