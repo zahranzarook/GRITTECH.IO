@@ -7,7 +7,7 @@ const AIR = G / 34.2 ** 2, GRIP = .5, ROLL = 2.7;
 // plain: the simpler ball of older versions, kept for a friend whose phone still has one, and for throws
 export function stepBall(b, dt = STEP) {
   const v = b.v, u = b.u;
-  if (!b.plain) {
+  if (!b.plain && !b.g) {
     // wind (metres a second) moves the air itself; near the ground there is less of it
     const w = b.wind, h = w ? Math.min(1, .3 + b.p.y / 7) : 0, rx = w ? v.x - w.x * h : v.x, rz = w ? v.z - w.z * h : v.z;
     const s = Math.sqrt(rx * rx + v.y * v.y + rz * rz), k = AIR * s; let ax = -k * rx, ay = -k * v.y, az = -k * rz;
@@ -15,7 +15,7 @@ export function stepBall(b, dt = STEP) {
     if (b.side && !b.bounces) ax += b.side;
     v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
   }
-  v.y -= G * dt; b.p.x += v.x * dt; b.p.y += v.y * dt; b.p.z += v.z * dt; if (b.box) nets(b, b.box);
+  v.y -= (b.g || G) * dt; b.p.x += v.x * dt; b.p.y += v.y * dt; b.p.z += v.z * dt; if (b.box) nets(b, b.box);
   if (b.p.y >= BALL_R || v.y >= 0) return;
   b.p.y = BALL_R;
   if (v.y < -1) {
@@ -59,11 +59,11 @@ export function batSpin(v) {
   const h = Math.hypot(v.x, v.z) || 1, dx = v.x / h, dz = v.z / h, s = v.y / h > .12 ? -3.5 : 2; return vec(dz * s, -1.5 * dx, -dx * s);
 }
 // the speed a ball needs off the bat to come down so many metres away
-export function carry(far, up, a = 0) {
-  let sp = Math.sqrt(far * G / Math.sin(2 * up)) * 1.08;
+export function carry(far, up, a = 0, g = 0) {
+  let sp = Math.sqrt(far * (g || G) / Math.sin(2 * up)) * 1.08;
   for (let n = 0; n < 6; n++) {
-    const h = Math.cos(up) * sp, b = { p: vec(0, .5, 0), v: vec(Math.sin(a) * h, Math.sin(up) * sp, -Math.cos(a) * h), bounces: 0 }; b.u = batSpin(b.v);
-    for (let i = 0; i < 900 && !b.bounces; i++) stepBall(b); sp *= Math.sqrt(far / Math.max(1, Math.hypot(b.p.x, b.p.z)));
+    const h = Math.cos(up) * sp, b = { p: vec(0, .5, 0), v: vec(Math.sin(a) * h, Math.sin(up) * sp, -Math.cos(a) * h), g, bounces: 0 }; b.u = batSpin(b.v);
+    for (let i = 0; i < 2400 && !b.bounces; i++) stepBall(b); sp *= Math.sqrt(far / Math.max(1, Math.hypot(b.p.x, b.p.z)));
   }
   return sp;
 }
