@@ -289,3 +289,5 @@ export const dambulla = { ...base,
     for (const a of [-.545, .375, -1.46, 1.44, -2.34, 2.34]) solid(S, mast(new Kit(), 28, 5.2, 4, false, '#cfd6da'), put(a, 47));
     for (let i = 0; i < 60; i++) { const a = i / 60 * 2 * PI + rr(-.04, .04), f = Math.abs(a - PI) > PI - 1.4; i % 5 ? tree(a, f ? rr(58, 90) : rr(58, 92), rr(.9, 1.4)) : palm(a, rr(56, 80), rr(1, 1.35)); }
     boards(P, [['#1f7a4a', '#fffaf0'], ['#ffc61e', '#1b1a2b'], ['#c8322a', '#fffaf0'], ['#1f4f8a', '#fffaf0']]); sightscreen(P, 0); sightscreen(P, PI); const score = scoring(P, 'DAMBULLA', [[.97, 46.3, sw, sy - sw * .27, 1], [-1.46, 42, 8, 6.4]], '#14181c'); crowd.add(S); return { score }; } };
+
+export { at, put, hang, letters, Crowd, stand, screen, sightscreen, mast, turf, base, FN };

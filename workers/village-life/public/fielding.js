@@ -27,7 +27,8 @@ const FULL = {
   off: at('Keeper', 'First slip', 'Gully', 'Third man', 'Point', 'Cover', 'Extra cover', 'Mid off', 'Deep cover', 'Mid on'),
   leg: at('Keeper', 'Leg slip', 'Fine leg', 'Square leg', 'Mid wicket', 'Mid on', 'Mid off', 'Deep square leg', 'Deep mid wicket', 'Long on'),
 };
-export function fullTeam() { CREW = 10; for (const f of FIELDS) f.p = FULL[f.id]; FIELDS[0].say = 'Someone everywhere. Good for any ball.'; }
+// men: the places of a game with its own rules. all: there is no other field
+export function fullTeam(men, all) { CREW = 10; for (const f of FIELDS) f.p = men && (all || f.id === 'even') ? men : FULL[f.id]; FIELDS[0].say = 'Someone everywhere. Good for any ball.'; }
 
 // keeps a place inside the ropes, off the pitch and out of the way of the others
 export function clean(p, others = []) {

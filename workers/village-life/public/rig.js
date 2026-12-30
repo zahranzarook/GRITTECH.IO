@@ -29,7 +29,8 @@ function geo(name) {
 
 // ---------- shaders
 const SKIN = `
-attribute float mat; attribute vec4 si; attribute vec4 sw;
+attribute float mat; attribute vec4 si; attribute vec4 sw; uniform vec4 whites;
+vec3 cloth(vec3 p,vec3 n){ if(whites.w>.5&&(mat<.5||abs(mat-4.)<.5)){ float x=abs(p.x); if(p.y<.66&&x<.3) p+=vec3(n.x,n.y*.3,n.z)*mix(.030,.036,smoothstep(.05,.6,p.y)); else if(p.y>.97&&x>.2&&x<.44) p+=n*.014; } return p; }
 uniform mat4 bones[${NB}];
 mat4 skin(){ mat4 b=bones[int(si.x)]*sw.x+bones[int(si.y)]*sw.y+bones[int(si.z)]*sw.z+bones[int(si.w)]*sw.w;
 #ifdef USE_INSTANCING
@@ -44,10 +45,10 @@ export const world = {            // shared by everything in the scene
 };
 const bodyV = `${SKIN}
 varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec3 vRN;
-void main(){ mat4 m=skin(); vec4 w=m*vec4(position,1.); vR=position; vRN=normal; vM=mat; vN=normalize(mat3(m)*normal); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+void main(){ mat4 m=skin(); vec4 w=m*vec4(cloth(position,normal),1.); vR=position; vRN=normal; vM=mat; vN=normalize(mat3(m)*normal); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const bodyF = `
 precision highp float;
-uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash; uniform sampler2D kitS,kitB; uniform vec2 kitOn;
+uniform vec3 pal[16]; uniform sampler2D face; uniform float expr; uniform vec3 sun; uniform sampler2D shade; uniform vec4 shadeBox; uniform float sunlit; uniform float flash; uniform sampler2D kitS,kitB; uniform vec2 kitOn; uniform vec4 whites;
 varying vec3 vN; varying vec3 vR; varying vec3 vW; varying float vM; varying vec3 vRN;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -56,6 +57,8 @@ void main(){
   // a shirt or bat with a picture: laid on from the front and from behind, in the pose the model was made in
   if(kitOn.x>.5&&(m==1||m==2)&&vR.y<1.485) c=mix(c,texture2D(kitS,vec2(.5+(vRN.z<0.?-1.:1.)*vR.x/.67,(vR.y-.855)/.622-max(0.,abs(vR.x)-.11)*1.05)).rgb,step(.84,vR.y));
   if(kitOn.y>.5&&m>12) c=texture2D(kitB,vec2(.5+(vRN.z<0.?-1.:1.)*vR.x/.108,(vR.y+.8475)/.8535)).rgb;
+  // Test cricket: long trousers and sleeves in the colours of the kit, and the cap or helmet in the colour of the team
+  if(whites.w>.5){ if(m==2) c=vR.y>1.5?whites.rgb:vR.y>1.38&&abs(vR.x)<.13?c:vR.y>.95?pal[1]*.93:pal[3]*.95; if((m==0||m==4)&&vR.y<.93&&abs(vR.x)<.30) c=pal[3]*(1.-.10*smoothstep(.012,.0,abs(vR.y-.075))); if(m==0&&abs(vR.x)>.16&&abs(vR.x)<.445&&vR.y>.97) c=pal[1]*(1.-.12*smoothstep(.012,.0,abs(abs(vR.x)-.435))); }
   vec3 N=normalize(vN), V=normalize(cameraPosition-vW);
   float brush=(n3(vR*vec3(22.,9.,22.))-.5)*.16;     // painted, slightly broken shadow edge
   float nl=dot(N,sun)+brush;
@@ -83,7 +86,7 @@ void main(){
 // the pictures for shirts and bats, fetched once
 const CLOTH = {}, cloths = new THREE.TextureLoader(), clothOf = (url) => (CLOTH[url] ||= cloths.load(url, (t) => { t.ok = true; for (const f of t.wait) f(); t.wait.length = 0; }), CLOTH[url].wait ||= [], CLOTH[url].colorSpace = THREE.SRGBColorSpace, CLOTH[url]);
 const lineV = `${SKIN} uniform float px;
-void main(){ mat4 m=skin(); vec4 w=m*vec4(position,1.); vec3 n=normalize(mat3(m)*normal); vec4 v=viewMatrix*w;
+void main(){ mat4 m=skin(); vec4 w=m*vec4(cloth(position,normal),1.); vec3 n=normalize(mat3(m)*normal); vec4 v=viewMatrix*w;
  float d=-v.z; w.xyz+=n*clamp(d*px,.0016,.030); gl_Position=projectionMatrix*viewMatrix*w; }`;
 const lineF = `uniform vec3 col; void main(){gl_FragColor=vec4(col,1.);
 #include <colorspace_fragment>
@@ -227,7 +230,7 @@ export class Player {
     this.pos = v(); this.yaw = 0; this.y = 0; this.P = pose({}); this.cur = pose({}); this.old = pose({}); this.mix = 1; this.mixT = .15; this.t = 0; this.clip = null; this.ph = Math.random();
     this.hairA = [0, 0, 0, 0]; this.hemA = [0, 0, 0, 0]; this.last = v(); this.vel = v(); this.look = null; this.lookW = 0; this.lookY = 0; this.lookP = 0;
     const brow = look.hair, fk = brow + look.skin; FT[fk] ??= faceTex(brow, '#7c2f28');
-    const U = { bones: { value: this.bm }, ...world, ...(look.open ? { shade: OPEN } : {}) };
+    this.whites = { value: new THREE.Vector4(0, 0, 0, 0) }; const U = { bones: { value: this.bm }, whites: this.whites, ...world, ...(look.open ? { shade: OPEN } : {}) };
     this.expr = { value: 0 }; this.flash = { value: 0 };
     this.mBody = new THREE.ShaderMaterial({ vertexShader: bodyV, fragmentShader: bodyF, uniforms: { ...U, pal: { value: PALB.map(k => col(look[k])) }, face: { value: FT[fk] }, expr: this.expr, flash: this.flash, kitS: { value: null }, kitB: { value: null }, kitOn: { value: new THREE.Vector2() } } });
     const mLine = new THREE.ShaderMaterial({ vertexShader: lineV, fragmentShader: lineF, side: THREE.BackSide, uniforms: { ...U, px: Player.px, col: { value: col('#23141c') } } });

@@ -303,3 +303,4 @@ const mainRoad = {
 };
 export { mainRoad as street };
 export { london, melbourne, capetown, dharamshala, galle, khettarama, pallekele, dambulla } from './world.js';
+export { indoor, test } from './formats.js';      // the two games with their own rules

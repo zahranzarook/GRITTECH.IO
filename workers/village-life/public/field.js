@@ -3,7 +3,7 @@ import * as THREE from './three.module.min.js';
 import { world } from './rig.js';
 import { makeFolk } from './folk.js';
 import { buildPark, boards } from './map.js';
-import { Kit, solid, many, lod, FOG } from './kit.js';
+import { Kit, solid, many, lod, indoors, FOG } from './kit.js';
 export const C0 = { x: 0, z: -8 }, FLAG_H = 5.6, R_WALL = 34;
 export let R_LINE = 26, R_FENCE = 30.5;       // a tight ground is smaller than this (see resize)
 export const Z_BAT = 0, Z_BOWL = -17, CREASE = 1.2;
@@ -23,7 +23,7 @@ export function lightAt(x, z) {         // 1 = sunshine, 0 = under the trees
   return sm(k, .49, .545);
 }
 export function buildScene(renderer, tex, place) {
-  const S = new THREE.Scene();
+  const S = new THREE.Scene(); if (place?.sun) world.sun.value.set(...place.sun).normalize(); if (place?.hall) indoors();
   const grass = tex.grass, park = buildPark(S, grass, C0, place?.light || lightAt, place), GRADE = park.GRADE;
   // ground
   const gm = new THREE.ShaderMaterial({ uniforms: { ...world, grass: { value: grass }, splat: { value: park.splat }, lineR: { value: R_LINE } },
@@ -87,7 +87,7 @@ export function buildScene(renderer, tex, place) {
       w=vec2(io.x,io.y); s=smoothstep(.30,.70,texture2D(shade,(w-shadeBox.xy)/shadeBox.zw).r)*sunlit*(1.-.62*cloud(w,time)); gl_Position=projectionMatrix*viewMatrix*vec4(o,1.); }`,
     fragmentShader: `precision highp float; varying float s,y,r; varying vec2 w; uniform sampler2D grass; ${GRADE} void main(){ vec3 t=texture2D(grass,w*.155).rgb; vec3 c=grade(mix(t,texture2D(grass,w*.155,4.).rgb,.5)*(.88+.56*y+.12*r),s,.25+.5*r); c=mix(c*.86,c*vec3(1.22,1.13,.95),y*y); gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
-    }` })); blades.frustumCulled = false; blades.renderOrder = 1; S.add(blades);
+    }` })); blades.frustumCulled = false; blades.visible = !place?.hall; blades.renderOrder = 1; S.add(blades);
   // leaves and pollen drifting through
   const LN = 46, lg = new THREE.InstancedBufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 0, .42, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, -.42, 0], 3)); const li = new Float32Array(LN * 4); for (let i = 0; i < LN; i++) li.set([rnd(), rnd(), rnd(), rnd()], i * 4); lg.setAttribute('i', new THREE.InstancedBufferAttribute(li, 4)); lg.instanceCount = place?.leaves ?? LN;
   const leaves = new THREE.Mesh(lg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: { time: world.time, c: { value: new THREE.Vector3() } }, vertexShader: `attribute vec4 i; uniform float time; uniform vec3 c; varying float k; void main(){ k=i.w; vec3 b=vec3(16.,6.,16.); vec3 p=i.xyz*b+vec3(time*(.5+i.w*.7),-time*(.16+.2*i.y),time*.25+sin(time+i.x*9.)*.4); p=mod(p-c,b)+c-b*vec3(.5,.0,.5); float a=time*(1.+2.*i.z)+i.x*6.; vec3 q=position*(i.w<.35?.016:.050); q=vec3(q.x*cos(a)-q.y*sin(a),(q.x*sin(a)+q.y*cos(a))*cos(a*.7),q.x*.3); gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.);}`,
@@ -99,7 +99,7 @@ export function buildScene(renderer, tex, place) {
   const toon = (color) => new THREE.ShaderMaterial({ uniforms: { sun: world.sun, c: { value: new THREE.Color(color) }, k: { value: 1 } }, vertexShader: `varying vec3 n; void main(){ n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec3 n; uniform vec3 sun,c; void main(){ float l=smoothstep(-.04,.06,dot(normalize(n),sun)); gl_FragColor=vec4(mix(c*vec3(.45,.48,.62),c*vec3(1.08,1.,.9),l),1.);
   #include <colorspace_fragment>
   }` });
-  const ink = new THREE.MeshBasicMaterial({ color: '#23141c', side: THREE.BackSide });
+  const ink = new THREE.MeshBasicMaterial({ color: '#23141c', side: THREE.BackSide }), BALL = place?.ball || '#e3301f';
   const wk = z0 => { const G = new THREE.Group(), all = []; const cg = new THREE.CylinderGeometry(.019, .019, .72, 8), co = new THREE.CylinderGeometry(.027, .027, .735, 8), bgm = new THREE.CylinderGeometry(.012, .012, .11, 6), bo = new THREE.CylinderGeometry(.018, .018, .12, 6);
     const add = (g1, g2, c, x, y, rz) => { const o = new THREE.Group(); o.add(new THREE.Mesh(g1, toon(c)), new THREE.Mesh(g2, ink)); o.position.set(x, y, z0); o.rotation.z = rz; o.traverse(k => k.renderOrder = 3); G.add(o); all.push({ o, p: o.position.clone(), r: rz, v: new THREE.Vector3(), w: new THREE.Vector3(), on: false }); };
     for (const x of [-.11, 0, .11]) add(cg, co, '#f0c987', x, .36, 0); for (const x of [-.055, .055]) add(bgm, bo, '#e8432e', x, .735, Math.PI / 2);
@@ -109,7 +109,7 @@ export function buildScene(renderer, tex, place) {
       step(dt) { for (const a of all) if (a.on) { a.v.y -= 9.8 * dt; a.o.position.addScaledVector(a.v, dt); a.o.rotation.x += a.w.x * dt; a.o.rotation.z += a.w.z * dt; if (a.o.position.y < .03) { a.o.position.y = .03; a.v.y *= -.35; a.v.x *= .6; a.v.z *= .6; a.w.multiplyScalar(.5); if (Math.abs(a.v.y) < .3) { a.on = false; a.o.rotation.x = Math.PI / 2; } } } } }; };
   const stumps = [wk(Z_BAT), wk(Z_BOWL)];
   // ball with a ribbon behind it
-  const ball = new THREE.Group(), bgeo = new THREE.SphereGeometry(.060, 18, 14), body = new THREE.Mesh(bgeo, toon('#e3301f')), out = new THREE.Mesh(new THREE.SphereGeometry(.060, 14, 10), ink); const seam = new THREE.Mesh(new THREE.TorusGeometry(.0600, .0075, 6, 24), toon('#fff4dc')); ball.add(body, seam, out); ball.traverse(k => k.renderOrder = 4); S.add(ball);
+  const ball = new THREE.Group(), bgeo = new THREE.SphereGeometry(.060, 18, 14), body = new THREE.Mesh(bgeo, toon(BALL)), out = new THREE.Mesh(new THREE.SphereGeometry(.060, 14, 10), ink); const seam = new THREE.Mesh(new THREE.TorusGeometry(.0600, .0075, 6, 24), toon('#fff4dc')); ball.add(body, seam, out); ball.traverse(k => k.renderOrder = 4); S.add(ball);
   const blob = new THREE.Mesh(new THREE.CircleGeometry(.10, 20), new THREE.MeshBasicMaterial({ color: '#02201c', transparent: true, opacity: .55, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.renderOrder = 2; S.add(blob);
   const TN = 18, tp = new Float32Array(TN * 6), ta = new Float32Array(TN * 2), ti = []; for (let i = 0; i < TN; i++) { ta[i * 2] = ta[i * 2 + 1] = 1 - i / (TN - 1); if (i) ti.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tg.setAttribute('a', new THREE.BufferAttribute(ta, 1)); tg.setIndex(ti);

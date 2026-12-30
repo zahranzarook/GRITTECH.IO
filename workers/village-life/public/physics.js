@@ -15,7 +15,7 @@ export function stepBall(b, dt = STEP) {
     if (b.side && !b.bounces) ax += b.side;
     v.x += ax * dt; v.y += ay * dt; v.z += az * dt;
   }
-  v.y -= G * dt; b.p.x += v.x * dt; b.p.y += v.y * dt; b.p.z += v.z * dt;
+  v.y -= G * dt; b.p.x += v.x * dt; b.p.y += v.y * dt; b.p.z += v.z * dt; if (b.box) nets(b, b.box);
   if (b.p.y >= BALL_R || v.y >= 0) return;
   b.p.y = BALL_R;
   if (v.y < -1) {
@@ -25,6 +25,16 @@ export function stepBall(b, dt = STEP) {
     const sx = v.x + (u?.z ?? 0), sz = v.z - (u?.x ?? 0), s = Math.sqrt(sx * sx + sz * sz), j = s > 0 ? Math.min(push, s * 2 / 7) / s : 0, dx = -sx * j, dz = -sz * j;
     v.x += dx; v.z += dz; if (u) { u.x -= 2.5 * dz; u.z += 2.5 * dx; u.y *= .7; }
   } else { v.y = 0; const s = Math.sqrt(v.x * v.x + v.z * v.z), k = s > 0 ? Math.max(0, s - ROLL * dt) / s : 0; v.x *= k; v.z *= k; }
+}
+
+// indoor cricket: the ball comes back off the nets, with less pace. b.net: what it hit first. 1 a side net near the batter, 2 one further away,
+// 3 a side net and then the one behind the bowler, 4 straight into that one. The roof and the net behind the batter give nothing
+function nets(b, q) {
+  const v = b.v, p = b.p, x = q.x - BALL_R, z0 = q.z0 + BALL_R, z1 = q.z1 - BALL_R, h = q.h - BALL_R;
+  if (Math.abs(p.x) > x) { p.x = Math.sign(p.x) * x; if (v.x * p.x > 0) { v.x *= -.34; v.z *= .78; v.y *= .8; } if (!b.net) b.net = p.z > -9.5 ? 1 : 2; }
+  if (p.z < z0) { p.z = z0; if (v.z < 0) { v.z *= -.34; v.x *= .78; v.y *= .8; } b.net = b.net ? b.net < 3 ? 3 : b.net : 4; }
+  if (p.z > z1) { p.z = z1; if (v.z > 0) { v.z *= -.30; v.x *= .75; v.y *= .8; } }
+  if (p.y > h) { p.y = h; if (v.y > 0) v.y *= -.3; v.x *= .8; v.z *= .8; }
 }
 
 const vec = (x, y, z) => ({ x, y, z });
