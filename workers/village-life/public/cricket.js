@@ -2,6 +2,7 @@ import './letters.js';
 import * as THREE from './three.module.min.js';
 import { Player, world, run } from './rig.js';
 import * as M from './moves.js';
+import { standAt } from './live.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
 import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
@@ -32,7 +33,7 @@ const names = ['grass'], tex = {}; let got = 0;
 await Promise.all(names.map(n => new Promise(ok => new THREE.TextureLoader().load(`art/${n}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; tex[n] = t; $('bar').style.width = 10 + 80 * ++got / names.length + '%'; ok(); }))));
 // everyone picks a ground. EXTRAS: the phone apps (window.EXTRAS: the same on a test page)
 const EXTRAS = !!window.EXTRAS || !!window.Capacitor?.isNativePlatform?.(), VISIT = (() => { try { return /[?&](room|duo)\b/.test(location.search) && sessionStorage.getItem('lostball.visit'); } catch { return null; } })(), GROUND = VISIT || HOP.g || 'village', PLACE = GROUND === 'village' ? null : (await import(GROUND === 'moon' ? './moon.js' : './grounds.js'))[GROUND];
-if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); calmStreet(store.get('quiet', false));
+standAt(GROUND); if (PLACE) Object.assign(snd, PLACE.mix, { life: WORLD ? PLACE.sounds.filter(n => n !== 'tuktuk') : PLACE.sounds }); calmStreet(store.get('quiet', false));
 // the famous grounds: a full team in the field, stadium rules, and sixes only for perfect timing
 const FULL = !!PLACE?.world, SAVED = PLACE?.own ? 'field-' + PLACE.own : FULL ? 'field11' : 'field', HALL = !!PLACE?.hall, OWN = PLACE?.own || ''; if (FULL) fullTeam(PLACE.men, HALL);        // OWN: indoor cricket or a Test match, which have their own rules (ownrules.js)
 document.body.dataset.ground = GROUND; if (OWN) document.body.classList.add('own'); const live = FULL ? liveWind({ store, ground: GROUND, site }) : null, pro = FULL ? serious({ store, ground: GROUND, live, own: OWN && (await import('./ownrules.js'))[OWN], tap() { unlock(); play('tap'); } }) : null, TOUCH = OWN ? (await import('./shots.js')).shots(OWN) : null, PRO = () => !!pro?.on, played = () => shot.on && shot.kind !== 'leave';        // toss, pitch, wind, two innings: only there, and not against a friend
@@ -924,7 +925,7 @@ function describe(r) {
 }
 // now and then, at most once in two overs, a six is seen flying over the nearest board outside the ground
 let boardAt = -12, stood = null;
-function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; if (b) { const n = W.boards.indexOf(b); if (n !== W.boards.near) { W.boards.near = n; W.boards.tall.again(); } } W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
+function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; if (b) { if (b.place !== W.boards.near) { W.boards.near = b.place; W.boards.tall.again(); } } W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
   let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
