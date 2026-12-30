@@ -115,6 +115,7 @@ function pod(P, h) { const k = new Kit(), W = '#f9fbfa', Y = 18, w = 15, r = 3.7
   const A = ring(0, 3.6), B = ring(-.5, -2), D = ring(-2.2, -5), G = ring(-.55, 3.2), n = A.length; for (let i = 0; i < n; i++) { const e = (i + 1) % n, N = [A[i][0] / w * .3, (A[i][1] - Y) / r, .1]; k.quad(A[i], A[e], B[e], B[i], W, 0, N); k.quad(B[i], B[e], D[e], D[i], W, 0, N); k.tube([...A[i].slice(0, 2), 3.6], [...A[e].slice(0, 2), 3.6], .55, .55, W, { seg: 8, cap: false }); k.tri([0, Y, 3.2], G[i], G[e], '#2f5f78', 0, [0, .1, 1]); k.tri([0, Y, -5], D[i], D[e], W, 0, [0, 0, -1]); }
   for (let i = 0; i < 17; i++) { const x = -12.8 + i * 1.6, hh = Math.sqrt(Math.max(.4, (r - .6) ** 2 - Math.max(0, Math.abs(x) - (w - r)) ** 2)); k.box(x, Y, 3.32, .09, hh * 2, .06, '#dfe9ec', { line: false }); if (i % 4 === 1) k.quad([x + .2, Y - hh * .2, 3.27], [x + 1.1, Y - hh * .2, 3.27], [x + 2.6, Y + hh * .9, 3.27], [x + 1.7, Y + hh * .9, 3.27], '#7fb0c2', 0, [0, .1, 1]); } for (const y of [-1.3, .4]) k.box(0, Y + y, 3.34, w * 2 - 4, .12, .06, '#dfe9ec', { line: false }); for (let i = 0; i < 26; i++) { const x = -11.4 + i * .9; k.box(x, Y - 1.95 + (i % 2) * 1.7, 3.3, .42, .62, .05, ['#fffaf0', '#e4503a', '#f2b632', '#dfe6ea'][i % 4], { line: false }); k.box(x, Y - 1.5 + (i % 2) * 1.7, 3.31, .3, .3, .05, i % 3 ? '#e0a878' : '#a9673a', { line: false }); } solid(P.S, k, { ...h, y: -2.8 }); }
 export const london = { ...base,
+  ads: [['straight', -.315, 45, 5.2, { w: 6.6, frame: '#20242c' }], ['left', -1.17, 42, 5.6, { w: 8, posts: null, frame: '#20242c' }], ['right', 1.14, 42, 5.6, { w: 8, posts: null, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/2.6+.785))'),
   build(P) { reseed(401); const { S, tree } = P, crowd = P.crowd = new Crowd(), W = '#f6f6f0', seat = '#e9ebe6';
     pavilion(P, put(0, 45));
@@ -133,6 +134,7 @@ export const london = { ...base,
 
 // ---------- Melbourne: the huge bowl, four floors of people all the way round
 export const melbourne = { ...base,
+  ads: [['straight', -.17, 43.7, 5.6, { w: 9, posts: null, frame: '#20242c' }], ['left', -1.05, 43.7, 5.6, { w: 9, posts: null, frame: '#20242c' }], ['right', 1.05, 43.7, 5.6, { w: 9, posts: null, frame: '#20242c' }]],
   surface: turf('step(.25,fract((floor(w.x/4.6+.5)+floor(w.y/4.6))*.5))*.8+.1', 'vec3(.97,1.,.94)', ['vec3(.62,.52,.36)', 'vec3(.80,.70,.50)']),
   build(P) { reseed(402); const { S } = P, crowd = P.crowd = new Crowd(), blue = ['#3f6f9a', '#4d7fa8', '#38658f'];
     stand(P, crowd, { a0: -PI, a1: PI, step: .0982, aisle: 4, face: '#e9ece9', back: '#c4cace', tiers: [{ r: 32.4, y: .9, n: 8, run: .84, rise: .36, seat: blue, wall: .9 }, { r: 38.2, y: 5.2, n: 4, run: .84, rise: .46, seat: blue, wall: .9, face: '#1f4f8a' }, { r: 41.0, y: 8.8, n: 4, run: .84, rise: .5, seat: blue, wall: .9, face: '#f0f1ec' }, { r: 43.4, y: 12.6, n: 9, run: .86, rise: .58, seat: blue, wall: 1.1, face: '#1f4f8a' }], roof: { over: 9.5, y: 20.4, col: '#e9eeee', lift: 1.6, thick: .7, every: 2 } });
@@ -144,6 +146,7 @@ export const melbourne = { ...base,
 
 // ---------- Cape Town: the flat mountain, low stands, old oaks over a grass bank
 export const capetown = { ...base,
+  ads: [['straight', -.20, 47.6, 6.2, { w: 8, frame: '#20242c' }], ['left', -1.22, 42.4, 5.8, { w: 8, posts: null, frame: '#20242c' }], ['right', 1.16, 44.2, 5.6, { w: 8, posts: null, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.y*3.14159/3.1+.4))', 'vec3(1.02,1.,.90)'),
   build(P) { reseed(403); const { S, tree } = P, crowd = P.crowd = new Crowd();
     // seen from the ground: the long back of the table on the left, a saddle, then the pointed peak with its shoulder
@@ -172,6 +175,7 @@ function hillPavilion(P, h, q0 = 1) { const { S, shadowBoxes } = P, k = new Kit(
   for (const s of [-1, 1]) { const x = s * 7.4; flare(x, 2.6, 9.3, 3.4); k.box(x, 12.85, .4, 1.9, .4, 1.9, '#d9d2c0'); k.push(x, 13, .4); k.lathe([[.7, 0], [1.25, .5], [1.4, 1.1], [1.15, 1.7], [.55, 2.1], [.5, 2.35], [.25, 2.7], [.06, 3.1]], '#a9a297', 14); k.pop(); }
   solid(S, k, h); shadowBoxes.push([h.x, h.z, w * q0, (d + 4) * q0, h.ry, 10]); const L = (u, v) => { const c = Math.cos(h.ry), s = Math.sin(h.ry); u *= q0; v *= q0; return [h.x + u * c + v * s, h.z - u * s + v * c]; }; P.crowd.row([...L(-12, Z + .3), .8], [...L(12, Z + .3), .8], 3.65 * q0, rnd(), 1); }
 export const dharamshala = { ...base,
+  ads: [['straight', .29, 47, 5.5, { w: 8, frame: '#20242c' }], ['left', -1.02, 47, 5.5, { w: 8, frame: '#20242c' }], ['right', .92, 47, 5.5, { w: 8, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/3.4+1.57))', 'vec3(.96,1.03,.94)', ['vec3(.68,.58,.38)', 'vec3(.86,.77,.55)']),
   build(P) { reseed(404); const { S, at: _, tree } = P, crowd = P.crowd = new Crowd();
     // the snow wall, and green hills in front of it
@@ -209,6 +213,7 @@ function fort(P, crowd) { const { S } = P, ST = ['#5d554d', '#696055', '#766c5f'
   // roofs of the old town behind the wall, and the white lighthouse at its corner
   { const T = new Kit(); for (const a of [-.80, -.66, -.47, -.35, .24, .36, .55, .68, .84]) { const r = 80 + (a * 50 & 3) * 4, h = put(a, r); T.push(h.x, 5.4, h.z, h.ry + rr(-.2, .2)); T.box(0, 2.6, 0, 8, 5.2, 7, pick(['#fff4dc', '#f3d77a', '#f7efe0', '#e8bfa2'])); for (const x of [-2.4, 0, 2.4]) T.box(x, 3.2, 3.53, 1, 1.5, .1, '#6a5240', { line: false }); for (const s of [-1, 1]) T.quad([-4.6, 5, s * 4.3], [4.6, 5, s * 4.3], [4.1, 7.6, 0], [-4.1, 7.6, 0], '#c4603a', 2, [0, .7, s * .7]); T.pop(); } solid(S, T); const h = put(.46, 100), W = new Kit(); W.lathe([[2.5, 4], [1.7, 24]], '#fffdf6', 14); W.tube([0, 24, 0], [0, 24.5, 0], 2.5, 2.5, '#fffdf6', { seg: 14 }); W.tube([0, 24.5, 0], [0, 26.8, 0], 1.2, 1.2, '#4b7d98', { seg: 12 }); W.tube([0, 26.8, 0], [0, 28.6, 0], 1.7, .1, '#fffdf6', { seg: 12 }); solid(S, W, h); } }
 export const galle = { ...base,
+  ads: [['straight', .16, 44, 4.5, { w: 7, frame: '#20242c' }], ['left', -1.05, 41.4, 8.5, { w: 7, posts: null, frame: '#20242c' }], ['right', 1.03, 41.4, 8.5, { w: 7, posts: null, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/2.9+.785))', 'vec3(1.03,1.,.88)', ['vec3(.66,.50,.32)', 'vec3(.85,.70,.48)'], SEA),
   build(P) { reseed(405); const { S, tree, palm } = P, crowd = P.crowd = new Crowd(); fort(P, crowd);
     // low stands with bright roofs on both sides, open grass towards the fort
@@ -246,6 +251,7 @@ const hills = (P, list) => list.forEach(([hh, f, s, a, b, haze], i) => { mountai
 function lotus(P, h) { const k = new Kit().push(0, 0, 0, 0, .78), L = [[0, 5], [6, 3.6], [44, 2.9], [50, 4.2], [54, 7.4], [59, 8.8], [64, 7.6], [68, 4.2]]; for (let i = 0; i < L.length - 1; i++) k.tube([0, L[i][0], 0], [0, L[i + 1][0], 0], L[i][1], L[i + 1][1], i < 2 ? '#5f9a6a' : i === 2 ? '#7dbb6a' : i % 2 ? '#b04a9a' : '#9a3f8c', { seg: 12, cap: false }); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI, x = Math.cos(a), z = Math.sin(a); k.quad([x * 5.4 - z * 2.2, 52, z * 5.4 + x * 2.2], [x * 5.4 + z * 2.2, 52, z * 5.4 - x * 2.2], [x * 9.4 + z * .3, 66, z * 9.4 - x * .3], [x * 9.4 - z * .3, 66, z * 9.4 + x * .3], i % 2 ? '#d86ab8' : '#c257a6', 0); } k.tube([0, 68, 0], [0, 92, 0], 1.0, .3, '#dfe6e6', { seg: 6 }); solid(P.S, k, h); }
 
 export const khettarama = { ...base,
+  ads: [['straight', -.32, 43.0, 6, { w: 8, posts: null, frame: '#20242c' }], ['left', -1.05, 43.0, 6, { w: 8, posts: null, frame: '#20242c' }], ['right', 1.05, 43.0, 6, { w: 8, posts: null, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/3.1+1.57))', 'vec3(1.,1.02,.90)', ['vec3(.66,.53,.35)', 'vec3(.86,.73,.50)']),
   build(P) { reseed(406); const { S, palm } = P, crowd = P.crowd = new Crowd(), W = '#f3f4ee', low = '#2f6cad', up = ['#f0b92e', '#2f5fae'];
     // two decks all the way round under one light roof. Two gaps: the glass box behind the bowler, the black scoreboard beside it
@@ -259,6 +265,7 @@ export const khettarama = { ...base,
     const score = scoring(P, 'COLOMBO', [[.685, 37.9, sw, sy - sw * .27, 1], [-2.75, 40, 9, 9.6]], '#14181c'); crowd.add(S); return { score }; } };
 
 export const pallekele = { ...base,
+  ads: [['straight', -.25, 46, 5.4, { w: 8, frame: '#20242c' }], ['left', -1.02, 43.4, 5.8, { w: 8, posts: null, frame: '#20242c' }], ['right', 1.0, 46, 5.4, { w: 8, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.y*3.14159/3.3+.6))', 'vec3(1.,1.02,.92)', ['vec3(.64,.50,.33)', 'vec3(.84,.70,.47)']),
   build(P) { reseed(407); const { S, tree, palm } = P, crowd = P.crowd = new Crowd(), Y = ['#ffd23c', '#2f5fa0', '#ffd23c'];
     // the hills round Kandy, blue far away and green near
@@ -275,6 +282,7 @@ export const pallekele = { ...base,
     boards(P, [['#2f5fa0', '#fffaf0'], ['#ffc61e', '#1b1a2b'], ['#1f7a4a', '#fffaf0'], ['#c8322a', '#fffaf0']]); sightscreen(P, PI); const score = scoring(P, 'PALLEKELE', [[.62, 42.3, sw, sy - sw * .27, 1], [-2.25, 41, 8, 4]], '#14181c'); crowd.add(S); return { score }; } };
 
 export const dambulla = { ...base,
+  ads: [['straight', .15, 42.9, 5.4, { w: 8, posts: null, frame: '#20242c' }], ['left', -1.0, 40.2, 8, { w: 7, frame: '#20242c' }], ['right', 1.17, 46, 5.8, { w: 7, frame: '#20242c' }]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/2.8+.785))', 'vec3(1.05,1.,.86)', ['vec3(.66,.47,.30)', 'vec3(.86,.68,.45)']),
   build(P) { reseed(408); const { S, tree, palm } = P, crowd = P.crowd = new Crowd(), G = '#6f9a4e', D = '#4f7a3c', a0 = -.50, a1 = .34, top = t => 16.0 + 3.1 * Math.sin(PI * Math.pow(t, .78)) - .9 * t;
     // flat dry country: low far hills, and the great rock
