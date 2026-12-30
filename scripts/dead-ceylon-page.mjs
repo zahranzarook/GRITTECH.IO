@@ -27,7 +27,7 @@ const PLATFORMS = [
 const FAQ = [
   ['Is the Dead Ceylon beta free?', 'Yes. Registering is free and so is playing the beta. We will never ask you for a payment or a password to join.'],
   ['When does the beta start?', 'We open each platform when its version is ready and send invites by email, in groups. The full game is planned for 4 February 2027.'],
-  ['When does the Dead Ceylon trailer come out?', 'The trailer premieres on YouTube on 30 December 2026 at 5:30 PM Dubai time, which is 7 PM in Sri Lanka and 8:30 AM in New York.'],
+  ['When does the Dead Ceylon trailer come out?', 'The trailer premieres on YouTube on 30 December 2026 at 8:30 AM Dubai time, which is 10 AM in Sri Lanka and 11:30 PM on 29 December in New York.'],
   ['Will everyone who registers get in?', 'We want as many different phones and computers as possible, but we can’t promise a place. If your platform is full, we tell you when the game is out.'],
   ['My phone or PC is below the minimum. Can I still register?', 'Yes. The list is what we expect, not a final rule. Older devices show us where the game needs work, so tell us what you have.'],
   ['Can I stream the beta or post videos of it?', 'Yes. Stream it, record it, cut it into shorts. Say that it is a beta version and mark the video as 18+, because the game has blood and violence.'],
@@ -133,8 +133,8 @@ const page = () => `<!DOCTYPE html>
 
     <section class="shots" aria-labelledby="film-h">
       <h2 id="film-h">Watch the trailer.</h2>
-      <p>Premiere on YouTube: 30 December 2026, 5:30 PM in Dubai, 7 PM in Sri Lanka, 8:30 AM in New York. Before that, the player shows the countdown. <a href="https://youtu.be/SQqOzPggeaA" rel="noopener">Set a reminder on YouTube</a></p>
-      <div class="film"><iframe src="https://www.youtube-nocookie.com/embed/SQqOzPggeaA" title="Dead Ceylon, the trailer" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <p>Premiere on YouTube: 30 December 2026, 8:30 AM in Dubai, 10 AM in Sri Lanka, 11:30 PM on 29 December in New York. Before that, the player shows the countdown. <a href="https://youtu.be/RoCz2OoJQ7A" rel="noopener">Set a reminder on YouTube</a></p>
+      <div class="film"><iframe src="https://www.youtube-nocookie.com/embed/RoCz2OoJQ7A" title="Dead Ceylon, the trailer" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
     </section>
 
     <section class="make" aria-labelledby="make-h">
