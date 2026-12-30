@@ -13,7 +13,7 @@ function netting(S, w, h, pos, rot, t, alpha = .34) { const g = new THREE.PlaneG
 const glow = (S, w, h, pos, rot, col = '#fffdf2') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); m.renderOrder = 1; S.add(m); };
 const big = (t, bg, fg, k = .78) => (x, W, H) => { x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${H * k | 0}px Bangers, sans-serif`; x.fillText(t, W / 2, H * .55, W * .92); };
 
-export const indoor = { ...base, hall: true, box: COURT, side: 7, sun: [-.30, .90, .34], blades: 0.0001, ball: '#ffd21f', blade: () => true, mix: { birds: 0, often: 9 }, sounds: [],
+export const indoor = { ...base, own: 'indoor', hall: true, box: COURT, side: 7, sun: [-.30, .90, .34], blades: 0.0001, ball: '#ffd21f', blade: () => true, mix: { birds: 0, often: 9 }, sounds: [],
   men: [[0, 3.4], [4.9, -1.5], [-4.9, -2], [4.6, -9.5], [-4.6, -10], [4.4, -20], [-4.2, -21], [0, -60], [3, -60], [6, -60]],
   surface: `s=1.; vec2 q=abs(w-vec2(0.,${((COURT.z1 + COURT.z0) / 2).toFixed(2)})), hf=vec2(${COURT.x.toFixed(1)},${((COURT.z1 - COURT.z0) / 2).toFixed(2)});
       float g1=pf(w*7.), g2=pf(w*1.3+4.), fib=ph(floor(w*vec2(46.,30.))); float in_=step(q.x,hf.x)*step(q.y,hf.y);
@@ -26,7 +26,7 @@ export const indoor = { ...base, hall: true, box: COURT, side: 7, sun: [-.30, .9
       float zn=step(hf.x-.85,q.x)*step(q.x,hf.x-.22)*in_, half_=step(w.y,-9.5); c=mix(c,mix(vec3(.02,.42,.40),vec3(.80,.21,.03),half_),zn*.80*(.85+.3*(fib-.5))); float zb=step(${COURT.z0.toFixed(1)}+.22,w.y)*step(w.y,${COURT.z0.toFixed(1)}+.95)*step(q.x,hf.x-.22); c=mix(c,vec3(.74,.10,.06),zb*.85*(.85+.3*(fib-.5)));
       // the mat of the pitch
       vec2 pa=abs(w-vec2(0.,-8.5)); float mat=smoothstep(1.32,1.30,pa.x)*smoothstep(10.1,10.08,pa.y); vec3 mt=mix(vec3(.10,.36,.30),vec3(.15,.44,.36),smoothstep(.3,.7,g1)); mt*=1.-.10*smoothstep(.5,.75,g2); c=mix(c,mt,mat); c=mix(c,vec3(.03,.13,.11),(seg(pa.x,1.31,.02,.015)*step(pa.y,10.1)+seg(pa.y,10.09,.02,.015)*step(pa.x,1.31))*.8);
-      float ch=0.; for(int i=0;i<2;i++){ float z=i==0?w.y:-17.-w.y; ch=max(ch,seg(z,0.,.026,.012)*seg(w.x,0.,1.24,.012)); ch=max(ch,seg(z,-1.2,.030,.012)*seg(w.x,0.,1.30,.012)); } ch=max(ch,seg(w.y,-8.5,.030,.012)*seg(w.x,0.,1.30,.012)*.9); c=mix(c,vec3(.97,.98,.94),ch*.93);
+      float ch=0.; for(int i=0;i<2;i++){ float z=i==0?w.y:-17.-w.y; ch=max(ch,seg(z,0.,.026,.012)*seg(w.x,0.,1.24,.012)); ch=max(ch,seg(z,-1.2,.030,.012)*seg(w.x,0.,1.30,.012)); } ch=max(ch,seg(w.y,-11.6,.030,.012)*seg(w.x,0.,1.30,.012)); c=mix(c,vec3(.97,.98,.94),ch*.93);
       // soft light pools under the lamps, darker near the walls
       vec2 lp=vec2(abs(abs(w.x)-4.2),abs(fract((w.y+34.)/7.9)-.5)*7.9); c*=.84+.24*exp(-dot(lp,lp)/9.); c*=1.-.30*smoothstep(${(HALL.x - 3).toFixed(1)},${HALL.x.toFixed(1)},abs(w.x));`,
   build(P) { reseed(511); const { S } = P, { x: X, z1, z0, h: H } = COURT, A = HALL, L = z1 - z0, zc = (z1 + z0) / 2, crowd = P.crowd = new Crowd(), STEEL = '#3d4a58', t = netTex();
@@ -77,7 +77,7 @@ function handBoard(P, h, w = 11) { const { S } = P, H = 6.4, k = new Kit(); for 
   return (...n) => { v = n; const c = m.material.map.image; paint(c.getContext('2d'), c.width, c.height); m.material.map.needsUpdate = true; }; }
 function pickets(P, r = 30.4, skip = () => false) { let k = new Kit(); const n = 150; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI - PI, b = (i + 1) / n * 2 * PI - PI, m = (a + b) / 2; if (skip(m)) continue; const [x, z] = at(m, r + .3), L = (r + 6.3) * 2 * PI / n; for (const y of [.35, .8]) k.box(x, y, z, L, .08, .05, '#fffdf6', { ry: -m, line: false }); for (let j = 0; j < 4; j++) { const q = a + (b - a) * (j + .5) / 4, [X, Z] = at(q, r + .3); k.box(X, .56, Z, .17, 1.05, .06, '#fffdf6', { ry: -q, tx: .55, line: true }); } if (i % 15 === 14) { solid(P.S, k); k = new Kit(); } } solid(P.S, k);
   const q = new Kit(); for (let i = 0; i < 90; i++) { const A = at(i / 90 * 2 * PI, 26), B = at((i + 1) / 90 * 2 * PI, 26); q.tube([A[0], .07, A[1]], [B[0], .07, B[1]], .085, .085, '#fffaf0', { seg: 6, cap: false }); } solid(P.S, q); }
-export const test = { ...base, whites: true, sun: [-.72, .56, .30], mix: { birds: .05, often: 3 },
+export const test = { ...base, own: 'test', whites: true, sun: [-.72, .56, .30], mix: { birds: .05, often: 3 },
   men: [[.9, 8.6], [3.0, 9.2], [5.0, 8.4], [6.9, 7.0], [9.4, 3.2], [13, -5], [8, -21], [-6.5, -20], [-12.5, -6], [-3.4, -1.6]],
   surface: turf('smoothstep(-.10,.10,sin(w.x*3.14159/2.2+1.57))', 'vec3(1.04,1.,.90)', ['vec3(.66,.58,.36)', 'vec3(.86,.78,.53)']),
   build(P) { reseed(512); const { S, tree } = P, crowd = P.crowd = new Crowd(), seat = '#e9ebe2'; oldPavilion(P, put(.0, 47));
