@@ -5,7 +5,7 @@ const $ = (i) => document.getElementById(i), some = (n, one) => `${n} ${one}${n 
 const PLACES = [['village', 'Village'], ['city', 'City car park'], ['flats', 'The flats'], ['school', 'School ground'], ['street', 'Main road']];
 const STADIUMS = [['london', 'London'], ['melbourne', 'Melbourne'], ['capetown', 'Cape Town'], ['dharamshala', 'Dharamshala']];
 export const LANKA = [['galle', 'Galle'], ['khettarama', 'Khettarama'], ['pallekele', 'Pallekele'], ['dambulla', 'Dambulla']];      // only in Village Life
-const OWN = Object.entries(FORMATS).map(([k, f]) => [k, f.name]), NAME = Object.fromEntries([...PLACES, ...STADIUMS, ...LANKA, ...OWN]);
+const OWN = Object.entries(FORMATS).map(([k, f]) => [k, f.name]), NAME = Object.fromEntries([...PLACES, ...STADIUMS, ...LANKA, ...OWN, ["moon", "The moon"]]);
 const kindOf = (g) => FORMATS[g] ? g : PLACES.some((p) => p[0] === g) ? 'village' : 'stadium';
 
 // ---------- what comes after a page load. g: the ground, s: match, friends, resume or home, n: a line for the home screen

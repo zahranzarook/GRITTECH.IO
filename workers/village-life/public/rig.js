@@ -397,3 +397,4 @@ export class Hound extends Prop {
 }
 const HSLOT = new Set([0, 2, ...['head', 'hem', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR'].map(n => BI[n])]);
 export const RUN = {}; export const run = s => { const k = Math.max(1, Math.round(s * 4) / 4); return RUN[k] ??= { run: true, loop: true, speed: k }; };
+export const shape = (n) => geo(n);
