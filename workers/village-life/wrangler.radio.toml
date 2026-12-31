@@ -1,9 +1,0 @@
-# A private copy of the open world with the radio, only for trying branch claude/village-radio on real phones.
-# Files only: no player counter, no friend matches, no leaderboard. Delete this file and village-radio-test.yml before the branch goes to main.
-name = "village-life-radio-test"
-compatibility_date = "2026-11-01"
-account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
-workers_dev = true
-
-[assets]
-directory = "./public"
