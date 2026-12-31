@@ -1,0 +1,20 @@
+# Puts branch claude/village-radio on its own test address (village-life-radio-test on workers.dev). Never touches the live game.
+name: Village Life radio test copy
+on:
+  push:
+    branches: [claude/village-radio]
+permissions:
+  contents: read
+concurrency: village-radio-test
+jobs:
+  test-copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes wrangler@4 deploy --config wrangler.radio.toml
+        working-directory: workers/village-life
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

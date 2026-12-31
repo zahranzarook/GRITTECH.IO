@@ -8,7 +8,8 @@ const playing = () => document.body.classList.contains('playing'), free = () => 
 let own = false, tap = 0; try { own = performance.timeOrigin - (+sessionStorage.getItem(OWN) || 0) < 8000; sessionStorage.removeItem(OWN); } catch { /* private mode */ }
 addEventListener('click', () => { tap = Date.now(); }, true); addEventListener('pagehide', () => { if (Date.now() - tap < 3000) try { sessionStorage.setItem(OWN, Date.now()); } catch { /* private mode */ } });
 
-if (STORE && !window.Capacitor && !/Electron/i.test(ua) && window.top === window && !own && !q.has('kit') && !q.has('score')) {
+// The private test copy never sends anyone to the app: the app plays on the live server, where a test match does not exist
+if (STORE && !location.hostname.endsWith('.workers.dev') && !window.Capacitor && !/Electron/i.test(ua) && window.top === window && !own && !q.has('kit') && !q.has('score')) {
   const t = setInterval(() => { if (free()) { clearInterval(t); show(); } }, 300);
 }
 

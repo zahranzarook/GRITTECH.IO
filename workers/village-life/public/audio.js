@@ -55,7 +55,8 @@ let speaking = 0; export function speak(n, v, pan, on) {
   (clips[n] ? Promise.resolve() : load(n)).then(() => { const b = clips[n]; if (!b) { speaking = 0; return; } const d = b.getChannelData(0), k = b.sampleRate / 20 | 0, e = []; for (let i = 0; i < d.length; i += k) { let q = 0; for (let j = i; j < Math.min(d.length, i + k); j += 4) q = Math.max(q, Math.abs(d[j])); e.push(q); } speaking = A.currentTime + b.duration; clip(n, A.currentTime + .02, { v, pan }); on?.(e, b.duration); }); return true;
 }
 // the music on the bus. It waits for the first tap, like every other sound
-let tape; export function baila(b) { if (!A || !tape && !b) return; (tape ||= makeBaila(A, noise, out)).play(b); }
+let tape, riding = false; export function radioOn(b) { if (snd.radio === b) return; snd.radio = b; baila(riding); }      // the player's own radio is on: the driver stops his cassette
+export function baila(b) { riding = b; b = b && !snd.radio; if (!A || !tape && !b) return; (tape ||= makeBaila(A, noise, out)).play(b); }
 // a sound that belongs to somebody on the street
 export const near = (n, v, pan = 0, to) => { if (A && street && snd.on && !calm && A.state === 'running') clip(n, A.currentTime + .03, { v, pan, to, rate: to === undefined ? .97 + Math.random() * .05 : 1, bus: street }); };
 const vo = (t, f, d, v) => { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.35, t + d * .35); o.frequency.linearRampToValueAtTime(f * .95, t + d); const g = A.createGain(); env(g, t, d * .25, v, d * .75); for (const [F, q, k] of [[780, 7, 1], [1250, 9, .6]]) { const b = A.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = F * (1 + Math.random() * .1); b.Q.value = q; const h = A.createGain(); h.gain.value = k; o.connect(b).connect(h).connect(g); } g.connect(out); o.start(t); o.stop(t + d + .1); };
