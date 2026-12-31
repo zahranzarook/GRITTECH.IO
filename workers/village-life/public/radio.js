@@ -42,7 +42,7 @@ export function radio({ tap, toast, store, quiet }) {
 
   function paint() {
     b.className = state === 'on' ? 'on' : state === 'tuning' ? 'busy' : ''; $('fmO').disabled = state === 'off' || state === 'lost';
-    $('fmN').textContent = state === 'on' ? `Playing ${now[0]}${muted ? ', but the sound is off' : ''}` : state === 'tuning' ? `Finding ${now[0]}...` : state === 'lost' ? `${now[0]} is not answering. Try another one.` : 'Pick a station. Live radio uses about 1 to 2\u00a0MB of data a minute.';
+    $('fmN').textContent = state === 'on' ? `Playing ${now[0]}${muted ? ', but the sound is off' : ''}` : state === 'tuning' ? `Finding ${now[0]}...` : state === 'lost' ? `${now[0]} is not answering. Try another one.` : 'Pick a station. Live radio uses about 1 to 3\u00a0MB of data a minute.';
     for (const [s, r] of rows) { const on = s === now && state !== 'off' && state !== 'lost'; r.className = on ? 'now' : dead.has(s) ? 'dead' : ''; r.setAttribute('aria-pressed', on); r.replaceChildren(s[0]); if (dead.has(s) && !on) { const n = document.createElement('small'); n.textContent = 'No answer'; r.append(n); } }
     quiet(state === 'on');
   }
