@@ -12,7 +12,7 @@ adb install -r /tmp/app.apk; adb logcat -c; adb shell am start -W -n "$PKG/.Main
 sleep 15; shot start; sleep 45; shot menu; alive menu
 if [ "$APP" = village-cricket ]; then adb shell input keyevent BACK; sleep 5; shot asked
   # Play, the moon (a page load, then "Your match" must open by itself), Play, the toss, a few balls
-  for d in 300 600 900; do tap 500 696 $d; sleep 6; done; shot grounds; for d in 200 400; do tap 500 215 $d; sleep 30; done; shot yourmatch; for d in 200 400; do tap 250 932 $d; sleep 9; done; shot toss; for d in 200 400; do tap 500 564 $d; sleep 9; done; shot match; sleep 40; shot later; alive match; else for d in 300 500; do tap 350 870 $d; sleep 8; shot play$d; for e in 200 400 700; do tap 300 640 $e; sleep 8; done; done; sleep 20; shot world; alive world        # x 350: "Back" of the second screen lies where the middle of PLAY was; fi
+  for d in 300 600 900; do tap 500 696 $d; sleep 6; done; shot grounds; for d in 200 400; do tap 500 215 $d; sleep 30; done; shot yourmatch; for d in 200 400; do tap 250 932 $d; sleep 9; done; shot toss; for d in 200 400; do tap 500 564 $d; sleep 9; done; shot match; sleep 40; shot later; alive match; else for d in 300 500; do tap 350 870 $d; sleep 8; shot play$d; for e in 200 400 700; do tap 300 640 $e; sleep 8; done; done; sleep 20; shot world; alive world; fi
 adb shell input keyevent BACK; sleep 5; shot back
 adb shell input keyevent HOME; sleep 3; adb shell am start -n "$PKG/.MainActivity"; sleep 40; shot again; alive again; 
 # the website's "Open the app with my score" button: once with the app open, once with it closed
