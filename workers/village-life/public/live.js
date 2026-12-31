@@ -3,7 +3,7 @@
 // "own" only where their list "on" says: moon/left is one board, moon every board there, */left the left one on every
 // ground (straight, left, right or back, as the batter sees them). The closest match wins; equal ones share the places. Nothing there, or no internet: the usual words.
 import { site } from './net.js';
-const again = [], PLACES = ['straight', 'left', 'right', 'back']; let list = [], up = [], key = null, ground = 'village';
+const again = [], PLACES = ['straight', 'left', 'right', 'back']; let list = [], up = [], key = null, ground = 'village', tries = 0;
 export const standAt = (g) => { ground = g || 'village'; };
 const picture = (file) => new Promise((ok) => { if (!file) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `${site}/boards/${encodeURIComponent(file)}`; });
 const fits = (b, place) => !b.on ? 1 : b.on.includes(`${ground}/${place}`) ? 4 : b.on.includes(ground) ? 3 : b.on.includes(`*/${place}`) ? 2 : 0;
@@ -21,6 +21,6 @@ async function choose() {
   key = got.length === now.length ? k : null; up = got; for (const f of again) f();
 }
 async function look() {
-  try { const r = await fetch(site + '/boards/now.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }); if (r.ok) { const j = await r.json(); list = [...(j.boards || []), ...(j.own || [])]; } } catch { /* no net: what we know stays */ }
+  try { const r = await fetch(site + '/boards/now.json', { cache: 'no-cache', signal: AbortSignal.timeout(3e4) }); if (!r.ok) throw 0; const j = await r.json(); list = [...(j.boards || []), ...(j.own || [])]; tries = 0; } catch { if (++tries < 4) setTimeout(look, 15e3); else tries = 0; }      // what we know stays; a slow phone or a weak signal gets three more tries soon, then every ten minutes
   await choose();
 }
