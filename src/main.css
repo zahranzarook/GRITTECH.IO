@@ -2515,15 +2515,33 @@ html.fd-locked { overflow: hidden; }
 
 /* ===== APP LAUNCH PAGE (.ln-, scripts/launch-page.mjs) ===== */
 .ln-icon { width: 72px; height: 72px; border-radius: 22%; flex: none; border: 1px solid var(--mt-rim); box-shadow: 0 10px 24px var(--mt-shadow-dark); }
-/* Store badges: black like the official ones, in every skin; "Coming soon" is a dashed outline. */
-.ln-badge { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 14px; border-radius: 12px; background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, 0.28); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
-.ln-badge svg { width: 26px; height: 26px; flex: none; }
-.ln-badge span { display: flex; flex-direction: column; line-height: 1.1; }
-.ln-badge small { font-size: 10px; letter-spacing: .02em; opacity: .8; }
-.ln-badge b { font-family: 'Manrope', system-ui, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-.ln-badge:hover { transform: translateY(-1px); border-color: rgb(var(--c-lime) / 0.7); }
-.ln-badge.is-soon { background: transparent; color: rgb(var(--c-soft)); border-style: dashed; border-color: rgb(var(--c-soft) / 0.35); }
-.ln-badge.is-soon small { color: rgb(var(--c-lime)); opacity: 1; font-family: 'JetBrains Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; font-size: 9.5px; }
+/* Official store badges (scripts/store-badges.mjs): never recoloured, cropped or tilted; the gap is their clear space. */
+.sb-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.sb-badge { display: inline-block; border-radius: 8px; line-height: 0; }
+.sb-badge img { height: 48px; width: auto; }
+.sb-badge:focus-visible { outline: 2px solid rgb(var(--c-lime)); outline-offset: 4px; }
+.sb-row--stack .sb-badge img { height: 40px; }
+.sb-soon { font-size: 14px; color: rgb(var(--c-soft) / 0.8); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(var(--c-lime)); }
+.sb-credit { margin-top: 28px; font-size: 11px; line-height: 1.5; color: rgb(var(--c-soft) / 0.55); max-width: 60rem; }
+/* Our apps cards (scripts/our-apps-page.mjs) */
+.oa-head { display: flex; align-items: center; gap: 14px; }
+.oa-head .ln-icon { width: 56px; height: 56px; }
+.oa-lead { display: grid; overflow: hidden; border-radius: 22px; }
+.oa-lead__pic img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; }
+.oa-lead__body { padding: 24px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.oa-grid { display: grid; gap: 16px; margin-top: 16px; }
+.oa-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.oa-card .sb-row { margin-top: auto; }
+.oa-more { font-size: 14px; font-weight: 600; color: rgb(var(--c-lime)); }
+.oa-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 640px) { .oa-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .oa-lead { grid-template-columns: 11fr 9fr; } .oa-lead__body { padding: 36px; } .oa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Sideways games: one wide picture in the hero and a grid of pictures instead of phone frames. */
+.ln-wide img { width: 100%; height: auto; border-radius: 18px; }
+.ln-shots { display: grid; gap: 20px; }
+.ln-shots img, .ln-shots video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: #111; }
+.ln-shots figcaption { margin-top: 10px; font-size: 13px; color: rgb(var(--c-soft) / 0.78); }
+@media (min-width: 768px) { .ln-shots { grid-template-columns: 1fr 1fr; } }
 .ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; max-width: 36rem; border-top: 1px solid rgb(var(--c-soft) / 0.1); padding-top: 18px; }
 .ln-facts > div { padding: 0 14px; border-left: 1px solid rgb(var(--c-soft) / 0.1); }
 .ln-facts > div:first-child { padding-left: 0; border-left: 0; }

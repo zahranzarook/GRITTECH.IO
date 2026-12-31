@@ -5,6 +5,7 @@
 import { GAMES, GAME_TYPES } from '../src/games.js';
 import { SERVICE_FAQS } from '../src/service-faqs.js';
 import { pic } from './pic.mjs';
+import { badges, badgeCredit, storeLinks } from './store-badges.mjs';
 
 export const GAME_TITLE = 'Game Development: Arcade, Racing, 3D & Brand Games | GRIT';
 export const GAME_DESC = 'Have a game in mind? GRIT builds arcade, racing, promotional and 3D games for phones and browsers, for your own project or your company. Get a clear quote.';
@@ -60,9 +61,10 @@ export function gamesBody({ esc, ico, crumb }) {
             <p class="gm-game__line">${esc(g.line)}</p>
             <dl class="gm-facts">${g.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
             <ul class="ws-pkg__inc">${g.made.map(x => `<li>${ico('i-check', 'ico')}<span>${esc(x)}</span></li>`).join('')}</ul>
+            ${storeLinks(g.slug).length ? badges(g.slug, g.name) : ''}
             <div class="flex flex-wrap gap-3 pt-1">
               ${g.play ? `<a href="${g.play}" target="_blank" rel="noopener" class="mt-btn mt-btn--primary">Play it free →</a>` : ''}
-              ${g.links.map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener" class="mt-btn">${esc(l)}</a>`).join('')}
+              ${g.links.map(([l, h]) => `<a href="${h}"${h.startsWith('/') ? '' : ' target="_blank" rel="noopener"'} class="mt-btn">${esc(l)}</a>`).join('')}
               <a href="#enquire" class="mt-btn${g.play ? '' : ' mt-btn--primary'}" data-pick-package="" data-pick-name="${esc(`A game like ${g.name}`)}">Build a game like this</a>
             </div>
             ${g.credit ? `<p class="ws-note">${esc(g.credit)}</p>` : ''}
@@ -142,6 +144,7 @@ export function gamesBody({ esc, ico, crumb }) {
       </div>
       <div class="gm-games">${GAMES.map(game).join('')}
       </div>
+      ${badgeCredit}
     </section>
 
     <!-- WHO IT IS FOR -->

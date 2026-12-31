@@ -123,7 +123,7 @@ Sitemap: ${SITE}/sitemap.xml
 // Copy rules apply here too: "100+" AI skills, never an exact count; "Figma-ready", never .fig files.
 const LLMS_SECTIONS = [
   ['Services', ['/services/', '/uae/', '/work/']],
-  ['Products', ['/products/', '/prompter/', '/dead-ceylon/']],
+  ['Products', ['/our-apps/', '/products/', '/prompter/', '/dead-ceylon/']],
   ['Market (themes, UI elements, icons, AI workflows, AI skills)', ['/market/']],
   ['Free tools', ['/free-tools/']],
   ['Alternatives', ['/alternatives/']],
