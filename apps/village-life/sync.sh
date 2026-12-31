@@ -8,4 +8,6 @@ for p in index cricket; do
   sed -i.bak -e 's#</body>#<script defer src="shell.js"></script><script defer src="update.js"></script></body>#' -e '/application\/ld+json/d' www/$p.html
   rm -f www/$p.html.bak; grep -q shell.js www/$p.html; grep -q update.js www/$p.html; grep -q played.js www/$p.html
 done
+# the radio of the open world is on in the apps (radio.js asks for this)
+sed -i.bak 's#<head>#<head><script>window.RADIO=true</script>#' www/index.html; rm -f www/index.html.bak; grep -q 'window.RADIO=true' www/index.html; test -f www/radio.js
 npx cap sync

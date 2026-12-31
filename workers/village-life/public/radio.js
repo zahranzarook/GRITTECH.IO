@@ -1,6 +1,6 @@
 // The radio of the open world: Sri Lankan FM stations, live. The sound comes straight from each station's own public stream to the player, nothing passes our server.
 // Only https streams: a browser refuses the others on a secure page. Two addresses = the second is tried when the first does not answer.
-// The phone and desktop apps show no radio until window.RADIO = true is set there (the stores ask for the stations' permission).
+// The phone and desktop apps show no radio until window.RADIO = true is set there: apps/village-life/sync.sh and desktop.js do that.
 const LOTUS = 'https://radio.lotustechnologieslk.net:2020/stream/', MBC = 'https://mbc.thestreamtech.com:', VOA = 'https://srv0';
 export const STATIONS = [
   ['Sinhala', [
