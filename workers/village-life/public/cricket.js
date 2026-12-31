@@ -4,13 +4,14 @@ import { Player, world, run } from './rig.js';
 import * as M from './moves.js';
 import { standAt } from './live.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
-import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
+import { play, near, comment, unlock, hush, duck, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
 import { journey, STEP as HOP, go as load, forget } from './journey.js';
 import { friends } from './friend.js';
 import { team, teamName } from './crew.js';
 import * as full from './scoresheet.js';
 import { dressed } from './net.js';
+import { voice, able } from './voice.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
 import { extras, cloth, worn, picture } from './extras.js';
@@ -1118,6 +1119,7 @@ const fieldUI = fielding({ get: () => spots, tap() { unlock(); play('tap'); }, h
 const openField = () => { if (bowling && mode === 'bset' && !older && !HALL) { unlock(); play('tap'); fieldUI.open(); } }; $('fldB').onclick = openField; $('map').addEventListener('click', openField);
 showRules();
 const pals = friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: homeAgain, crew: (lobby = team({ photo: () => vs?.photo, play, unlock, sys, store, ground: GROUND, rules: () => RULES() ? 'international' : 'village', home: homeAgain, begin: beginTeam, message: fromTeam, visit: goTo })), message: fromFriend, begin: beginVs, ground: GROUND, visit: goTo });
+if (able()) dressed.voice = voice({ duck, tap() { unlock(); play('tap'); }, say(t) { talk(t); clearTimeout(talkT); talkT = setTimeout(() => $('talk').className = '', 4500); } });
 function goTo(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); }
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits }); dressed.wear = () => more.wear;
@@ -1133,5 +1135,5 @@ setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
 
-if (window.TEST) Object.assign(window, { G: { tune(p, r, e = EASE) { PACE = p; REACT = r; EASE = e; }, fieldUI, way, setField, launch, aimed, aiField, get spots() { return spots; }, get older() { return older; }, version, get field() { return field; }, get reds() { return reds; }, split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, pro, film, KINDS, get bowler() { return bowler; }, legBefore, replayPath, shape, get del() { return del; }, get rw() { return rw; }, set rw(v) { rw = mine = v; }, eyes, bowlBall, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { get voice() { return dressed.voice; }, tune(p, r, e = EASE) { PACE = p; REACT = r; EASE = e; }, fieldUI, way, setField, launch, aimed, aiField, get spots() { return spots; }, get older() { return older; }, version, get field() { return field; }, get reds() { return reds; }, split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, pro, film, KINDS, get bowler() { return bowler; }, legBefore, replayPath, shape, get del() { return del; }, get rw() { return rw; }, set rw(v) { rw = mine = v; }, eyes, bowlBall, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }

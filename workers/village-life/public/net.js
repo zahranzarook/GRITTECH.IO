@@ -43,14 +43,14 @@ export async function findRoom(code) {
 // on(message) gets everything the room or the other phone says, plus { t: 'down' } and { t: 'over', why }
 // remember this phone's place in a match without joining yet: the page loads again on the match's own ground
 // what this player wears, told to the friends in a match (set by cricket.js)
-export const dressed = { wear: () => undefined };
+export const dressed = { wear: () => undefined, voice: null };      // voice: talking with friends (voice.js)
 export const book = (code) => { me(code); };
 // team: the version of team matches this page can play, for a room with two teams
 export function join(code, name, on, team) {
   const id = team ? mine(code, true) || me(code) : me(code); let ws = null, shut = false, tries = 0, heard = 0, beat = 0, lag = .08, first = true;
   const pings = new Map(); let n = 0;
   const drop = () => { if (!ws) return; const w = ws; ws = null; clearInterval(beat); w.onopen = w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch { /* gone */ } };
-  const end = (why) => { if (shut) return; shut = true; drop(); on({ t: 'over', why }); };
+  const end = (why) => { if (shut) return; shut = true; drop(); dressed.voice?.close(api); on({ t: 'over', why }); };
   async function lost(code2) {
     drop(); if (shut) return;
     if (code2 === 4001) return end('full'); if (code2 === 4002) return end('moved'); if (code2 === 4003) return end('error'); if (code2 === 4005) return end('update'); if (code2 === 4006) return end('removed'); if (code2 === 4007) return end('off');
@@ -68,6 +68,7 @@ export function join(code, name, on, team) {
       if (m.t === 'you') { tries = 0; first = false; }
       if (m.t === 'p') return api.send({ t: 'q', i: m.i });
       if (m.t === 'q') { const a = pings.get(m.i); pings.delete(m.i); if (a) { const l = Math.min(1, (heard - a) / 2000); lag += (l - lag) * (l > lag ? .5 : .3); } return; }
+      if (dressed.voice?.hear(m, api)) return;
       if (m.t === 'go' || m.t === 'team' && m.phase === 'play') dispatchEvent(new Event('friendmatch')); on(m);        // for the player counter
     };
   }
@@ -77,7 +78,7 @@ export function join(code, name, on, team) {
     code, get lag() { return lag; }, get up() { return ws?.readyState === 1; },
     send(m) { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); },
     ping() { pings.set(++n, performance.now()); api.send({ t: 'p', i: n }); },
-    leave() { shut = true; const w = ws; ws = null; clearInterval(beat); if (w) { w.onclose = w.onmessage = null; w.close(1000); } document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); },
+    leave() { shut = true; dressed.voice?.close(api); const w = ws; ws = null; clearInterval(beat); if (w) { w.onclose = w.onmessage = null; w.close(1000); } document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); },
   };
   dial(); return api;
 }
