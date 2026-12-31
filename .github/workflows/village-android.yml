@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: 'all, or radio (only Village Life and its radio, about 6 minutes)'
+        description: 'all, or radio (only Village Life and its radio, about 9 minutes), or radio-quick (two stations)'
         default: all
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(inputs.part == 'radio' && '["village-life"]' || '["village-life", "village-cricket"]') }}
+        app: ${{ fromJSON(startsWith(inputs.part, 'radio') && '["village-life"]' || '["village-life", "village-cricket"]') }}
     env:
       PKG: ${{ matrix.app == 'village-life' && 'io.grittech.villagelife' || 'io.grittech.villagecricket' }}
     steps:
@@ -75,9 +75,9 @@ jobs:
           sleep 15; "$ADB" shell settings put global window_animation_scale 0
       - name: Try the radio
         if: matrix.app == 'village-life'
-        run: timeout 900 node apps/village-life/try-radio.mjs
+        run: QUICK=${{ inputs.part == 'radio-quick' && '1' || '' }} timeout 900 node apps/village-life/try-radio.mjs
       - name: Try the app
-        if: inputs.part != 'radio'
+        if: ${{ !startsWith(inputs.part, 'radio') }}
         run: APP=${{ matrix.app }} bash apps/village-life/try-android.sh
       - uses: actions/upload-artifact@v4
         if: always()
