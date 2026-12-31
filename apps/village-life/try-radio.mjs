@@ -1,0 +1,19 @@
+// Used by .github/workflows/village-android.yml: opens the app on the emulator, walks into the village and plays every radio station.
+// The buttons are pressed through the page itself (the test copy of the app is open for inspection), because the slow emulator swallows touches.
+// Fails when the radio is missing, nothing plays, or it goes on playing after "Turn off" or in the background. Single stations may be off the air: they are only listed.
+import { execSync } from 'node:child_process';
+const sh = (c) => execSync(`${process.env.ANDROID_HOME}/platform-tools/adb ${c}`, { encoding: 'utf8' }), wait = (s) => new Promise((r) => setTimeout(r, s * 1000)), PKG = 'io.grittech.villagelife';
+const start = () => sh(`shell am start -W -n ${PKG}/.MainActivity`); sh('shell wm size 540x1200'); sh('shell wm density 210'); sh('install -r /tmp/app-test.apk'); start(); await wait(30);
+const sock = sh('shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/)[0]; sh(`forward tcp:9333 localabstract:${sock}`);
+const page = (await (await fetch('http://127.0.0.1:9333/json')).json()).find((p) => p.type === 'page'), ws = new WebSocket(page.webSocketDebuggerUrl), open = new Map(); let n = 0;
+ws.onmessage = (m) => { const d = JSON.parse(m.data); open.get(d.id)?.(d); }; await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+const js = async (code) => { const id = ++n, d = await new Promise((r) => { open.set(id, r); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: code, awaitPromise: true, returnByValue: true } })); }); if (d.result?.exceptionDetails) throw Error(JSON.stringify(d.result.exceptionDetails).slice(0, 400)); return d.result?.result?.value; };
+const until = async (code, s) => { for (let i = 0; i < s * 2; i++) { if (await js(code)) return true; await wait(.5); } return false; }, must = (ok, what) => { console.log(ok ? 'ok   ' : 'WRONG', what); if (!ok) process.exitCode = 1; };
+const text = () => js(`document.getElementById('fmN')?.textContent`), shot = (name) => execSync(`${process.env.ANDROID_HOME}/platform-tools/adb exec-out screencap -p > shots/radio-${name}.png`); execSync('mkdir -p shots');
+must(await until('!!window.ready', 60), 'the game is ready'); await js(`document.getElementById('play').click()`); await wait(4); await js(`document.getElementById('goW').click()`); await wait(12); must(await js(`!!document.getElementById('fmB')`), 'the radio button is there');
+await js(`document.getElementById('fmB').click()`); const names = await js(`[...document.querySelectorAll('#fmL button')].map((b) => b.firstChild.textContent)`); let played = 0;
+for (const name of names) { await js(`[...document.querySelectorAll('#fmL button')].find((b) => b.firstChild.textContent === ${JSON.stringify(name)}).click()`); const t = Date.now(), ok = await until(`/^Playing/.test(document.getElementById('fmN').textContent)`, 26); played += ok; console.log(ok ? 'plays' : 'NO   ', name, ((Date.now() - t) / 1000).toFixed(1) + ' s', ok ? '' : await text()); if (played === 1 && ok) shot('panel'); }
+must(played >= 10, `${played} of ${names.length} stations play`);
+await js(`[...document.querySelectorAll('#fmL button')].find((b) => b.firstChild.textContent === 'Ran FM').click()`); await until(`/^Playing/.test(document.getElementById('fmN').textContent)`, 26); const sounds = () => sh('shell dumpsys audio').split('\n').filter((l) => /state:started/.test(l) && /USAGE_MEDIA/.test(l)).length;
+console.log('phone says, sounds playing:', sounds()); sh('shell input keyevent HOME'); await wait(6); must(sounds() === 0, 'silent in the background'); start(); await wait(10); must(await until(`/^Playing/.test(document.getElementById('fmN').textContent)`, 26), 'plays again when you come back'); shot('back');
+await js(`document.getElementById('fmO').click()`); await wait(1); must(/^Pick a station/.test(await text()), 'Turn off'); console.log(await text()); ws.close();
