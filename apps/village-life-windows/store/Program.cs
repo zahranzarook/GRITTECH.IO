@@ -2,6 +2,7 @@
 // knows which app is asking. Answers with one line of JSON: {"price":"$2.99","owned":false,"status":""}
 //   VillageStore.exe look villagelife_all_kit      the price in this country, and whether it is bought
 //   VillageStore.exe buy  villagelife_all_kit      opens the Store's own purchase window
+//   VillageStore.exe new  villagelife_app          whether the Store has a newer version of the game: "status":"new"
 using System;
 using System.Drawing;
 using System.Linq;
@@ -20,6 +21,7 @@ static class Program {
     string price = "", status = ""; bool owned = false;
     try {
       var store = StoreContext.GetDefault(); ((IInitializeWithWindow)(object)store).Initialize(window);
+      if (what == "new") return "{\"price\":\"\",\"owned\":false,\"status\":" + Q((await store.GetAppAndOptionalStorePackageUpdatesAsync()).Count > 0 ? "new" : "none") + "}";
       var found = await store.GetAssociatedStoreProductsAsync(new[] { "Durable" });
       var item = found.Products.Values.FirstOrDefault(p => p.InAppOfferToken == id);
       if (item == null) status = found.ExtendedError == null ? "none" : "0x" + found.ExtendedError.HResult.ToString("X8");

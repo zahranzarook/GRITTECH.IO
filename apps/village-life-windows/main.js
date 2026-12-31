@@ -18,11 +18,11 @@ function serve(req) {
 }
 // the Microsoft Store: a small program of ours beside the game asks it for the price and opens its purchase window (store/Program.cs)
 const NONE = { price: '', owned: false, status: 'none' };
-const store = (what, id) => new Promise((ok) => { if (process.platform !== 'win32' || !['look', 'buy'].includes(what) || !/^villagelife_\w{1,30}$/.test(id)) return ok(NONE);
+const store = (what, id) => new Promise((ok) => { if (process.platform !== 'win32' || !['look', 'buy', 'new'].includes(what) || !/^villagelife_\w{1,30}$/.test(id)) return ok(NONE);
   execFile(join(process.resourcesPath, 'VillageStore.exe'), [what, id], { timeout: what === 'buy' ? 0 : 30e3 }, (e, out) => { try { ok(JSON.parse(out)); } catch { ok({ ...NONE, status: String(e?.code ?? 'no answer') }); } }); });
 ipcMain.handle('store', (e, what, id) => (e.senderFrame?.url.startsWith(HOME) ? store(what, id) : NONE));
 
-const outside = (url) => { if (/^(https|mailto):/.test(url)) shell.openExternal(url); };
+const outside = (url) => { if (/^(https|mailto|ms-windows-store):/.test(url)) shell.openExternal(url); };
 
 let win;
 function open() {
@@ -56,6 +56,7 @@ async function check() {
     }
     out.match = await js('(' + match + ')()');
     out.store = await js("window.villageStore('look', 'villagelife_all_kit')");
+    out.newer = await js("window.villageStore('new', 'villagelife_app')");
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
