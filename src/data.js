@@ -362,8 +362,8 @@ export const TOOLS = [
       // Free with 10 styles; one payment in the app (Ziina, no account) unlocks all styles. Both are written out in the pricing section.
       offers: [{ name: 'GRIT Film Studio (free download, 10 styles)', price: 0 }, { name: 'GRIT Film Studio, all styles (one-time unlock)', price: 9.99 }] },
     openLabel: 'Download for Mac', openIcon: 'i-down',
-    // A second button: Windows gets it from the Microsoft Store (signed by Microsoft, no SmartScreen warning, Store updates).
-    openAlt: { href: 'https://apps.microsoft.com/detail/9NNQJDFXWD3T', label: 'Get it from Microsoft Store', icon: 'i-down', store: true }, installTitle: 'Set it up in 3 steps',
+    // Windows gets it from the Microsoft Store (signed by Microsoft, no SmartScreen warning, Store updates): link in src/apps.js.
+    installTitle: 'Set it up in 3 steps',
     shots: ['gallery', 'style', 'new', 'ready'].map(n => `/media/products/grit-film-studio/${n}.webp`),
     media: '/media/products/grit-film-studio/gallery.webp',
     // The full walkthrough, shown under "What it does" (and as a VideoObject in the page's structured data).
@@ -407,21 +407,20 @@ export const TOOLS = [
       ['Do my videos stay mine?', 'Yes. Videos are made and saved on your computer, in your Movies or Videos folder, and you can use them anywhere, including on YouTube, Shorts and Reels.'],
     ] },
   // A phone keyboard, so the page has one download-and-install card per phone (platforms) instead of a single open button.
-  // The Android beta APK lives in releases/ and is uploaded to dl.grittech.io by .github/workflows/public-files.yml; iPhone is not in the App Store yet, so it takes a waitlist.
-  { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'Android beta',
-    seoTitle: 'GRIT Receipts: send invoices in WhatsApp, Instagram or any chat', seoDesc: 'A phone keyboard that makes a PDF invoice with your logo, items and VAT inside WhatsApp, Instagram, Messenger or any chat your customers use. Android beta.',
-    app: { category: 'BusinessApplication', os: 'Android 8 or later', version: '0.8.1 beta', download: true,
+  // It is in both stores (links in src/apps.js). The old Android beta APK stays on dl.grittech.io for phones that still have it, but the page no longer offers it.
+  { slug: 'grit-receipts', icon: 'i-file', name: 'GRIT Receipts', label: 'Receipt keyboard', status: 'On iPhone and Android',
+    seoTitle: 'GRIT Receipts: send invoices in WhatsApp, Instagram or any chat', seoDesc: 'A phone keyboard that makes a PDF invoice with your logo, items and VAT inside WhatsApp, Instagram or any chat. Free on the App Store and Google Play.',
+    app: { category: 'BusinessApplication', os: 'iOS 16 or later, Android 8 or later',
       // Free to download; Pro is a one-time in-app purchase on Google Play and the App Store. Both are written out in the Free and Pro section.
       offers: [{ name: 'GRIT Receipts (free download)', price: 0 }, { name: 'GRIT Receipts Pro (one-time upgrade)', price: 9.99 }] },
-    open: 'https://dl.grittech.io/apps/grit-receipts-android-beta.apk?v=9', // ?v= = versionCode, so phones never reuse an older saved copy; in Cloudflare R2 (public/apps/): Firebase's free plan refuses APK files
     shots: ['/media/products/grit-receipts/send.webp'],
     media: ['overview', 'send', 'fullscreen', 'invoices', 'designs'].map(n => `/media/products/grit-receipts/${n}.webp`),
     slideNames: ['keyboard in a chat', 'PDF invoice sent in a chat', 'full-screen mode', 'invoices dashboard', 'receipt designs'],
     line: 'Send a PDF invoice in WhatsApp, Instagram or any chat.',
     title: 'Invoice your customers wherever they message you.',
     tagline: 'A customer messages you an order. You switch to the GRIT Receipts keyboard, tap the customer and the items, and a branded PDF invoice with your logo, VAT and invoice number lands in the chat. WhatsApp, Instagram, Messenger, Telegram or texts: no other app, no laptop, nothing to retype.',
-    ways: ['Android', 'iPhone soon'],
-    waysNote: 'Free to download. The Android beta is ready now; the iPhone version is in testing: join the list and we email you when it is in the App Store.',
+    ways: ['iPhone', 'Android'],
+    waysNote: 'Free to download on the App Store and Google Play.',
     features: [
       ['i-file', 'Ready-made invoices', 'Save the orders you send often, with their customer and items, and fill one in with a single tap.'],
       ['i-user', 'Customers and products', 'Add them once and tap to build a receipt. A new customer? Tap + New and type them in right on the keyboard.'],
@@ -441,7 +440,7 @@ export const TOOLS = [
       { name: 'Free', price: 'Free to download', items: ['Unlimited receipts and invoices', 'Invoices list with search, paid and unpaid', 'Up to 3 ready-made invoices', 'Classic design with your logo and colour', 'A small "Made with GRIT Receipts" line at the bottom'],
         note: 'No account and no limit on how many receipts you send.' },
       { name: 'Pro', price: '$9.99 once', items: ['Everything in Free', 'All 8 receipt designs', 'Your own footer line, or none at all', 'Unlimited ready-made invoices', 'Export for your accountant: a spreadsheet plus the PDFs'],
-        note: 'Pay once and keep it. No subscription. Pro is bought in the app through Google Play or the App Store; in the Android beta you can switch it on to try it.' },
+        note: 'Pay once and keep it. No subscription. Pro is bought in the app through the App Store or Google Play.' },
     ],
     faq: [
       ['Does GRIT Receipts work outside WhatsApp?', 'Yes. It is a keyboard, so it works in any app where you type: WhatsApp, WhatsApp Business, Instagram, Messenger, Telegram, texts and email. On Android, an app that does not take files from keyboards opens the share menu instead.'],
@@ -449,43 +448,41 @@ export const TOOLS = [
       ['What is the difference between Free and Pro?', 'Free makes unlimited receipts with the Classic design. Pro is a one-time $9.99 upgrade that adds 8 receipt designs, your own footer or none, unlimited ready-made invoices and export for your accountant.'],
       ['Is there a monthly fee?', 'No. GRIT Receipts is free to download and Pro is paid once. There is no subscription.'],
       ['Can it make a VAT tax invoice?', 'Yes. Add your TRN and VAT %, and the PDF is titled Tax invoice, with the subtotal, VAT and total worked out.'],
-      ['Is GRIT Receipts on iPhone?', 'The Android beta is ready to download now. The iPhone version is in testing; join the list on this page and we email you when it is in the App Store.'],
+      ['Where can I download GRIT Receipts?', 'On the App Store for iPhone and on Google Play for Android. It is free to download, and the buttons are on this page.'],
     ],
     platforms: [
-      { os: 'Android', status: 'Beta · ready to download', label: 'Download for Android', size: 'APK · 3 MB · version 0.8.1 · Android 8 or later',
+      { os: 'iPhone', status: 'On the App Store', store: 'apple',
         steps: [
-          ['Download', 'On your Android phone, tap Download for Android. If Chrome warns about the file type, tap Download anyway.'],
-          ['Allow the install', 'Open the file. Android asks to allow installs from Chrome or Files: turn on Allow from this source, then tap Install. If Play Protect asks, tap Install anyway; the beta is not on Google Play yet.'],
-          ['Turn on the keyboard', 'Open GRIT Receipts and tap 1. Turn on the keyboard, then switch on GRIT Receipts. (Or: Settings › System › Keyboard › On-screen keyboard › Manage keyboards.)'],
-          ['Add your business', 'In the app, add your logo, business details, products and customers.'],
-          ['Use it in a chat', 'In WhatsApp, Instagram or any chat, tap the keyboard button at the bottom of the screen (or hold the space bar) and choose GRIT Receipts. Make the receipt and tap Send as PDF. Tap Expand for a bigger keyboard.'],
-        ],
-        note: 'Android shows a notice that a keyboard can collect what you type. Every keyboard gets it. The GRIT Receipts keyboard only shows receipt buttons and never goes online. When a new version is out, tap Update now in the app and it updates itself.' },
-      { os: 'iPhone', status: 'Coming soon',
-        steps: [
-          ['Install', 'Get GRIT Receipts from the App Store (coming soon) and open it once.'],
+          ['Install', 'Get GRIT Receipts from the App Store and open it once.'],
           ['Add the keyboard', 'Settings › General › Keyboard › Keyboards › Add New Keyboard, then pick GRIT Receipts.'],
           ['Allow Full Access', 'Tap GRIT Receipts in that list and turn on Allow Full Access, so it can copy the PDF for you to paste.'],
           ['Add your business', 'In the app, add your logo, business details, products and customers.'],
           ['Use it in a chat', 'In WhatsApp, Instagram or any chat, hold the globe key and choose GRIT Receipts. Make the receipt, tap Copy PDF, then tap the message box and Paste.'],
         ],
         note: 'iPhone keyboards cannot attach files themselves, so the PDF is copied for you to paste. Full Access is only used for that copy.' },
+      { os: 'Android', status: 'On Google Play', store: 'google',
+        steps: [
+          ['Install', 'Get GRIT Receipts from Google Play and open it.'],
+          ['Turn on the keyboard', 'Tap 1. Turn on the keyboard, then switch on GRIT Receipts. (Or: Settings › System › Keyboard › On-screen keyboard › Manage keyboards.)'],
+          ['Add your business', 'In the app, add your logo, business details, products and customers.'],
+          ['Use it in a chat', 'In WhatsApp, Instagram or any chat, tap the keyboard button at the bottom of the screen (or hold the space bar) and choose GRIT Receipts. Make the receipt and tap Send as PDF. Tap Expand for a bigger keyboard.'],
+        ],
+        note: 'Android shows a notice that a keyboard can collect what you type. Every keyboard gets it. The GRIT Receipts keyboard only shows receipt buttons and never goes online.' },
     ],
     idealFor: 'Shops, bakeries, salons, tutors, freelancers and home businesses that take orders over WhatsApp, Instagram or Messenger and need to send a proper receipt fast.' },
   // A phone app launching on the App Store and Google Play: `launch` switches it to the launch page (scripts/launch-page.mjs).
-  // When a store approves it, set that store's `href` (App Store: https://apps.apple.com/app/id6850181144) and its `status`,
-  // and the "Coming soon" badge and notify form turn into a live download badge. Screens: public/media/products/waqt/.
-  { slug: 'waqt', icon: 'i-moon', name: 'Waqt', label: 'Prayer times app', status: 'Coming soon',
+  // Store links are in src/apps.js; a store without a link shows a notify form. Screens: public/media/products/waqt/.
+  { slug: 'waqt', icon: 'i-moon', name: 'Waqt', label: 'Prayer times app', status: 'On iPhone and Android',
     seoTitle: 'Waqt: prayer times and salah tracker app for iPhone and Android', seoDesc: 'Waqt shows the next prayer with a live countdown, reminds you before each prayer time ends and tracks your salah streak. Free, offline, no ads.',
     app: { category: 'LifestyleApplication', os: 'iOS (iPhone), Android', version: '1.1.0',
-      offers: [{ name: 'Waqt (free)', price: 0, availability: 'PreOrder' }] },
+      offers: [{ name: 'Waqt (free)', price: 0 }] },
     shots: ['/media/products/waqt/overview.webp'],
     media: '/media/products/waqt/overview.webp',
     line: 'Know the next prayer. Keep your streak.',
     title: 'Never miss a prayer time again.',
     tagline: 'Open Waqt and the next prayer is right there, with a live countdown and all five daily prayers for wherever you are. A gentle reminder comes before each prayer\'s time ends, and a private tracker keeps your streak going. Free, with no ads and no account.',
     ways: ['iPhone', 'Android'],
-    waysNote: 'Free on iPhone and Android, coming soon to the App Store and Google Play.',
+    waysNote: 'Free on iPhone and Android, from the App Store and Google Play.',
     features: [
       ['i-globe', 'Right for where you are', 'Picks the calculation method used in your country, from Dubai and Umm al-Qura to ISNA, Karachi and the Muslim World League, and lets you change it.'],
       ['i-tools', 'Your madhab and latitude', 'Shafi\'i or Hanafi Asr, high-latitude rules for the far north and south, and the Hijri date.'],
@@ -500,7 +497,7 @@ export const TOOLS = [
       ['Does Waqt work without internet?', 'Yes. Prayer times are calculated on the phone, so they work offline. The internet is only used to show the name of a place when you search for a city or use your location.'],
       ['How do the prayer reminders work?', 'Waqt reminds you 30 minutes before a prayer\'s time ends, then at 20, 10 and 5 minutes, until you tap I prayed. Each reminder carries a Quran verse or an authentic hadith.'],
       ['Does Waqt collect my data?', 'No. There is no account, no ads and no tracking. Your location and your prayer log stay on your phone.'],
-      ['When is Waqt on the App Store and Google Play?', 'Waqt is coming soon to the App Store for iPhone and to Google Play for Android. Leave your email on this page and we tell you the day it is live.'],
+      ['Where can I download Waqt?', 'Waqt is on the App Store for iPhone and on Google Play for Android. The download buttons are on this page.'],
     ],
     idealFor: 'For Muslims who want the next prayer time at a glance, a nudge before a prayer is missed, and a simple, private way to build a daily salah habit.',
     launch: {
@@ -508,8 +505,8 @@ export const TOOLS = [
       subtitle: 'Muslim salah times & streaks',
       facts: [['Free', 'Price'], ['None', 'Ads'], ['Offline', 'Prayer times'], ['None', 'Account']],
       stores: [
-        { os: 'iPhone', store: 'App Store', status: 'Coming soon', note: 'Waqt for iPhone is on its way to the App Store. Leave your email and we tell you the day it is live.' },
-        { os: 'Android', store: 'Google Play', status: 'Coming soon', note: 'Waqt for Android is on its way to Google Play. Leave your email and we tell you the day it is live.' },
+        { os: 'iPhone', store: 'apple', note: 'For iPhone with iOS 16 or later.' },
+        { os: 'Android', store: 'google', note: 'For Android phones, from Google Play.' },
       ],
       screens: [['next-prayer', 'Next prayer and check-in'], ['tracker-week', 'Tracker: this week'], ['tracker-month', 'Tracker: this month'], ['today', 'All of today\'s prayers'], ['light', 'Light theme']],
       screensTitle: 'Calm, clear and quick to read.',
