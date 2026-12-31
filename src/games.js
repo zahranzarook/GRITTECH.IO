@@ -7,15 +7,15 @@ const M = '/media/games';
 
 export const GAMES = [
   {
-    slug: 'village-life', cover: 'race', name: 'Village Life', kind: 'Open world adventure', status: 'Play free in your browser',
+    slug: 'village-life', cover: 'race', name: 'Village Life', kind: 'Open world adventure', status: 'Out now',
     line: 'One evening back in the village. Race bicycles, catch the bus to town, find a lost puppy and play cricket until it is too dark to see the ball.',
-    seo: 'A small open world set in a Sri Lankan village, with 20 missions, bicycles, buses, a tuk-tuk and a full cricket game.',
-    facts: [['Type', '3D open world'], ['Runs on', 'Any browser'], ['Next', 'iPhone app'], ['Built with', 'Three.js']],
-    made: ['A whole village, town, lake and river that load in a web page', '20 missions with a map, a route and short scenes', 'Village Cricket inside, with ten grounds and 3 a side matches by one link', 'Online leaderboards with no account needed'],
+    seo: 'A small open world set in a Sri Lankan village, with 30 missions, bicycles, buses, a tuk-tuk and a full cricket game.',
+    facts: [['Type', '3D open world'], ['Runs on', 'Android, Windows, web'], ['Next', 'iPhone app'], ['Built with', 'Three.js']],
+    made: ['A whole village, town, lake and river that load in a web page', '30 missions with a map, a route and short scenes', 'Village Cricket inside, with village grounds, big stadiums and 3 a side matches by one link', 'Online leaderboards with no account needed'],
     video: `${M}/village-life/gameplay.mp4`,
     shots: [['race-start', 'The village bicycle race'], ['race', 'Racing friends through the village'], ['cricket', 'Village Cricket, ready to bat'], ['town', 'Walking into town'], ['paddy', 'The paddy fields']],
-    play: 'https://villagelife.grittech.io/', links: [['Play Village Cricket', 'https://villagelife.grittech.io/cricket']],
-    genre: ['Adventure', 'Sports'], platform: ['Web browser'], live: true,
+    play: 'https://villagelife.grittech.io/', links: [['About Village Life', '/products/village-life/'], ['Village Cricket', '/products/village-cricket/']],
+    genre: ['Adventure', 'Sports'], platform: ['Android', 'Windows', 'Web browser'], live: true,
   },
   {
     slug: 'dead-ceylon', cover: 'shootout', name: 'Dead Ceylon', kind: '3D first-person shooter', status: 'In development',
@@ -29,13 +29,13 @@ export const GAMES = [
     genre: ['Shooter', 'Survival horror'], platform: ['iOS', 'Android', 'macOS', 'Windows'],
   },
   {
-    slug: 'poop-break', cover: 'cover', name: 'Poop Break', kind: 'Arcade mini games', status: 'In App Store review',
+    slug: 'poop-break', cover: 'cover', name: 'Poop Break', kind: 'Arcade mini games', status: 'Out now',
     line: 'Everyone plays on the toilet. So we made 20 one-thumb games for it, a throne timer, and a report card you will want to send to your friends.',
     seo: 'Twenty one-thumb arcade games for a toilet break, with a two-player battle, a throne timer and a share card.',
-    facts: [['Type', '20 mini games'], ['Runs on', 'iPhone, then Android'], ['Idea to App Store', '5 days'], ['Built with', 'Flutter + Blender']],
+    facts: [['Type', '20 mini games'], ['Runs on', 'iPhone and Android'], ['Idea to App Store', '5 days'], ['Built with', 'Flutter + Blender']],
     made: ['20 quick games you play with one thumb', 'Bathroom Battle: two players on one phone', 'King Loo and his wardrobe, made in 3D', 'Free with ads, or a one-time $2.99 Pro'],
     phones: [['home', 'Start the clock and pick a game'], ['battle', 'Bathroom Battle for two'], ['game', 'One of the 20 mini games'], ['wardrobe', 'Dressing King Loo'], ['report', 'The Throne Report share card']],
-    links: [], genre: ['Arcade', 'Casual'], platform: ['iOS'],
+    links: [['About Poop Break', '/products/poop-break/']], genre: ['Arcade', 'Casual'], platform: ['iOS', 'Android'], live: true,
   },
   {
     slug: 'boomer-code', cover: 'title', name: 'Boomer Code', kind: 'Retro maze game', status: 'Play free in your browser',

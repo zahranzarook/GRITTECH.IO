@@ -23,6 +23,9 @@ import { aiBody, aiLd, AI_TITLE, AI_DESC, AI_OG } from './ai-page.mjs';
 import { adsBody, adsLd, adsMediaStatus, ADS_TITLE, ADS_DESC } from './ads-page.mjs';
 import { STORIES, storyBody } from './story-pages.mjs';
 import { launchBody } from './launch-page.mjs';
+import { APPS } from '../src/apps.js';
+import { badge, badges, badgeCredit, storeLinks } from './store-badges.mjs';
+import { appCards, ourAppsBody, ourAppsLd, OUR_APPS_TITLE, OUR_APPS_DESC } from './our-apps-page.mjs';
 import { buildCaseStudies, caseTiles, caseFilters } from './case-studies.mjs';
 import { pricingBody, passStrip, passChoice, bundleChoice } from './pricing-page.mjs';
 import { skillsBody, SKILLS_FAQ } from './ai-skills-page.mjs';
@@ -145,6 +148,9 @@ region('tools', [...TOOLS, FREE_TOOLS_TILE].map(t => `
               </div>
             </div>
           </article>`).join(''));
+// Our published apps with their store badges (src/apps.js, scripts/our-apps-page.mjs).
+region('apps', `${appCards({ esc, h: 'h4' })}
+          ${badgeCredit}`);
 // Built at GRIT: case study cards and their filters (src/case-studies.js, scripts/case-studies.mjs).
 region('work', caseTiles({ esc }));
 region('work-filters', caseFilters());
@@ -698,14 +704,15 @@ ${faqFor(qa)}
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
 // "Last updated" on the /products/ pages: the date the page's content last changed. Set by hand (from the git history
 // of the page's source) and changed whenever the page's text or offer changes; never the build date.
-const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-17', waqt: '2026-12-21' };
+const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-31', waqt: '2026-12-31', 'village-life': '2026-12-31', 'poop-break': '2026-12-31', 'village-cricket': '2026-12-31' };
 const updatedLine = slug => PAGE_UPDATED[slug] ? `
     <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage -mt-5 mb-8">Last updated <time datetime="${PAGE_UPDATED[slug]}">${new Date(PAGE_UPDATED[slug] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>` : '';
-for (const t of TOOLS) {
+for (const t of [...TOOLS, ...APPS]) {
   if (t.slug === 'grit-studio') continue; // built below from scripts/studio-page.mjs
-  const others = TOOLS.filter(x => x.slug !== t.slug);
+  const isApp = APPS.includes(t);
+  const others = (isApp ? APPS : TOOLS).filter(x => x.slug !== t.slug);
   // Phone apps launching on the App Store / Google Play use the launch page (scripts/launch-page.mjs).
-  const body = t.launch ? launchBody(t, others, { esc, ico, crumb, updated: updatedLine(t.slug) }) : `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}
+  const body = t.launch ? launchBody(t, others, { esc, ico, crumb, updated: updatedLine(t.slug), ...(isApp ? { section: ['Our apps', '/our-apps/'], more: 'More games by GRIT' } : {}) }) : `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-14 border-b border-softWhite/10">
       <div class="lg:col-span-6 space-y-5">
@@ -715,9 +722,9 @@ for (const t of TOOLS) {
         </div>
         <h1 class="mt-h1 text-4xl sm:text-6xl text-softWhite">${esc(t.title)}</h1>
         <p class="text-lg text-softWhite/75 max-w-xl">${esc(t.tagline)}</p>
-        <div class="flex flex-wrap gap-3">
-          ${t.platforms ? t.platforms.map((pl, i) => `<a href="${i === 0 ? t.open : `#install-${pl.os.toLowerCase()}`}"${i === 0 ? ' download' : ''} class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${ico(i === 0 ? 'i-down' : 'i-phone', 'ico')}${esc(pl.label || `${pl.os}: ${pl.status}`)}</a>`).join('')
-            : t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>${t.openAlt ? `<a href="${t.openAlt.href}"${t.openAlt.store ? '' : ' download'} class="mt-btn">${ico(t.openAlt.icon || 'i-down', 'ico')}${esc(t.openAlt.label)}</a>` : ''}`
+        <div class="flex flex-wrap items-center gap-3">
+          ${t.platforms ? badges(t.slug, t.name)
+            : t.open ? `<a href="${t.open}"${t.openLabel ? ' download' : ''} class="mt-btn mt-btn--primary">${ico(t.openIcon || 'i-play', 'ico')}${t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`}</a>${storeLinks(t.slug).length ? badges(t.slug, t.name) : ''}`
             : t.ways.map((w, i) => `<a href="#early-access" data-way="${w}" class="mt-btn${i === 0 ? ' mt-btn--primary' : ''}">${w === 'Download' ? `${ico('i-down', 'ico')}Download` : 'Subscribe'}</a>`).join('')}
         </div>
         ${t.open && !t.platforms ? `<div class="mt-well p-4 space-y-2.5 max-w-xl">
@@ -792,8 +799,7 @@ ${t.designs ? `
           <div class="flex flex-wrap items-center gap-2"><h3 class="font-display font-bold text-xl text-softWhite mr-auto">${esc(pl.os)}</h3><span class="mt-pill mt-pill--accent"><span class="mt-pill__dot"></span>${esc(pl.status)}</span></div>
           <ol class="space-y-2.5">${pl.steps.map(([name, text], n) => `<li class="text-sm text-softWhite/80 flex gap-3"><span class="mt-key !w-7 !h-7 shrink-0 text-xs text-industrialLime">${n + 1}</span><span><b class="font-display text-softWhite">${esc(name)}:</b> ${esc(text)}</span></li>`).join('')}</ol>
           <p class="text-xs text-industrialSage">${esc(pl.note)}</p>
-          ${i === 0 ? `<a href="${t.open}" download class="w-full mt-btn mt-btn--primary">${ico('i-down', 'ico')}${esc(pl.label)}</a>
-          <p class="text-xs text-industrialSage text-center">${esc(pl.size)}</p>`
+          ${pl.store ? badge(t.slug, pl.store, t.name)
           : `<form data-waitlist="${esc(t.name)} ${esc(pl.os)}" class="flex gap-2"><label class="sr-only" for="w-${pl.os.toLowerCase()}">Email</label><input id="w-${pl.os.toLowerCase()}" name="email" type="email" required autocomplete="email" placeholder="you@email.com" class="mt-input flex-1 min-w-0" /><button type="submit" class="mt-btn mt-btn--primary shrink-0">Tell me when it's ready</button></form>`}
         </div>`).join('')}
       </div>
@@ -805,12 +811,12 @@ ${t.designs ? `
         <p class="text-lg text-softWhite/85">${esc(t.idealFor)}</p>
         <ul class="flex flex-wrap gap-2">${t.ways.map(w => `<li class="mt-tag">${w === 'Download' ? 'Download · runs on your computer' : w === 'Subscribe' ? 'Subscribe · we host it' : esc(w)}</li>`).join('')}</ul>
       </div>
-      ${t.open ? `<div class="mt-plate p-7 space-y-4">
+      ${t.open || t.platforms ? `<div class="mt-plate p-7 space-y-4">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
         <h2 class="font-display font-bold text-xl text-softWhite">Try ${esc(t.name)} now.</h2>
         <p class="text-sm text-softWhite/70">${esc(t.waysNote)}</p>
-        <a href="${t.platforms ? '#install' : t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.platforms ? 'See how to install it' : t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>${t.openAlt && !t.platforms ? `
-        <a href="${t.openAlt.href}"${t.openAlt.store ? '' : ' download'} class="w-full mt-btn">${esc(t.openAlt.label)} →</a>` : ''}
+        <a href="${t.platforms ? '#install' : t.open}"${t.openLabel ? ' download' : ''} class="w-full mt-btn mt-btn--primary">${t.platforms ? 'See how to install it' : t.openLabel ? esc(t.openLabel) : `Open ${esc(t.name)}`} →</a>${storeLinks(t.slug).length && !t.platforms ? `
+        ${badges(t.slug, t.name)}` : ''}
         <ul class="space-y-1.5">${(t.install || []).map(([name, text]) => `<li class="text-xs text-industrialSage"><b class="text-softWhite/80">${esc(name)}:</b> ${esc(text)}</li>`).join('')}</ul>
       </div>` : `<form class="mt-plate p-7 space-y-4" data-waitlist="${esc(t.name)}">
         <span class="mt-label text-industrialLime block">${esc(t.status)}</span>
@@ -839,7 +845,8 @@ ${t.faq ? `    <section id="faq" class="pb-14">
           <span><span class="font-display font-bold text-softWhite block">${esc(o.name)}</span><span class="text-xs text-softWhite/65">${esc(o.line)}</span></span>
           <span class="ml-auto mt-tile__arrow" aria-hidden="true">→</span>
         </a>`).join('')}
-      </div>
+      </div>${storeLinks(t.slug).length ? `
+      ${badgeCredit}` : ''}
     </section>`;
   mkdirSync(`products/${t.slug}`, { recursive: true });
   // Launch stories: GRIT AI Office (scripts/office-page.mjs) and the story configs in scripts/story-pages.mjs.
@@ -854,11 +861,11 @@ ${t.faq ? `    <section id="faq" class="pb-14">
     thumbnailUrl: SITE + w.poster, contentUrl: SITE + w.src, uploadDate: w.uploaded, duration: w.duration, publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' } })}</script>` : '';
   const appLd = t.app ? `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, description: t.seoDesc || t.tagline, url: `${SITE}/products/${t.slug}/`,
     applicationCategory: t.app.category, operatingSystem: t.app.os, image: SITE + [].concat(t.media || t.shots)[0], publisher: { '@type': 'Organization', name: 'GRIT Technologies', url: SITE + '/' },
-    ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: t.openAlt ? [t.open, t.openAlt.href].map(u => /^https?:/.test(u) ? u : SITE + u) : /^https?:/.test(t.open) ? t.open : SITE + t.open } : {}),
+    ...(t.app.version ? { softwareVersion: t.app.version } : {}), ...(t.app.download ? { downloadUrl: [t.open, ...storeLinks(t.slug)].filter(Boolean).map(u => /^https?:/.test(u) ? u : SITE + u) } : storeLinks(t.slug).length ? { downloadUrl: storeLinks(t.slug) } : {}),
     // Several offers (for example a free app with a one-time Pro upgrade), each written out on the page.
     ...(t.app.offers ? { offers: t.app.offers.map(o => ({ '@type': 'Offer', name: o.name, price: String(o.price), priceCurrency: 'USD', availability: `https://schema.org/${o.availability || 'InStock'}`, url: `${SITE}/products/${t.slug}/${t.launch ? '#get' : '#pricing'}` })) } : {}),
     ...(t.app.price != null ? { offers: { '@type': 'Offer', price: String(t.app.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${SITE}/products/${t.slug}/` } } : {}) })}</script>` : '';
-  writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: 'tools',
+  writeFileSync(`products/${t.slug}/index.html`, page({ title: t.seoTitle || `${t.name}: ${t.line} — GRIT Technologies`, desc: t.seoDesc || t.tagline, route: isApp ? 'apps' : 'tools',
     body: story ? `${crumb('Tools', '/#tools', t.name)}${updatedLine(t.slug)}\n<div class="ofc">${story}\n</div>` : body,
     extra: story ? '  <script type="module" src="/src/office.js"></script>' : '',
     head: `  <link rel="canonical" href="${SITE}/products/${t.slug}/" />${appLd}${videoLd}${faqLd}${story ? `\n  <meta property="og:title" content="${esc(ogTitle)}" />\n  <meta property="og:description" content="${esc(t.tagline)}" />\n  <meta property="og:image" content="${ogImg}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.launch ? `\n  <meta property="og:title" content="${esc(t.seoTitle)}" />\n  <meta property="og:description" content="${esc(t.seoDesc)}" />\n  <meta property="og:image" content="${SITE}${t.media}" />\n  <meta name="twitter:card" content="summary_large_image" />` : t.platforms ? `\n  <meta property="og:image" content="${SITE}${[].concat(t.media)[1] || [].concat(t.media)[0]}" />` : ''}` }));
@@ -1257,6 +1264,11 @@ legalPage({
     route: 'faq', body,
     head: `  <link rel="canonical" href="${SITE}/faq/" />\n  <meta property="og:title" content="Web Design, App Development &amp; 3D Assets FAQ" />\n  <meta property="og:url" content="${SITE}/faq/" />\n  <script type="application/ld+json">${JSON.stringify(faqLd)}</script>` }));
 }
+
+// --- /our-apps/: every published app with its store badges ---------------------
+mkdirSync('our-apps', { recursive: true });
+writeFileSync('our-apps/index.html', page({ title: OUR_APPS_TITLE, desc: OUR_APPS_DESC, route: 'apps', body: ourAppsBody({ esc }),
+  head: `  <link rel="canonical" href="${SITE}/our-apps/" />\n  <meta property="og:image" content="${SITE}/media/games/village-life/menu.webp" />\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [ourAppsLd(SITE), breadcrumbLd([['Our apps', '/our-apps/']])] })}</script>` }));
 
 buildSectionPages({ home, page, esc, ico, SITE, SERVICES, breadcrumbLd });
 buildCaseStudies({ page, esc, ico, SITE, breadcrumbLd });
