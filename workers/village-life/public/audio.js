@@ -15,7 +15,7 @@ export function unlock() {
     noise = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; snd.space ? space() : ambience(); }
   if (A.state !== 'running') A.resume?.();
 }
-export function duck(b) { if (A && snd.on) snd.g.gain.setTargetAtTime(b ? .45 : .9, A.currentTime, .12); }      // a friend is talking
+let low = false; export function duck(b) { if (b !== low) dispatchEvent(new CustomEvent('voice:duck', { detail: low = b })); if (A && snd.on) snd.g.gain.setTargetAtTime(b ? .45 : .9, A.currentTime, .12); }      // a friend is talking
 export const hush = b => { if (A) b ? A.suspend() : A.resume(); };      // app in the background, or an ad on screen
 // calm: no birds, traffic, animals or shouting. In a match only the bat, the ball and the players' feet are left
 let calm = false; const BARE = ['bat', 'edge', 'bounce', 'whoosh', 'tap', 'step', 'catch', 'throw', 'stumps', 'glass'];
