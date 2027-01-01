@@ -18,7 +18,7 @@ export const APP_CARDS = [
     line: 'Go back to the village for an evening. Ride with friends, go fishing, help your neighbours and play cricket until it is too dark to see the ball.',
     where: 'On Android, Windows and in any browser. Coming soon to iPhone.', play: 'https://villagelife.grittech.io/' },
   { slug: 'poop-break', name: 'Poop Break', kind: 'Mini games', icon: '/media/games/poop-break/icon.webp', line: '20 one-thumb games for a toilet break, and a battle for two on one phone.', where: 'On iPhone and Android.' },
-  { slug: 'grit-receipts', name: 'GRIT Receipts', kind: 'Business', icon: '/media/products/grit-receipts/icon.webp', line: 'A keyboard that makes a PDF invoice inside WhatsApp, Instagram or any chat.', where: 'On iPhone and Android.' },
+  { slug: 'grit-receipts', name: 'GRIT Invoice Keyboard', kind: 'Business', icon: '/media/products/grit-receipts/icon.webp', line: 'A keyboard that makes a PDF invoice inside WhatsApp, Instagram or any chat.', where: 'On iPhone and Android.' },
   { slug: 'waqt', name: 'Waqt', kind: 'Prayer times', icon: '/media/products/waqt/icon.webp', line: 'The next prayer at a glance, reminders before the time ends and a private streak.', where: 'On iPhone and Android.' },
   { slug: 'village-cricket', name: 'Village Cricket', kind: 'Cricket game', icon: '/media/games/village-cricket/icon.webp', line: 'Bat, bowl and settle it with friends, from the village green to big stadiums.', where: 'On iPhone and Android.' },
 ];
