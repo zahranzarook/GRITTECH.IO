@@ -51,6 +51,8 @@ test('pay: Ziina gets the amount, the thank-you comes only after Ziina says paid
 test('Village Life has its own page, order and thank-you; an unknown game falls back to Dead Ceylon', async () => {
   const p = await page('/coffee?g=village-life&a=3');
   assert.match(p.text, /Love Village Life\?/); assert.match(p.text, /value="3" checked/); assert.doesNotMatch(p.text, /Dead Ceylon|donat/i);
+  for (const a of [3, 5, 10]) assert.ok(p.text.includes(`<span>$${a}</span>`)); assert.ok(!p.text.includes('<span>$20</span>'));
+  const any = (await page('/coffee?g=village-life&a=any')).text; assert.match(any, /value="5" checked/); assert.match(any, /placeholder="I am generous: enter amount"/); assert.match((await page('/coffee?g=village-life&a=20')).text, /value="20\.00"|value="20"/);
   const c = await post({ amount: 3, game: 'village-life' });
   assert.match(made[0].message, /^Village Life, a coffee/); assert.equal(fs.db.get(`orders/${c.order}`).data.items[0].id, 'village-life-coffee');
   assert.match((await page(`/coffee/done?order=${c.order}&s=cancel`)).text, /href="\/coffee\?g=village-life"/);

@@ -2,15 +2,16 @@ import './letters.js';
 import * as THREE from './three.module.min.js';
 import { Player, world, run } from './rig.js';
 import * as M from './moves.js';
-import { standAt } from './live.js';
+import { standAt, hanging } from './live.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
-import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
+import { play, near, comment, unlock, hush, duck, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
 import { journey, STEP as HOP, go as load, forget } from './journey.js';
 import { friends } from './friend.js';
 import { team, teamName } from './crew.js';
 import * as full from './scoresheet.js';
 import { dressed } from './net.js';
+import { voice, able } from './voice.js';
 import { leaderboard } from './board.js';
 import { about } from './about.js';
 import { extras, cloth, worn, picture } from './extras.js';
@@ -928,7 +929,7 @@ let boardAt = -12, stood = null;
 function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; if (b) { if (b.place !== W.boards.near) { W.boards.near = b.place; W.boards.tall.again(); } } W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
-  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new CustomEvent('board', { detail: { place: b.place, brand: hanging(b.place) } })); b.seen = -1;      // the close look is counted by itself, not twice
   // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
   const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
   shotCam = () => {
@@ -947,7 +948,7 @@ function seeBoards(dt) {
   for (const q of W.boards) {
     let n = 0, low = 9, top = -9; const s = Math.sin(q.ry), c = Math.cos(q.ry), front = (cam.position.x - q.x) * s + (cam.position.z - q.z) * c > 0;
     if (!off && front) for (const [x, y] of SEEN) { eye.set(q.x + c * x * q.w, q.low + y * q.h, q.z - s * x * q.w).applyMatrix4(cam.matrixWorldInverse); if (eye.z > -.1) continue; eye.applyMatrix4(cam.projectionMatrix); if (Math.abs(eye.x) < 1 && Math.abs(eye.y) < 1) n++; if (!x) { low = Math.min(low, eye.y); top = Math.max(top, eye.y); } }
-    if (n < 8 || (top - low) / 2 * vh < 18) q.seen = q.seen < 0 && shotCam && stood === q ? -1 : 0; else if (q.seen >= 0 && (q.seen += t) >= 1) { q.seen = -1; dispatchEvent(new Event('boardview')); }
+    if (n < 8 || (top - low) / 2 * vh < 18) q.seen = q.seen < 0 && shotCam && stood === q ? -1 : 0; else if (q.seen >= 0 && (q.seen += t) >= 1) { q.seen = -1; dispatchEvent(new CustomEvent('boardview', { detail: { place: q.place, brand: hanging(q.place) } })); }
   }
 }
 function* sixScene() { if (forBat()) play('cheer', 1); yield wait(.45); yield* overBoard(); banner('six', intl ? LUNA ? 'Into space!' : 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (!forBat()) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }
@@ -1118,6 +1119,7 @@ const fieldUI = fielding({ get: () => spots, tap() { unlock(); play('tap'); }, h
 const openField = () => { if (bowling && mode === 'bset' && !older && !HALL) { unlock(); play('tap'); fieldUI.open(); } }; $('fldB').onclick = openField; $('map').addEventListener('click', openField);
 showRules();
 const pals = friends({ rules: () => RULES() ? 'international' : 'village', play, unlock, sys, home: homeAgain, crew: (lobby = team({ photo: () => vs?.photo, play, unlock, sys, store, ground: GROUND, rules: () => RULES() ? 'international' : 'village', home: homeAgain, begin: beginTeam, message: fromTeam, visit: goTo })), message: fromFriend, begin: beginVs, ground: GROUND, visit: goTo });
+if (able()) dressed.voice = voice({ duck, tap() { unlock(); play('tap'); }, say(t) { talk(t); clearTimeout(talkT); talkT = setTimeout(() => $('talk').className = '', 4500); } });
 function goTo(place, query) { try { sessionStorage.setItem('lostball.visit', place); } catch { /* private mode */ } $('load').classList.remove('gone'); location.replace(location.pathname + query); }
 board = leaderboard({ play, unlock, store: { ...store, name: () => { try { return localStorage.getItem('lostball.name') ?? ''; } catch { return ''; } } }, bank: { get: career, put(c) { mem = { ...career(), ...c }; store.set('career', mem); } }, changed: showCareer, app: EXTRAS });
 more = extras({ play, unlock, store, career, start: e => start(e.bowl, e), dress: kits }); dressed.wear = () => more.wear;
@@ -1133,5 +1135,5 @@ setKnob(); menu(); $('load').classList.add('gone'); $('bar').style.width = '100%
 // the app: a score sent over from the website, or the question about one on the first visit
 if (EXTRAS && board.on) { const c = new URLSearchParams(location.search).get('score'); if (c) history.replaceState(null, '', location.pathname); if (c || !/[?&](room|duo)\b/.test(location.search)) setTimeout(() => { if (mode === 'menu' && !document.querySelector('.panel.show:not(#menu)')) board.hello(c); }, 500); }
 
-if (window.TEST) Object.assign(window, { G: { tune(p, r, e = EASE) { PACE = p; REACT = r; EASE = e; }, fieldUI, way, setField, launch, aimed, aiField, get spots() { return spots; }, get older() { return older; }, version, get field() { return field; }, get reds() { return reds; }, split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, pro, film, KINDS, get bowler() { return bowler; }, legBefore, replayPath, shape, get del() { return del; }, get rw() { return rw; }, set rw(v) { rw = mine = v; }, eyes, bowlBall, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
+if (window.TEST) Object.assign(window, { G: { get voice() { return dressed.voice; }, tune(p, r, e = EASE) { PACE = p; REACT = r; EASE = e; }, fieldUI, way, setField, launch, aimed, aiField, get spots() { return spots; }, get older() { return older; }, version, get field() { return field; }, get reds() { return reds; }, split, cam2, ballEta, youEta, left2, safe, callRun, callBack, party, m, aim, B, W, all, bat, run2, ball0, shot, C, cam, M, start, step, draw, swing, act, THREE, setup, closeup, cutTo, dog() { dogNow = true; }, paan() { paanNow = true; }, get bread() { return paan || road; }, tgt, ai, del2, spot0, moveStand, setStand, feel, get intl() { return intl; }, askShare, get ev() { return ev; }, tally, get more() { return more; }, pickBall, letGo, store, get bowling() { return bowling; }, get mode() { return mode; }, pro, film, KINDS, get bowler() { return bowler; }, legBefore, replayPath, shape, get del() { return del; }, get rw() { return rw; }, set rw(v) { rw = mine = v; }, eyes, bowlBall, get now() { return now; }, get res() { return ball0.res; }, get script() { return script; }, get vs() { return vs; }, HANDR, skip() { skip = true; }, info: () => R.info.render, grab() { draw(); const c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, vw, vh); x.drawImage($('fx'), 0, 0, vw, vh); return c.toDataURL('image/jpeg', .9); } }, ready: 1 });
 else { let last = performance.now(), slowF = 0, n = 0; R.setAnimationLoop(t => { const dt = Math.max(0, (t - last) / 1000); last = t; keyAim(Math.min(.05, dt)); step(dt); draw(); if (++n > 60 && dt < .2) { slowF += ((dt > .022 ? 1 : 0) - slowF) * .02; if (slowF > .6 && (post || quality > .55)) { if (post && quality < .9) post = null; else quality -= .15; slowF = 0; n = 0; size(); } } }); }

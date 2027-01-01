@@ -5,6 +5,8 @@ const $ = (i) => document.getElementById(i), LINK = site + (site === location.or
 const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('lostball.' + k) : localStorage.setItem('lostball.' + k, v); } catch { return null; } };
 const WHY = { full: 'This match already has two players.', moved: 'This match is open in another tab.', lost: 'The connection was lost. Check your internet and try again.', error: 'Something went wrong. Please try again.' };
 
+// the private test copy has its own matches
+const TRIAL = location.hostname.endsWith('.workers.dev') && 'No such match here. This is the test website: both players must open it in the browser, not in the app.';
 const PLACE = { city: 'the city car park', flats: 'the flats', school: 'the school ground', street: 'the main road' };
 
 // ground: where this page plays. visit(place, query): load the page again on another ground, for this match only
@@ -43,7 +45,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   async function go(c) {
     if (busy || !name()) return; c = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 5) return say('The code has 5 letters or numbers.', true);
     busy = true; say('Looking for the match...');
-    try { const r = await findRoom(c); if (r?.team) teams(c, r); else if (r) { if (sameGround(r, c)) { code = c; enter(); } } else say('No match has this code. Ask your friend to send it again.', true); } catch { say('No connection. Check your internet and try again.', true); } busy = false;
+    try { const r = await findRoom(c); if (r?.team) teams(c, r); else if (r) { if (sameGround(r, c)) { code = c; enter(); } } else say(TRIAL || 'No match has this code. Ask your friend to send it again.', true); } catch { say('No connection. Check your internet and try again.', true); } busy = false;
   }
 
   const teams = (c, r) => { sheet.classList.remove('show'); crew.ask(c, r); };
@@ -61,7 +63,7 @@ export function friends({ rules, play, unlock, begin, message, home, sys, ground
   const query = new URLSearchParams(location.search), asked = query.get('room')?.toUpperCase(); if (query.has('duo')) tidy();
   if (asked && /^[A-Z0-9]{5}$/.test(asked)) (async () => {
     show('join', 'Play a friend', 'Looking for the match...'); if (known(asked)) { code = asked; return enter(); } invited = asked;
-    try { const r = await findRoom(asked); if (r?.team) return teams(asked, r); if (!r) { first(); say('This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
+    try { const r = await findRoom(asked); if (r?.team) return teams(asked, r); if (!r) { first(); say(TRIAL || 'This match has ended. Make a new one and send the link.', true); tidy(); return; } if (!sameGround(r, asked, false)) return; $('dT').textContent = `${r.name || 'A friend'} is waiting!`; say(`${PLACE[r.ground] ? `On ${PLACE[r.ground]}. ` : ''}${each(r.overs)}, ${r.rules === 'international' ? 'international' : 'village'} rules. One bats, one bowls, then you swap.`); }
     catch { say('No connection. Check your internet and try again.', true); }
   })(); else if (window.name === '' && !document.querySelector('.panel.show:not(#menu)')) setTimeout(() => { if (!document.querySelector('.panel.show:not(#menu)') && !document.body.classList.contains('playing')) crew.back(); }, 600);
   return { first };
