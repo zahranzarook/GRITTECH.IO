@@ -125,7 +125,7 @@ function done(ok) {
 }
 const blockOf = (p) => Math.hypot(p[0] - THINGS.tree.x, p[2] - THINGS.tree.z) < 2.2 && n >= 6 ? 'tree' : 'washing';
 function finish() {
-  st = 'end'; document.body.classList.remove('playing', 'busy'); $('fx').getContext('2d').clearRect(0, 0, vw, vh); const b = store.get('throw', { best: 0, n: 0 }), best = got > b.best; store.set('throw', { best: Math.max(got, b.best), n: b.n + 1 }); dispatchEvent(new Event('matchend'));
+  st = 'end'; document.body.classList.remove('playing', 'busy'); $('fx').getContext('2d').clearRect(0, 0, vw, vh); const b = store.get('throw', { best: 0, n: 0 }), best = got > b.best; store.set('throw', { best: Math.max(got, b.best), n: b.n + 1 }); dispatchEvent(new CustomEvent('matchend', { detail: { win: got >= 7, more: false } }));
   $('endT').textContent = got === TOTAL ? 'All ten!' : got >= 7 ? 'Great arm!' : got >= 4 ? 'Well thrown!' : 'Good try!'; $('got').innerHTML = `<b>${got}/${TOTAL}<small>caught</small></b><b>${top}<small>in a row</small></b><b class="wide">${WORLD ? cash : 'Rs ' + cash}<small>${WORLD ? 'points' : 'earned'}</small></b>`;
   $('endS').textContent = best ? 'Your best so far!' : `Your best: ${Math.max(got, b.best)} of ${TOTAL}`; $('toast').classList.remove('show'); $('end').classList.add('show'); play(got >= 7 ? 'win' : 'coin'); me.play(got >= 4 ? M.cheer : M.idle, .3); for (const p of pals) p.play(got >= 4 ? M.cheer : M.idle, .3, p.i * .2);
 }
