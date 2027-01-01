@@ -69,7 +69,7 @@ export function makeHouse(c) {
   const good = q => on && on.q.push(q);
   const CAM = { yaw: .5, pit: .24, d: 4.4, y: -.1 };
   function enter() {
-    document.body.classList.add('inday'); s = on.steps[on.i]; if (!s) return end(); if (s.skip?.()) return next(); hud(); score(); meter(); bar(); hz(false); rub = null; X1.end(); document.body.classList.remove('pov'); me.gone = false; if (s.go) { bench.visible = false; if (P.mode === 'task') free(); hold(); s.enter?.(); return; }
+    document.body.classList.add('inday'); s = on.steps[on.i]; if (!s) return end(); if (s.skip?.()) return next(); hud(); score(); meter(); bar(); hz(false); rub = null; if (X1.on()) me.gone = false; X1.end(); document.body.classList.remove('pov'); if (s.go) { bench.visible = false; if (P.mode === 'task') free(); hold(); s.enter?.(); return; }
     if (P.mode !== 'task') { if (P.mode === 'bike') c.getOff(); mode('task'); me.play(M.idle, .2); } me.rate = 1; P.sp = 0; const a = s.at; if (a) { const q = at(a[0], a[1]), far = Math.hypot(q.x - P.x, q.z - P.z) > .1; P.x = q.x; P.z = q.z; P.h = a[2] || 0; P.y = a[3] === 1 ? PL : a[3] || 0; const C = { ...CAM, ...s.cam }; P.cam = { ...C, yaw: P.h + C.yaw }; if (far) { view.yaw = P.cam.yaw; view.pitch = P.cam.pit; view.free = 0; c.put(); c.snap(); } const b = s.baas || [1.5, .2]; baas.pos.set(P.x + Math.cos(P.h) * b[0] + Math.sin(P.h) * b[1], 0, P.z - Math.sin(P.h) * b[0] + Math.cos(P.h) * b[1]); baas.y = s.baasY ?? G.floorAt(baas.pos.x, baas.pos.z); baas.yaw = Math.atan2(P.x - baas.pos.x, P.z - baas.pos.z); baas.look = null; }
     bench.visible = a?.[3] === 1.24 && on.n === 5 && !on.fix; if (bench.visible) bench.position.set(P.x, 1.24 - .835, P.z); hold(s.tool, s.rest); s.enter?.(); count();
   }
