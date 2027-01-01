@@ -24,9 +24,10 @@
     C.Plugins.App.addListener('backButton', () => { if (on('about')) $('abX').click(); else if (on('list')) $('back').click(); else if (on('choose')) $('unpick').click(); else if (on('menu')) C.Plugins.App.exitApp(); else $('menuB').click(); });
     return;
   }
-  // after a lost match, once: six more balls
+  // after a lost match, once: six more balls. Throw and catch draws its own screens and has no such button
+  if (!$('again') || document.body.dataset.ground === 'throw') return;
   document.head.insertAdjacentHTML('beforeend', '<style>#moreB[hidden]{display:none}#moreB{background:var(--r);color:#fff;font-size:28px;padding:11px 26px 8px}</style>');
   $('again').insertAdjacentHTML('beforebegin', '<button id="moreB" class="go" hidden>One more over</button>');
   $('moreB').onclick = () => { window.cricket.tap(); $('moreB').hidden = true; window.cricket.more(); };
-  addEventListener('matchend', (e) => { $('moreB').hidden = !e.detail.more; });
+  addEventListener('matchend', (e) => { if ($('moreB')) $('moreB').hidden = !e.detail.more; });
 })();
