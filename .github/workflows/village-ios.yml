@@ -46,6 +46,7 @@ jobs:
           mkdir -p shots; D=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const k=Object.keys(d).filter((x)=>/iOS/.test(x)&&d[x].some((p)=>/^iPhone/.test(p.name))).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).pop();console.log(d[k].find((p)=>/^iPhone/.test(p.name)).udid)')
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D"; xcrun simctl install "$D" "$APP"
           (xcrun simctl launch --console-pty "$D" "$PKG" -FIRDebugEnabled -FIRAnalyticsDebugEnabled > /tmp/run.log 2>&1 &) ; sleep 100; xcrun simctl io "$D" screenshot shots/iphone.png
+          xcrun simctl spawn "$D" log show --last 4m --info --debug --style compact --predicate 'eventMessage CONTAINS "Analytics"' | cut -c1-400 >> /tmp/run.log
           grep -iE "Logging event|collection (enabled|disabled)|not configured|error" /tmp/run.log | head -40
           xcrun simctl spawn "$D" launchctl list | grep "$PKG" || { echo "the app is not running"; tail -60 /tmp/run.log; exit 1; }
           sips -Z 700 -s format jpeg shots/iphone.png --out /tmp/s.jpg > /dev/null; echo SHEET-START; base64 -b 200 -i /tmp/s.jpg; echo SHEET-END

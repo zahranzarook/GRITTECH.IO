@@ -1,0 +1,19 @@
+# Opens the game in Chrome and looks at what Google's web tag wants to send: the right numbers, and never a match code. Nothing reaches Google.
+name: Village Google counting
+on:
+  push:
+    branches: [claude/village-apps-analytics, claude/village-google-analytics]
+    paths: ['workers/village-life/public/ga.js', 'workers/village-life/test/google.mjs', '.github/workflows/village-google.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm i --no-save --no-audit --no-fund --prefix workers/village-life playwright-core && timeout 120 node workers/village-life/test/google.mjs

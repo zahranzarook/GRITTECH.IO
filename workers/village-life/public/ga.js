@@ -9,6 +9,9 @@ const KEY = 'lostball.google', $ = (i) => document.getElementById(i), get = () =
 const ground = () => document.body.dataset.ground || 'village', board = (place) => `${CODE[ground()] || ground().toUpperCase()}-${SIDE[place] || 'S'}`;
 const TRY = location.hostname.endsWith('.workers.dev') && /[?&]ga\b/.test(location.search), CAP = window.Capacitor, WIN = CAP?.getPlatform?.() === 'windows', APP = !WIN && CAP?.isNativePlatform?.() && CAP.Plugins?.FirebaseAnalytics;       // APP: older apps do not have Google's part and count nothing there
 const live = APP || WIN || !CAP && !/Electron/i.test(navigator.userAgent) && window.top === window && (window.GA_ID || TRY || location.hostname === 'villagelife.grittech.io');
+// a match code or a player code in the address is nobody else's business: only the page itself and where an advert sent the player. Google would take the
+// whole address by itself whenever the game changes it, so every event carries this one
+const PAGE = (() => { const u = new URL(location.href), keep = new URLSearchParams([...u.searchParams].filter(([k]) => k.startsWith('utm_'))); return (WIN ? 'https://windows.villagelife.grittech.io' : u.origin) + u.pathname + (keep.size ? '?' + keep : ''); })(), FROM = document.referrer.split(/[?#]/)[0];
 let state = 'wait', early = [];       // wait: the country is not known yet. ask: no answer yet. on, off
 
 window.dataLayer = window.dataLayer || []; function gtag() { window.dataLayer.push(arguments); }
@@ -16,14 +19,14 @@ function start() {
   state = 'on'; if (APP) { quiet(APP.setEnabled({ enabled: true })); for (const e of early) send(...e); early = []; return; }
   window['ga-disable-' + ID] = false; if (start.done) return; start.done = true;
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });       // counting only, never for ads
-  const u = new URL(location.href), keep = new URLSearchParams([...u.searchParams].filter(([k]) => k.startsWith('utm_')));      // a match code or a player code in the address is nobody else's business
-  gtag('js', new Date()); gtag('config', ID, { page_location: (WIN ? 'https://windows.villagelife.grittech.io' : u.origin) + u.pathname + (keep.size ? '?' + keep : ''), ...(TRY && { debug_mode: true }), ...(WIN ? { client_storage: 'none', client_id: winId() } : { cookie_domain: location.hostname }), allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('set', { page_location: PAGE, page_referrer: FROM });
+  gtag('js', new Date()); gtag('config', ID, { page_location: PAGE, page_referrer: FROM, ...(TRY && { debug_mode: true }), ...(WIN ? { client_storage: 'none', client_id: winId() } : { cookie_domain: location.hostname }), allow_google_signals: false, allow_ad_personalization_signals: false });
   const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.append(s);
   for (const e of early) send(...e); early = [];
 }
 // the Windows app keeps no cookies, so it has a random number of its own instead
 function winId() { const k = 'lostball.gaid'; try { let v = localStorage.getItem(k); if (!v) localStorage.setItem(k, v = `${Math.floor(Math.random() * 2147483647)}.${Math.floor(Date.now() / 1000)}`); return v; } catch { return undefined; } }
-const quiet = (p) => { p?.catch?.(() => { /* counting must never disturb the game */ }); }, send = (name, params) => { if (APP) quiet(APP.logEvent({ name, params })); else gtag('event', name, params); };
+const quiet = (p) => { p?.catch?.(() => { /* counting must never disturb the game */ }); }, send = (name, params) => { if (APP) quiet(APP.logEvent({ name, params })); else gtag('event', name, { ...params, page_location: PAGE, page_referrer: FROM }); };
 function stop() { state = 'off'; early = []; if (APP) { quiet(APP.setEnabled({ enabled: false })); quiet(APP.resetAnalyticsData()); return; } try { localStorage.removeItem('lostball.gaid'); } catch { /* private mode */ }
   window['ga-disable-' + ID] = true; for (const c of document.cookie.split('; ')) { const n = c.split('=')[0]; if (/^_ga/.test(n)) for (const d of ['', '; domain=.grittech.io', '; domain=' + location.hostname]) document.cookie = `${n}=; max-age=0; path=/${d}`; } }
 const tell = (name, more = {}) => { const p = { game: window.CRICKET ? 'Cricket' : 'Open world', ...more }; if (state === 'on') send(name, p); else if (state === 'wait' && early.length < 50) early.push([name, p]); };

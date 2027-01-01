@@ -57,14 +57,14 @@ async function check() {
       const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
       out[name] = { ready: await js(ready), seconds: n, colours: seen.size, ground: await js('document.body.dataset.ground || null') };
     }
-    await js("localStorage.setItem('lostball.google', 'yes')"); await win.loadURL(HOME); for (let i = 0; i < 40 && !await js(ready); i++) await wait(1);        // Google's counting, said yes to
+    await js("localStorage.setItem('lostball.google', 'yes')"); await win.loadURL(HOME + '?room=ZZZZ2'); for (let i = 0; i < 40 && !await js(ready); i++) await wait(1);        // Google's counting, said yes to
     await js("dispatchEvent(new CustomEvent('boardview', { detail: { place: 'left', brand: 'test-brand' } }))"); await wait(12);
     out.match = await js('(' + match + ')()');
     out.store = await js("window.villageStore('look', 'villagelife_all_kit')");
     out.newer = await js("window.villageStore('new', 'villagelife_app')");
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
-  out.google = google.filter((g) => g.includes('test-brand'));
+  out.google = google.filter((g) => /test-brand|ZZZZ2/.test(g));
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
 }
 
