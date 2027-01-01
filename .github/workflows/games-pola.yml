@@ -1,0 +1,64 @@
+# Deploys Games Pola (workers/games-pola -> https://pola.grittech.io): makers send games, the owner approves them.
+# Every hour it looks for newly approved (or taken out) games and deploys again only when something changed.
+# A pull request goes to separate test copies instead: games-pola-test, and village-pola-test, a Village Life that shows it.
+# Uses the same CLOUDFLARE_API_TOKEN secret as the other workers.
+name: Deploy Games Pola
+on:
+  push:
+    branches: [main]
+    paths: ['workers/games-pola/**', '.github/workflows/games-pola.yml']
+  pull_request:
+    paths: ['workers/games-pola/**', '.github/workflows/games-pola.yml', 'workers/village-life/public/pola*.js']
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: games-pola-${{ github.event_name == 'pull_request' && 'test' || 'live' }}
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+jobs:
+  test-copy:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the checker
+        working-directory: workers/games-pola
+        run: (cd test/hopper-stack && zip -qr /tmp/hop.zip .) && node test/check.mjs /tmp/hop.zip
+      - working-directory: workers/games-pola
+        run: npx --yes wrangler@4 deploy --env test
+      - name: A Village Life that shows the test pola
+        working-directory: workers/village-life
+        run: |
+          sed -i 's#https://pola.grittech.io#https://games-pola-test.zahranzed.workers.dev#' public/pola.js
+          npx --yes wrangler@4 deploy --env test --name village-pola-test
+      - name: Send the example game once, and see that both copies answer
+        run: |
+          P=https://games-pola-test.zahranzed.workers.dev V=https://village-pola-test.zahranzed.workers.dev
+          for i in $(seq 1 20); do curl -sf $P/day.json && break; sleep 6; done
+          if curl -sf $P/day.json | grep -q '"left":20' && curl -sf $P/list.json | grep -q '"games":\[\]'; then
+            curl -s -H "Origin: $P" -F by="GRIT" -F from=Colombo -F email=hello@grittech.io -F n="Hopper Stack" -F kind=Puzzle -F ai=Claude -F t="Stack the hoppers as high as you dare." -F how="Tap to drop the next hopper." -F mine=yes -F rules=yes -F zip=@/tmp/hop.zip -F cover=@workers/games-pola/test/hopper-stack-cover.jpg $P/send | sed 's/"key":"[^"]*"/"key":"hidden"/'
+          fi
+          curl -s -o /dev/null -w '%{http_code}\n' $P/queue.json | grep -qx 403
+          curl -sf $V/pola.js | grep -q games-pola-test && curl -sf $P/ | grep -q "Don't do this" && echo "Both copies answer."
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/games-pola
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the approved games
+        id: games
+        run: node tools/publish.mjs https://pola.grittech.io ${{ github.event_name != 'schedule' && '--first' || '' }} | tee /tmp/out; grep -qx same /tmp/out && echo "same=1" >> "$GITHUB_OUTPUT" || true
+        shell: bash -eo pipefail {0}
+      - if: github.event_name != 'schedule' || steps.games.outputs.same != '1'
+        run: npx --yes wrangler@4 deploy

@@ -1,0 +1,44 @@
+# Games Pola: small web games by Sri Lankan makers, shown as stalls inside Village Life. https://pola.grittech.io
+# src/index.js takes a maker's ZIP (/send), checks it (check.mjs), shows the maker its state (/mine#key) and the owner
+# the waiting games (/review#key). Nothing is shown in the pola before the owner approves it.
+# Approved games are copied into public/g by tools/publish.mjs at every deploy: static files are free however many people play.
+# Until the next deploy the worker hands them out itself, at the same address.
+# Deployed by .github/workflows/games-pola.yml.
+name = "games-pola"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+account_id = "0bae6c1a94fac87b17651d6c854d3ee7"
+workers_dev = false
+routes = [{ pattern = "pola.grittech.io", custom_domain = true }]
+
+[vars]
+# SHA-256 of the owner's review key. The key itself is never in this repo.
+OWNER = "8fd6138d34f90d135d2650ee39b5a4ed494c8a926026eb8a4d3696319e83f438"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+
+[[durable_objects.bindings]]
+name = "POLA"
+class_name = "Pola"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pola"]
+
+# A separate copy for trying a pull request, with its own games.
+[env.test]
+name = "games-pola-test"
+workers_dev = true
+routes = []
+vars = { OWNER = "1da4ce7704e0d598c6889fca893208798f448f3f3f123d01a15b0021b22adc08" }
+
+[[env.test.durable_objects.bindings]]
+name = "POLA"
+class_name = "Pola"
+
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pola"]
