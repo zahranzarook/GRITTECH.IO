@@ -2,17 +2,18 @@
 import * as THREE from './three.module.min.js';
 import * as G from './map.js';
 const N = [], hyp = Math.hypot;
-{ const lines = [[G.LOOP, 1], [G.HIGH, 1], [G.LANE], ...G.LINKS.map(l => [l]), ...G.PATHS.map(l => [l])], ends = [];
+{ const lines = [[G.LOOP, 1], [G.HIGH, 1], [G.LANE], ...G.LINKS.map(l => [l]), ...G.TRACKS.map(l => [l]), ...G.PATHS.map(l => [l])], ends = [];
   lines.forEach(([l, closed], id) => { const st = Math.max(1, Math.round(4.5 / hyp(l[1][0] - l[0][0], l[1][1] - l[0][1]))), pts = l.filter((_, i) => i % st === 0 || i === l.length - 1), a = N.length; pts.forEach(p => N.push({ x: p[0], z: p[1], id, e: [] })); const b = N.length - 1; for (let i = a; i < b; i++) join(i, i + 1); if (closed) join(b, a); else ends.push(a, b); });
   for (const i of ends) { let m = 14, k = -1; N.forEach((q, j) => { if (q.id === N[i].id) return; const d = hyp(q.x - N[i].x, q.z - N[i].z); if (d < m) { m = d; k = j; } }); if (k >= 0) join(i, k); }
 }
 function join(i, j) { const d = hyp(N[i].x - N[j].x, N[i].z - N[j].z); N[i].e.push([j, d]); N[j].e.push([i, d]); }
 // the cost of leaving the road: slower, never through the river, and better not through a house
 function rough(ax, az, bx, bz) { const l = hyp(bx - ax, bz - az), n = Math.ceil(l / 2); for (let i = 1; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (G.floorAt(x, z) < -.5 && !G.inBridge(x, z)) return l * 1.4 + 500; } return l * 1.4 + (l > 1.5 && G.blocked(ax, az, bx, bz) < .97 ? 14 : 0); }
-const close = (x, z, n) => N.map((q, i) => [hyp(q.x - x, q.z - z), i]).sort((a, b) => a[0] - b[0]).slice(0, n);
+const close = (x, z, n) => { const o = []; for (let i = 0; i < N.length; i++) { const d = hyp(N[i].x - x, N[i].z - z); if (o.length === n && d >= o[n - 1][0]) continue; let k = o.length; while (k > 0 && o[k - 1][0] > d) k--; o.splice(k, 0, [d, i]); if (o.length > n) o.pop(); } return o; };
 export function routeTo(g) {
   const D = new Float64Array(N.length).fill(1e9), next = new Int32Array(N.length).fill(-1), seen = new Uint8Array(N.length); for (const [, i] of close(g.x, g.z, 10)) D[i] = rough(g.x, g.z, N[i].x, N[i].z);
-  for (;;) { let m = 1e9, k = -1; for (let i = 0; i < N.length; i++) if (!seen[i] && D[i] < m) { m = D[i]; k = i; } if (k < 0) break; seen[k] = 1; for (const [j, d] of N[k].e) if (m + d < D[j]) { D[j] = m + d; next[j] = k; } }
+  const H = [], put = i => { let c = H.length; H.push([D[i], i]); while (c > 0) { const p = (c - 1) >> 1; if (H[p][0] <= H[c][0]) break; [H[p], H[c]] = [H[c], H[p]]; c = p; } }, take = () => { const t = H[0], l = H.pop(); if (H.length) { H[0] = l; for (let c = 0; ;) { let k = 2 * c + 1; if (k >= H.length) break; if (k + 1 < H.length && H[k + 1][0] < H[k][0]) k++; if (H[c][0] <= H[k][0]) break; [H[k], H[c]] = [H[c], H[k]]; c = k; } } return t; };
+  for (let i = 0; i < N.length; i++) if (D[i] < 1e9) put(i); while (H.length) { const [m, k] = take(); if (seen[k]) continue; seen[k] = 1; for (const [j, d] of N[k].e) if (m + d < D[j]) { D[j] = m + d; next[j] = k; put(j); } }
   const to = { x: g.x, z: g.z };
   return { to, from(p) { const l = hyp(p.x - to.x, p.z - to.z); let m = l < 60 ? rough(p.x, p.z, to.x, to.z) : 1e8, k = -1; for (const [, i] of close(p.x, p.z, 10)) { const c = rough(p.x, p.z, N[i].x, N[i].z) + D[i]; if (c < m) { m = c; k = i; } } const out = [[p.x, p.z]]; for (; k >= 0; k = next[k]) out.push([N[k].x, N[k].z]); out.push([to.x, to.z]); return out; } };
 }
