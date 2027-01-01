@@ -6,3 +6,5 @@ ios/App/App/public/
 build/
 .gradle/
 ios/App/CapApp-SPM/symlinks/
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist

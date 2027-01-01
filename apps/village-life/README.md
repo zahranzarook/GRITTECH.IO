@@ -9,3 +9,4 @@ The whole Sri Lankan game (open world, village cricket, playing with a friend) w
 - 3 a side team matches (`crew.js`, server `src/team.js`) are only in the apps. In a computer's browser: `window.TEAMS = 1` before the page loads.
 - `shell.js` is shared with the second app, `apps/village-cricket` (cricket only, international).
 - `sync.sh` swaps the website's `snd/lorry.mp3` for our own `lorry.mp3` (made by `lorry.py`), because the rights to the website's clip are not known.
+- Google Analytics (`ga.js` in the game, plugin `@capacitor-firebase/analytics`): run `sync.sh` with `VILLAGE_FIREBASE=/folder/with/the/setup/files`, which are kept outside this public repo. Every store build needs them. It is off until the game switches it on, asks first in Europe, and uses no advertising id: check that the finished Android app has no `AD_ID` permission.

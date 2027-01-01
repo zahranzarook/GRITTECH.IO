@@ -10,4 +10,10 @@ for p in index cricket; do
 done
 # the radio of the open world is on in the apps (radio.js asks for this)
 sed -i.bak 's#<head>#<head><script>window.RADIO=true</script>#' www/index.html; rm -f www/index.html.bak; grep -q 'window.RADIO=true' www/index.html; test -f www/radio.js
+# Google Analytics: the setup files stay outside this public repo. VILLAGE_FIREBASE is the folder that holds them (project files, village-life-app/firebase).
+# Without it Android counts nothing with Google (fine for a test, never for a store) and Xcode refuses to build, because its file is missing.
+rm -f android/app/google-services.json ios/App/App/GoogleService-Info.plist
+if [ -n "$VILLAGE_FIREBASE" ]; then cp "$VILLAGE_FIREBASE/google-services.json" android/app/; cp "$VILLAGE_FIREBASE/village-life-GoogleService-Info.plist" ios/App/App/GoogleService-Info.plist
+else echo "WARNING: no VILLAGE_FIREBASE, this build counts nothing with Google"; fi
+test -f www/ga.js
 npx cap sync

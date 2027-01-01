@@ -6,9 +6,12 @@ const WWW = join(__dirname, 'www'), HOME = 'https://localhost/', CHECK = process
 if (CHECK) { app.setPath('userData', CHECK + '-data'); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+const google = [];
+
 // the pages live inside the app under https://localhost, the address the Android app uses too, so our server knows it and saved games keep one fixed home
 function serve(req) {
   const u = new URL(req.url);
+  if (CHECK && /(google|googletagmanager|google-analytics)\.com$/.test(u.host)) { google.push(req.url); return new Response('', { headers: { 'content-type': 'text/javascript' } }); }          // the check only notes what would go to Google, so our numbers stay true
   if (u.host !== 'localhost') {          // our server: say where the page lives, because this road leaves that out and the server then refuses to open a match
     const headers = new Headers(req.headers); headers.set('Origin', 'https://localhost');
     return net.fetch(req.url, { method: req.method, headers, body: req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
@@ -59,6 +62,7 @@ async function check() {
     out.newer = await js("window.villageStore('new', 'villagelife_app')");
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
+  out.google = google;        // Google's web tag was asked for
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
 }
 
