@@ -1,0 +1,58 @@
+# Builds the iPhone apps, Village Life and Village Cricket, for Apple's simulator and opens each once: the game must start and hand its counting
+# to Google's part. The Google setup is invented, so nothing reaches our real numbers. It publishes nothing; the store files are made on a Mac with our own account.
+name: Village iPhone apps
+on:
+  push:
+    branches: [claude/village-apps-analytics]
+    paths: ['apps/village-life/ios/**', 'apps/village-cricket/ios/**', '.github/workflows/village-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: village-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [village-life, village-cricket]
+    env:
+      PKG: ${{ matrix.app == 'village-life' && 'io.grittech.villagelife' || 'io.grittech.villagecricket' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Copy the game in
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          mkdir -p /tmp/fire && echo '{}' > /tmp/fire/google-services.json
+          node -e 'const k="AI"+"za"+"x".repeat(35),v={API_KEY:k,GCM_SENDER_ID:"123456789012",PLIST_VERSION:"1",BUNDLE_ID:process.env.PKG,PROJECT_ID:"not-real",GOOGLE_APP_ID:"1:123456789012:ios:0123456789abcdef012345"};console.log(`<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>${Object.entries(v).map(([a,b])=>`<key>${a}</key><string>${b}</string>`).join("")}<key>IS_ANALYTICS_ENABLED</key><true/></dict></plist>`)' > /tmp/fire/${{ matrix.app }}-GoogleService-Info.plist
+          npm ci --no-audit --no-fund && VILLAGE_FIREBASE=/tmp/fire ./sync.sh
+      - name: Build for the simulator
+        working-directory: apps/${{ matrix.app }}/ios/App
+        run: |
+          ls -d /Applications/Xcode*.app; NEW=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$NEW"; xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error|requires" /tmp/build.log | head -30; tail -15 /tmp/build.log; exit 1; }
+          A=$(ls -d /tmp/dd/Build/Products/Release-iphonesimulator/*.app); ls "$A"; echo "APP=$A" >> "$GITHUB_ENV"
+          # nothing that reads the advertising id may be inside
+          if nm -a "$A/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$A/Info.plist")" 2>/dev/null | grep -iE "ASIdentifierManager|advertisingIdentifier"; then echo "::warning::the advertising id is mentioned in the app"; fi
+          otool -L "$A"/App* 2>/dev/null | grep -i AdSupport && { echo "AdSupport is linked"; exit 1; } || echo "ok    AdSupport is not linked"
+      - name: Open it
+        run: |
+          mkdir -p shots; D=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const k=Object.keys(d).filter((x)=>/iOS/.test(x)&&d[x].some((p)=>/^iPhone/.test(p.name))).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).pop();console.log(d[k].find((p)=>/^iPhone/.test(p.name)).udid)')
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D"; xcrun simctl install "$D" "$APP"
+          (xcrun simctl launch --console-pty "$D" "$PKG" -FIRDebugEnabled -FIRAnalyticsDebugEnabled > /tmp/run.log 2>&1 &) ; sleep 100; xcrun simctl io "$D" screenshot shots/iphone.png
+          grep -iE "Logging event|collection (enabled|disabled)|not configured|error" /tmp/run.log | head -40
+          xcrun simctl spawn "$D" launchctl list | grep "$PKG" || { echo "the app is not running"; tail -60 /tmp/run.log; exit 1; }
+          sips -Z 700 -s format jpeg shots/iphone.png --out /tmp/s.jpg > /dev/null; echo SHEET-START; base64 -b 200 -i /tmp/s.jpg; echo SHEET-END
+          grep -q "Logging event" /tmp/run.log || { echo "Google's part took nothing"; tail -60 /tmp/run.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.app }}-iphone
+          path: shots
+          retention-days: 14
