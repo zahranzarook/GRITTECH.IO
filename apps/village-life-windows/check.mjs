@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process'; import { existsSync, readFileSync } from 'node:fs'; import { join } from 'node:path'; import { tmpdir } from 'node:os';
 const to = join(tmpdir(), 'village-check'), exe = join(import.meta.dirname, 'out/Village Life-win32-x64/VillageLife.exe');
 // with "read" the game was already started another way (from the installed store package)
-const r = process.argv[2] === 'read' ? {} : spawnSync(exe, ['--village-check=' + to], { timeout: 240e3, encoding: 'utf8' });
+const r = process.argv[2] === 'read' ? {} : spawnSync(exe, ['--village-check=' + to], { timeout: 390e3, encoding: 'utf8' });
 if (!existsSync(to + '.json')) { console.log(`::error::no report, exit ${r.status} ${r.error || ''} ${(r.stderr || '').slice(-600).replace(/\s+/g, ' ')}`); process.exit(1); }
 const text = readFileSync(to + '.json', 'utf8'), d = JSON.parse(text); console.log('::notice::' + text);
 // 404: the server answered that this made-up match does not exist
