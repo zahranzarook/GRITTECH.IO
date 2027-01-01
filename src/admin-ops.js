@@ -116,6 +116,8 @@ function badges() {
 }
 
 // ---------------------------------------------------------------- Orders
+// Someone pressed Pay and left Ziina's page: the order was made, no money came. A client's payment link (service) is really waiting, so it stays Pending.
+const unfinished = o => o.status === 'pending' && o.kind !== 'service' && o.kind !== 'grant';
 const realOrders = () => (S.data.orders || []).filter(o => !o.test);
 function ordersView() {
   const all = S.data.orders || [];
@@ -126,14 +128,15 @@ function ordersView() {
   const cnt = l => l.filter(o => o.amount > 0).length;
   const tests = all.filter(o => o.test).length;
   const q = S.ui.oq.toLowerCase();
-  const list = all.filter(o => (S.ui.orders === 'all' || o.status === S.ui.orders) && (S.ui.kind === 'all' || (o.kind || 'store') === S.ui.kind)
+  const left = all.filter(unfinished).length;
+  const list = all.filter(o => (S.ui.orders === 'unfinished' ? unfinished(o) : S.ui.orders === 'all' ? q || !unfinished(o) : o.status === S.ui.orders && !unfinished(o)) && (S.ui.kind === 'all' || (o.kind || 'store') === S.ui.kind)
     && (!q || [o.id, o.email, o.name, ...(o.items || []).map(i => i.title)].join(' ').toLowerCase().includes(q)));
   const rows = list.slice(0, 500).map(o => {
     const refundable = can('manager') && o.status === 'paid' && o.intentId && o.amount > 0;
     const confirm = S.ui.refund === o.id;
     return `<tr><td>${when(o.createdAt)}</td><td class="font-mono">${esc(o.id)}</td><td>${esc(o.name || '')}<span class="block text-industrialSage">${esc(o.email || '—')}</span></td>
       <td class="wrap">${esc((o.items || []).map(i => i.title).join(', '))}</td><td class="font-mono text-softWhite">${usd(o.amount)}${o.refunded ? `<span class="block text-industrialSage">−${usd(o.refunded)}</span>` : ''}</td>
-      <td>${st(o.status)} ${o.test ? '<span class="ad-st">Test</span>' : ''} ${o.kind === 'service' ? '<span class="ad-st">Service</span>' : o.kind === 'grant' ? '<span class="ad-st">Given</span>' : ''}</td>
+      <td>${unfinished(o) ? st('canceled', 'Not finished') : st(o.status)} ${o.test ? '<span class="ad-st">Test</span>' : ''} ${o.kind === 'service' ? '<span class="ad-st">Service</span>' : o.kind === 'grant' ? '<span class="ad-st">Given</span>' : ''}</td>
       <td class="text-right">${o.payUrl && o.status === 'pending' ? btn('copy', 'Copy pay link', '', `data-text="${esc(o.payUrl)}"`) : ''}${refundable ? btn('refund', confirm ? `Confirm refund ${usd(o.amount - (o.refunded || 0))}` : 'Refund', confirm ? 'mt-btn--primary' : '', `data-id="${esc(o.id)}"`) : ''}</td></tr>`;
   });
   return head('Orders', `Last ${range()} days · USD · Dubai time`, btn('reload', 'Refresh') + btn('xlsx-orders', 'Export to Excel', 'mt-btn--primary'))
@@ -141,8 +144,10 @@ function ordersView() {
     + (tests ? `<p class="text-xs text-industrialSage">${fmt(tests)} test payment${tests === 1 ? '' : 's'} not counted in the numbers above. Switch to live payments in Settings when you're ready.</p>` : '')
     + plate('All orders', 'Newest first. Refunds go back to the buyer\'s card through Ziina.', `<div class="flex flex-wrap items-center gap-2 mb-3">
         <input id="ops-oq" data-input="oq" type="search" value="${esc(S.ui.oq)}" placeholder="Search order, email or product" class="mt-input !py-2 !text-sm max-w-[260px]" />
-        ${seg('orders', S.ui.orders, [['all', 'All'], ['paid', 'Paid'], ['pending', 'Pending'], ['refunded', 'Refunded'], ['failed', 'Failed'], ['canceled', 'Cancelled']])}
+        ${seg('orders', S.ui.orders, [['all', 'All'], ['paid', 'Paid'], ['pending', 'Pending'], ['refunded', 'Refunded'], ['failed', 'Failed'], ['canceled', 'Cancelled'], ['unfinished', 'Not finished']])}
         ${seg('kind', S.ui.kind, [['all', 'All'], ['store', 'Store'], ['service', 'Services']])}</div>`
+      + (S.ui.orders === 'unfinished' ? '<p class="text-xs text-industrialSage mb-3">These people pressed Pay and left the payment page without paying. If a payment still arrives, the order moves to Paid by itself.</p>'
+        : S.ui.orders === 'all' && left && !q ? `<p class="text-xs text-industrialSage mb-3">${fmt(left)} more pressed Pay but did not finish. See Not finished.</p>` : '')
       + table(['Date', 'Order', 'Customer', 'Items', 'Amount', 'Status', ''], rows, all.length ? 'No orders match.' : 'No orders yet. They appear here the moment someone checks out.'));
 }
 
@@ -581,7 +586,7 @@ const EXPORT = {
   keys: () => excel('GRIT AI Office product keys', [{ sheet: 'Keys', cols: [18, 12, 10, 12, 22, 30, 18, 14, 24, 18, 30, 70], head: ['Made', 'Key ID', 'Type', 'Until', 'Name', 'Email', 'Order', 'Status', 'Computer', 'Last seen', 'Note', 'Product key'],
     rows: (S.data.licences || []).map(k => [xd(k.issuedAt), k.keyId, k.edition, k.expires || null, k.name || null, k.email || null, k.orderId || null, KEY_ST[k.status] || k.status, k.device?.name || null, xd(k.device?.lastSeen), k.note || null, k.key]) }]),
   orders: () => excel('GRIT orders', [{ sheet: 'Orders', cols: [18, 18, 22, 30, 44, 10, 10, 11, 9, 9, 16], head: ['Date', 'Order', 'Name', 'Email', 'Items', 'Amount', 'Refunded', 'Status', 'Type', 'Test', 'Paid at'],
-    rows: (S.data.orders || []).map(o => [xd(o.createdAt), o.id, o.name || null, o.email || null, (o.items || []).map(i => i.title).join(', '), xm(o.amount), o.refunded ? xm(o.refunded) : null, o.status, o.kind || 'store', o.test ? 'Yes' : 'No', xd(o.paidAt)]) }]),
+    rows: (S.data.orders || []).map(o => [xd(o.createdAt), o.id, o.name || null, o.email || null, (o.items || []).map(i => i.title).join(', '), xm(o.amount), o.refunded ? xm(o.refunded) : null, unfinished(o) ? 'not finished' : o.status, o.kind || 'store', o.test ? 'Yes' : 'No', xd(o.paidAt)]) }]),
   leads: () => excel('GRIT enquiries', [{ sheet: 'Enquiries', cols: [18, 22, 30, 22, 22, 24, 22, 18, 16, 18, 18, 22, 22, 14, 60, 50, 40, 34], head: ['Date', 'Name', 'Email', 'Topic', 'Need', 'Path', 'Budget / package', 'Timeline', 'Reply via', 'Reply time', 'Phone', 'Source', 'Page', 'Status', 'Message', 'Details', 'Notes', 'Enquiry ID'],
     rows: (S.data.leads || []).filter(isEnquiry).map(l => [xd(l.createdAt), l.name || null, l.email, l.topic || null, l.need || null, l.path || null, l.budget || null, l.timeline || null, l.reply_via || null, l.reply_time || null, l.phone || null, l.source || null, l.page || null,
       STATUS_LABEL[l.status || 'new'] || l.status, l.message || null, l.details || null, l.notes || null, l.enquiry_id || null]) }]),

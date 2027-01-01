@@ -106,7 +106,7 @@ function coffeePage(chosen, game) {
   return shell('Buy me a coffee', `<h1>Buy me a coffee</h1><p>Love ${GAMES[game].name}? Your coffee helps us build more amazing games like this for you, for free.</p>
 <form id="f"><fieldset class="pick" aria-label="Amount in US dollars">${AMOUNTS.map(a => `<label><input type="radio" name="a" value="${a}"${a === dollars ? ' checked' : ''}><span>$${a}</span></label>`).join('')}</fieldset>
 <label class="own${own ? ' on' : ''}"><b>$</b><input id="o" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="${game === 'village-life' ? 'I am generous: enter amount' : 'Or enter your amount'}" aria-label="Your own amount in US dollars"${own ? ` value="${money(chosen)}"` : ''}></label>
-<button id="b">Pay</button><p id="e" role="alert"></p></form>
+<button id="b">Pay</button><small>Visa, Mastercard, Apple Pay or Google Pay. Your card must allow online payments abroad.</small><p id="e" role="alert"></p></form>
 <small>A thank-you to the makers. It unlocks nothing in the game.<br>Paid securely with Ziina to GRIT Technologies FZE LLC. Questions: <a href="mailto:hello@grittech.io">hello@grittech.io</a></small>
 <script>const f=document.getElementById('f'),o=document.getElementById('o'),b=document.getElementById('b'),e=document.getElementById('e'),r=[...f.elements.a];
 const val=()=>o.value.trim()||(r.find(x=>x.checked)||{}).value||'';
