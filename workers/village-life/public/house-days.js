@@ -1,7 +1,7 @@
 // need = what the day uses up. When the heaps on the land are too small, the day begins with a lorry trip to the hardware shop.
 // What the twelve days of building are, what they cost, what can go wrong, and every word that is said about it.
 export const DAYS = [
-  { n: 'Cement, sand and bricks', does: 'Hire the lorry, drive to the hardware shop in town and bring everything home.', pay: 0, trip: true, need: { cement: 2, sand: 2, stones: 1, bricks: 1 }, si: 'අපි ගෙයක් හදමු!', en: 'So you want a house? First we need cement, sand, stones and bricks. Take the lorry to the hardware shop.', end: 'Everything is on your land. Tomorrow we dig.' },
+  { n: 'Cement, sand and bricks', does: 'Hire the lorry. Cement comes from the hardware shop in town, bricks from the kiln, sand and stones from the river.', pay: 0, trip: true, need: { cement: 2, sand: 2, stones: 1, bricks: 1 }, si: 'අපි ගෙයක් හදමු!', en: 'So you want a house? First cement from the hardware shop. Then bricks from the kiln, and sand from the river.', end: 'Everything is on your land. Tomorrow we dig.' },
   { n: 'The foundation', does: 'Dig the trenches, mix the concrete and pour it.', pay: 40, need: { cement: 1, sand: 1, stones: 1 }, si: 'අත්තිවාරම තමයි මුල!', en: 'A house is only as strong as its foundation. Dig first, then we mix concrete.', end: 'The concrete must dry tonight. Tomorrow the walls begin.' },
   { n: 'Walls, the first half', does: 'Mix mortar and lay the red bricks, one set at a time.', pay: 50, need: { cement: 1, sand: 1, bricks: 1 }, si: 'දැන් ගඩොල් බඳිමු!', en: 'Mortar, bricks, then check that the wall is straight. Five sets today.', end: 'Half the wall is up. Let it set before we go higher.' },
   { n: 'Walls, up to the roof', does: 'Climb the scaffold and finish the walls.', pay: 50, need: { cement: 1, sand: 1, bricks: 1 }, si: 'අද උඩට යමු!', en: 'Up on the scaffold today. Leave the doors and windows open!', end: 'The walls are finished! Tomorrow, goods for the roof.' },
@@ -16,7 +16,7 @@ export const DAYS = [
 ];
 export const GIFT = 400, HIRE = 50, SWEEP = 15;       // what Achchi gives on the first day, what the lorry costs, what a daily look at the finished house pays
 export const GOODS = {
-  cement: ['Cement', 'සිමෙන්ති', '3 bags', 60], sand: ['River sand', 'වැලි', '1 heap', 30], stones: ['Stones', 'ගල්', '1 heap', 50], bricks: ['Red bricks', 'ගඩොල්', '500 bricks', 70],
+  cement: ['Cement', 'සිමෙන්ති', '3 bags', 60], sand: ['Sand', 'වැලි', '1 heap', 30], stones: ['Stones', 'ගල්', '1 heap', 50], bricks: ['Red bricks', 'ගඩොල්', '500 bricks', 70],
   timber: ['Roof timber', 'ලී', '10 beams', 110], tiles: ['Roof tiles', 'උළු', '800 tiles', 130], doors: ['Doors and windows', 'දොර ජනෙල්', '2 doors, 5 windows', 110], paint: ['Paint', 'තීන්ත', '4 tins', 80],
 };
 export const TILE = [['red', '#b8512e', 'Red tiles'], ['brown', '#7d4a34', 'Brown tiles'], ['green', '#3f8a5c', 'Green tiles']];
