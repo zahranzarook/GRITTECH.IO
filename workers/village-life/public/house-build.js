@@ -1,4 +1,4 @@
-// The player's own house, one part at a time: what the plot looks like on every day of the work. Nothing in here knows about money or days;
+// The player's own house, one part at a time: what the plot looks like after every step of the work. Nothing in here knows about money or days;
 // house.js says how far the work is and this file draws it. The house looks the same way as the others: the front is +v, u runs along it.
 import * as THREE from './three.module.min.js';
 import { Kit, solid, sign } from './kit.js';
@@ -111,7 +111,7 @@ const bag = (k, x, y, z, ry) => k.box(x, y, z, .62, .22, .40, '#d6cfc0', { ry })
   bricks(k, x, z, n) { const m = Math.ceil(24 * n); for (let i = 0; i < m; i++) { const l = i / 6 | 0, q = i % 6; k.box(x + (q % 3 - 1) * .44, .1 + l * .19, z + (q / 3 | 0) * .44 - .22, .42, .18, .42, ['#b5532f', '#a94a2a', '#c0603a'][(i * 5 + l) % 3]); } },
   timber(k, x, z, n) { const m = Math.ceil(10 * n); for (let i = 0; i < m; i++) k.box(x + (i % 5 - 2) * .2, .08 + (i / 5 | 0) * .15, z, .17, .14, 3.1, i % 2 ? '#b58a58' : '#a67c4c', { ry: (i % 3 - 1) * .015 }); },
   tiles(k, x, z, n, L) { const m = Math.ceil(8 * n), c = TILES[L?.tile] || TILES.red; for (let i = 0; i < m; i++) for (let j = 0; j < 5; j++) k.box(x + (i % 4 - 1.5) * .34, .17 + (i / 4 | 0) * .34, z + j * .09 - .2, .31, .32, .06, c[(i + j) % 4], { rx: -.12, line: j === 0 }); },
-  paint(k, x, z, n) { for (let i = 0; i < 4; i++) { const a = x + (i % 2 - .5) * .42, b = z + (i >> 1) * .42; k.tube([a, 0, b], [a, .34, b], .17, .17, '#e9edf0', { seg: 12 }); k.tube([a, .34, b], [a, .36, b], .15, .15, [L0.wall, L0.low, L0.wood, L0.trim][i], { seg: 12, line: false }); } },
+  paint(k, x, z, n) { for (let i = 0; i < Math.ceil(4 * n); i++) { const a = x + (i % 2 - .5) * .42, b = z + (i >> 1) * .42; k.tube([a, 0, b], [a, .34, b], .17, .17, '#e9edf0', { seg: 12 }); k.tube([a, .34, b], [a, .36, b], .15, .15, [L0.wall, L0.low, L0.wood, L0.trim][i], { seg: 12, line: false }); } },
   doors(k, x, z, n) { if (n > 0) for (let i = 0; i < 3; i++) k.box(x + i * .12 - .1, 1.0, z, .07, 2.0, .9, i % 2 ? '#a67c4c' : '#8a5630', { rz: -.18 }); },
 };
 const L0 = { wall: '#f0c04e', low: '#8f4a34', wood: '#2f7f5a', trim: '#fff4dc' }, YARD = { cement: [-4.9, 6.2], sand: [5.2, 6.4], stones: [5.4, 8.6], bricks: [-5.0, 8.5], timber: [-6.3, 3.6], tiles: [-3.3, 9.3], doors: [6.2, 3.6], paint: [3.9, 6.6] };
@@ -141,7 +141,7 @@ export function makeBuild(S) {
     if (n > 2 || s.sets > 0) box(0, 0, W, D); for (const id of s.deco.split('.')) { const p = PLACE[id]; if (p) { const a = G.spot(h, p[0], p[1]); blocks.push(G.blockAt(a.x, a.z, p[2] * 2, p[2] * 2, h.ry)); } if (id === 'fence') for (const q of [-1, 1]) box(q * 3.9, 10.3, 5.8, .2); }
   }
   const X = {
-    // n = days finished; s = { sets, rows, trench, pour, fitted, goods: {name: how full}, look, deco, spoil } for the work in hand
+    // n = steps finished; s = { sets, rows, trench, pour, fitted, goods: {name: how full}, look, deco, spoil } for the work in hand
     draw(n, s) {
       const L = s.look, brick = n <= STAGE.plaster, grey = n <= STAGE.paint, wallC = brick ? BRICK : grey ? PLASTER : L.wall, kind = brick ? 2 : 0, lowC = brick || grey ? null : L.low, trim = n > STAGE.paint ? L.trim : '#cfc4ae', wood = n > STAGE.paint ? L.wood : '#a67c4c';
       // pegs and string, then trenches, then the plinth of stone
@@ -181,7 +181,7 @@ export function makeBuild(S) {
   { const b = sign(1.6, .26, 640, (x, w, hh) => { x.fillStyle = '#ffc61e'; x.fillRect(0, 0, w, hh); x.fillStyle = '#1b1a2b'; x.font = '800 74px SinhalaV'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ගමේ ලොරිය', w / 2, hh / 2 + 4, w - 40); }); b.position.set(0, 2.58, 2.21); body.add(b); const c = sign(1.5, .24, 640, (x, w, hh) => { x.fillStyle = '#2468b8'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff4dc'; x.font = '800 62px SinhalaV'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('හෙමින් යමු', w / 2, hh / 2 + 4, w - 40); }); c.position.set(0, 1.40, -3.08); c.rotation.y = PI; body.add(c); }
   let load = null, loadKey = ''; X.lorry = { g: lor, pos: V(), h: 0, turn: 0, roll: 0, t: 0, rad: 1.15, top: 12.5, big: true, dx: 1.9,
     place(dt, v) { const q = X.lorry; q.roll += v * dt / .44; q.t += dt * (7 + Math.abs(v)); q.st = (q.st || 0) + (Math.max(-.5, Math.min(.5, (q.turn || 0) * .5)) - (q.st || 0)) * Math.min(1, dt * 6); lor.position.set(q.pos.x, 0, q.pos.z); lor.rotation.y = q.h; body.position.y = v ? Math.abs(Math.sin(q.t * 1.3)) * .025 : 0; body.rotation.z = Math.max(-.04, Math.min(.04, (q.turn || 0) * v * -.004)); ws.forEach((w, i) => w.rotation.set(q.roll, i < 2 ? q.st : 0, 0)); },
-    carry(goods, L) { const key = goods.join() + L.tile; if (key === loadKey) return; loadKey = key; if (load) { body.remove(load); load.traverse(m => m.geometry?.dispose()); load = null; } if (!goods.length) return; const k = new Kit(), at = { cement: [-.55, -.1], sand: [.15, -1.9], stones: [.35, -.2], bricks: [-.3, -1.9], timber: [-.45, -1.2], tiles: [.35, -.2], doors: [.55, -1.9], paint: [.1, -.9] }; k.push(0, 1.04, 0); for (const g of goods) { const [x, z] = at[g]; k.push(x, 0, z, 0, g === 'sand' || g === 'stones' ? .72 : .86); GOODS[g](k, 0, 0, 1, L); k.pop(); } k.pop(); load = solid(S, k); S.remove(load); body.add(load); },
+    carry(goods, L) { const key = JSON.stringify(goods) + L.tile; if (key === loadKey) return; loadKey = key; if (load) { body.remove(load); load.traverse(m => m.geometry?.dispose()); load = null; } if (!Object.keys(goods).length) return; const k = new Kit(), at = { cement: [-.55, -.1], sand: [.15, -1.9], stones: [.35, -.2], bricks: [-.3, -1.9], timber: [-.45, -1.2], tiles: [.35, -.2], doors: [.55, -1.9], paint: [.1, -.9] }; k.push(0, 1.04, 0); for (const g in goods) { const [x, z] = at[g]; k.push(x, 0, z, 0, g === 'sand' || g === 'stones' ? .72 : .86); GOODS[g](k, 0, 0, goods[g], L); k.pop(); } k.pop(); load = solid(S, k); S.remove(load); body.add(load); },
   };
   X.tools = Object.fromEntries(Object.entries(TOOLS).map(([n, [f, two]]) => { const k = new Kit(); f(k); const g = solid(S, k); g.visible = false; g.two = two; return [n, g]; }));
   return X;

@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', HOUR = 36e5;       // no 0, O, 1, I or L
 export const HOME = /^[A-HJKMNP-Z2-9]{8}$/;
-// what houses may use in a day, so that the free plan always has room for the rest: one save per player and day is the normal case
+// what houses may use in a day, so that the free plan always has room for the rest: one save for each finished step is the normal case
 export const LIMITS = { save: 15000, fresh: 5000, load: 3000 };
 const hash = async (code) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('home:' + code))), (n) => n.toString(16).padStart(2, '0')).join('');
 const newHome = () => { let s = ''; while (s.length < 8) s += Array.from(crypto.getRandomValues(new Uint8Array(16)).filter((x) => x < 248), (x) => LETTERS[x % LETTERS.length]).join(''); return s.slice(0, 8); };

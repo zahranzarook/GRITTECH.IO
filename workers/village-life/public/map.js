@@ -146,7 +146,7 @@ function shop(S, x, z, ry, i) {      // two floors: an open shop below, a balcon
   if (up) { k.box(0, 4.22, d / 2 - .1, w, .14, 1.4, tr); for (let q = 0; q <= 10; q++) k.box(-w / 2 + .1 + q * (w - .2) / 10, 4.6, d / 2 + .52, .07, .7, .07, tr, { line: false }); k.box(0, 4.97, d / 2 + .52, w, .09, .13, tr); door(k, 0, 4.2, d / 2 - .78, '#7a4a2a'); for (const s of [-2.1, 2.1]) windowAt(k, s, 5.35, d / 2 - .78, A, { w: .9, h: 1.0 }); }
   if (i % 3) { k.box(0, H + .3, d / 2 - .85, w, .55, .2, tr); k.box(0, H + .12, -.4, w + .1, .1, d - .6, '#a89c8c'); if (i % 3 === 1) { k.tube([1.8, H, -1], [1.8, H + 1.5, -1], .75, .75, '#2b2b30', { seg: 12 }); } } else roof(k, w, d - .8, H + .05, 1.5, .35);
   for (const s of [-1, 1]) windowAt(k.push(s * w / 2, 0, -.4, s * PI / 2), 0, up ? 4.9 : 1.8, .02, A), k.pop();
-  solid(S, k, h); place(h, 0, -.1, w, d); shadowBoxes.push([x, z, w, d, ry, H + .4]); FRONTS.push({ en, ...spot(h, 0, 5.3) });
+  solid(S, k, h); place(h, 0, -.1, w, d); shadowBoxes.push([x, z, w, d, ry, H + .4]); FRONTS.push({ en, ry, ...spot(h, 0, 5.3) });
   const b = sign(w - .3, .95, 760, board(bg, [[si, FV, .50, .38, '#ffe27a'], [en, FB, .27, .80, '#fff4dc']], '#ffe27a')), a = spot(h, 0, up ? d / 2 + .02 : d / 2 + .03); b.position.set(a.x, 3.66, a.z); b.rotation.y = ry; S.add(b);
 }
 function town(S) {
