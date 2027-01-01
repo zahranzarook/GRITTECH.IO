@@ -1,12 +1,13 @@
 // Every jersey and bat, now and later, for $2.99 once: the window that opens on a locked one. First the runs that open it, then the price.
 // Badges are never for sale. The website pays with Ziina (workers/pay/src/kit.js) and gets a code for other devices; the iPhone, Mac and
 // Android apps and the Windows version buy it from their own store, with the store's price. Where nothing can be bought, the window shows only the runs.
+import { till } from './till.js';
 const $ = (i) => document.getElementById(i), PAY = 'https://pay.grittech.io/kit/', num = (n) => n.toLocaleString('en-US');
 const WHERE = window.Capacitor?.getPlatform?.() ?? 'web', WEB = WHERE === 'web', PHONE = WHERE === 'ios' || WHERE === 'android';
 
 // bought(): everything is open from now on, draw again. tap: sound
 export function unlockAll({ store, tap, bought }) {
-  const ID = `${window.WORLD ? 'villagecricket' : 'villagelife'}_all_kit`, Shop = PHONE ? window.Capacitor.Plugins?.NativePurchases : null, Win = WHERE === 'windows' ? window.villageStore : null;
+  const ID = `${window.WORLD ? 'villagecricket' : 'villagelife'}_all_kit`, Shop = till(), Win = WHERE === 'windows' ? window.villageStore : null;
   let price = WEB ? '$2.99' : '', busy = false, item = null;
   const mine = () => store.get('all', null), open = (v) => { store.set('all', { at: Date.now(), ...v }); bought(item); };
   document.head.insertAdjacentHTML('beforeend', `<style>#buy{background:#101b2ac9;justify-content:center;z-index:7}#buy .sheet{width:min(400px,calc(100vw - 24px));max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 6px}#buy img{width:116px;height:116px;object-fit:contain;background:#bfe6ee;border:3.5px solid var(--ink);border-radius:18px;display:block;margin:0 auto 10px}
@@ -32,7 +33,7 @@ export function unlockAll({ store, tap, bought }) {
   const has = async () => { const { purchases } = await Shop.getPurchases({ productType: 'inapp' }); return purchases.some((t) => t.productIdentifier === ID && !t.revocationDate && (WHERE !== 'android' || t.purchaseState === '1')); };
   async function shop() {
     if (Win) { const s = await Win('look', ID); price = s.price; if (s.owned && !mine()) open({ shop: WHERE }); else if (!s.owned && s.price && mine()?.shop) { store.set('all', null); bought(null); } return; }
-    try { const { products } = await Shop.getProducts({ productIdentifiers: [ID], productType: 'inapp' }); price = products.find((p) => p.identifier === ID)?.priceString ?? ''; } catch { price = ''; }
+    try { const { products } = await Shop.getProducts({ productIdentifiers: [ID], productType: 'inapp' }); price = products.find((p) => p.identifier === ID)?.priceString ?? price; } catch { /* asked again when the window opens */ }
     try { const got = await has(); if (got && !mine()) open({ shop: WHERE }); else if (!got && mine()?.shop && price) { store.set('all', null); bought(null); } } catch { /* no store just now: keep what it was */ }
   }
 
@@ -40,6 +41,7 @@ export function unlockAll({ store, tap, bought }) {
     if (busy) return; works(true); say(WEB ? 'Opening the payment page...' : 'Opening the store...');
     if (WEB) { try { const { order, url } = await ask('checkout', {}); store.set('paying', { order, at: Date.now(), item: item && { k: { id: item.k.id }, what: item.what } }); location.href = url; } catch (e) { say(e instanceof TypeError || !e.message ? 'No connection. Please try again.' : e.message, true); works(false); } return; }
     if (Win) { const s = await Win('buy', ID); if (s.owned) { open({ shop: WHERE }); close(); } else say(/^(NotPurchased|)$/.test(s.status) ? 'Nothing was paid.' : 'The store did not answer. Please try again.', s.status !== 'NotPurchased'); works(false); return; }
+    if (!price) { await shop(); if (!price) { say('The store is not answering. Please check your internet and try again.', true); works(false); return; } $('uGo').textContent = `Pay ${price} to unlock all jerseys and bats`; if (mine()) { works(false); close(); return; } }
     try {
       const t = await Shop.purchaseProduct({ productIdentifier: ID, productType: 'inapp', isConsumable: false });
       if (WHERE === 'android' && t?.purchaseState && t.purchaseState !== '1') say('The store is still confirming it. Everything opens as soon as it is done.'); else { open({ shop: WHERE }); close(); }
@@ -64,7 +66,8 @@ export function unlockAll({ store, tap, bought }) {
     // k: the locked shirt or bat, what: 'jersey' or 'bat'
     show(k, what, picture, runs) {
       item = { k, what }; $('uP').src = picture; $('uT').textContent = k.name; $('uR').textContent = `Score ${num(k.runs)} runs to unlock this ${what}`; $('uB').style.width = `${Math.min(100, 100 * runs / k.runs)}%`; $('uH').textContent = `You have ${num(runs)}. ${num(k.runs - runs)} to go.`;
-      $('uPay').hidden = $('uOld').hidden = !price; $('uGo').textContent = `Pay ${price} to unlock all jerseys and bats`; $('uIn').hidden = true; say(''); $('buy').classList.add('show'); $('buy').querySelector('.sheet').scrollTop = 0;
+      // the store may not have answered yet: the way to buy is there anyway, and the price comes in when it does
+      const label = () => { $('uPay').hidden = $('uOld').hidden = !price && !Shop; $('uGo').textContent = price ? `Pay ${price} to unlock all jerseys and bats` : 'Unlock all jerseys and bats'; }; label(); if (!price && Shop) shop().then(label); $('uIn').hidden = true; say(''); $('buy').classList.add('show'); $('buy').querySelector('.sheet').scrollTop = 0;
     },
     // under the bag: the code to keep
     mine() { const m = mine(); $('uMine').innerHTML = m ? `All jerseys and bats are yours.${m.code ? ' Your code for other devices: <b></b>' : ''}` : ''; if (m?.code) $('uMine').querySelector('b').textContent = m.code; },
