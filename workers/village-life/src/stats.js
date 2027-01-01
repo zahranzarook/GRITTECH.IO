@@ -1,7 +1,7 @@
 // What a phone or browser reports about play, and the page that shows the totals (/players).
 // Everything here is a sum for a whole day. No name, no id and no internet address is kept.
 const PLACES = { ios: 'iPhone and iPad', mac: 'Mac', android: 'Android', windows: 'Windows', 'web-m': 'Website on phones', 'web-c': 'Website on computers' };
-const GROUNDS = { village: 'The village', city: 'City car park', flats: 'The flats', school: 'School ground', street: 'Main road', moon: 'The moon', london: 'London', melbourne: 'Melbourne', capetown: 'Cape Town', dharamshala: 'Dharamshala', galle: 'Galle', khettarama: 'Khettarama', pallekele: 'Pallekele', dambulla: 'Dambulla', indoor: 'Indoor cricket', test: 'Test match' };
+const GROUNDS = { village: 'The village', city: 'City car park', flats: 'The flats', school: 'School ground', street: 'Main road', moon: 'The moon', london: 'London', melbourne: 'Melbourne', capetown: 'Cape Town', dharamshala: 'Dharamshala', galle: 'Galle', khettarama: 'Khettarama', pallekele: 'Pallekele', dambulla: 'Dambulla', indoor: 'Indoor cricket', test: 'Test match', throw: 'Throw and catch' };
 const upTo = (x, most) => Math.min(most, Math.max(0, Math.trunc(Number(x)) || 0));
 const plus = (o, k, n = 1) => { if (n) o[k] = (o[k] ?? 0) + n; };
 
