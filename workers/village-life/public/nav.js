@@ -2,7 +2,7 @@
 import * as THREE from './three.module.min.js';
 import * as G from './map.js';
 const N = [], hyp = Math.hypot;
-{ const lines = [[G.LOOP, 1], [G.HIGH, 1], [G.LANE], ...G.LINKS.map(l => [l]), ...G.PATHS.map(l => [l])], ends = [];
+{ const lines = [[G.LOOP, 1], [G.HIGH, 1], [G.LANE], ...G.LINKS.map(l => [l]), ...G.TRACKS.map(l => [l]), ...G.PATHS.map(l => [l])], ends = [];
   lines.forEach(([l, closed], id) => { const st = Math.max(1, Math.round(4.5 / hyp(l[1][0] - l[0][0], l[1][1] - l[0][1]))), pts = l.filter((_, i) => i % st === 0 || i === l.length - 1), a = N.length; pts.forEach(p => N.push({ x: p[0], z: p[1], id, e: [] })); const b = N.length - 1; for (let i = a; i < b; i++) join(i, i + 1); if (closed) join(b, a); else ends.push(a, b); });
   for (const i of ends) { let m = 14, k = -1; N.forEach((q, j) => { if (q.id === N[i].id) return; const d = hyp(q.x - N[i].x, q.z - N[i].z); if (d < m) { m = d; k = j; } }); if (k >= 0) join(i, k); }
 }

@@ -10,20 +10,23 @@ export function road(pts) {
   const R = { n, step, len, near, halts: { 1: [], [-1]: [] }, at(s, side, dir = 1) { const u = (dir > 0 ? s : len - s) / step, i = Math.floor(u), f = u - i, a = p(i), b = p(i + 1), h = Math.atan2(b[0] - a[0], b[1] - a[1]) + (dir > 0 ? 0 : Math.PI); return { x: lerp(a[0], b[0], f) + Math.cos(h) * side, z: lerp(a[1], b[1], f) - Math.sin(h) * side, h }; } };
   for (const H of G.HALTS) { const [k, d] = near(H.x, H.z); if (d < 5) { R.halts[1].push({ s: k * step, H }); R.halts[-1].push({ s: len - k * step, H }); } } return R;
 }
-// the village bus: out to the town, round by the lake, and home again
-function villageRoute() {
-  const cut = (a, i, j) => a.slice(i, j), H = G.HIGH, near = (a, x, z) => a.reduce((m, p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1], L0 = G.LINKS[0], L1 = [...G.LINKS[1]].reverse();
-  const P = [...cut(L0, 4, L0.length - 4), ...cut(H, near(H, -17, 210), near(H, -207, 70)), ...cut(L1, 4, L1.length - 4), ...cut(G.LOOP, near(G.LOOP, -78, 60), near(G.LOOP, -16, 62))].filter((_, i) => i % 3 === 0);
+// A round trip made of pieces of roads: each piece runs along a road from the spot nearest to one point to the spot nearest to the other.
+function trip(...legs) {
+  const near = (a, x, z) => a.reduce((m, p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1], P = [];
+  for (const [l, x0, z0, x1, z1] of legs) { const ring = l === G.LOOP || l === G.HIGH, n = l.length, a = near(l, x0, z0), b = near(l, x1, z1); let d = b - a; if (ring && Math.abs(d) > n / 2) d -= Math.sign(d) * n; const s = Math.sign(d), c = Math.min(4, Math.abs(d) / 4 | 0); for (let i = c; i <= Math.abs(d) - c; i += 3) P.push(l[((a + i * s) % n + n) % n]); }
   const c = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal'), n = Math.round(c.getLength() / 1.5), q = c.getSpacedPoints(n).map(p => [p.x, p.z]); q.pop(); return q;
 }
-export const DEST = [['ගම - නගරය', '7'], ['කොළඹ - නුවර', '1'], ['නගරය - වැව', '15'], ['මාතර - ගාල්ල', '32']];
+// the village bus: out to the town, back through the coconut estate and past the lake; the other one goes to the brick makers and the paddy country
+const WEST = () => trip([G.LINKS[0], -10, 62, -10, 426], [G.HIGH, -10, 430, -215, 420], [G.TRACKS[2], -215, 420, -270, 58], [G.LINKS[1], -270, 58, -84, 58], [G.LOOP, -84, 58, -10, 62]);
+const EAST = () => trip([G.LINKS[0], -10, 62, 18, 262], [G.TRACKS[0], 18, 262, 250, 236], [G.TRACKS[1], 250, 236, 275, 6], [G.LINKS[3], 275, 6, 119, 18], [G.LOOP, 119, 18, -10, 62]);
+export const DEST = [['ගම - නගරය', '7'], ['කොළඹ - නුවර', '1'], ['නගරය - වැව', '15'], ['මාතර - ගාල්ල', '32'], ['ගම - කුඹුරුගම', '9']];
 export class Traffic {
-  constructor(S, hooks) { this.S = S; this.hooks = hooks; this.list = []; this.HIGH = road(G.HIGH); this.LOOP = road(G.LOOP); this.ROUTE = road(villageRoute()); this.kits = {}; }
+  constructor(S, hooks) { this.S = S; this.hooks = hooks; this.list = []; this.HIGH = road(G.HIGH); this.LOOP = road(G.LOOP); this.ROUTE = road(WEST()); this.EAST = road(EAST()); this.kits = {}; }
   bus(rd, dir, s, st, dest) {
     const S = this.S, g = solid(S, this.kits[st] ||= busKit(st)), wk = this.kits.w ||= busWheel(), w = []; for (const z of [2.45, -2.45]) for (const x of [-1.08, 1.08]) { const q = solid(S, wk); S.remove(q); q.position.set(x, .47, z); g.add(q); w.push(q); }
     const [t, no] = DEST[dest], put = (m, x, y, z, ry) => { m.position.set(x, y, z); m.rotation.y = ry; g.add(m); }; const D = () => sign(2.0, .30, 640, (x, W, H) => { x.fillStyle = '#14202c'; x.fillRect(0, 0, W, H); x.textBaseline = 'middle'; x.fillStyle = '#ffd23c'; x.textAlign = 'left'; x.font = `400 ${H * .8 | 0}px Bangers`; x.fillText(no, 18, H * .54); x.textAlign = 'center'; x.fillStyle = '#fff4dc'; x.font = `800 ${H * .56 | 0}px SinhalaV`; x.fillText(t, W * .57, H * .52, W * .78); }); put(D(), 0, 2.47, 4.85, 0);
     const side = (txt, bg, fg, w, h) => sign(w, h, 900, (x, W, H) => { if (bg) { x.fillStyle = bg; x.fillRect(0, 0, W, H); } x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `800 ${H * .62 | 0}px SinhalaV, Baloo`; x.fillText(txt, W / 2, H * .54, W * .94); }); const name = st ? ['', 'රන් කුමරිය', 'සමනලී', 'නිල් දිය'][st] : 'ශ්‍රී ලංගම'; const fg = st === 2 ? '#d8311f' : '#fff4dc'; for (const s of [-1, 1]) put(side(name, '', fg, 3.4, .52), s * 1.236, 1.22, -.2, s * Math.PI / 2); put(side('www.grittech.io', '#101211', '#9cc858', 1.6, .26), -.35, 1.34, -4.73, Math.PI);
-    const b = { type: 'bus', road: rd, dir, s, side: rd === this.ROUTE ? 1.35 : 1.95, max: rd === this.ROUTE ? 8.5 : 11, len: 9.6, wid: 2.5, g, w, roll: 0, v: 0, wait: 0, served: null, pos: g.position, h: 0, name: t }; g.rotation.order = 'YXZ'; const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 9.8), new THREE.MeshBasicMaterial({ color: '#0b2a28', transparent: true, opacity: .42, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.renderOrder = 1; S.add(b.sh = sh); this.list.push(b); this.place(b, 0); return b;
+    const b = { type: 'bus', road: rd, dir, s, side: rd !== this.HIGH ? 1.35 : 1.95, max: rd !== this.HIGH ? 8.5 : 11, len: 9.6, wid: 2.5, g, w, roll: 0, v: 0, wait: 0, served: null, pos: g.position, h: 0, name: t }; g.rotation.order = 'YXZ'; const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 9.8), new THREE.MeshBasicMaterial({ color: '#0b2a28', transparent: true, opacity: .42, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.renderOrder = 1; S.add(b.sh = sh); this.list.push(b); this.place(b, 0); return b;
   }
   add(o) { const v = { v: 0, h: 0, pos: { x: 0, y: 0, z: 0 }, ...o }; this.list.push(v); this.place(v, 0); return v; }
   place(b, dt) {
