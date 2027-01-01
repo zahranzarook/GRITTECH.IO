@@ -47,6 +47,7 @@ export const APPS = [
       ['Where can I download Village Life?', 'Village Life is on Google Play for Android and in the Microsoft Store for Windows. You can also play it in any browser at villagelife.grittech.io, on a phone, Mac or PC.'],
       ['Is Village Life on iPhone?', 'Not in the App Store yet; it is on its way. Until then, open villagelife.grittech.io in your iPhone\'s browser and play there. Leave your email on this page and we tell you when the app is live.'],
       ['Can I play with friends on other devices?', 'Yes. Send your match link and friends can join from an Android phone, a Windows computer or a browser.'],
+      ['What is Throw and catch?', 'A small ball game inside the cricket part of Village Life. Choose a friend, aim with the arrow, pull the button for strength and let go. You get ten throws, and each catch earns village money. Play it in your browser now; the apps get it with an update.'],
       ['Do I need an account?', 'No. You can start playing straight away.'],
     ],
     idealFor: 'Free on Android and Windows, or straight in your browser.',
