@@ -8,6 +8,8 @@ export const standAt = (g) => { ground = g || 'village'; };
 const picture = (file) => new Promise((ok) => { if (!file) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `${site}/boards/${encodeURIComponent(file)}`; });
 const fits = (b, place) => !b.on ? 1 : b.on.includes(`${ground}/${place}`) ? 4 : b.on.includes(ground) ? 3 : b.on.includes(`*/${place}`) ? 2 : 0;
 const pick = (place) => { const best = Math.max(1, ...up.map((b) => fits(b, place))), L = up.filter((b) => fits(b, place) === best); return L[PLACES.indexOf(place) % L.length]; };
+// the name of what hangs there, for the count of views
+export const hanging = (place) => (pick(place) || place === 'back' && pick('straight') || null)?.name;
 // paints the picture of one place in one of three shapes: wide, tall, or strip (long and low). false = nothing hangs there
 export function hang(x, X, Y, W, H, shape, place) {
   const b = pick(place) || place === 'back' && pick('straight'); if (!b) return false; if (b[shape]) { x.drawImage(b[shape], X, Y, W, H); return true; }
