@@ -15,6 +15,7 @@ import { makeCard, sendCard, canSend } from './house-card.js';
 import * as remind from './house-remind.js';
 import { play } from './audio.js';
 const PI = Math.PI, $ = i => document.getElementById(i), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ex = (dt, k) => 1 - Math.exp(-dt * k), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LAST = DAYS.length;
+const TILE_ = Object.fromEntries(TILE.map(([k, col]) => [k, col]));
 // jumping days and getting rupees is possible only on the test copy and on a developer's own computer, never on the live site or in the apps
 export const TRY = !window.Capacitor && (/\.workers\.dev$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -65,7 +66,6 @@ export function makeHouse(c) {
   // ---------- the pieces of a step. go = something in the open world, everything else holds the player in place
   const puff = (x, y, z, n, col, o) => T.puff(x, y, z, n, col, o), front = (r = .7) => ({ x: P.x + Math.sin(P.h) * r, z: P.z + Math.cos(P.h) * r }), cheer = () => { me.expr.value = 1; setTimeout(() => me.expr.value = 0, 1200); };
   const tap = (n, label, t, o = {}) => ({ t, n, label, k: 0, tap: true, ...o });
-  const level = (label, t, o = {}) => ({ t, label, level: true, ...o });
   const good = q => on && on.q.push(q);
   const CAM = { yaw: .5, pit: .24, d: 4.4, y: -.1 };
   function enter() {
@@ -80,14 +80,12 @@ export function makeHouse(c) {
   function free() { mode('walk'); me.mod = null; me.rate = 1; me.play(M.idle, .2); meter(); bar(); hz(false); P.y = G.floorAt(P.x, P.z); G.collide(P, .3); B.tray(null); }
   // the button of the step in hand
   function buttons(add) {
-    if (!s || later.length || s.go) return; if (s.level) return add(s.label, () => { const v = on.v, e = Math.abs(v - .5); later = []; act(s.pose || 'wall', .35); const ok = e < .10; good(ok ? 1 : e < .24 ? .75 : .45); play(ok ? 'coin' : 'bounce', .7); toast(ok ? 'Perfectly straight!' : e < .24 ? 'Good enough' : 'A little crooked', '', ok ? 'good' : ''); if (ok) cheer(); s.hit?.(ok, e); after(.7, next); }, Math.abs(on.v - .5) < .10);
-    if (s.tap) { const two_ = s.duo, b = i => () => { if (two_ && (s.k % 2) !== i) { play('bounce', .4); return; } act(s.pose || 'wall', s.d || .42); play(s.snd || 'scrape', .9); const k = s; after((s.d || .42) * .55, () => { k.k++; k.hit?.(k.k); count(); if (k.k >= k.n) after(.32, next); }); }; if (two_) { add('Right', b(1), s.k % 2 === 1); add('Left', b(0), s.k % 2 === 0); } else add(s.label, b(0), true); }
+    if (!s || later.length || s.go) return; if (s.tap) { const two_ = s.duo, b = i => () => { if (two_ && (s.k % 2) !== i) { play('bounce', .4); return; } act(s.pose || 'wall', s.d || .42); play(s.snd || 'scrape', .9); const k = s; after((s.d || .42) * .55, () => { k.k++; k.hit?.(k.k); count(); if (k.k >= k.n) after(.32, next); }); }; if (two_) { add('Right', b(1), s.k % 2 === 1); add('Left', b(0), s.k % 2 === 0); } else add(s.label, b(0), true); }
   }
   let rub = null;
   function tick(dt) {
     for (let i = later.length - 1; i >= 0; i--) { const q = later[i]; if ((q.t -= dt) <= 0) { later.splice(i, 1); q.f(); if (!on) return; } }
     if (!s) return; if (s.go) { const a = s.pos?.(); if (s.when?.() && !open) next(); return; } if (P.mode !== 'task') return stop();
-    if (s.level) { on.w = (on.w || 0) + dt * (s.speed || 2.6); on.v = .5 + .48 * Math.sin(on.w); if (!later.length) meter(on.v, .40, .60, s.say || 'Tap when it is in the green'); }
     if (pose) { pose.t += dt; const u = clamp(pose.t / pose.d, 0, 1), k = Math.sin(u * PI), n = pose.n; me.mod = (p, O) => { p[O.grip] = 0; POSE[n](p, O, k, pose?.t < pose?.d ? .5 - .5 * Math.cos(u * PI * 2) : 0); }; } else me.mod = null;
     shoo(dt); s.tick?.(dt);
   }
@@ -127,7 +125,7 @@ export function makeHouse(c) {
       { go: true, t: 'Drive the goods home', aim: () => inL() ? yard : lorry.pos, buttons(add) { ride(add, () => { if (!inL()) return; if (by(yard, 9) && P.sp < 5) return add('Unload', () => { P.sp = 0; fade(() => { lorry.pos.set(LP.x, 0, LP.z); lorry.h = LP.h; h.out = false; mode('walk'); park(); const l = Object.keys(h.load); on.steps.splice(on.i + 1, 0, ...l.map(unload), { t: '', go: true, aim: () => null, buttons() { }, when: () => true, enter() { h.hired = false; save(); park(); } }); next(); }); }, true); sells(add); }); } },
     ];
   }
-  const unload = g => { const y = B.YARD[g], n = g === 'doors' || g === 'timber' || g === 'paint' ? 2 : 3; let was, more; return tap(n, 'Unload', 'Unload the ' + GOODS[g][0].toLowerCase(), { head: GOODS[g][0], pose: 'lift', d: .55, snd: 'bounce', at: [y[0] * .86, y[1] + 1.5, 0], baas: [y[0] < 0 ? 1.7 : -1.7, .5], cam: { d: 5.6, pit: .36, yaw: y[0] < 0 ? .22 : -.22 }, enter() { const q = at(Math.sign(y[0]) * Math.max(6.1, Math.abs(y[0]) + .5), y[1] - 5.4); lorry.pos.set(q.x, 0, q.z); lorry.h = 0; lorry.place(0, 0); was = h.have[g] || 0; more = h.load[g] || 0; }, hit(k) { h.have[g] = was + more * k / n; const p = at(...y); puff(p.x, .4, p.z, 8, g === 'sand' ? '#e0c080' : '#d9b98a', { sp: 1.2, up: 1, s: .07, g: 2 }); if (k === n) { h.have[g] = was + more; delete h.load[g]; lorry.carry(lorryLoad(), h.look); save(); } show(); } }); };
+  const unload = g => { const y = B.YARD[g], n = g === 'doors' || g === 'timber' || g === 'paint' ? 2 : 3; let was, more; return put('Unload the ' + GOODS[g][0].toLowerCase(), GOODS[g][0], 'Drag everything off the lorry', [y[0] * .86, y[1] + 1.5, 0], () => ({ goods: g, n, look: h.look, tile: TILE_[h.look.tile] }), k => { h.have[g] = was + more * k / n; if (k === n) { h.have[g] = was + more; delete h.load[g]; lorry.carry(lorryLoad(), h.look); save(); } show(); }, { begin() { const q = at(Math.sign(y[0]) * Math.max(6.1, Math.abs(y[0]) + .5), y[1] - 5.4); lorry.pos.set(q.x, 0, q.z); lorry.h = 0; lorry.place(0, 0); was = h.have[g] || 0; more = h.load[g] || 0; } }); };
   const poor = n => { wait4 = true; toast(`You need Rs ${Math.max(1, n - have.rs)} more`, 'Help somebody in the village first'); play('lose'); };
   const onSale = g => h.n > 3 || !['timber', 'tiles', 'doors', 'paint'].includes(g);
   // the counter of the hardware shop, the kiln and the river bank: plus and minus for everything; what this step needs comes first, and who has money can buy ahead and save a trip
@@ -159,14 +157,19 @@ export function makeHouse(c) {
       each(dt) { if (idle > 0 && (idle -= dt) <= 0) fill(); } });
   }
 
+  // three ways to work with the hands: cover something all over, put things where they belong, hammer nails
+  const cover = (kind, t, head, sub, at, o, hit) => pov({ t, head, sub, kind, at, get: () => typeof o === 'function' ? o() : o, begin() { B.tray(null); meter(0, 0, 0, '', true); }, tell(k, v) { if (k === 'cover') { const e = clamp(v / .94, 0, 1); meter(e, 0, e, '', true); } if (k === 'done') { good(1); meter(); hz(false); hit?.(); after(.4, next); } } });
+  const put = (t, head, sub, at, o, hit, more = {}) => pov({ t, head, sub, kind: 'place', at, get: o, ...more, tell(k, v, n) { if (k === 'set') hit(v, n); if (k === 'done') { hz(false); after(.15, next); } } });
+  const nails = (t, head, at, o, hit) => pov({ t, head, sub: 'Lift the hammer, then pull it down fast', kind: 'nail', at, get: () => typeof o === 'function' ? o() : o, tell(k) { if (k === 'done') { good(1); hit?.(); hz(false); after(.3, next); } } });
   // ---------- step 2
   const SIDES = [[4.95, 1.2, PI / 2], [-4.95, 1.2, -PI / 2], [0, 5.95, 0], [0, -3.75, PI]];       // beside each line of string, looking at it
   function foundation() {
     const order = ['left', 'back', 'right', 'front'], pos = [[-5.3, 1.1, -PI / 2], [0, -3.9, PI], [5.3, 1.1, PI / 2], [0, 6.1, 0]];
     return [...pos.map((p, i) => pov({ t: 'Dig the trench for the foundation', head: 'Trench ' + (i + 1) + ' of 4', sub: 'Push the shovel into the earth', kind: 'dig', get: () => ({ n: i ? 2 : 3 }), at: [p[0] + Math.sin(-p[2]) * 0, p[1], p[2]], baas: [1.5, 1.2],
       tell(k, v) { const n = i ? 2 : 3; if (k === 'full') score(this.head, 'Now carry the earth to the side'); if (k === 'load') { score(this.head, v < n ? `Push again: ${v} of ${n}` : ''); work.trench = i + v / n; show(); } if (k === 'done') { good(1); play('coin', .7); hz(false); after(.25, next); } } })), mixing('concrete', 3, 3),
-      ...pos.map((p, i) => tap(2, 'Pour', 'Pour the concrete into the trenches', { head: 'Concrete', sub: `Side ${i + 1} of 4`, tool: 'bucket', rest: 'pour', pose: 'pour', d: .5, snd: 'paddle', at: p, cam: { pit: .36, d: 5.4, yaw: i % 2 ? .4 : -.4 }, enter() { B.tray(null); }, hit(k) { work.pour = i + k / 2; const q = front(.8); puff(q.x, .3, q.z, 8, '#a9a49a', { sp: .8, up: .8, s: .07, g: 5 }); show(); } })),
-      level('Level', 'Check that the foundation is flat', { head: 'Spirit level', at: pos[3], pose: 'low', cam: { pit: .3, d: 5 } }), tap(4, 'Stones', 'Set the stones and fill up the base', { pose: 'lift', d: .5, snd: 'bounce', at: [0, 6.9, 0], cam: { pit: .3, d: 7, yaw: .5 }, hit(k) { work.stone = k / 4; used.stones = used.cement = used.sand = k / 4; const q = front(1.2); puff(q.x, .3, q.z, 12, '#b5a998', { sp: 2, up: 1, s: .08, g: 2 }); show(); } })];
+      ...pos.map((p, i) => cover('pour', 'Pour the concrete into the trenches', `Concrete, side ${i + 1} of 4`, 'Drag the bucket along the trench', p, { trench: true }, () => { work.pour = i + 1; show(); })),
+      pov({ t: 'Check that the foundation is flat', head: 'Spirit level', sub: 'Slide left or right until the bubble is in the middle', kind: 'level', at: pos[3], get: () => ({}), tell(k, v) { if (k === 'tilt') meter(clamp(.5 + v * 3.6, .02, .98), .5 - .045, .5 + .045, ''); if (k === 'crooked') play('bounce', .4); if (k === 'level') { good(v ? .9 : 1); toast('Perfectly straight!', '', 'good'); meter(); hz(false); } if (k === 'done') next(); } }),
+      put('Set the stones and fill up the base', 'Stones', 'Drag the stones onto the concrete', [0, 6.9, 0], () => ({ rocks: true }), k => { work.stone = k / 4; used.stones = used.cement = used.sand = k / 4; show(); })];
   }
   // ---------- step 3 and step 4: each piece of wall is mortar, bricks, level
   function walls() {
@@ -179,11 +182,9 @@ export function makeHouse(c) {
   // ---------- step 6
   function roof() {
     const a = [1.6, 7.9, 0], up = { baasY: 3.3, baas: [-.2, 3.2] };
-    return [...[0, 1, 2].map(i => level('Hammer', 'Nail the roof timber', { head: `Beam ${i + 1} of 3`, say: 'Hit the nail in the green', tool: 'hammer', rest: 'hammer', pose: 'hammer', speed: 3 + i * .5, at: [[-2.6, 4.1, 0, 1.24], [2.6, 4.1, 0, 1.24], [0, 4.1, 0, 1.24]][i], cam: { pit: .12, d: 6.4, yaw: i % 2 ? .5 : -.5, y: .6 }, hit(ok) { work.beams = (i + 1) / 3; used.timber = (i + 1) / 3; play('stumps', .8); const q = front(.5); puff(q.x, P.y + 1.6, q.z, 8, ['#fff', '#ffcf2e'], { sp: 1.5, up: 1, s: .04, g: 4 }); show(); } })),
-      ...Array.from({ length: 7 }, (_, i) => level('Throw', 'Throw the tiles up to the Baas', { ...up, head: `Row ${i + 1} of 7`, say: 'Throw in the green', tool: 'tile', rest: 'lift', pose: 'throw', speed: 2.8 + i * .22, at: a, cam: { pit: .06, d: 7.6, yaw: -.35, y: 1.2 }, hit(ok, e) { const q = front(.6), miss = e > .24; flying = { t: 0, x: q.x, z: q.z, miss }; if (miss) { toast('Crash!', 'The Baas had to take new tiles'); } after(.45, () => { work.rows = i + 1; used.tiles = (i + 1) / 7; show(); }); } }))];
+    return [...[0, 1, 2].map(i => nails('Nail the roof timber', `Beam ${i + 1} of 3`, [[-2.6, 4.1, 0, 1.24], [2.6, 4.1, 0, 1.24], [0, 4.1, 0, 1.24]][i], { n: 2 }, () => { work.beams = used.timber = (i + 1) / 3; show(); })),
+      pov({ t: 'Throw the tiles up to the Baas', head: 'Row 1 of 7', sub: 'Swipe up fast to throw', kind: 'throw', ...up, at: a, get: () => ({ look: h.look, tile: TILE_[h.look.tile], to: [.2, 4.15, -3.1] }), begin() { this.k = 0; this.bad = 0; }, tell(k) { if (k === 'broken') { this.bad++; toast('Crash!', 'The Baas had to take new tiles'); } if (k === 'caught') { this.k++; work.rows = this.k; used.tiles = this.k / 7; show(); if (this.k < 7) score(`Row ${this.k + 1} of 7`, 'Swipe up fast to throw'); else { good(this.bad > 2 ? .75 : 1); hz(false); toast('Well done!', '', 'good'); after(.6, next); } } } })];
   }
-  let flying = null; const tileG = (() => { const k = new Kit(); for (let i = 0; i < 3; i++) k.box(0, i * .05, 0, .36, .04, .28, '#b8512e'); const g = solid(S, k); g.visible = false; return g; })();
-  function stepFly(dt) { const f = flying; f.t += dt; const k = f.t / .5, b = at(1.5, 4.4); tileG.visible = k < 1; tileG.position.set(lerp(f.x, b.x, k), lerp(1.4, f.miss ? .2 : 4.1, k) + Math.sin(k * PI) * 1.5, lerp(f.z, b.z, k)); tileG.rotation.x += dt * 6; if (k >= 1) { puff(tileG.position.x, tileG.position.y, tileG.position.z, f.miss ? 18 : 6, '#b8512e', { sp: f.miss ? 2.4 : .8, up: 1.4, s: .07, g: 5 }); play(f.miss ? 'glass' : 'catch', .6); flying = null; } }
   // ---------- by hand on the front wall: plaster, smoothing and paint. The finger, or the mouse, is the trowel
   const halves = [[-2.1, -4.2, .1], [2.1, -.1, 4.2]];
   function byHand(i, o) {
@@ -196,15 +197,15 @@ export function makeHouse(c) {
   const _r = new THREE.Raycaster(), _pl = new THREE.Plane(), ray = (x, y) => { _r.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, c.cam); _pl.setComponents(0, 0, 1, -(L.z - DEEP / 2)); const p = _r.ray.intersectPlane(_pl, _a); return p ? { u: L.x - p.x, y: p.y } : { u: 0, y: 1.5 }; };
   function plaster() {
     const o = { t: 'Spread the plaster over the bricks', head: 'Plastering', tool: 'trowel', r: .24, help: 'Rub the wall to spread the plaster', ok: 'Covered!', col: () => '#b8b1a4', first() { B.tray(null); wallMask.start(L, '#b8b1a4'); } };
-    return [mixing('plaster', 4), byHand(0, o), byHand(1, o), ...[0, 1, 2].map(i => level('Smooth', 'Make the plaster smooth', { head: `Smooth ${i + 1} of 3`, say: 'One long, even pull', tool: 'trowel', rest: 'wall', speed: 2.2 + i * .4, at: [[-3, 1.2, 3][i], DEEP / 2 + .95, 0, 1], cam: { d: 5, pit: .2, yaw: i % 2 ? .5 : -.5 }, hit() { const q = front(.8); puff(q.x, P.y + 1.3, q.z, 6, '#c9c3b6', { sp: .9, up: .3, s: .04, g: 3 }); } }))];
+    return [mixing('plaster', 4), byHand(0, o), byHand(1, o), ...[0, 1].map(i => cover('rub', 'Make the plaster smooth', `Smooth ${i + 1} of 2`, 'Rub the wall until it is smooth', [[-2.9, 2.9][i], DEEP / 2 + .95, 0, 1], { wall: true, col: '#c0b9ab' }))];
   }
   function fit() {
-    const one = (i, n, p, y = 1) => [tap(1, 'Lift', 'Put the ' + n + ' in its place', { head: n[0].toUpperCase() + n.slice(1), sub: 'Lift it in', pose: 'lift', d: .6, snd: 'bounce', at: p, cam: { d: 5, yaw: .45 }, hit() { work.fitted = i; used.doors = i / 3; show(); } }), level('Hammer', 'Nail the frame', { head: 'Nail it straight', say: 'Hit in the green', tool: 'hammer', rest: 'hammer', pose: 'hammer', at: p, speed: 3 + i * .3, cam: { d: 4.6, yaw: -.4 }, hit() { play('stumps', .7); } })];
+    const one = (i, n, p) => [put('Put the ' + n + ' in its place', n[0].toUpperCase() + n.slice(1), 'Drag it into the opening', p, () => ({ fit: i === 1 ? 'door' : 'window', look: h.look }), () => { work.fitted = i; used.doors = i / 3; show(); }), nails('Nail the frame', 'Nail it straight', p, () => ({ n: 2, wall: true, paint: h.look.wood }))];
     return [pick([['door', 'Door', DOORS.map((n, i) => [i, n])], ['win', 'Windows', WINDOWS.map((n, i) => [i, n])]], { enter() { work.fitted = 6; show(); }, leave() { work.fitted = 0; show(); } }), ...one(1, 'front door', [0, 3.75, 0, 1]), ...one(2, 'left window', [-2.5, 3.75, 0, 1]), ...one(3, 'right window', [2.5, 3.75, 0, 1]), { t: '', at: [0, 7.5, 0], enter() { work.fitted = 6; show(); toast('The helpers did the other side', '', 'good'); after(1.1, next); } }];
   }
   function floor() {
-    return [pick([['floor', 'Floor colour', FLOOR]], { eye: [[0, 3.1, 9.4], [0, .5, 3.6]], enter() { work.floor = 1; show(); }, leave() { work.floor = 0; show(); } }), mixing('floor cement', 3), ...[0, 1, 2].map(i => tap(2, 'Pour', 'Pour the coloured cement', { head: 'Pour the floor', sub: `Part ${i + 1} of 3`, tool: 'bucket', rest: 'pour', pose: 'pour', snd: 'paddle', at: [[2.9, 0, -2.9][i], 5.6, 0, .24], cam: { pit: .4, d: 4.6, yaw: .3 }, enter() { B.tray(null); }, hit(k) { work.floor = (i + k / 2) / 3; show(); } })),
-      ...[0, 1].map(i => tap(8, '', 'Polish with half a coconut: left, right', { duo: true, head: 'Polish', tool: 'polish', rest: 'polish', pose: 'polish', d: .26, at: [[1.6, -1.6][i], 4.5, 0, 1], cam: { pit: .34, d: 3.6, yaw: .6, y: -.6 }, baas: [2.2, -.2], hit(k) { const q = front(.6); puff(q.x, PL + .1, q.z, 3, ['#fff', h.look.floor], { sp: .6, up: .4, s: .035, g: 1 }); if (k % 4 === 0) toast(['Shinier...', 'Like a mirror!'][k / 4 - 1], '', 'good'); } }))];
+    return [pick([['floor', 'Floor colour', FLOOR]], { eye: [[0, 3.1, 9.4], [0, .5, 3.6]], enter() { work.floor = 1; show(); }, leave() { work.floor = 0; show(); } }), mixing('floor cement', 3), ...[0, 1, 2].map(i => cover('pour', 'Pour the coloured cement', `Pour the floor, ${i + 1} of 3`, 'Drag the bucket all over the floor', [[2.9, 0, -2.9][i], 5.6, 0, .24], () => ({ col: h.look.floor }), () => { work.floor = (i + 1) / 3; show(); })),
+      ...[0, 1].map(i => cover('rub', 'Polish with half a coconut', `Polish ${i + 1} of 2`, 'Rub until it shines like a mirror', [[1.6, -1.6][i], 4.5, 0, 1], () => ({ col: h.look.floor })))];
   }
   function paint() {
     const o = { t: 'Roll the paint over the front wall', head: 'Painting', tool: 'roller', r: .30, snd: 'paddle', help: 'Rub the wall to paint it', ok: 'Beautiful!', col: () => h.look.wall, first() { wallMask.start(L, h.look.wall); } };
@@ -306,7 +307,7 @@ export function makeHouse(c) {
     options(add_) { const add = (n, f, hot) => add_(n, f, hot, si(n)); if (on && P.mode === 'task') return buttons(add); if (on && s?.go) s.buttons(add); if (!on && near() && Math.abs(P.sp) < 4) add('House', () => { P.sp = 0; show_(); }, ready() || h.fix.length > 0); }, near: () => near(12),
     // somebody went to earn money for the house: true once there is enough for the next step
     enough() { if (!wait4 || have.rs < (on ? 30 : h.n >= LAST && !h.fix.length ? 60 : cost_())) return false; wait4 = false; return true; },
-    step(dt) { if (on) tick(dt); if (flying) stepFly(dt); if (P.mode === 'tuk' && c.car() === lorry) { lorry.pos.x = P.x; lorry.pos.z = P.z; lorry.h = P.h; lorry.turn = P.rate || 0; lorry.place(dt, P.sp); } },
+    step(dt) { if (on) tick(dt); if (P.mode === 'tuk' && c.car() === lorry) { lorry.pos.x = P.x; lorry.pos.z = P.z; lorry.h = P.h; lorry.turn = P.rate || 0; lorry.place(dt, P.sp); } },
     // the way back in: a word when the player enters the village
     hello() { look(); if (h.n && h.n < LAST && (ready() || h.fix.length)) remind.clear(); const warn = h.fix.length; return !h.start ? ['New', 'Build your own house'] : warn ? ['Your house needs you', WRONG[h.fix[0]][0]] : ready() ? ['Your house is waiting', `Next: ${day().n}`] : null; },
     left() { if (on && P.mode !== 'task' && s && !s.go) stop(); if (parkB === null && lorry.g.visible && !(P.mode === 'tuk' && c.car() === lorry)) { parkB = G.blockAt(lorry.pos.x, lorry.pos.z, 2.1, 6, lorry.h); } },
