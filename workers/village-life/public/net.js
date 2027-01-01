@@ -27,11 +27,11 @@ export const known = (code) => { try { return !!sessionStorage.getItem('lostball
 
 export async function makeRoom(overs, rules, ground) {
   const r = await fetch(`${http}/room?overs=${overs}&rules=${rules}${ground === 'village' ? '' : '&ground=' + ground}`, { method: 'POST' });
-  if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
+  if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); dispatchEvent(new CustomEvent('roommade', { detail: { ground } })); return (await r.json()).code;
 }
 export async function makeTeam({ ground, format, overs, rules, size, world }) {
   const r = await fetch(`${http}/room?team=1&ground=${ground}&format=${format}&overs=${overs}&rules=${rules}&size=${size}${world ? '&world=1' : ''}`, { method: 'POST' });
-  if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); return (await r.json()).code;
+  if (!r.ok) throw new Error(r.status === 429 ? 'busy' : 'room'); dispatchEvent(new CustomEvent('roommade', { detail: { team: true, ground } })); return (await r.json()).code;
 }
 // team matches that anyone may join
 export async function openRooms(world) { const r = await fetch(`${http}/open${world ? '?world' : ''}`); return r.ok ? r.json() : []; }
@@ -69,7 +69,7 @@ export function join(code, name, on, team) {
       if (m.t === 'p') return api.send({ t: 'q', i: m.i });
       if (m.t === 'q') { const a = pings.get(m.i); pings.delete(m.i); if (a) { const l = Math.min(1, (heard - a) / 2000); lag += (l - lag) * (l > lag ? .5 : .3); } return; }
       if (dressed.voice?.hear(m, api)) return;
-      if (m.t === 'go' || m.t === 'team' && m.phase === 'play') dispatchEvent(new Event('friendmatch')); on(m);        // for the player counter
+      if (m.t === 'go' || m.t === 'team' && m.phase === 'play') dispatchEvent(new CustomEvent('friendmatch', { detail: { code, team: !!team } })); on(m);        // for the player counter
     };
   }
   const wake = () => { if (document.hidden || shut) return; if (!ws) { tries = 0; dial(); } else if (performance.now() - heard > 12000) lost(); };
