@@ -19,9 +19,10 @@ import { makeRide } from './ride.js';
 import { makeNear, FOOD } from './near.js';
 import { about } from './about.js';
 import { radio } from './radio.js';
-import { makeHouse } from './house.js';
+import { makeHouse, REEL } from './house.js';
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), any = a => a[Math.random() * a.length | 0], wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ex = (dt, k) => 1 - Math.exp(-dt * k), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('gamelife.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('gamelife.' + k, JSON.stringify(v)); } catch { } } };
+if (REEL && !/reel=on/.test(location.search)) { for (const k of ['house', 'houseSkew', 'double']) localStorage.removeItem('gamelife.' + k); store.set('rs', 3000); store.set('mg', 0); history.replaceState(null, '', location.pathname + '?house&reel=on'); }
 
 // ---------- start-up
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.TEST });
