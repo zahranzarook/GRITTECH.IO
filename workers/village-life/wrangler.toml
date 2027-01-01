@@ -1,7 +1,8 @@
 # Village Life, the free browser game (open world, and village cricket at /cricket): https://villagelife.grittech.io
 # The game is static files, which Cloudflare serves free however many people play.
 # src/index.js runs for the player counter (a few times per player per day, and /players)
-# for matches between two friends (/room, src/room.js), and for the leaderboard (/board, src/board.js).
+# for matches between two friends (/room, src/room.js), for the leaderboard (/board, src/board.js)
+# and for the houses people build (/house, src/homes.js).
 # Deployed by .github/workflows/village-life.yml.
 # The worker keeps its first name because the player counter's numbers belong to it.
 name = "grit-cricket"
@@ -38,6 +39,14 @@ class_name = "Board"
 tag = "v3"
 new_sqlite_classes = ["Board"]
 
+[[durable_objects.bindings]]
+name = "HOMES"
+class_name = "Homes"
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Homes"]
+
 # A separate copy for trying a pull request on real phones, with its own rooms and its own counter.
 [env.test]
 name = "village-life-test"
@@ -63,6 +72,14 @@ class_name = "Board"
 [[env.test.migrations]]
 tag = "v2"
 new_sqlite_classes = ["Board"]
+
+[[env.test.durable_objects.bindings]]
+name = "HOMES"
+class_name = "Homes"
+
+[[env.test.migrations]]
+tag = "v3"
+new_sqlite_classes = ["Homes"]
 
 # A second test copy, for the throw and catch game, so that the first one stays as it is while somebody films with it.
 [env.throw]

@@ -1,6 +1,7 @@
 // Player counter for Village Life. The game's own files are served without running this code;
 // it only answers POST /played (a few times per player per day), GET /players (the numbers, see stats.js)
-// /room (cricket between two friends, see room.js), /board (the leaderboard, see board.js)
+// /room (cricket between two friends, see room.js), /board (the leaderboard, see board.js),
+// /house (the houses people build, see homes.js)
 // and /wind (the real wind at the stadiums, see wind.js).
 import { DurableObject } from 'cloudflare:workers';
 import { CODE, newCode } from './room.js';
@@ -8,6 +9,7 @@ import { add, page, report } from './stats.js';
 import { wind, windPlace } from './wind.js';
 export { Room } from './room.js';
 export { Board } from './board.js';
+export { Homes } from './homes.js';
 
 const ROOMS_A_DAY = 1200, TEAMS_A_DAY = 100, REPORTS_A_DAY = 40000;
 const LANKA = ['galle', 'khettarama', 'pallekele', 'dambulla'];      // never shown in Village Cricket
@@ -97,6 +99,12 @@ export default {
         r = ask === 'join' ? await board().join(m, /^[A-Z]{2}$/.test(req.cf?.country) ? req.cf.country : 'XX', req.headers.get('CF-Connecting-IP') ?? '') : ask === 'report' ? await board().report(m, req.headers.get('CF-Connecting-IP') ?? '') : await board()[ask === 'face' ? 'setFace' : ask](m);
       }
       return Response.json(r.body, { status: r.status, headers });
+    }
+    const home = url.pathname.match(/^\/house\/(save|load)$/)?.[1];
+    if (home) {
+      if (req.method !== 'POST' || !ours) return new Response(null, { status: 403 }); const headers = { 'Cache-Control': 'no-store', ...(app && { 'Access-Control-Allow-Origin': from }) };
+      if (Number(req.headers.get('Content-Length')) > 2000) return new Response(null, { status: 413, headers }); let m; try { m = JSON.parse((await req.text()).slice(0, 2000)); } catch { /* not ours */ } if (!m || typeof m !== 'object') return new Response(null, { status: 400, headers });
+      const r = await env.HOMES.get(env.HOMES.idFromName('all'))[home](m, req.headers.get('CF-Connecting-IP') ?? ''); return Response.json(r.body, { status: r.status, headers });
     }
     const code = url.pathname.match(/^\/room\/([^/]+)$/)?.[1];
     if (code && req.method === 'GET') {

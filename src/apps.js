@@ -43,6 +43,8 @@ export const APPS = [
     ],
     faq: [
       ['Is Village Life free?', 'Yes. Village Life is free to play with no ads. There are optional purchases, such as opening all shirts and bats at once, and nothing you need to pay for to play.'],
+      ['Can I build my own house in Village Life?', 'Yes, in the browser version at villagelife.grittech.io; the apps get it in an update. Earn money with jobs in the village, hire a lorry, buy cement and bricks, then dig, mix, lay the bricks, put on the roof and paint. It takes 12 steps, and you can build again from the beginning.'],
+      ['How big is the Village Life map?', 'In the browser version the country is about 1 km wide. Around the home village lie a town, a big lake, a river, a hill with a cave and nine named villages with their own houses and trees, such as a coconut estate, a rubber estate, paddy country and a tea estate. By bicycle most of them are 30 to 70 seconds away. The apps get it in an update.'],
       ['Where can I download Village Life?', 'Village Life is on Google Play for Android and in the Microsoft Store for Windows. You can also play it in any browser at villagelife.grittech.io, on a phone, Mac or PC.'],
       ['Is Village Life on iPhone?', 'Not in the App Store yet; it is on its way. Until then, open villagelife.grittech.io in your iPhone\'s browser and play there. Leave your email on this page and we tell you when the app is live.'],
       ['Can I play with friends on other devices?', 'Yes. Send your match link and friends can join from an Android phone, a Windows computer or a browser.'],
