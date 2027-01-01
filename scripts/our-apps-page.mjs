@@ -5,7 +5,7 @@ import { badges, badgeCredit } from './store-badges.mjs';
 import { pic } from './pic.mjs';
 
 export const OUR_APPS_TITLE = 'Our Apps: Download on App Store, Google Play & Windows | GRIT';
-export const OUR_APPS_DESC = 'Apps and games made by GRIT Technologies: Village Life, Poop Break, GRIT Receipts, Waqt and Village Cricket. Free on the App Store, Google Play and Windows.';
+export const OUR_APPS_DESC = 'Apps and games made by GRIT Technologies: Village Life, Poop Break, GRIT Receipts and Waqt. Free on the App Store, Google Play and Windows.';
 
 export function appCards({ esc, h = 'h3' }) {
   const [lead, ...rest] = APP_CARDS;

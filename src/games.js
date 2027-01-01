@@ -14,7 +14,7 @@ export const GAMES = [
     made: ['A whole village, town, lake and river that load in a web page', '30 missions with a map, a route and short scenes', 'Village Cricket inside, with village grounds, big stadiums and 3 a side matches by one link', 'Online leaderboards with no account needed'],
     video: `${M}/village-life/gameplay.mp4`,
     shots: [['race-start', 'The village bicycle race'], ['race', 'Racing friends through the village'], ['cricket', 'Village Cricket, ready to bat'], ['town', 'Walking into town'], ['paddy', 'The paddy fields']],
-    play: 'https://villagelife.grittech.io/', links: [['About Village Life', '/products/village-life/'], ['Village Cricket', '/products/village-cricket/']],
+    play: 'https://villagelife.grittech.io/', links: [['About Village Life', '/products/village-life/']],
     genre: ['Adventure', 'Sports'], platform: ['Android', 'Windows', 'Web browser'], live: true,
   },
   {
