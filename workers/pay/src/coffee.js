@@ -1,6 +1,6 @@
 // "Buy me a coffee" for our games, paid with Ziina, with no GRIT account: Dead Ceylon and Village Life for Windows.
 //
-//   GET  /coffee?a=5         the page: $3, $5, $10, $20 or any amount ($2 to $500). a = the amount picked in the game,
+//   GET  /coffee?a=5         the page: $3, $5, $10 (and $20 for Dead Ceylon) or any amount ($2 to $500). a = the amount picked in the game,
 //                            g = the game (see GAMES), Dead Ceylon when it is left out
 //   POST /coffee/checkout    { amount, game } in US dollars -> { order, url }   Ziina payment page
 //   GET  /coffee/done?order= the page Ziina sends the buyer back to; it asks Ziina itself whether the order is paid
@@ -14,7 +14,7 @@ import { FONT, TITLE, STREET } from './coffee-art.js';
 import { FONT as BANGERS, SCENE } from './coffee-art-village.js';
 
 // the games that have a coffee page; the key is also the order's source, and '<key>-coffee' its product id
-const GAMES = { 'dead-ceylon': { name: 'Dead Ceylon' }, 'village-life': { name: 'Village Life' } };
+const GAMES = { 'dead-ceylon': { name: 'Dead Ceylon' }, 'village-life': { name: 'Village Life', sums: [3, 5, 10] } };
 const gameOf = k => (Object.hasOwn(GAMES, k ?? '') ? k : 'dead-ceylon');
 export const AMOUNTS = [3, 5, 10, 20]; // US dollars
 const MIN = 200, MAX = 50000; // cents
@@ -91,7 +91,7 @@ const shell = (title, main, game) => `<!doctype html><html lang="en"><head><meta
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#070808a6,#070808d9),url(data:image/webp;base64,${STREET}) center/cover}
 main{width:min(500px,100%);padding:28px 20px;text-align:center}.logo{width:min(300px,76%);height:auto;display:block;margin:0 auto 22px}
 h1{font:400 30px/1.15 Ops,Arial;margin:0 0 10px}p{margin:0 0 10px;color:#d0c9ba}
-.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0;margin:24px 0 10px;padding:0;border:0}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;min-width:0;margin:24px 0 10px;padding:0;border:0}
 .pick label{position:relative;cursor:pointer}.pick input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .pick span{display:block;font:400 24px/60px Ops,Arial;background:#080909d9;border:1.5px solid #8c847a}
 .pick input:checked+span{background:#8c1c16;border-color:#ce3c30}.pick input:focus-visible+span,.own:focus-within,button:focus-visible,a:focus-visible{outline:3px solid #ece6d8;outline-offset:2px}
@@ -102,9 +102,9 @@ button,.go{display:block;width:100%;margin-top:14px;background:#8c1c16;border:1.
 <body><main>${game === 'village-life' ? '<div class="word">Village Life</div>' : `<img class="logo" src="data:image/webp;base64,${TITLE.webp}" width="${TITLE.w}" height="${TITLE.h}" alt="Dead Ceylon">`}${main}</main></body></html>`;
 
 function coffeePage(chosen, game) {
-  const dollars = chosen ? chosen / 100 : 5, own = !AMOUNTS.includes(dollars);
+  const dollars = chosen ? chosen / 100 : 5, sums = GAMES[game].sums || AMOUNTS, own = !sums.includes(dollars);
   return shell('Buy me a coffee', `<h1>Buy me a coffee</h1><p>Love ${GAMES[game].name}? Your coffee helps us build more amazing games like this for you, for free.</p>
-<form id="f"><fieldset class="pick" aria-label="Amount in US dollars">${AMOUNTS.map(a => `<label><input type="radio" name="a" value="${a}"${a === dollars ? ' checked' : ''}><span>$${a}</span></label>`).join('')}</fieldset>
+<form id="f"><fieldset class="pick" aria-label="Amount in US dollars">${sums.map(a => `<label><input type="radio" name="a" value="${a}"${a === dollars ? ' checked' : ''}><span>$${a}</span></label>`).join('')}</fieldset>
 <label class="own${own ? ' on' : ''}"><b>$</b><input id="o" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="${game === 'village-life' ? 'I am generous: enter amount' : 'Or enter your amount'}" aria-label="Your own amount in US dollars"${own ? ` value="${money(chosen)}"` : ''}></label>
 <button id="b">Pay</button><p id="e" role="alert"></p></form>
 <small>A thank-you to the makers. It unlocks nothing in the game.<br>Paid securely with Ziina to GRIT Technologies FZE LLC. Questions: <a href="mailto:hello@grittech.io">hello@grittech.io</a></small>
