@@ -2,6 +2,9 @@
 // Shown on /our-apps/, on the homepage (@tiles:apps), on each app's own page (/products/<slug>/) and on the game development page.
 // STORE_LINKS is the only place store links live. Add a link only once that store page is really public:
 // a store without a link shows as "Coming soon" with an email form, never as a badge.
+// Apps taken off the stores for now: no card, no page, no store link anywhere. To bring one back, take its slug out of this list
+// and remove its redirect in firebase.json.
+export const PAUSED = ['village-cricket']; // paused on the App Store and Google Play since 1 January 2027; the cricket lives inside Village Life
 export const STORE_LINKS = {
   // Village Life is still in review at Apple. When it is public: add `apple: 'https://apps.apple.com/app/id6850895328'`.
   'village-life': { google: 'https://play.google.com/store/apps/details?id=io.grittech.villagelife', microsoft: 'https://apps.microsoft.com/detail/9MTPNVTN6JCH' },
@@ -21,7 +24,7 @@ export const APP_CARDS = [
   { slug: 'grit-receipts', name: 'GRIT Receipts', kind: 'Business', icon: '/media/products/grit-receipts/icon.webp', line: 'A keyboard that makes a PDF invoice inside WhatsApp, Instagram or any chat.', where: 'On iPhone and Android.' },
   { slug: 'waqt', name: 'Waqt', kind: 'Prayer times', icon: '/media/products/waqt/icon.webp', line: 'The next prayer at a glance, reminders before the time ends and a private streak.', where: 'On iPhone and Android.' },
   { slug: 'village-cricket', name: 'Village Cricket', kind: 'Cricket game', icon: '/media/games/village-cricket/icon.webp', line: 'Bat, bowl and settle it with friends, from the village green to big stadiums.', where: 'On iPhone and Android.' },
-];
+].filter(a => !PAUSED.includes(a.slug));
 
 // App pages for our games, in the same shape as a TOOLS entry with `launch` (scripts/launch-page.mjs). They are not GRIT Tools,
 // so they do not appear in the Tools grid. Every picture is a real screen from the game. Keep every fact true.
@@ -133,4 +136,4 @@ export const APPS = [
       screensTitle: 'Pick a ground and play.', highlights: [],
       getTitle: 'Get Village Cricket.',
     } },
-];
+].filter(a => !PAUSED.includes(a.slug));

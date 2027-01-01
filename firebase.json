@@ -71,6 +71,11 @@
     ],
     "redirects": [
       {
+        "regex": "^/products/village-cricket(/.*)?$",
+        "destination": "/products/village-life/",
+        "type": 302
+      },
+      {
         "regex": "^/market/icons-assets/(icons-travel|icons-realestate|icons-food|icons-fitness|angular-icons)(/.*)?$",
         "destination": "/market/icons-assets/",
         "type": 301
