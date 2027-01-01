@@ -44,7 +44,7 @@ export const CASE_STUDIES = [
   {
     slug: 'grit-receipts', type: 'App', name: 'GRIT Invoice Keyboard', client: 'GRIT (our own app)',
     title: 'GRIT Invoice Keyboard: invoices sent from inside any chat',
-    seoTitle: 'GRIT Invoice Keyboard case study: a keyboard app for Android and iPhone',
+    seoTitle: 'GRIT Invoice Keyboard case study: an app for Android and iPhone',
     seoDesc: 'How GRIT built GRIT Invoice Keyboard, a phone keyboard that makes PDF invoices inside WhatsApp or any chat, for Android and iPhone, with a one-time Pro.',
     summary: 'Small shops take orders in WhatsApp and Instagram, then reply with "thank you dear" instead of a receipt. We built a keyboard that makes a branded PDF invoice right inside the chat.',
     facts: [['Stack', 'Kotlin + SwiftUI'], ['Platforms', 'Android and iPhone'], ['Data', 'Stays on the phone'], ['Money', 'Free + $9.99 Pro']],
