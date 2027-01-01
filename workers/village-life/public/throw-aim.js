@@ -40,3 +40,12 @@ export function plan(me, aim, friend, hand, s, turn, blocks, reach) {
 export function green(me, aim, friend, hand, turn, blocks, reach) {
   let lo = null, hi = null; for (let i = 2; i <= 50; i++) { const s = i / 50; if (plan(me, aim, friend, hand, s, turn, blocks, reach).caught) { lo ??= s; hi = s; } else if (lo !== null) break; } return lo === null ? null : [lo - .01, hi + .01];
 }
+// the challenges: something to hit instead of a friend. g: { x, z, kind: tree | tins | pot | basket }
+const ON = { tree: (r, y) => r < .5 && y < 2.8 || Math.hypot(r, (y - 3.5) * 1.2) < 1.5, tins: (r, y) => r < .55 && y > .6 && y < 1.95, pot: (r, y) => Math.hypot(r, y - 1.95) < .52, basket: (r, y) => r < .8 && y < .5 };
+export function shoot(me, g, hand, s, turn) {
+  const f = flight(me, g, hand, s, turn); let t = 0, near = 9; for (; t < f.land; t += DT) { const p = f.at(t), r = Math.hypot(p[0] - g.x, p[2] - g.z); if (ON[g.kind](r, p[1])) return { f, caught: { t, p }, hit: null, end: p }; near = Math.min(near, r); }
+  const end = f.at(f.land), D = Math.hypot(g.x - f.from[0], g.z - f.from[2]), along = (end[0] - f.from[0]) * f.dir[0] + (end[2] - f.from[2]) * f.dir[1]; return { f, caught: null, hit: null, end, miss: near < 1.3 ? 'close' : along < D ? 'short' : along > D + 2 ? 'long' : 'wide' };
+}
+export function greenShot(me, g, hand, turn) {
+  let best = null, lo = null; for (let i = 4; i <= 101; i++) { const s = i / 100, ok = i < 101 && shoot(me, g, hand, s, turn).caught; if (ok) lo ??= s; else if (lo !== null) { const w = s - .01 - lo; if (!best || w > best[1] - best[0]) best = [lo, s - .01]; lo = null; } } return best && [best[0] - .005, best[1] + .005];
+}
