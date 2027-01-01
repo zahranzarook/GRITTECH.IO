@@ -30,7 +30,8 @@ const grass = await new THREE.TextureLoader().loadAsync('art/grass.webp'); grass
 await Promise.all(['900 20px Gama', '800 20px SinhalaV', '400 20px Bangers'].map(f => document.fonts.load(f, 'ගමේ A').catch(() => { }))); $('bar').style.width = '60%'; await new Promise(r => setTimeout(r, 30));
 const W = G.buildVillage(S, grass); T.puffs(S); $('bar').style.width = '80%'; await new Promise(r => setTimeout(r, 30));
 let fov0 = 54, post = null, vw = 1, vh = 1, phone = matchMedia('(pointer:coarse)').matches, dpr = Math.min(window.TEST ? 1 : phone ? 1.6 : 2, phone ? devicePixelRatio || 1 : Math.max(1.5, devicePixelRatio || 1)), quality = 1;
-function size() { vw = innerWidth; vh = innerHeight; R.setPixelRatio(dpr * quality); R.setSize(vw, vh, false); cam.aspect = vw / vh; post?.size(vw * dpr * quality, vh * dpr * quality); fov0 = vw < vh ? 64 : 54; cam.fov = fov0; cam.updateProjectionMatrix(); } addEventListener('resize', size); if (!phone && R.extensions.has('EXT_color_buffer_float')) post = makePost(R); size(); const draw = () => post ? post.render(S, cam) : R.render(S, cam);
+function size() { vw = innerWidth; vh = innerHeight; R.setPixelRatio(dpr * quality); R.setSize(vw, vh, false); cam.aspect = vw / vh; post?.size(vw * dpr * quality, vh * dpr * quality); fov0 = vw < vh ? 64 : 54; cam.fov = fov0; cam.updateProjectionMatrix(); } addEventListener('resize', size); if (!phone && R.extensions.has('EXT_color_buffer_float')) post = makePost(R); size(); // what the builder holds in front of their own eyes lies over the village (house-hands.js)
+const drawOver = () => { R.render(S, cam); R.autoClear = false; R.clearDepth(); R.render(house.pov.scene, cam); R.autoClear = true; }, draw = () => { const o = house?.pov.on() ? drawOver : null; post ? post.render(S, cam, o) : o ? o() : R.render(S, cam); };
 let clock = 0, playing = false;
 
 // ---------- words on screen
