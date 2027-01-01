@@ -281,6 +281,7 @@ function makeMaps() {
     let n = all || todo.length > TN * 3 ? todo.length : 1; while (n-- > 0 && todo.length) { const [, i, j] = todo.pop(); square(R, i, j, !todo.length || n === 0 && todo.length % 4 === 0); } } };
 }
 // called in every frame with the camera; all = paint everything at once (after a jump to another place)
+export const grown_ = () => BUILD.grown;
 export const follow = (R, p, all) => maps?.follow(R, p, all);
 const line = (x, pts, w, col, closed) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); if (closed) x.closePath(); x.stroke(); };
 const GRADE = `vec3 grade(vec3 t,float s,float v){ float l=dot(t,vec3(.3,.6,.1)); l=smoothstep(.10,.42,l); vec3 lit=mix(vec3(.095,.24,.035),vec3(.50,.64,.10),l); lit=mix(lit,lit*vec3(1.16,1.04,.70),v); vec3 dk=mix(vec3(.010,.075,.045),vec3(.055,.205,.075),l); return mix(dk,lit,s); }`;

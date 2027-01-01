@@ -13,7 +13,7 @@ export function road(pts) {
 // A round trip made of pieces of roads: each piece runs along a road from the spot nearest to one point to the spot nearest to the other.
 function trip(...legs) {
   const near = (a, x, z) => a.reduce((m, p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1], P = [];
-  for (const [l, x0, z0, x1, z1] of legs) { const ring = l === G.LOOP || l === G.HIGH, n = l.length, a = near(l, x0, z0), b = near(l, x1, z1); let d = b - a; if (ring && Math.abs(d) > n / 2) d -= Math.sign(d) * n; const s = Math.sign(d), c = Math.min(4, Math.abs(d) / 4 | 0); for (let i = c; i <= Math.abs(d) - c; i += 3) P.push(l[((a + i * s) % n + n) % n]); }
+  for (const [l, x0, z0, x1, z1] of legs) { const ring = l === G.LOOP || l === G.HIGH, n = l.length, a = near(l, x0, z0), b = near(l, x1, z1); let d = b - a; if (ring && Math.abs(d) > n / 2) d -= Math.sign(d) * n; const s = Math.sign(d), c = Math.min(6, Math.abs(d) / 4 | 0); for (let i = c; i <= Math.abs(d) - c; i += 3) P.push(l[((a + i * s) % n + n) % n]); }
   const c = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal'), n = Math.round(c.getLength() / 1.5), q = c.getSpacedPoints(n).map(p => [p.x, p.z]); q.pop(); return q;
 }
 // the village bus: out to the town, back through the coconut estate and past the lake; the other one goes to the brick makers and the paddy country
