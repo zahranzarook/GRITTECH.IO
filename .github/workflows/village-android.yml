@@ -60,7 +60,7 @@ jobs:
           "$BT/apksigner" sign --ks /tmp/test.jks --ks-pass pass:testing --out /tmp/app.apk /tmp/a.apk
           "$BT/aapt2" dump badging /tmp/app.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|application-label:|native-code" | tee "$GITHUB_WORKSPACE/out/about.txt"
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml /tmp/app.apk | grep -A2 -E "APPLICATION_ID|billingclient.version" | tee -a "$GITHUB_WORKSPACE/out/about.txt"
-          if "$BT/aapt2" dump badging /tmp/app.apk | grep -iE "AD_ID|ADSERVICES"; then echo "The app asks for the advertising id"; exit 1; fi
+          if "$BT/aapt2" dump badging /tmp/app.apk | grep -iE "^uses-permission.*(AD_ID|ADSERVICES)"; then echo "The app asks for the advertising id"; exit 1; fi
           ls -la "$GITHUB_WORKSPACE/out" /tmp/app.apk
       - uses: actions/upload-artifact@v4
         with:

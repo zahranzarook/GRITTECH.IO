@@ -11,7 +11,7 @@ const google = [];
 // the pages live inside the app under https://localhost, the address the Android app uses too, so our server knows it and saved games keep one fixed home
 function serve(req) {
   const u = new URL(req.url);
-  if (CHECK && /(google|googletagmanager|google-analytics)\.com$/.test(u.host)) { google.push(req.url); return new Response('', { headers: { 'content-type': 'text/javascript' } }); }          // the check only notes what would go to Google, so our numbers stay true
+  if (CHECK && /\/g\/collect$/.test(u.pathname)) { req.text().then((t) => google.push(u.search + '\n' + t)); return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } }); }          // the check loads Google's real tag but keeps what it wants to send, so our numbers stay true
   if (u.host !== 'localhost') {          // our server: say where the page lives, because this road leaves that out and the server then refuses to open a match
     const headers = new Headers(req.headers); headers.set('Origin', 'https://localhost');
     return net.fetch(req.url, { method: req.method, headers, body: req.body, duplex: 'half', bypassCustomProtocolHandlers: true });
@@ -57,12 +57,14 @@ async function check() {
       const small = shot.resize({ width: 64, height: 40 }).toBitmap(), seen = new Set(); for (let i = 0; i < small.length; i += 4) seen.add(small[i] >> 4 << 8 | small[i + 1] >> 4 << 4 | small[i + 2] >> 4);
       out[name] = { ready: await js(ready), seconds: n, colours: seen.size, ground: await js('document.body.dataset.ground || null') };
     }
+    await js("localStorage.setItem('lostball.google', 'yes')"); await win.loadURL(HOME); for (let i = 0; i < 40 && !await js(ready); i++) await wait(1);        // Google's counting, said yes to
+    await js("dispatchEvent(new CustomEvent('boardview', { detail: { place: 'left', brand: 'test-brand' } }))"); await wait(12);
     out.match = await js('(' + match + ')()');
     out.store = await js("window.villageStore('look', 'villagelife_all_kit')");
     out.newer = await js("window.villageStore('new', 'villagelife_app')");
     out.server = await js("fetch('https://villagelife.grittech.io/room/ABCD').then((r) => r.status, (e) => String(e))");
   } catch (e) { errors.push(String(e)); }
-  out.google = google;        // Google's web tag was asked for
+  out.google = google.filter((g) => g.includes('test-brand'));
   writeFileSync(CHECK + '.json', JSON.stringify({ platform: process.platform, ...out, errors })); app.exit(0);
 }
 
