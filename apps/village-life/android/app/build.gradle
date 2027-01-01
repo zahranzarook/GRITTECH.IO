@@ -18,7 +18,7 @@ android {
     defaultConfig {
         applicationId "io.grittech.villagelife"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 28
+        versionCode 29
         versionName "1.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

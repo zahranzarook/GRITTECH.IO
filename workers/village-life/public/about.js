@@ -1,4 +1,5 @@
 // The About page of both games: who made it, how to advertise, and how to have a game or website built.
+import { till } from './till.js';
 const $ = (i) => document.getElementById(i);
 
 // "Buy me a coffee". On the website and on Windows it opens our Ziina page in the browser. The iPhone and Android stores want a thank-you to the makers to go
@@ -6,17 +7,20 @@ const $ = (i) => document.getElementById(i);
 const PHONE = ['ios', 'android'].includes(window.Capacitor?.getPlatform?.()), WEB = !window.Capacitor, SUMS = [3, 5, 10, 20];
 const link = (n, text, own) => `<a${own ? ' class="own"' : ''} href="https://pay.grittech.io/coffee?g=village-life&a=${n}" target="_blank" rel="noopener">${text}</a>`;
 const cup = (n, text, own) => `<button${own ? ' class="own"' : ''} data-n="${n}">${text}</button>`;
-const coffee = `<section class="cof" id="abC"${PHONE ? ' hidden' : ''}><h3>Buy me a coffee</h3><p>This game is free, with no ads. Buy me a coffee so we can keep building amazing games like this.</p><div>${SUMS.map((n) => (PHONE ? cup : link)(n, '$' + n)).join('')}${PHONE ? cup(50, 'I am generous', true) : link(25, 'I am generous, enter amount', true)}</div><small id="abS">A thank-you to the makers. It unlocks nothing. ${PHONE ? 'You can do it as often as you like.' : WEB ? 'Paid securely with Ziina, on a new page.' : 'Opens in your browser, paid securely with Ziina.'}</small></section>`;
+const coffee = `<section class="cof" id="abC"><h3>Buy me a coffee</h3><p>This game is free, with no ads. Buy me a coffee so we can keep building amazing games like this.</p><div>${SUMS.map((n) => (PHONE ? cup : link)(n, '$' + n)).join('')}${PHONE ? cup(50, 'I am generous', true) : link(25, 'I am generous, enter amount', true)}</div><small id="abS">A thank-you to the makers. It unlocks nothing. ${PHONE ? 'You can do it as often as you like.' : WEB ? 'Paid securely with Ziina, on a new page.' : 'Opens in your browser, paid securely with Ziina.'}</small></section>`;
 
-// the store's side: it shows only what the store offers in this country, and nothing at all while the store has no coffee for us
-async function cups(ready) {
-  const Shop = window.Capacitor.Plugins?.NativePurchases; if (!Shop) return; const id = (n) => `${window.WORLD ? 'villagecricket' : 'villagelife'}_coffee_${n}`, box = $('abC'), all = [...box.querySelectorAll('button')], say = (t) => { $('abS').textContent = t; };
-  try { const { products } = await Shop.getProducts({ productIdentifiers: all.map((b) => id(b.dataset.n)), productType: 'inapp' }); for (const b of all) { const p = products.find((q) => q.identifier === id(b.dataset.n)); b.hidden = !p; if (p) b.textContent = b.className === 'own' ? `I am generous, ${p.priceString}` : p.priceString; } } catch { return; }
-  if (all.every((b) => b.hidden)) return; box.hidden = false; let busy = false; ready();
+// the store's side: the button is always there. The store's own prices come in as soon as it answers; until then we ask again each time the page is opened,
+// and a tap asks once more before it gives up. What the store does not offer in this country goes away. Returns the asking
+function cups() {
+  const Shop = till(), id = (n) => `${window.WORLD ? 'villagecricket' : 'villagelife'}_coffee_${n}`, all = [...$('abC').querySelectorAll('button')], say = (t) => { $('abS').textContent = t; }; let known = false, asking = null, busy = false;
+  const ask = () => known ? Promise.resolve() : asking ??= (async () => {
+    try { const { products } = await Shop.getProducts({ productIdentifiers: all.map((b) => id(b.dataset.n)), productType: 'inapp' }); for (const b of all) { const p = products.find((q) => q.identifier === id(b.dataset.n)); b.hidden = products.length > 0 && !p; if (p) { b.textContent = b.className === 'own' ? `I am generous, ${p.priceString}` : p.priceString; known = true; } } } catch { /* the next time */ } asking = null;
+  })();
   for (const b of all) b.onclick = async () => {
-    if (busy) return; busy = true; say('Opening the store...');
+    if (busy) return; busy = true; say('Opening the store...'); await ask(); if (!known) { say('The store is not answering. Please check your internet and try again.'); busy = false; return; } if (b.hidden) { say('The store has other sizes in your country. Please pick one.'); busy = false; return; }
     try { const t = await Shop.purchaseProduct({ productIdentifier: id(b.dataset.n), productType: 'inapp', isConsumable: true }); say(t?.purchaseState && t.purchaseState !== '1' && window.Capacitor.getPlatform() === 'android' ? 'The store is still confirming it. Thank you!' : 'Thank you so much! You made our day.'); } catch { say('Nothing was paid. Thank you for playing!'); } busy = false;
   };
+  ask(); addEventListener('online', ask); return ask;
 }
 
 // name: of the game. button(): puts the button that opens it on the menu. Returns close(), true when it was open
@@ -37,10 +41,11 @@ ${coffee}
 <div class="at"><a href="${web}" target="_blank" rel="noopener">www.grittech.io</a><a href="${mail(name)}">hello@grittech.io</a></div>
 <small>&copy; 2026 GRIT Technologies FZE LLC, UAE. All rights reserved. <a href="https://grittech.io/village-life/privacy/" target="_blank" rel="noopener">Privacy</a> <a href="https://grittech.io/village-life/rules/" target="_blank" rel="noopener">Player rules</a></small><button id="abX" class="txt">Close</button></div></div>`);
   const close = () => { if (!$('about').classList.contains('show')) return false; $('about').classList.remove('show'); $('abGo').focus({ preventScroll: true }); return true; };
-  $('abGo').onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = 0; $('abt').focus({ preventScroll: true }); };
+  const ask = PHONE ? cups() : () => { };
+  $('abGo').onclick = () => { tap(); ask(); $('about').classList.add('show'); $('abt').scrollTop = 0; $('abt').focus({ preventScroll: true }); };
   // a way straight to it: under About in the village, and at the bottom of every cricket screen while nobody plays
-  const button = () => { if (window.CRICKET) { const b = $('cofGo'); b.hidden = false; document.body.classList.add('cof'); b.onclick = () => { tap(); $('about').classList.add('show'); $('abt').scrollTop = $('abC').offsetTop - 60; }; return; } const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
-  if (PHONE) cups(button); else button();
+  const button = () => { if (window.CRICKET) { const b = $('cofGo'); b.hidden = false; document.body.classList.add('cof'); b.onclick = () => { tap(); ask(); $('about').classList.add('show'); $('abt').scrollTop = $('abC').offsetTop - 60; }; return; } const menu = $('abGo').classList.contains('txt'), at = menu ? $('abGo') : document.querySelector('#menu .bot .ex'); if (!at) return; at.insertAdjacentHTML('afterend', `<button id="cofGo" class="${menu ? $('abGo').className : 'cup'}">Buy me a coffee</button>`); $('cofGo').onclick = () => { $('abGo').click(); $('abt').scrollTop = $('abC').offsetTop - 60; }; dispatchEvent(new Event('resize')); };
+  button();
   $('abX').onclick = () => { tap(); close(); };
   $('about').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   return close;
