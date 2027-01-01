@@ -17,7 +17,7 @@ async function send() {
   set('lostball.count', JSON.stringify(keep));
   try {
     const r = await fetch(site + '/played', { method: 'POST', body: JSON.stringify(body), keepalive: true }); if (!r.ok) throw 0;
-    set(KEY, day); change((q) => { q.sent = r.status === 202 ? 9 : keep.sent + (first ? 0 : 1); if (first) { q.week = monday(day); q.month = day.slice(0, 7); } if (friends === 'new') q.friends = day; });
+    if (first) dispatchEvent(new CustomEvent('playerday', { detail: { fresh: body.fresh } })); set(KEY, day); change((q) => { q.sent = r.status === 202 ? 9 : keep.sent + (first ? 0 : 1); if (first) { q.week = monday(day); q.month = day.slice(0, 7); } if (friends === 'new') q.friends = day; });
   } catch { change((q) => { for (const k in sums) if (k === 'g' || k === 's') { q[k] ??= {}; for (const g in sums[k]) q[k][g] = (q[k][g] || 0) + sums[k][g]; } else q[k] = (q[k] || 0) + sums[k]; }); tries++; /* the game never depends on the counter */ }
   busy = false;
 }
@@ -26,7 +26,7 @@ async function send() {
 if (window.COUNT || (app ? !window.TEST : location.hostname === 'villagelife.grittech.io')) {
   setInterval(() => {
     if (document.hidden || !document.body.classList.contains('playing') || on('paused') || on('end')) return;
-    if (++secs % 60 === 0) more(window.CRICKET ? 'cricket' : 'world'); if (get(KEY) !== today() && ++t >= 10 && tries < 3) { t = 0; send(); }
+    if (++secs % 60 === 0) { more(window.CRICKET ? 'cricket' : 'world'); dispatchEvent(new Event('playminute')); } if (get(KEY) !== today() && ++t >= 10 && tries < 3) { t = 0; send(); }
   }, 1000);
   for (const [e, k] of [['matchstart', 's'], ['matchend', 'g']]) addEventListener(e, () => change((c) => { const g = document.body.dataset.ground || 'village'; (c[k] ??= {})[g] = (c[k][g] || 0) + 1; }));      // against the computer: started and played to the end, on which ground
   addEventListener('ball', ({ detail: d }) => { if (d.runs) change((c) => { c.runs = (c.runs || 0) + d.runs; if (d.sixes) c.sixes = (c.sixes || 0) + 1; }); });

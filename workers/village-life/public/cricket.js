@@ -2,7 +2,7 @@ import './letters.js';
 import * as THREE from './three.module.min.js';
 import { Player, world, run } from './rig.js';
 import * as M from './moves.js';
-import { standAt } from './live.js';
+import { standAt, hanging } from './live.js';
 import { buildScene, lightAt, C0, R_LINE, R_FENCE, FLAG_H, Z_BOWL } from './field.js';
 import { play, near, comment, unlock, hush, mute, quiet as calmStreet, snd } from './audio.js';
 import { makePost } from './post.js';
@@ -928,7 +928,7 @@ let boardAt = -12, stood = null;
 function upright(b) { if (stood === b) return; for (const o of stood?.all || []) o.visible = true; stood = b; if (b) { if (b.place !== W.boards.near) { W.boards.near = b.place; W.boards.tall.again(); } } W.boards.tall.visible = !!b; for (const o of b?.all || []) o.visible = false; stick.style.opacity = b ? 0 : ''; }
 function* overBoard() {
   if (m.balls - boardAt < 12) { yield wait(.10); return; } boardAt = m.balls;
-  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new Event('board')); b.seen = -1;      // the close look is counted by itself, not twice
+  let b = null, best = -9; for (const q of W.boards) { const k = Math.cos(Math.atan2(q.x - C0.x, q.z - C0.z) - Math.atan2(B.v.x, B.v.z)); if (k > best) { best = k; b = q; } } if (!b || LUNA && best < .1) return; dispatchEvent(new CustomEvent('board', { detail: { place: b.place, brand: hanging(b.place) } })); b.seen = -1;      // the close look is counted by itself, not twice
   // the board fills the lower 60% of the screen, and the ball sails through the open sky above it
   const side = b.x > 0 ? -1 : 1, nx = Math.sin(b.ry), nz = Math.cos(b.ry), go = clock, tall = W.boards.tall, up = V(), fw = V();
   shotCam = () => {
@@ -947,7 +947,7 @@ function seeBoards(dt) {
   for (const q of W.boards) {
     let n = 0, low = 9, top = -9; const s = Math.sin(q.ry), c = Math.cos(q.ry), front = (cam.position.x - q.x) * s + (cam.position.z - q.z) * c > 0;
     if (!off && front) for (const [x, y] of SEEN) { eye.set(q.x + c * x * q.w, q.low + y * q.h, q.z - s * x * q.w).applyMatrix4(cam.matrixWorldInverse); if (eye.z > -.1) continue; eye.applyMatrix4(cam.projectionMatrix); if (Math.abs(eye.x) < 1 && Math.abs(eye.y) < 1) n++; if (!x) { low = Math.min(low, eye.y); top = Math.max(top, eye.y); } }
-    if (n < 8 || (top - low) / 2 * vh < 18) q.seen = q.seen < 0 && shotCam && stood === q ? -1 : 0; else if (q.seen >= 0 && (q.seen += t) >= 1) { q.seen = -1; dispatchEvent(new Event('boardview')); }
+    if (n < 8 || (top - low) / 2 * vh < 18) q.seen = q.seen < 0 && shotCam && stood === q ? -1 : 0; else if (q.seen >= 0 && (q.seen += t) >= 1) { q.seen = -1; dispatchEvent(new CustomEvent('boardview', { detail: { place: q.place, brand: hanging(q.place) } })); }
   }
 }
 function* sixScene() { if (forBat()) play('cheer', 1); yield wait(.45); yield* overBoard(); banner('six', intl ? LUNA ? 'Into space!' : 'Over the rope!' : 'Under the flags!'); yield wait(1.15, true); hud(); unban(); if (!forBat()) yield* watchScene(0, (WORLD ? 'OH NO! SO CLOSE!' : 'OH NO! AIYO!'), false); else yield* watchScene(turnW++ & 1, [(WORLD ? 'WOW! WHAT A HIT!' : 'WOW! ELA KIRI!'), (WORLD ? 'SUPER! BRILLIANT!' : 'SUPER! SUPIRI!')][turnW & 1]); party(-1, rnd() < .5); unban(); yield wait(2.4, true); }

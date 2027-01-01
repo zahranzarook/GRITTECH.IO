@@ -57,7 +57,7 @@ export function leaderboard({ play, unlock, store, bank, changed, app }) {
       say(WHY[r.why] ?? WHY.net, true); if (!r.free?.length) return; say(`${WHY.taken} These are free:`, true);
       for (const f of r.free) { const e = document.createElement('button'); e.textContent = f; e.onclick = () => { play('tap'); $('bName').value = f; join(); }; $('bFree').append(e); } return;
     }
-    store.set('boardTry', null); bank.put(plus(r.totals, less(bank.get(), d))); write({ name: r.name, code: r.code, sent: r.totals, wait: null }); after(r.name); api.rank = r.rank ?? 0; changed(); going ? move() : mine(true);
+    dispatchEvent(new Event('boardname')); store.set('boardTry', null); bank.put(plus(r.totals, less(bank.get(), d))); write({ name: r.name, code: r.code, sent: r.totals, wait: null }); after(r.name); api.rank = r.rank ?? 0; changed(); going ? move() : mine(true);
   }
   async function login() {
     const t = $('bCode').value.trim(), i = t.lastIndexOf('-'); if (busy) return; if (i < 1) return say('It looks like KAMAL-7K2M9Q.', true); busy = true; say('Looking for the player...');
