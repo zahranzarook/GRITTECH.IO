@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: village-life-${{ github.event_name == 'pull_request' && 'test' || 'live' }}
+concurrency: village-life-${{ github.event_name == 'pull_request' && (github.head_ref == 'claude/village-throw' && 'throw' || 'test') || 'live' }}
 jobs:
   test-copy:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -23,10 +23,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx --yes wrangler@4 deploy --env test
+      # The throw and catch game has its own copy (village-throw-test), so that it does not replace the one in use for the house.
+      - run: npx --yes wrangler@4 deploy --env ${{ github.head_ref == 'claude/village-throw' && 'throw' || 'test' }}
         working-directory: workers/village-life
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Check the throw and catch copy answers
+        if: github.head_ref == 'claude/village-throw'
+        working-directory: workers/village-life
+        run: |
+          for i in $(seq 1 18); do
+            if curl -sf https://village-throw-test.zahranzed.workers.dev/throw.js | cmp -s - public/throw.js && curl -sf https://village-throw-test.zahranzed.workers.dev/cricket | grep -q 'throw.js'; then echo "The test copy answers."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::village-throw-test is not serving this version yet."; exit 1
   deploy:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

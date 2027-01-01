@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { chat, wear } from './names.js';
 import { Team, fresh } from './team.js';
+import { ice } from './ice.js';
 
 const KEEP = 3 * 36e5;             // an unused room is wiped after three hours
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -49,12 +50,14 @@ export class Room extends DurableObject {
   both(m) { this.tell(0, m); this.tell(1, m); }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > 2048 || !this.r) return ws.close(4003, 'bad message');
+    // two phones introducing themselves for voice chat need more words
+    if (typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"vc"') ? 12000 : 2048) || !this.r) return ws.close(4003, 'bad message');
     const t = Date.now(), c = this.sent.get(ws) ?? { t, n: 0 };
     if (t - c.t > 1e4) { c.t = t; c.n = 0; }
     this.sent.set(ws, c); if (++c.n > 400) return ws.close(4003, 'too fast');
     let m; try { m = JSON.parse(raw); } catch { return ws.close(4003, 'bad message'); }
     if (!m || typeof m !== 'object') return ws.close(4003, 'bad message');
+    if (m.t === 'vc' && m.a === 'ice' && ws.deserializeAttachment()) return ws.send(JSON.stringify({ t: 'vc', a: 'ice', x: this.r.pub ? null : await ice(this.env) }));
     if (this.team) return this.team.message(ws, m);
     const me = ws.deserializeAttachment()?.i;
     if (me === undefined) return m.t === 'hi' ? this.join(ws, m) : ws.close(4003, 'say hi first');

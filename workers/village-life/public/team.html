@@ -20,6 +20,7 @@ const PLACE = { village: 'on the village ground', city: 'at the city car park', 
 const gone = (t) => { $('t').textContent = 'Match not found'; $('s').textContent = t; $('code').hidden = $('open').hidden = $('web').hidden = true; };
 $('code').textContent = code; $('web').href = `/cricket?room=${code}`; $('open').textContent = `Open the ${name} app`; $('open').href = `${world ? 'villagecricket' : 'villagelife'}://team?room=${code}`;
 for (const [n, to] of STORES) { const a = document.createElement('a'); a.className = 'go b'; a.href = to; a.textContent = n; $('get').append(a); } $('get').hidden = !STORES.length;
+if (location.hostname.endsWith('.workers.dev')) { $('open').hidden = true; $('how').textContent = 'This is the private test copy: it only works in the browser. The installed app cannot join this match.'; }      // the app plays on the live server
 if (!ok) gone('This link is not complete. Ask your friend to send it again.');
 else fetch('/room/' + code).then(async (r) => { if (r.status === 404) return gone('It has ended. Ask your friend for a new link.'); const m = await r.json(); if (!m?.team) { location.replace(`/cricket?room=${code}${world ? '&world' : ''}`); return; } $('t').textContent = `${m.name || 'A friend'} invites you!`; $('s').textContent = m.full ? 'This match already has all its players.' : `3 a side ${PLACE[m.ground] ?? 'on the village ground'}. ${m.players} of ${m.size ?? 6} players are in.`; }).catch(() => { });
 </script></body></html>

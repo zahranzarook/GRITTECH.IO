@@ -66,6 +66,8 @@ export class Team {
     const boss = p === r.host || !this.who(r.host)?.on;
     if (m.t === 'say' && Number.isInteger(m.n)) return this.all({ t: 'say', n: m.n, w: p }, ws);
     if (m.t === 'txt') { if (r.pub) return; const x = chat(m.x); return x && this.all({ t: 'txt', x, w: p }, ws); }
+    // voice chat: to one phone, or to all. Never where strangers may come in
+    if (m.t === 'vc') { if (r.pub) return; const q = { ...m, w: p }; return m.to ? this.send(this.sock(m.to), q) : this.all(q, ws); }
     if (m.t === 'name') { me.name = this.name(m.name, me); return this.news(); }
     if (m.t === 'here') return;
     if (m.t === 'p' || m.t === 'q') { const to = p === r.bat ? r.bowl : p === r.bowl ? r.bat : 0; return to && this.send(this.sock(to), { t: m.t, i: m.i }); }

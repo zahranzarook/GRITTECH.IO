@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: 'all, or radio (only Village Life and its radio, about 9 minutes), or radio-quick (two stations), or google (only the counting by Google Analytics)'
+        description: 'all, or radio (only Village Life and its radio, about 9 minutes), or radio-quick (two stations), or google (only the counting by Google Analytics), or new (only the newest parts of Village Life)'
         default: all
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(startsWith(inputs.part, 'radio') && '["village-life"]' || '["village-life", "village-cricket"]') }}
+        app: ${{ fromJSON((startsWith(inputs.part, 'radio') || inputs.part == 'new') && '["village-life"]' || '["village-life", "village-cricket"]') }}
     env:
       PKG: ${{ matrix.app == 'village-life' && 'io.grittech.villagelife' || 'io.grittech.villagecricket' }}
     steps:
@@ -79,13 +79,16 @@ jobs:
           for i in $(seq 1 100); do [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 15; "$ADB" shell settings put global window_animation_scale 0
       - name: Try the counting
-        if: ${{ !startsWith(inputs.part, 'radio') }}
+        if: ${{ !startsWith(inputs.part, 'radio') && inputs.part != 'new' }}
         run: timeout 600 node apps/village-life/try-google.mjs
       - name: Try the radio
-        if: ${{ matrix.app == 'village-life' && inputs.part != 'google' }}
+        if: ${{ matrix.app == 'village-life' && inputs.part != 'google' && inputs.part != 'new' }}
         run: QUICK=${{ inputs.part == 'radio-quick' && '1' || '' }} timeout 900 node apps/village-life/try-radio.mjs
+      - name: Try the newest parts
+        if: matrix.app == 'village-life' && inputs.part == 'new'
+        run: timeout 900 node apps/village-life/try-new.mjs
       - name: Try the app
-        if: ${{ !startsWith(inputs.part, 'radio') && inputs.part != 'google' }}
+        if: ${{ !startsWith(inputs.part, 'radio') && inputs.part != 'google' && inputs.part != 'new' }}
         run: APP=${{ matrix.app }} bash apps/village-life/try-android.sh
       - uses: actions/upload-artifact@v4
         if: always()

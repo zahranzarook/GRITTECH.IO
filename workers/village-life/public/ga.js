@@ -40,6 +40,7 @@ if (live) {
   addEventListener('board', (e) => seen(e.detail, true)); addEventListener('boardview', (e) => seen(e.detail));
   addEventListener('roommade', ({ detail: d }) => tell(d.team ? 'group_match_created' : 'friend_match_created', { ground: d.ground || 'village' }));
   const met = new Set(); addEventListener('friendmatch', ({ detail: d }) => { const k = 'lostball.ga.' + d?.code; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, 1); } catch { if (met.has(k)) return; met.add(k); } tell(d?.team ? 'group_match_played' : 'friend_match_played', { ground: ground() }); });       // once for each player in the match, also when the line drops
+  addEventListener('houseday', ({ detail: d }) => tell('house_day_done', { day: d.n }));
   addEventListener('boardname', () => tell('leaderboard_name_added'));
 
   const said = get(); if (said === 'no') stop(); else if (said === 'yes') start(); else country().then((c) => { if (state !== 'wait') return; if (c && !ASK.has(c)) start(); else { state = 'ask'; early = []; ask(); } });
