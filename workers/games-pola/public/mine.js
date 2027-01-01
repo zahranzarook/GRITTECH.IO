@@ -1,0 +1,6 @@
+const key = location.hash.slice(1), b = document.getElementById('b'), el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
+const W = { waiting: 'Waiting. A person will play it and decide.', approved: 'Approved. Your stall opens in the pola soon.', refused: 'Not taken this time.', replaced: 'Replaced by a newer version.', 'taken out': 'Taken out.' };
+const ask = d => fetch('mine.json', { method: 'POST', body: JSON.stringify({ key, ...d }) }).then(r => r.json());
+function show(d) { b.replaceChildren(); if (!d.ok) return b.append(el('p', d.why)); b.append(el('h2', d.versions[0].meta.n)); for (const v of d.versions.slice(0, 5)) { const p = el('p', '', 'msg' + (v.state === 'refused' ? '' : ' good')); p.append(el('b', 'Version ' + v.v + ': '), W[v.state] || v.state); if (v.why) p.append(el('br'), 'Reason: ' + v.why); b.append(p); }
+  if (d.gone) return; const n = el('a', 'Send a new version', 'go'); n.href = '/#new=' + key; b.append(n); const o = el('button', 'Take my game out', 'go'); o.style.background = '#fff'; let sure = false; o.onclick = async () => { if (!sure) { sure = true; o.textContent = 'Sure? Tap again'; return; } show(await ask({ out: true })); }; b.append(o); }
+ask({}).then(show).catch(() => b.replaceChildren(el('p', 'No internet. Please try again.')));

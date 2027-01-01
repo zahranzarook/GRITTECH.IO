@@ -1,0 +1,21 @@
+/g/*
+  Content-Security-Policy: sandbox allow-scripts allow-pointer-lock; default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' data: blob:; form-action 'none'; base-uri 'self'; object-src 'none'; frame-src 'none'; webrtc 'block'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), display-capture=(), clipboard-read=()
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
+/c/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+/list.json
+  Access-Control-Allow-Origin: *
+/review.html
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+/mine.html
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer

@@ -16,7 +16,8 @@ permissions:
 concurrency: village-life-${{ github.event_name == 'pull_request' && 'test' || 'live' }}
 jobs:
   test-copy:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # a pull request of the Games Pola has test copies of its own (games-pola.yml)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !contains(github.head_ref, 'games-pola')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

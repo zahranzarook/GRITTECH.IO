@@ -4,6 +4,7 @@ import * as THREE from './three.module.min.js';
 import { world, Prop } from './rig.js';
 import { Kit, solid, many, sign, materials, rnd, rr, pick, reseed, FOG, CLOUD, statics } from './kit.js';
 import * as Hill from './hill.js';
+import { buildPola, ON as POLA_ON } from './pola.js';
 export const HALF = 300, EDGE = 278, WATER = -.62;
 const FINE = !matchMedia('(pointer:coarse)').matches, PI = Math.PI, lerp = (a, b, k) => a + (b - a) * k, sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // ---------- lines on the map
@@ -178,7 +179,7 @@ function bushKit(v) { const k = new Kit(), c = [['#3f8d3a', '#e8432e'], ['#55a03
 // ---------- put it all together
 export function buildVillage(S, grass) {
   materials(grass); grass.wrapS = grass.wrapT = THREE.MirroredRepeatWrapping; grass.anisotropy = 8; reseed(23); statics.on = true;
-  for (const h of HOUSES) house(S, h); kade(S); school(S); temple(S); town(S); kovil(S); factory(S); BRIDGES.forEach(b => bridge(S, b));
+  for (const h of HOUSES) house(S, h); kade(S); school(S); temple(S); town(S); if (POLA_ON) buildPola(S, { wall, disc, shadowBoxes, dirtSpots }); kovil(S); factory(S); BRIDGES.forEach(b => bridge(S, b));
   // where trees may stand
   const roads = [...HIGH, ...LINKS.flat(), ...LOOP, ...LANE, ...PATHS.slice(0, 4).flat()], roadD = (x, z) => { let m = 1e9; for (const p of roads) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
   const free = (x, z, r, rd = 3.2 + r) => { if (roadD(x, z) < rd || Math.hypot((x - LAKE.x) / (LAKE.rx + 5 + r), (z - LAKE.z) / (LAKE.rz + 5 + r)) < 1 || (z > 190 && z < 242 && x > -112 && x < 48) || Math.abs(x - riverX(z)) < 10.5 + r || Math.hypot(x - GROUND.x, z - GROUND.z) < GROUND.r + 1.5 + r) return false; for (const p of PADDY) if (x > p[0] - 1 - r && x < p[0] + p[2] + 1 + r && z > p[1] - 1 - r && z < p[1] + p[3] + 1 + r) return false; for (const o of boxes) { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.w + 1.6 + r && Math.abs(dx * o.s + dz * o.c) < o.d + 2.8 + r) return false; } for (const m of MANGO) if (r > -.5 && Math.hypot(x - m.x - 1, z - m.z - 3) < 7 + r) return false; for (const o of discs) if (Math.hypot(x - o.x, z - o.z) < o.r + r + 1.2) return false; return true; };
@@ -218,7 +219,7 @@ export function buildVillage(S, grass) {
   { const k = new Kit(); for (const [x, z] of [[91, -45], [92, 5]]) { k.tube([x, 0, z], [x, 1.9, z], .05, .05, '#7a5230'); k.tube([x - .8, 1.4, z], [x + .8, 1.4, z], .04, .04, '#7a5230'); k.box(x, 1.2, z, .7, .8, .2, '#e8432e', { tx: .8 }); k.blob(x, 1.95, z, .2, .22, .2, '#e8cf9a'); k.tube([x, 2.05, z], [x, 2.3, z], .34, .12, '#c39a4e'); } const N = 22, C = ['#e8432e', '#ffd23c', '#fff4dc', '#29b5a8']; for (let i = 0; i < N; i++) { const a = i / N * 6.283, b = (i + 1) / N * 6.283, R = GROUND.r + 1.2, A = [GROUND.x + Math.cos(a) * R, GROUND.z + Math.sin(a) * R], B = [GROUND.x + Math.cos(b) * R, GROUND.z + Math.sin(b) * R]; k.tube([A[0], 0, A[1]], [A[0], 3.0, A[1]], .045, .035, '#a87a42'); if (i === 9 || i === 10) continue; for (let j = 0; j < 7; j++) { const t0 = j / 7, t1 = (j + 1) / 7, Y = t => 2.9 - 1.5 * t * (1 - t), p = t => [lerp(A[0], B[0], t), Y(t), lerp(A[1], B[1], t)], u = p(t0 + .02), w = p(t1 - .02), m = p((t0 + t1) / 2); m[1] -= .5; k.tri(u, w, m, C[(i * 7 + j) % 4]); k.tube(p(t0), p(t1), .012, .012, '#efe3c8', { seg: 3, cap: false, line: false }); } } solid(S, k); }
   const props = [], P = (n, pal, x, z, ry, s = 1) => { const p = new Prop(S, n, pal); p.pos.set(x, 0, z); p.r.y = ry; p.s.setScalar(s); p.set(); props.push(p); return p; };
   P('p_stall', PAL.stall, 22, 55.6, PI, 1.02); wall(22, 55.6, 2.9, 1.4); shadowBoxes.push([22, 55.6, 2.9, 1.8, 0, 2.3]); P('p_bench', PAL.stall, -3.1, 20.4, -PI / 2, 1); wall(-3.1, 20.4, .7, 2); P('p_bench', PAL.stall, 48.5, 10, PI / 2, 1); wall(48.5, 10, .6, 2);
-  for (const [x, z] of [[-17.5, 42], [-3.5, 1], [-17, -16], [-1.5, -40], [-4.5, 100], [-14, 200], [-2, 217]]) { P('p_lamp', PAL.tuk, x, z, 0, 1.05); disc(x, z, .15); }
+  for (const [x, z] of [[-17.5, 42], [-3.5, 1], [-17, -16], [-1.5, -40], [-4.5, 100], [-14, 200], [POLA_ON ? -5.4 : -2, POLA_ON ? 216.4 : 217]]) { P('p_lamp', PAL.tuk, x, z, 0, 1.05); disc(x, z, .15); }
   const hill = Hill.buildHill(S, { bed, disc, sun: world.sun.value }); Hill.teaRows(S, bed, disc); pier(S);
   statics.on = false; ground(S, grass, roads); water(S); sky(S); return { props, bo, PAL, hill };
 }
