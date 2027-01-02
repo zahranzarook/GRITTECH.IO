@@ -704,7 +704,7 @@ ${faqFor(qa)}
 // --- GRIT Tools: our own products (/products/<slug>/) ------------------------
 // "Last updated" on the /products/ pages: the date the page's content last changed. Set by hand (from the git history
 // of the page's source) and changed whenever the page's text or offer changes; never the build date.
-const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2026-12-31', waqt: '2026-12-31', 'village-life': '2026-12-31', 'poop-break': '2026-12-31', 'village-cricket': '2026-12-31' };
+const PAGE_UPDATED = { 'grit-ai-office': '2026-12-14', nyra: '2026-12-12', 'grit-prompter': '2026-12-13', 'grit-studio': '2026-12-14', 'grit-receipts': '2027-01-02', waqt: '2026-12-31', 'village-life': '2026-12-31', 'poop-break': '2026-12-31', 'village-cricket': '2026-12-31' };
 const updatedLine = slug => PAGE_UPDATED[slug] ? `
     <p class="font-mono text-[11px] uppercase tracking-wider text-industrialSage -mt-5 mb-8">Last updated <time datetime="${PAGE_UPDATED[slug]}">${new Date(PAGE_UPDATED[slug] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>` : '';
 for (const t of [...TOOLS, ...APPS]) {
@@ -767,12 +767,12 @@ ${t.walkthrough ? `
 ` : ''}
 ${t.designs ? `
     <section id="designs" class="py-14 border-b border-softWhite/10">
-      <span class="mt-label text-industrialLime block mb-3">Receipt designs</span>
+      <span class="mt-label text-industrialLime block mb-3">Invoice designs</span>
       <h2 class="mt-h2 text-3xl sm:text-4xl text-softWhite mb-3">${esc(t.designsTitle)}</h2>
       <p class="text-softWhite/70 max-w-2xl mb-8">${esc(t.designsNote)}</p>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${t.designs.map(([id, name, plan]) => `
         <figure class="mt-well p-2.5 space-y-2">
-          <img src="/media/products/${t.slug}/designs/${id}.webp" alt="${esc(name)} receipt design" width="480" height="679" loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-white" />
+          <img src="/media/products/${t.slug}/designs/${id}.webp" alt="${esc(name)} invoice design" width="480" height="679" loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-white" />
           <figcaption class="flex items-center justify-between gap-2 px-1"><span class="font-display font-bold text-sm text-softWhite">${esc(name)}</span><span class="mt-tag${plan === 'Free' ? ' mt-tag--accent' : ''}">${esc(plan)}</span></figcaption>
         </figure>`).join('')}
       </div>
