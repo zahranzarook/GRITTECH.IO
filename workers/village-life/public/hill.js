@@ -1,7 +1,7 @@
 // The hill in the south-west, with a cave inside it. First the shape (plain sums, used by map.js for the ground, walls and camera), then what stands on it.
 import * as THREE from './three.module.min.js';
 import { Kit, solid, many, rnd, rr, pick, reseed } from './kit.js';
-export const HILL = { x: -232, z: -232, r: 46, h: 17 };
+export const HILL = { x: -452, z: -452, r: 46, h: 17 };
 const AX = .865, AZ = .502, MOUTH = 27, hyp = Math.hypot, sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // t = towards the road, w = across, both from the middle of the hill. The cave opens at t = 27 and goes in from there
 export const at = (t, w) => ({ x: HILL.x + t * AX - w * AZ, z: HILL.z + t * AZ + w * AX });
@@ -23,8 +23,9 @@ export const hollow = (x, z) => near(x, z) && deep(x, z) > -.6 && cave(x, z) < .
 export function caveWall(p, r) { if (!near(p.x, p.z) || deep(p.x, p.z) < -8.5) return 0; const d = cave(p.x, p.z); if (d > 1.3 || d < -r) return 0; const e = .05, gx = (cave(p.x + e, p.z) - d) / e, gz = (cave(p.x, p.z + e) - d) / e, l = hyp(gx, gz) || 1, k = d + r; p.x -= gx / l * k; p.z -= gz / l * k; return k; }
 // ---------- places
 const ring = (a, r) => at(Math.cos(a) * r, Math.sin(a) * r), P2 = p => [p.x, p.z];
-export const HALL = at(MOUTH - 16, 0), INNER = at(MOUTH - 31, 15), NOOK = at(MOUTH - 24.5, -14), DOOR = at(33, 0), FOOT = at(53, 1), TOP = at(0, 0);
-export const TRAIL = [[-172, -194.5], P2(at(63, 3)), P2(FOOT), P2(at(42, 0)), P2(at(27, 0)), P2(HALL)];
+const low_ = (t, w) => ({ ...at(t, w), y0: 0 });      // y0: 0 says: down in the cave, not on the hill above it
+export const HALL = low_(MOUTH - 16, 0), INNER = low_(MOUTH - 31, 15), NOOK = low_(MOUTH - 24.5, -14), DOOR = low_(33, 0), FOOT = at(53, 1), TOP = at(0, 0);
+export const TRAIL = [[-392, -414.5], P2(at(63, 3)), P2(FOOT), P2(at(42, 0)), P2(at(27, 0)), P2(HALL)];
 export const CLIMB = [P2(FOOT), P2(ring(.24, 46)), ...Array.from({ length: 23 }, (_, i) => { const k = i / 22, a = .5 + k * 8.3; return P2(ring(a, a < 6.2 ? 43 - (a - .5) / 5.7 * 19.5 : 23.5 - (a - 6.2) / 2.6 * 19)); })];
 export const TEA = []; { for (let r = 25; r < 43; r += 2.9) for (let a = -1.85; a < -.42; a += 1.9 / r) TEA.push({ ...ring(a, r), a }); }
 export const GEMS = [at(MOUTH - 13, -5.6), at(MOUTH - 26.4, -15.6), at(MOUTH - 21.6, -14.6), at(MOUTH - 33.5, 9.6), at(MOUTH - 34.4, 17.6)];
