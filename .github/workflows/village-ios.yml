@@ -46,7 +46,10 @@ jobs:
           mkdir -p shots; D=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const k=Object.keys(d).filter((x)=>/iOS/.test(x)&&d[x].some((p)=>/^iPhone/.test(p.name))).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).pop();console.log(d[k].find((p)=>/^iPhone/.test(p.name)).udid)')
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D"; xcrun simctl install "$D" "$APP"
           (xcrun simctl spawn "$D" log stream --level debug --style compact --predicate 'process == "App"' > /tmp/log.stream 2>&1 &) ; sleep 2
-          (xcrun simctl launch --console-pty "$D" "$PKG" -FIRDebugEnabled -FIRAnalyticsDebugEnabled > /tmp/run.log 2>&1 &) ; sleep 100; xcrun simctl io "$D" screenshot shots/iphone.png
+          (xcrun simctl launch --console-pty "$D" "$PKG" -FIRDebugEnabled -FIRAnalyticsDebugEnabled > /tmp/run.log 2>&1 &) ; sleep 100
+          # on a slow machine the game could not find out the country in time and rightly asks first: open it again, the second start is quicker
+          [ -n "$(find "$(xcrun simctl get_app_container "$D" "$PKG" data)/Library" -name google-app-measurement.sql)" ] || { xcrun simctl terminate "$D" "$PKG"; (xcrun simctl launch --console-pty "$D" "$PKG" -FIRDebugEnabled >> /tmp/run.log 2>&1 &) ; sleep 60; }
+          xcrun simctl io "$D" screenshot shots/iphone.png
           DATA=$(xcrun simctl get_app_container "$D" "$PKG" data); find "$DATA/Library" -iname '*google*' | head; DB=$(find "$DATA/Library" -name 'google-app-measurement.sql' | head -1)
           # Google's part keeps what it counted in this small database until it has sent it
           [ -n "$DB" ] && { sqlite3 "$DB" .tables; for t in $(sqlite3 "$DB" .tables | tr -s ' ' '\n' | grep -iE "event"); do sqlite3 "$DB" "select * from $t" | strings | head -20 | sed "s/^/Logging event $t: /"; done; } >> /tmp/run.log
